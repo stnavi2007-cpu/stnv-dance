@@ -565,7 +565,12 @@ body.musOn{overflow:hidden}
 .tkC.sp .tkF b{font-size:17px}.tkC.hissatsu .tkF{background:#7a1414;color:#fff;border-color:#ffd76a}.tkC.kaifuku .tkF{background:#1d5a3a;color:#fff}.tkC.kobu .tkF{background:#b06010;color:#fff}
 .tkBk{background:repeating-linear-gradient(45deg,#5a1414 0 6px,#6e1c1c 6px 12px);border:2px solid #ffd76a;transform:rotateY(180deg)}
 .tkC.hid .tkIn{transform:rotateY(180deg)}
-.tkC.up{transform:translateY(-16px)}.tkC.up .tkF{box-shadow:0 0 0 3px #ffd76a,0 0 14px #ffd76a}
+.tkC.up{transform:translateY(-16px)}
+.tkC.dis{transform:translateY(10px)}
+.tkC.dis .tkF{box-shadow:0 0 0 3px #e44;opacity:.55}
+.tkC.dis .tkIn::after{content:"×";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:50px;color:#f33;font-weight:900;text-shadow:0 0 4px #000}
+.tkC.gone{transition:transform .35s,opacity .35s;transform:translateY(-70px) scale(.6);opacity:0}
+.tkSkipB{width:calc(100% - 24px)!important;margin:4px auto!important;display:block}.tkC.up .tkF{box-shadow:0 0 0 3px #ffd76a,0 0 14px #ffd76a}
 .tkC.deal{animation:tkDeal .5s cubic-bezier(.2,.8,.3,1) both}.tkC.deal .tkIn{animation:tkFlip .5s .25s both}
 @keyframes tkDeal{0%{transform:translate(calc(var(--dx) * 60px),-260px) rotate(-25deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
 @keyframes tkFlip{0%{transform:rotateY(180deg)}100%{transform:rotateY(0)}}
@@ -5375,11 +5380,11 @@ function tkResolve(st,pc,ec){const t=st.turn,pe=tkEval(pc,t),ee=tkEval(ec,t),out
 function tkTotals(mode){const own=kzSt().own,ids=mode==="full"?KZ.map(c=>c.id):Object.keys(own).filter(id=>KZM[id]);let hp=0,atk=0,spd=0;
   ids.forEach(id=>{const s=kzStats(id,mode==="full"?1:kzStar(id),mode!=="full"&&own[id]&&own[id].gold);hp+=s.hp;atk+=s.atk;spd+=s.spd});return {n:ids.length,hp,atk,spd}}
 function tkGo(mode,hand){sohoClose();const T=tkTotals(mode),el=document.createElement("div");el.className="mus";el.id="sohoW";el.dataset.noruby="";document.body.appendChild(el);document.body.classList.add("musOn");
-  TKB={mode,el,hand:hand||TK_LAST_HAND,turn:1,st:{turn:1,p:{hp:T.hp,max:T.hp,atk:T.atk,spd:T.spd},e:{hp:TK_EN.hp,max:TK_EN.hp,atk:TK_EN.atk,spd:TK_EN.spd}},T,cards:[],sel:[],busy:false,log:[]};
+  TKB={mode,el,hand:hand||TK_LAST_HAND,turn:1,st:{turn:1,p:{hp:T.hp,max:T.hp,atk:T.atk,spd:T.spd},e:{hp:TK_EN.hp,max:TK_EN.hp,atk:TK_EN.atk,spd:TK_EN.spd}},T,cards:[],ecards:[],D:{pile:[],disc:[]},ED:{pile:[],disc:[]},phase:"swap",sel:[],busy:false,log:[]};
   const f=n=>n.toLocaleString();
   el.innerHTML=`<div class="musCard"><div class="musT">荒山合戦</div><div class="musS">札合戦　天正10年（1582年）能登</div>
    <div class="musVs"><div><div class="musL">殿の軍（札${T.n}枚の合計）</div><b>${f(T.hp)}</b><small>体力　攻撃${f(T.atk)}　速さ${f(T.spd)}</small></div><div class="musX">対</div><div><div class="musL">${TK_EN.n}</div><b>${f(TK_EN.hp)}</b><small>体力　攻撃${f(TK_EN.atk)}　速さ${f(TK_EN.spd)}</small></div></div>
-   <div class="musHow"><b>あそびかた</b><br>・札が配られる。1〜3枚を選んで決定（必ず1枚）<br>・数字の合計が大きいほうが攻撃する。同じなら速いほうが先に斬る<br>・必殺は何よりも先に斬る。回復・鼓舞は1枚で出す</div>
+   <div class="musHow"><b>あそびかた</b><br>・札が配られる。まず、いらない札を3枚まで捨てて引きなおす<br>・つぎに勝負に出す札を1〜3枚選んで決定（必ず1枚）。出さなかった札は手元に残る<br>・数字の合計が大きいほうが攻撃する。同じなら速いほうが先に斬る<br>・必殺は何よりも先に斬る。回復・鼓舞は1枚で出す</div>
    <div class="musHow"><b>役（数値を無視して大きな痛手）</b><br>癒（一八四）体力回復　＞　嵐（一一一）　＞　地獄（二五九）　＞　南無三（七六三）　＞　苦肉（九二九・手数がたつほど強い）　＞　三揃（同じ数字3枚）　＞　三連（続き数字3枚・一二三が最強）</div>
    <div class="musL" style="margin-top:10px">位（配られる札の枚数）※試作用に選べます</div>
    <div class="tkPick">${[3,4,5,6].map(n=>`<button class="${n===TKB.hand?"on":""}" onclick="TK_LAST_HAND=${n};tkGo('${mode}',${n})">${n}枚</button>`).join("")}</div>
@@ -5393,30 +5398,59 @@ function tkStart(){TKB.el.innerHTML=`<div class="tkW">
    <div class="tkSide p"><div class="tkNm">殿の軍</div><div class="tkHpB"><i id="tkPHp"></i></div><div class="tkSt" id="tkPSt"></div></div>
    <div class="tkPrev" id="tkPrev"></div>
    <div class="tkHand" id="tkHand"></div>
-   <button class="musBtn tkGoB" id="tkGoB" onclick="tkDecide()">決定</button>
+   <button class="musBtn tkGoB" id="tkGoB" onclick="tkGoBtn()">決定</button>
+   <button class="musSub tkSkipB" id="tkSkipB" onclick="tkSwap(true)">捨てずに進む</button>
    <button class="musSub" style="width:calc(100% - 24px);margin:4px auto 16px;display:block" onclick="sohoQuit()">やめる</button></div>`;tkBars();tkNewHand()}
 function tkBars(){const s=TKB.st,f=n=>Math.max(0,Math.round(n)).toLocaleString();
   document.getElementById("tkEHp").style.width=s.e.hp/s.e.max*100+"%";document.getElementById("tkPHp").style.width=s.p.hp/s.p.max*100+"%";
   document.getElementById("tkESt").innerHTML=`体力 ${f(s.e.hp)}／${f(s.e.max)}　攻撃 ${f(s.e.atk)}　速さ ${f(s.e.spd)}${s.e.kobu?"　鼓舞":""}`;
   document.getElementById("tkPSt").innerHTML=`体力 ${f(s.p.hp)}／${f(s.p.max)}　攻撃 ${f(s.p.atk)}　速さ ${f(s.p.spd)}${s.p.kobu?"　鼓舞":""}`}
-function tkCardHtml(c,cls,i,style){const t=c.n?TK_NUM[c.n]:TK_SP[c.sp];return `<div class="tkC ${c.sp?"sp "+c.sp:"num"} ${cls||""}" ${i!=null?`onclick="tkTap(${i})"`:""} style="${style||""}"><div class="tkIn"><div class="tkF"><b>${t}</b>${c.n?`<small>${c.n}</small>`:""}</div><div class="tkBk"></div></div></div>`}
-function tkNewHand(){const K=TKB;K.cards=tkDeal(K.hand);K.sel=[];K.busy=true;document.getElementById("tkGoB").disabled=true;document.getElementById("tkERow").innerHTML="";document.getElementById("tkPRow").innerHTML="";
+function tkCardHtml(c,cls,i,style){const t=c.n?TK_NUM[c.n]:TK_SP[c.sp];return `<div class="tkC ${c.sp?"sp "+c.sp:"num"} ${cls||""}" ${i!=null?`data-i="${i}" onclick="tkTap(${i})"`:""} style="${style||""}"><div class="tkIn"><div class="tkF"><b>${t}</b>${c.n?`<small>${c.n}</small>`:""}</div><div class="tkBk"></div></div></div>`}
+/* 山札：配る・捨て札が尽きたら混ぜ直す */
+function tkDraw(D){if(!D.pile.length){D.pile=D.disc.length?D.disc.splice(0):tkDeck();for(let i=D.pile.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[D.pile[i],D.pile[j]]=[D.pile[j],D.pile[i]]}}return D.pile.pop()}
+function tkFill(D,hand,n){const got=[];for(let i=0;i<n;i++)if(!hand[i]){hand[i]=tkDraw(D);got.push(i)}return got}
+/* 手札を描く：fresh＝いま配られた札（配る演出） */
+function tkDrawHand(fresh){const K=TKB;let k=0;
+  document.getElementById("tkHand").innerHTML=K.cards.map((c,i)=>{if(!c)return "";const f=fresh&&fresh.includes(i);return tkCardHtml(c,f?"deal":"",i,f?`animation-delay:${(k++)*.12}s`:"")}).join("");
+  return k}
+function tkDealAnim(fresh,then){const K=TKB;K.busy=true;document.getElementById("tkGoB").disabled=true;document.getElementById("tkSkipB").style.display="none";
+  const k=tkDrawHand(fresh);for(let i=0;i<k;i++)setTimeout(()=>{if(TKB===K&&typeof SE==="function")SE("flip")},i*120+200);
+  setTimeout(()=>{if(TKB!==K)return;K.busy=false;then()},k?k*120+650:50)}
+/* 手番のはじめ：空いた所だけ配る→捨てる札を選ぶ */
+function tkNewHand(){const K=TKB;K.sel=[];K.phase="swap";document.getElementById("tkERow").innerHTML="";document.getElementById("tkPRow").innerHTML="";
   document.getElementById("tkMid").innerHTML=`<div class="tkTurn">第${K.st.turn}手</div>`;
-  document.getElementById("tkHand").innerHTML=K.cards.map((c,i)=>tkCardHtml(c,"deal",i,`animation-delay:${i*.12}s;--dx:${(K.hand-1)/2-i}`)).join("");
-  for(let i=0;i<K.cards.length;i++)setTimeout(()=>{if(TKB===K&&typeof SE==="function")SE("flip")},i*120+200);
-  setTimeout(()=>{if(TKB!==K)return;K.busy=false;tkPrev()},K.cards.length*120+650)}
-function tkTap(i){const K=TKB;if(!K||K.busy)return;const c=K.cards[i],at=K.sel.indexOf(i);
-  if(at>=0)K.sel.splice(at,1);else{if(c.sp)K.sel=[i];else{K.sel=K.sel.filter(j=>!K.cards[j].sp);if(K.sel.length>=3){K.msg="選べるのは3枚まで";return tkPrev()}K.sel.push(i)}}
-  K.msg="";document.querySelectorAll("#tkHand .tkC").forEach((e,j)=>e.classList.toggle("up",K.sel.includes(j)));tkPrev()}
-function tkPrev(){const K=TKB,b=document.getElementById("tkGoB"),p=document.getElementById("tkPrev");if(!p)return;
-  if(!K.sel.length){p.innerHTML=K.msg||"1〜3枚を選んで決定";b.disabled=true;return}
-  const e=tkEval(K.sel.map(i=>K.cards[i]),K.st.turn);b.disabled=false;
+  const fresh=tkFill(K.D,K.cards,K.hand);tkFill(K.ED,K.ecards,TK_EHAND);tkDealAnim(fresh,tkPrev)}
+function tkTap(i){const K=TKB;if(!K||K.busy||!K.cards[i])return;const c=K.cards[i],at=K.sel.indexOf(i);K.msg="";
+  if(K.phase==="swap"){if(at>=0)K.sel.splice(at,1);else{if(K.sel.length>=3){K.msg="捨てられるのは3枚まで";return tkPrev()}K.sel.push(i)}}
+  else{if(at>=0)K.sel.splice(at,1);else{if(c.sp)K.sel=[i];else{K.sel=K.sel.filter(j=>!K.cards[j].sp);if(K.sel.length>=3){K.msg="出せるのは3枚まで";return tkPrev()}K.sel.push(i)}}}
+  tkMark();tkPrev()}
+function tkMark(){const K=TKB,cls=K.phase==="swap"?"dis":"up";document.querySelectorAll("#tkHand .tkC").forEach(e=>{const j=+e.dataset.i;e.classList.remove("dis","up");if(K.sel.includes(j))e.classList.add(cls)})}
+function tkPrev(){const K=TKB,b=document.getElementById("tkGoB"),sk=document.getElementById("tkSkipB"),p=document.getElementById("tkPrev");if(!p)return;
+  if(K.phase==="swap"){sk.style.display=K.busy?"none":"block";b.disabled=K.busy||!K.sel.length;b.textContent=K.sel.length?`${K.sel.length}枚捨てて引く`:"捨てる札を選ぶ";
+    p.innerHTML=K.msg||"いらない札を選んで捨てる（3枚まで）";return}
+  sk.style.display="none";b.textContent="決定";
+  if(!K.sel.length){p.innerHTML=K.msg||"勝負に出す札を1〜3枚選ぶ";b.disabled=true;return}
+  const e=tkEval(K.sel.map(i=>K.cards[i]),K.st.turn);b.disabled=K.busy;
   p.innerHTML=K.msg||(e.k==="yaku"||e.k==="soro"||e.k==="ren"?`<b class="tkYk">${e.name}</b>　${tkLabel(K.sel.map(i=>K.cards[i]))}`:e.k==="sp"?`<b class="tkYk">${e.name}</b>`:`合計 <b>${e.sum}</b>`)}
-function tkDecide(){const K=TKB;if(!K||K.busy||!K.sel.length)return;K.busy=true;document.getElementById("tkGoB").disabled=true;const st=K.st;
-  const pc=K.sel.map(i=>K.cards[i]),eh=tkDeal(TK_EHAND),ec=tkBest(eh,st.turn,st.e.hp/st.e.max).map(i=>eh[i]);
-  /* 選ばなかった札は山へ戻る（シャッフル）：手札から消す */
-  document.querySelectorAll("#tkHand .tkC").forEach((e,j)=>{if(!K.sel.includes(j))e.classList.add("back")});
-  setTimeout(()=>{if(TKB!==K)return;document.getElementById("tkHand").innerHTML="";
+function tkGoBtn(){const K=TKB;if(!K||K.busy)return;if(K.phase==="swap")return tkSwap(false);tkDecide()}
+/* 捨てて引く（skip＝捨てずに進む） */
+function tkSwap(skip){const K=TKB;if(!K||K.busy||K.phase!=="swap")return;tkEnemySwap();
+  const go=()=>{K.phase="play";K.sel=[];K.msg="";tkPrev()};
+  if(skip||!K.sel.length){K.sel=[];tkMark();return go()}
+  K.busy=true;document.getElementById("tkGoB").disabled=true;document.getElementById("tkSkipB").style.display="none";
+  document.querySelectorAll("#tkHand .tkC.dis").forEach(e=>e.classList.add("gone"));if(typeof SE==="function")SE("flip");
+  setTimeout(()=>{if(TKB!==K)return;K.sel.forEach(i=>{K.D.disc.push(K.cards[i]);K.cards[i]=null});K.sel=[];
+    const fresh=tkFill(K.D,K.cards,K.hand);tkDealAnim(fresh,go)},380)}
+/* 敵：役にならない小さい数字を3枚まで捨てる */
+function tkEnemySwap(){const K=TKB,st=K.st,h=K.ecards,best=tkBest(h,st.turn,st.e.hp/st.e.max),e=tkEval(best.map(i=>h[i]),st.turn);
+  if(e.k!=="sum")return;const out=h.map((c,i)=>i).filter(i=>!best.includes(i)&&h[i].n&&h[i].n<=4).slice(0,3);
+  out.forEach(i=>{K.ED.disc.push(h[i]);h[i]=null});tkFill(K.ED,h,TK_EHAND)}
+/* 決定：選んだ札だけ場へ。残りは手元にそのまま残る */
+function tkDecide(){const K=TKB;if(!K||K.busy||K.phase!=="play"||!K.sel.length)return;K.busy=true;document.getElementById("tkGoB").disabled=true;const st=K.st;
+  const pc=K.sel.map(i=>K.cards[i]),eh=K.ecards,ei=tkBest(eh,st.turn,st.e.hp/st.e.max),ec=ei.map(i=>eh[i]);
+  K.sel.forEach(i=>{K.D.disc.push(K.cards[i]);K.cards[i]=null});ei.forEach(i=>{K.ED.disc.push(eh[i]);eh[i]=null});K.sel=[];
+  document.querySelectorAll("#tkHand .tkC.up").forEach(e=>e.classList.add("gone"));
+  setTimeout(()=>{if(TKB!==K)return;tkDrawHand(null);
     document.getElementById("tkPRow").innerHTML=pc.map(c=>tkCardHtml(c,"show")).join("");
     document.getElementById("tkERow").innerHTML=ec.map(c=>tkCardHtml(c,"hid")).join("");document.getElementById("tkPrev").innerHTML="";
     setTimeout(()=>{if(TKB!==K)return;document.querySelectorAll("#tkERow .tkC").forEach((e,j)=>setTimeout(()=>e.classList.remove("hid"),j*150));if(typeof SE==="function")SE("flip");
