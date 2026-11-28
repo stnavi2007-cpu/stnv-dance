@@ -562,7 +562,7 @@ body.musOn{overflow:hidden}
 .tkF,.tkBk{position:absolute;inset:0;border-radius:7px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .tkF{background:#f3ead2;border:2px solid #b8902e;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#2a1a0a;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .tkF b{font-size:30px;line-height:1;font-family:"Hiragino Mincho ProN","Noto Serif CJK JP",serif}.tkF small{font-size:10px;color:#7a6040}
-.tkC.sp .tkF b{font-size:17px}.tkC.hissatsu .tkF{background:#7a1414;color:#fff;border-color:#ffd76a}.tkC.kaifuku .tkF{background:#1d5a3a;color:#fff}.tkC.kobu .tkF{background:#b06010;color:#fff}
+.tkC.sp .tkF b{font-size:17px}.tkC.hissatsu .tkF{background:#7a1414;color:#fff;border-color:#ffd76a}.tkC.kobu .tkF{background:#b06010;color:#fff}
 .tkBk{background:repeating-linear-gradient(45deg,#5a1414 0 6px,#6e1c1c 6px 12px);border:2px solid #ffd76a;transform:rotateY(180deg)}
 .tkC.hid .tkIn{transform:rotateY(180deg)}
 .tkC.up{transform:translateY(-16px)}
@@ -5335,16 +5335,16 @@ async function kwNewsFetch(){if(kwNewsBusy||!/^https?:/.test(location.protocol))
    ・札がポーカーのように配られる（演出つき）。配られる枚数は位で3・4・5・6枚
    ・その中から1〜3枚を選ぶ（必ず1枚）。選んだ札は少し上にずれる。決定 → 勝負。残りはシャッフルして山へ戻る
    ・こちらの体力・攻撃・速さ＝持っている偉人札ぜんぶの合計。速さが高いほうが先に斬る（同じ強さのとき）
-   ・札は漢数字の一〜九と、必殺・回復・鼓舞。数字の合計が大きいほど強い攻撃
+   ・札は漢数字の一〜九と、必殺・鼓舞。数字の合計が大きいほど強い攻撃
    ・役：癒（一八四）・嵐（一一一）・地獄（二五九）・南無三（七六三）・苦肉（九二九）、三揃（同じ数字3枚）、三連（続き数字3枚・一二三が最強）
    出典：太閤立志伝IV（Wikipedia「太閤立志伝IV」戦闘の節／ASCII.jp 2001年の記事）。強さの順はそのとおり。
    勝った側だけが攻撃する。役は数値を無視して大きな痛手（相手の最大体力の割合）＝弱くても運で勝てる */
-const TK_NUM="〇一二三四五六七八九",TK_SP={hissatsu:"必殺",kaifuku:"回復",kobu:"鼓舞"};
+const TK_NUM="〇一二三四五六七八九",TK_SP={hissatsu:"必殺",kobu:"鼓舞"};
 const TK_YAKU=[ /* [並び, 名前, 強さ, 痛手（相手の最大体力の割合）] */
   ["148","癒",100,0],["111","嵐",90,.25],["259","地獄",80,.20],["367","南無三",70,.18],["299","苦肉",60,0]];
 const TK_EN={n:"温井景隆勢",hp:4300,atk:480,spd:600},TK_EHAND=5;
 let TKB=null;
-function tkDeck(){const d=[];for(let n=1;n<=9;n++)for(let k=0;k<4;k++)d.push({n});["hissatsu","hissatsu","kaifuku","kaifuku","kobu","kobu"].forEach(s=>d.push({sp:s}));
+function tkDeck(){const d=[];for(let n=1;n<=9;n++)for(let k=0;k<4;k++)d.push({n});["hissatsu","hissatsu","kobu","kobu"].forEach(s=>d.push({sp:s}));
   for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
 function tkDeal(n){return tkDeck().slice(0,n)}
 /* 出した札の評価：強さ（大きいほうが攻撃）と痛手 */
@@ -5361,7 +5361,7 @@ function tkLabel(cs){return cs.map(c=>c.n?TK_NUM[c.n]:TK_SP[c.sp]).join("・")}
 function tkBest(hand,turn,hpRate){let best=null,bv=-1e9;const idx=hand.map((_,i)=>i),cand=[];
   idx.forEach(i=>cand.push([i]));idx.forEach(i=>idx.forEach(j=>{if(j>i)cand.push([i,j])}));idx.forEach(i=>idx.forEach(j=>idx.forEach(k=>{if(j>i&&k>j)cand.push([i,j,k])})));
   for(const c of cand){const cs=c.map(i=>hand[i]);if(cs.length>1&&cs.some(x=>x.sp))continue;const e=tkEval(cs,turn);
-    let v=e.r;if(e.sp==="kaifuku")v=hpRate<.45?55:-5;if(e.sp==="kobu")v=hpRate>.6?3:-5;if(e.heal)v=hpRate<.5?100:20;if(v>bv){bv=v;best=c}}
+    let v=e.r;if(e.sp==="kobu")v=hpRate>.6?3:-5;if(e.heal)v=hpRate<.5?100:20;if(v>bv){bv=v;best=c}}
   return best}
 /* 1手の勝負：a=殿、b=敵 → 結果 */
 function tkResolve(st,pc,ec){const t=st.turn,pe=tkEval(pc,t),ee=tkEval(ec,t),out={pe,ee,win:null,dmg:0,heal:[0,0],note:[]};
@@ -5373,7 +5373,7 @@ function tkResolve(st,pc,ec){const t=st.turn,pe=tkEval(pc,t),ee=tkEval(ec,t),out
   if(w==="p"||w==="e"){if(ev.heal){const h=Math.round(me.max*.3);me.hp=Math.min(me.max,me.hp+h);out.heal[w==="p"?0:1]=h;out.dmg=0}
     else{let d;if(ev.sp==="hissatsu")d=me.atk*2;else if(ev.pct)d=op.max*ev.pct;else d=me.atk*ev.sum/18;if(me.kobu){d*=1.5;me.kobu=0;out.note.push("鼓舞で1.5倍")}d=Math.max(1,Math.round(d));op.hp=Math.max(0,op.hp-d);out.dmg=d}}
   /* 攻撃のあとに効く札 */
-  [[pe,st.p,0],[ee,st.e,1]].forEach(([e,s,i])=>{if(e.sp==="kaifuku"&&s.hp>0){const h=Math.round(s.max*.25);s.hp=Math.min(s.max,s.hp+h);out.heal[i]+=h}if(e.sp==="kobu")s.kobu=1});
+  [[pe,st.p,0],[ee,st.e,1]].forEach(([e,s,i])=>{if(e.sp==="kobu")s.kobu=1});
   st.turn++;return out}
 
 /* ---------- 画面 ---------- */
@@ -5384,7 +5384,7 @@ function tkGo(mode,hand){sohoClose();const T=tkTotals(mode),el=document.createEl
   const f=n=>n.toLocaleString();
   el.innerHTML=`<div class="musCard"><div class="musT">荒山合戦</div><div class="musS">札合戦　天正10年（1582年）能登</div>
    <div class="musVs"><div><div class="musL">殿の軍（札${T.n}枚の合計）</div><b>${f(T.hp)}</b><small>体力　攻撃${f(T.atk)}　速さ${f(T.spd)}</small></div><div class="musX">対</div><div><div class="musL">${TK_EN.n}</div><b>${f(TK_EN.hp)}</b><small>体力　攻撃${f(TK_EN.atk)}　速さ${f(TK_EN.spd)}</small></div></div>
-   <div class="musHow"><b>あそびかた</b><br>・札が配られる。まず、いらない札を3枚まで捨てて引きなおす<br>・つぎに勝負に出す札を1〜3枚選んで決定（必ず1枚）。出さなかった札は手元に残る<br>・数字の合計が大きいほうが攻撃する。同じなら速いほうが先に斬る<br>・必殺は何よりも先に斬る。回復・鼓舞は1枚で出す</div>
+   <div class="musHow"><b>あそびかた</b><br>・札が配られる。まず、いらない札を3枚まで捨てて引きなおす<br>・つぎに勝負に出す札を1〜3枚選んで決定（必ず1枚）。出さなかった札は手元に残る<br>・数字の合計が大きいほうが攻撃する。同じなら速いほうが先に斬る<br>・必殺は何よりも先に斬る。鼓舞は1枚で出す（次の攻撃が1.5倍）</div>
    <div class="musHow"><b>役（数値を無視して大きな痛手）</b><br>癒（一八四）体力回復　＞　嵐（一一一）　＞　地獄（二五九）　＞　南無三（七六三）　＞　苦肉（九二九・手数がたつほど強い）　＞　三揃（同じ数字3枚）　＞　三連（続き数字3枚・一二三が最強）</div>
    <div class="musL" style="margin-top:10px">位（配られる札の枚数）※試作用に選べます</div>
    <div class="tkPick">${[3,4,5,6].map(n=>`<button class="${n===TKB.hand?"on":""}" onclick="TK_LAST_HAND=${n};tkGo('${mode}',${n})">${n}枚</button>`).join("")}</div>
