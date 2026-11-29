@@ -5339,13 +5339,13 @@ async function kwNewsFetch(){if(kwNewsBusy||!/^https?:/.test(location.protocol))
    ・札がポーカーのように配られる（演出つき）。配られる枚数は位で3・4・5・6枚
    ・その中から1〜3枚を選ぶ（必ず1枚）。選んだ札は少し上にずれる。決定 → 勝負。残りはシャッフルして山へ戻る
    ・こちらの体力・攻撃・速さ＝持っている偉人札ぜんぶの合計。速さが高いほうが先に斬る（同じ強さのとき）
-   ・札は漢数字の一〜九と、必殺・鼓舞。数字の合計が大きいほど強い攻撃
+   ・札は漢数字の一〜九と、突撃・鼓舞など。数字の合計が大きいほど強い攻撃
    ・役：癒（一八四）・嵐（一一一）・地獄（二五九）・南無三（七六三）・苦肉（九二九）、三揃（同じ数字3枚）、三連（続き数字3枚・一二三が最強）
    出典：太閤立志伝IV（Wikipedia「太閤立志伝IV」戦闘の節／ASCII.jp 2001年の記事）。強さの順はそのとおり。
    勝った側だけが攻撃する。役は数値を無視して大きな痛手（相手の最大体力の割合）＝弱くても運で勝てる */
-const TK_NUM="〇一二三四五六七八九",TK_SP={hissatsu:"必殺",kobu:"鼓舞",kanpa:"看破",shingan:"心眼",kiri:"斬り返し",yaku:"厄"};
-const TK_SPD={hissatsu:"必殺：1枚で出す。何よりも先に打つ（攻撃力の2倍）。必殺どうしは引き分け",kobu:"鼓舞：1枚で出す。次の攻撃が1.5倍になる",kanpa:"看破：1枚で出す。敵の手元の心眼・斬り返しを捨てさせ、敵の鼓舞も消す",
-  shingan:"心眼：持っているだけで効く。敵の攻撃を1回打ち消す（出せない札）",kiri:"斬り返し：持っているだけで効く。攻撃を受けたら攻撃力ぶん反撃する（出せない札）",yaku:"厄：捨てられない。1枚で出して流すしかない（その手は攻撃できない）"};
+const TK_NUM="〇一二三四五六七八九",TK_SP={hissatsu:"突撃",kobu:"鼓舞",kanpa:"看破",shingan:"陥穽",kiri:"伏兵",yaku:"混乱"};
+const TK_SPD={hissatsu:"突撃：1枚で出す。何よりも先に攻める（攻撃力の2倍）。突撃どうしは引き分け",kobu:"鼓舞：1枚で出す。次の攻撃が1.5倍になる",kanpa:"看破：1枚で出す。敵の手元の陥穽・伏兵を捨てさせ、敵の鼓舞も消す",
+  shingan:"陥穽（かんせい・落とし穴）：持っているだけで効く。敵の攻撃を1回はばむ（出せない札）",kiri:"伏兵（ふくへい）：持っているだけで効く。攻撃を受けたら攻撃力ぶん反撃する（出せない札）",yaku:"混乱：兵が乱れた状態。捨てられない。1枚で出して立て直すしかない（その手は攻撃できない）"};
 const TK_PASSIVE={shingan:1,kiri:1};
 /* 役：k＝数字を小さい順に並べた鍵。r＝強さ（大きいほうが勝つ）。pct＝敵の体力の最大値の何割を削るか。hv＝自分の体力の何割を回復するか。hero＝この偉人札を持っている人だけ
    出典：癒・嵐・地獄・南無三は太閤立志伝IV（Wikipedia「太閤立志伝IV」）。2026-11-29 運営指示：役はこの4つ＋三揃・三連だけ（苦肉は強すぎるので消した。語呂の追加と偉人の役も外した） */
@@ -5362,7 +5362,7 @@ function tkDeal(n){return tkDeck().slice(0,n)}
 /* 出した札の評価：強さ（大きいほうが攻撃）。hero＝使える偉人の役（殿だけ） */
 function tkEval(cs,turn,hero){
   if(!cs.length)return {k:"none",name:"見送り",r:-9};
-  if(cs.length===1&&cs[0].sp){const s=cs[0].sp;return s==="hissatsu"?{k:"sp",sp:s,name:"必殺",r:200}:{k:"sp",sp:s,name:TK_SP[s],r:s==="yaku"?-2:-1}}
+  if(cs.length===1&&cs[0].sp){const s=cs[0].sp;return s==="hissatsu"?{k:"sp",sp:s,name:"突撃",r:200}:{k:"sp",sp:s,name:TK_SP[s],r:s==="yaku"?-2:-1}}
   const ns=cs.filter(c=>c.n).map(c=>c.n),key=ns.slice().sort().join(""),sum=ns.reduce((a,b)=>a+b,0);
   if(ns.length===3){const y=TK_YAKU.find(y=>y.k===key&&(!y.hero||(hero&&hero[y.hero])));
     if(y)return {k:"yaku",name:y.nm,r:y.r,y,pct:y.fx==="kuniku"?Math.min(.25,.06+.015*(turn-1)):(y.pct||0),heal:!!y.hv&&!y.pct&&y.fx!=="kobu"||(!y.pct&&!!y.hv)};
@@ -5382,7 +5382,7 @@ function tkBest(hand,turn,hpRate,hero){let best=[],bv=-1e9;const idx=hand.map((_
 function tkResolve(st,pc,ec,X){X=X||{ph:[],eh:[],pd:{pile:[],disc:[]},ed:{pile:[],disc:[]}};
   const t=st.turn,pe=tkEval(pc,t,X.hero),ee=tkEval(ec,t,null),out={pe,ee,win:null,dmg:0,heal:[0,0],note:[]};
   const att=e=>(e.k!=="sp"&&e.k!=="none")||e.sp==="hissatsu",nm=i=>i?"敵":"殿";
-  let w=null;if(pe.sp==="hissatsu"&&ee.sp==="hissatsu"){w="none";out.note.push("必殺どうしで引き分け")}
+  let w=null;if(pe.sp==="hissatsu"&&ee.sp==="hissatsu"){w="none";out.note.push("突撃どうしで引き分け")}
   else if(att(pe)&&att(ee)){if(pe.r!==ee.r)w=pe.r>ee.r?"p":"e";else{w=st.p.spd===st.e.spd?"none":(st.p.spd>st.e.spd?"p":"e");out.tie=1}}
   else if(att(pe))w="p";else if(att(ee))w="e";else w="none";
   out.win=w;
@@ -5394,13 +5394,13 @@ function tkResolve(st,pc,ec,X){X=X||{ph:[],eh:[],pd:{pile:[],disc:[]},ed:{pile:[
     else if(y.fx==="ichikoro")d=op.hp/op.max<=.3?op.hp:op.max*.10;else if(y.fx==="gokurou")d=op.max*Math.max(.05,(1-me.hp/me.max)*.30);else d=op.max*(ev.pct||0);
     if(d>0){if(me.kobu){d*=1.5;me.kobu=0;out.note.push("鼓舞で1.5倍")}d=Math.max(1,Math.round(d));
       const si=O.h.findIndex(c=>c&&c.sp==="shingan");
-      if(si>=0){O.d.disc.push(O.h[si]);O.h[si]=null;out.block=1-mi;out.note.push(`${nm(1-mi)}の心眼：攻撃を打ち消した`)}
+      if(si>=0){O.d.disc.push(O.h[si]);O.h[si]=null;out.block=1-mi;out.note.push(`${nm(1-mi)}の陥穽：攻撃をはばんだ`)}
       else{op.hp=Math.max(0,op.hp-d);out.dmg=d;const ki=O.h.findIndex(c=>c&&c.sp==="kiri");
-        if(ki>=0&&op.hp>0){const c=Math.max(1,Math.round(op.atk));O.d.disc.push(O.h[ki]);O.h[ki]=null;me.hp=Math.max(0,me.hp-c);out.counter=c;out.note.push(`${nm(1-mi)}の斬り返し：${c.toLocaleString()}の反撃`)}}}
+        if(ki>=0&&op.hp>0){const c=Math.max(1,Math.round(op.atk));O.d.disc.push(O.h[ki]);O.h[ki]=null;me.hp=Math.max(0,me.hp-c);out.counter=c;out.note.push(`${nm(1-mi)}の伏兵：${c.toLocaleString()}の反撃`)}}}
     if(y.fx==="kobu")me.kobu=1;
-    if(y.fx==="iyana"){const i=O.h.findIndex(c=>!c);if(i>=0)O.h[i]={sp:"yaku"};else O.d.pile.push({sp:"yaku"});out.note.push(`${nm(1-mi)}の手元に「厄」を送りこんだ`)}
+    if(y.fx==="iyana"){const i=O.h.findIndex(c=>!c);if(i>=0)O.h[i]={sp:"yaku"};else O.d.pile.push({sp:"yaku"});out.note.push(`${nm(1-mi)}の手元に「混乱」を送りこんだ`)}
     if(y.fx==="hakushi"){O.h.forEach((c,i)=>{if(c){O.d.disc.push(c);O.h[i]=null}});op.kobu=0;out.note.push(`${nm(1-mi)}の手札をぜんぶ流した`)}
-    if(y.fx==="yoiko"){const i=M.h.findIndex(c=>!c);if(i>=0){M.h[i]={sp:"shingan"};out.note.push(`${nm(mi)}は心眼を1枚もらった`)}}}
+    if(y.fx==="yoiko"){const i=M.h.findIndex(c=>!c);if(i>=0){M.h[i]={sp:"shingan"};out.note.push(`${nm(mi)}は陥穽を1枚もらった`)}}}
   /* 攻撃のあとに効く札 */
   [pe,ee].forEach((e,i)=>{if(e.sp==="kobu")side[i].s.kobu=1});
   [pe,ee].forEach((e,i)=>{if(e.sp==="kanpa"){const O=side[1-i],n=drop(O,"shingan")+drop(O,"kiri"),k=O.s.kobu;O.s.kobu=0;out.note.push(`${nm(i)}の看破：${n||k?`${nm(1-i)}の${[n?`札${n}枚`:"",k?"鼓舞":""].filter(x=>x).join("と")}を消した`:"何もなかった"}`)}});
