@@ -3000,9 +3000,11 @@ const CHAKI=[["大樋焼","#8a3f16","#b8652a"],["九谷焼","#f2ece0","#2f6aa0",
 /* 茶碗の絵（MUSE 第61回）。7枚とも同じ縮尺・碗の高さ180px・底が下端（240×200） */
 const CK_IMG=["ohi","kutani","kuroraku","akaraku","seiji","kinpaku","hagi"];
 const chawan=(i,s=56)=>`<img class="ckI" src="${MGP("ck_"+CK_IMG[i])}" alt="" style="width:${s}px;height:${Math.round(s*200/240)}px">`;
-function mgChaki(){CK_IMG.forEach(n=>mgI("ck_"+n));const lv=MG.lv;MG.L=[0,3,3,4,4,5][lv];MG.K=Math.min(7,MG.L+[0,1,2,2,3,2][lv]);MG.R=4;MG.r=0;MG.hit=0;
+function mgChaki(){const lv=MG.lv;MG.L=[0,3,3,4,4,5][lv];MG.K=Math.min(7,MG.L+[0,1,2,2,3,2][lv]);MG.R=4;MG.r=0;MG.hit=0;
   app.innerHTML=`<div class="card">${mgHead(IC("chaki")+" 茶器の目利き",70)}<div class="mute">棚に出た茶碗の<b>順番</b>をおぼえよ。消えたら、下の茶碗を同じ順に選べ（${MG.R}席）。</div><div class="mute center" id="ckM"></div><div class="ckShelf" id="ckS"></div><div class="ckRow" id="ckR"></div><div class="mute center">見きわめた <b id="ckN">0</b> / ${MG.R*MG.L}</div></div>`;
-  mgTimer(70,()=>mgEnd(MG.hit/(MG.R*MG.L)));ckRound()}
+  /* 茶碗の絵がそろってから始める（読みこみ前に始まり、棚に茶碗が出ないまま進む不具合 2026-11-29 運営）。8秒で読めなければそのまま始める */
+  const m=MG;$("#ckM").textContent="茶碗を棚にならべています…";let go=0;const start=()=>{if(go||MG!==m)return;go=1;mgTimer(70,()=>mgEnd(MG.hit/(MG.R*MG.L)));ckRound()};
+  Promise.all(CK_IMG.map(n=>{const im=mgI("ck_"+n);return im.complete&&im.naturalWidth?im.decode?im.decode().catch(()=>{}):0:new Promise(r=>{im.addEventListener("load",r,{once:true});im.addEventListener("error",r,{once:true})})})).then(start);setTimeout(start,8000)}
 function ckRound(){if(!MG)return;MG.miss1=0;const pool=shuffle([...CHAKI.keys()]).slice(0,MG.K);MG.seq=shuffle(pool).slice(0,MG.L);MG.row=shuffle(pool);MG.ci=0;MG.lock=true;
   $("#ckM").textContent=`第${MG.r+1}席・おぼえよ`;
   const nameOnly=false;  /* 段が上がっても、棚には茶碗の絵と名を出す（名だけの出題はわかりにくいのでやめた 2026-11-19） */
@@ -3087,7 +3089,7 @@ function tstAgain(){const t=TEST_RUN;if(!t)return home();if(t.kind==="mini")retu
 function tstBack(){TEST_RUN=null;home();setTimeout(()=>{const e=document.querySelector(".testp");if(e)e.scrollIntoView({block:"start"})},80)}
 function tstName(){const t=TEST_RUN;if(!t)return "";return t.kind==="mini"?(MINI.find(x=>x.k===t.k)||{}).n:`${MASTER[t.id].g}（${DAN[t.lv]}）`}
 function tstEnd(ratio,pts){const word=PRAISE.find(x=>ratio>=x[0]);const p=pts!=null?pts:window.__pts;MG=null;hd();abar.className="abar";
-  app.innerHTML=`<div class="card center"><h2>🧪 試作：${tstName()}</h2>${p!=null?`<div class="sbPts">${fmt(Math.round(p))}<small>点</small></div>`:""}<div class="master big2">出来：<b>${word?word[1]:"未熟"}</b>（${Math.round(ratio*100)}%）</div><div class="mute">試作なので、石・回数・腕前には入りません。</div>
+  app.innerHTML=`<div class="card center"><h2>🧪 試作：${tstName()}</h2>${p!=null?`<div class="sbPts">${fmt(Math.round(p))}<small>点</small></div>`:""}<div class="master big2">出来：<b>${word?word[1]:"未熟"}</b></div><div class="mute">試作なので、石・回数・腕前には入りません。</div>
   <button class="pri" style="margin-top:10px" onclick="tstAgain()">もう一度</button><button class="backb" onclick="tstBack()">${YA("l")} 試作パネルへもどる</button></div>`}
 
 /* ===== 効果音と振動（音源ファイルなし・その場で鳴らす） ===== */
@@ -4902,7 +4904,7 @@ function kkTap(b,i){const m=MG;if(!m||m.ended||m.lock)return;if(i===m.ans){m.ok+
    ミニゲームの段はいつも1（2026-11-18 運営）なので、1回の中で絵を揃えるたびに枚数が増える：1枚目＝3×3の9枚 → 2枚目＝3×4の12枚 → 3枚目＝4×4の16枚。
    16枚より細かくするとスマホで見分けにくいので止める。制限時間は全体で90秒。2枚を順にタップすると入れかわる。
    点数＝揃えた枚数（3枚の絵で合計37枚）＋3枚とも揃えたら残り時間のぶん。絵はMUSEに依頼中（届くまでは仮の絵 yp_kenroku） --- */
-const YP_IMG=["yp_kenroku","yp_kenroku","yp_kenroku"],YP_G=[[3,3],[3,4],[4,4]],YP_SEC=90,YP_ALL=37;
+const YP_IMG=["yp_kenroku","yp_kenroku","yp_kenroku"]/* MUSE第112回の絵が届いたら yp_kenroku1〜3 にかえる */,YP_G=[[3,3],[3,4],[4,4]],YP_SEC=90,YP_ALL=37;
 function mnYukitsuri(){Object.assign(MG,{st:0,got:0,sec:YP_SEC});
   app.innerHTML=`<div class="card">${mgHead(IC("ooyuki")+" 雪吊りパズル",YP_SEC)}<div class="mute">兼六園の雪吊りの絵がバラバラ。<b>2枚を順にタップ</b>すると入れかわる。もとの絵にもどそう。揃えるたびに枚数が増える（9枚→12枚→16枚）。<b>揃えた枚数と早さ</b>で点数が決まる。</div>
   <div class="yrBar"><span id="ypSt"></span><span>揃った <b id="ypOk">0</b>／<b id="ypN">0</b></span><span class="ypSm" id="ypSm"></span></div>
