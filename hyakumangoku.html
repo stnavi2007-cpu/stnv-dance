@@ -4850,7 +4850,9 @@ function kenteiCard(){if(!S.lock)return "";const r=dayRec().kentei;if(!r)return 
     return `<div class="card kenC"><h2>${IC("makimono")} 百万石検定は あした！</h2><div class="mute">10日に1回・全員同じ30問。あしたの1日だけ受けられます。</div></div>`}
   if(r)return `<div class="card kenC"><h2>${IC("makimono")} 百万石検定</h2><div class="mute">きょうは受けました：<b>${(r.pt||0).toLocaleString()}点</b>（正解${r.n}/${KT_N}）・+${r.koku}石${r.n===KT_N?"・称号「百万石検定 皆伝」":""}</div><button style="width:100%;margin-top:8px" onclick="ktResult()">番付を見る</button></div>`;
   const run=S.ktRun&&S.ktRun.d===today();
-  return `<div class="card kenC"><h2>${IC("makimono")} 百万石検定 <span class="tag">きょうだけ</span></h2><div class="mute">10日に1回・全員同じ<b>30問</b>（最初の2問は時事ネタ）。受けられるのは1回だけ。<br>早く正解するほど高い点（1問100点・満点3000点）。参加10石／20問以上正解20石／25問以上正解30石／全問正解で称号「百万石検定 皆伝」</div><button class="pri" style="margin-top:8px" onclick="kentei()">${run?"つづきから受ける":"受ける"}</button></div>`}
+  return `<div class="card kenC"><h2>${IC("makimono")} 百万石検定 <span class="tag">きょうだけ</span></h2><div class="mute">10日に1回・全員同じ<b>30問</b>（最初の2問は時事ネタ）。受けられるのは1回だけ。<br>早く正解するほど高い点（1問100点・満点3000点）。参加10石／20問以上正解20石／25問以上正解30石／全問正解で称号「百万石検定 皆伝」</div><button class="pri" style="margin-top:8px" onclick="ktAsk()">${run?"つづきから受ける":"受ける"}</button></div>`}
+/* 始める前に「始める／戻る」をはさむ（2026-11-30 運営）。受けた後の結果・とちゅうの続きは、そのまま */
+function ktAsk(){const sv=S.ktRun;if(dayRec().kentei||(sv&&sv.d===today()))return kentei();goAsk("百万石検定",`<p class="center">全員同じ30問に答えます。<br>準備ができたら「始める」を押してください。</p>`,()=>kentei())}
 function kentei(){if(dayRec().kentei)return ktResult();const sv=S.ktRun;
   if(sv&&sv.d===today()){KT=sv;if(KT.open){ktShow(1);return ktAns(-1,1)}if((KT.a||0)>KT.i)return ktNext1();return ktShow()}
   KT={i:0,ox:"",n:0,L:ktQs()};ktShow()}
@@ -4875,7 +4877,7 @@ function ktResult(fresh){abar.className="abar";const r=dayRec().kentei;if(!r)ret
   <div class="card"><h2>${IC("kourou")} 個人 <span class="tag">デモ</span></h2>${d.P.slice(0,20).map((x,i)=>`<div class="ouR ${x.me?"me":""}"><span>${pr[i]}位　${x.nm}<small class="mute">（${x.k}）</small></span><b>${x.pt.toLocaleString()}点</b></div>`).join("")}${mi>=20?`<div class="ouR me"><span>${pr[mi]}位　${S.name}</span><b>${(r.pt||0).toLocaleString()}点</b></div>`:""}</div>
   <button class="backb" onclick="navBack()">${YA("l")} もどる</button>`}
 function ktHubBar(){if(!S.lock)return "";const r=dayRec().kentei;
-  if(ktIsDay()&&!r)return `<button class="ktBig" onclick="kentei()"><span class="ktBigT">${IC("makimono","34px")} 百万石検定</span><span class="ktBigS">きょうだけ開催！ 全員同じ30問・受けられるのは1回</span><span class="ktBigB">${S.ktRun&&S.ktRun.d===today()?"つづきから受ける":"受ける"} ▶</span></button>`;
+  if(ktIsDay()&&!r)return `<button class="ktBig" onclick="ktAsk()"><span class="ktBigT">${IC("makimono","34px")} 百万石検定</span><span class="ktBigS">きょうだけ開催！ 全員同じ30問・受けられるのは1回</span><span class="ktBigB">${S.ktRun&&S.ktRun.d===today()?"つづきから受ける":"受ける"} ▶</span></button>`;
   const nx=ktNext();if(!ktIsDay()&&nx&&dBetween(today(),nx.toISOString().slice(0,10))===1)return `<button class="hubBar ktBar" onclick="toast('あした1日だけ受けられます')"><span>${IC("makimono")} 百万石検定</span><span><b>あした</b>開催</span></button>`;return ""}
 /* ---------- 果たし状（2026-11-21 運営決定） ----------
    ・その日に解いた「今日の十問」（一人ずつランダム）を、そのまま果たし状にする。新たに解き直しはしない。
