@@ -562,7 +562,11 @@ body.musOn{overflow:hidden}
 .tkF,.tkBk{position:absolute;inset:0;border-radius:7px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .tkF{background:#f3ead2;border:2px solid #b8902e;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#2a1a0a;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .tkF b{font-size:30px;line-height:1;font-family:"Hiragino Mincho ProN","Noto Serif CJK JP",serif}.tkF small{font-size:10px;color:#7a6040}
-.tkC.sp .tkF b{font-size:17px}.tkC.hissatsu .tkF{background:#7a1414;color:#fff;border-color:#ffd76a}.tkC.kobu .tkF{background:#b06010;color:#fff}
+.tkC.sp .tkF b{font-size:17px}.tkC.hissatsu .tkF{background:#7a1414;color:#fff;border-color:#ffd76a}.tkC.kobu .tkF{background:#b06010;color:#fff}.tkC.sp .tkF b{writing-mode:vertical-rl;letter-spacing:.05em}.tkC.kanpa .tkF{background:#5a2a7a;color:#fff}.tkC.shingan .tkF,.tkC.kiri .tkF{background:#1d4a7a;color:#fff;border-style:double;border-width:4px}.tkC.yaku .tkF{background:#1a1a1a;color:#b9b;border-color:#666}
+.tkYR{display:flex;gap:8px;padding:5px 0;border-top:1px solid rgba(255,255,255,.1);font-size:12px;line-height:1.5;text-align:left}.tkYR b{flex:none;width:3.6em;color:#ffd76a;font-size:14px}.tkYR b.s{font-size:12px}.tkYR em{font-style:normal;color:#fff;margin-right:6px;font-weight:700}.tkYR i{display:block;font-style:normal;color:#9cc7ff;font-size:11px}.tkYR.off{opacity:.45}.tkYH{font-size:12px;color:#cdb98a;padding:8px 0 3px;text-align:left}
+.tkDet summary{color:#ffd76a;font-size:14px;padding:4px 0}
+.tkHelp{position:fixed;inset:0;z-index:5;background:rgba(10,8,6,.96);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 14px 14px}.tkHelpIn{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#e0d2b0}
+.tkHeal.nt{color:#ffd76a;font-size:13px}
 .tkBk{background:repeating-linear-gradient(45deg,#5a1414 0 6px,#6e1c1c 6px 12px);border:2px solid #ffd76a;transform:rotateY(180deg)}
 .tkC.hid .tkIn{transform:rotateY(180deg)}
 .tkC.up{transform:translateY(-16px)}
@@ -5339,53 +5343,107 @@ async function kwNewsFetch(){if(kwNewsBusy||!/^https?:/.test(location.protocol))
    ・役：癒（一八四）・嵐（一一一）・地獄（二五九）・南無三（七六三）・苦肉（九二九）、三揃（同じ数字3枚）、三連（続き数字3枚・一二三が最強）
    出典：太閤立志伝IV（Wikipedia「太閤立志伝IV」戦闘の節／ASCII.jp 2001年の記事）。強さの順はそのとおり。
    勝った側だけが攻撃する。役は数値を無視して大きな痛手（相手の最大体力の割合）＝弱くても運で勝てる */
-const TK_NUM="〇一二三四五六七八九",TK_SP={hissatsu:"必殺",kobu:"鼓舞"};
-const TK_YAKU=[ /* [並び, 名前, 強さ, 痛手（相手の最大体力の割合）] */
-  ["148","癒",100,0],["111","嵐",90,.25],["259","地獄",80,.20],["367","南無三",70,.18],["299","苦肉",60,0]];
+const TK_NUM="〇一二三四五六七八九",TK_SP={hissatsu:"必殺",kobu:"鼓舞",kanpa:"看破",shingan:"心眼",kiri:"斬り返し",yaku:"厄"};
+const TK_SPD={hissatsu:"必殺：1枚で出す。何よりも先に打つ（攻撃力の2倍）。必殺どうしは引き分け",kobu:"鼓舞：1枚で出す。次の攻撃が1.5倍になる",kanpa:"看破：1枚で出す。敵の手元の心眼・斬り返しを捨てさせ、敵の鼓舞も消す",
+  shingan:"心眼：持っているだけで効く。敵の攻撃を1回打ち消す（出せない札）",kiri:"斬り返し：持っているだけで効く。攻撃を受けたら攻撃力ぶん反撃する（出せない札）",yaku:"厄：捨てられない。1枚で出して流すしかない（その手は攻撃できない）"};
+const TK_PASSIVE={shingan:1,kiri:1};
+/* 役：k＝数字を小さい順に並べた鍵。r＝強さ（大きいほうが勝つ）。pct＝敵の体力の最大値の何割を削るか。hv＝自分の体力の何割を回復するか。hero＝この偉人札を持っている人だけ
+   出典：癒・嵐・地獄・南無三・苦肉・御破算は太閤立志伝IV（Wikipedia「太閤立志伝IV」）。入城＝前田利家の金沢城入城 天正11年6月14日（尾山神社誌・金沢百万石まつりの由来）。
+   六花＝雪の結晶の別名。中谷宇吉郎は1936年に世界で初めて人工雪を作った。俳句＝千代女は俳人。そのほかは数字の語呂合わせ */
+const TK_YAKU=[
+ {k:"148",num:"一八四",nm:"癒",yo:"いやし",r:100,hv:.30,d:"自分の体力を30%回復する（攻撃はしない）"},
+ {k:"146",num:"六一四",nm:"入城",yo:"にゅうじょう",r:96,pct:.30,hero:"toshiie",who:"前田利家",d:"敵の体力の30%を削る",why:"利家の金沢城入城は6月14日"},
+ {k:"358",num:"五八三",nm:"御破算",yo:"ごはさん",r:95,fx:"reset",hero:"zeniya",who:"銭屋五兵衛",d:"両軍の体力を最初にもどす",why:"商人のそろばん"},
+ {k:"666",num:"六六六",nm:"六花",yo:"りっか",r:94,pct:.25,hero:"j090",who:"中谷宇吉郎",d:"敵の体力の25%を削る",why:"雪の結晶は六角形"},
+ {k:"189",num:"八一九",nm:"俳句",yo:"はいく",r:93,pct:.20,hero:"j115",who:"千代女",d:"敵の体力の20%を削る",why:"は・い・く"},
+ {k:"111",num:"一一一",nm:"嵐",yo:"あらし",r:90,pct:.25,d:"敵の体力の25%を削る"},
+ {k:"259",num:"二五九",nm:"地獄",yo:"じごく",r:80,pct:.20,d:"敵の体力の20%を削る"},
+ {k:"367",num:"七六三",nm:"南無三",yo:"なむさん",r:70,pct:.18,d:"敵の体力の18%を削る"},
+ {k:"299",num:"九二九",nm:"苦肉",yo:"くにく",r:60,fx:"kuniku",d:"敵の体力の6%から。手数がたつほど増える（最大25%）"},
+ {k:"135",num:"三一五",nm:"最高",yo:"さいこう",r:59,pct:.16,d:"敵の体力の16%を削る"},
+ {k:"223",num:"二二三",nm:"富士山",yo:"ふじさん",r:58,pct:.16,d:"敵の体力の16%を削る"},
+ {k:"139",num:"一九三",nm:"戦",yo:"いくさ",r:57,pct:.15,d:"敵の体力の15%を削る"},
+ {k:"156",num:"一五六",nm:"イチコロ",yo:"",r:56,fx:"ichikoro",d:"敵の体力が残り3割以下なら一撃で倒す。それ以外は10%を削る"},
+ {k:"357",num:"七五三",nm:"七五三",yo:"しちごさん",r:55,hv:.15,fx:"kobu",d:"自分の体力を15%回復し、次の攻撃が1.5倍になる"},
+ {k:"339",num:"三三九",nm:"三三九度",yo:"さんさんくど",r:54,hv:.20,d:"自分の体力を20%回復する"},
+ {k:"129",num:"一二九",nm:"いい肉",yo:"",r:53,pct:.10,hv:.10,d:"敵の体力の10%を削り、自分の体力を10%回復する"},
+ {k:"145",num:"四一五",nm:"よい子",yo:"",r:52,pct:.08,fx:"yoiko",d:"敵の体力の8%を削り、心眼の札を1枚もらう"},
+ {k:"359",num:"五九三",nm:"ご苦労さん",yo:"",r:51.5,fx:"gokurou",d:"自分の体力が減っているほど強い（敵の体力の5〜30%を削る）"},
+ {k:"178",num:"一八七",nm:"嫌な",yo:"いやな",r:51,pct:.10,fx:"iyana",d:"敵の体力の10%を削り、敵の手元に「厄」を送りこむ"},
+ {k:"489",num:"八九四",nm:"白紙",yo:"はくし",r:50.5,pct:.08,fx:"hakushi",d:"敵の体力の8%を削り、敵の手札をぜんぶ流す。敵の鼓舞も消す"}];
 const TK_EN={n:"温井景隆勢",hp:4300,atk:480,spd:600},TK_EHAND=5;
 let TKB=null;
-function tkDeck(){const d=[];for(let n=1;n<=9;n++)for(let k=0;k<4;k++)d.push({n});["hissatsu","hissatsu","kobu","kobu"].forEach(s=>d.push({sp:s}));
+function tkDeck(){const d=[];for(let n=1;n<=9;n++)for(let k=0;k<4;k++)d.push({n});["hissatsu","kobu","kanpa","shingan","kiri","yaku"].forEach(s=>{d.push({sp:s});d.push({sp:s})});
   for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
 function tkDeal(n){return tkDeck().slice(0,n)}
-/* 出した札の評価：強さ（大きいほうが攻撃）と痛手 */
-function tkEval(cs,turn){
-  if(cs.length===1&&cs[0].sp){const s=cs[0].sp;return s==="hissatsu"?{k:"sp",sp:s,name:"必殺",r:200}:{k:"sp",sp:s,name:TK_SP[s],r:-1}}
+/* 出した札の評価：強さ（大きいほうが攻撃）。hero＝使える偉人の役（殿だけ） */
+function tkEval(cs,turn,hero){
+  if(!cs.length)return {k:"none",name:"見送り",r:-9};
+  if(cs.length===1&&cs[0].sp){const s=cs[0].sp;return s==="hissatsu"?{k:"sp",sp:s,name:"必殺",r:200}:{k:"sp",sp:s,name:TK_SP[s],r:s==="yaku"?-2:-1}}
   const ns=cs.filter(c=>c.n).map(c=>c.n),key=ns.slice().sort().join(""),sum=ns.reduce((a,b)=>a+b,0);
-  if(ns.length===3){const y=TK_YAKU.find(y=>y[0]===key);if(y)return {k:"yaku",name:y[1],r:y[2],pct:y[1]==="苦肉"?Math.min(.25,.06+.015*turn):y[3],heal:y[1]==="癒"};
+  if(ns.length===3){const y=TK_YAKU.find(y=>y.k===key&&(!y.hero||(hero&&hero[y.hero])));
+    if(y)return {k:"yaku",name:y.nm,r:y.r,y,pct:y.fx==="kuniku"?Math.min(.25,.06+.015*turn):(y.pct||0),heal:!!y.hv&&!y.pct&&y.fx!=="kobu"||(!y.pct&&!!y.hv)};
     const s=ns.slice().sort((a,b)=>a-b);
-    if(s[0]===s[1]&&s[1]===s[2])return {k:"soro",name:"三揃",r:50+s[0]/10,pct:.12};
+    if(s[0]===s[1]&&s[1]===s[2])return {k:"soro",name:"三揃",r:50-.9+s[0]/10,pct:.12};
     if(s[1]===s[0]+1&&s[2]===s[1]+1)return {k:"ren",name:"三連",r:s[0]===1?45:40+s[0]/10,pct:s[0]===1?.13:.10}}
   return {k:"sum",name:`合計${sum}`,r:sum/100,sum}}
-function tkLabel(cs){return cs.map(c=>c.n?TK_NUM[c.n]:TK_SP[c.sp]).join("・")}
-/* 手札から一番強い出し方を選ぶ（敵の頭・試算用） */
-function tkBest(hand,turn,hpRate){let best=null,bv=-1e9;const idx=hand.map((_,i)=>i),cand=[];
+function tkLabel(cs){return cs.filter(c=>c).map(c=>c.n?TK_NUM[c.n]:TK_SP[c.sp]).join("・")}
+const tkCanPlay=c=>c&&!(c.sp&&TK_PASSIVE[c.sp]);
+/* 手札から一番強い出し方を選ぶ（敵の頭・試算用）。出せる札がなければ空 */
+function tkBest(hand,turn,hpRate,hero){let best=[],bv=-1e9;const idx=hand.map((_,i)=>i).filter(i=>tkCanPlay(hand[i])),cand=[];
   idx.forEach(i=>cand.push([i]));idx.forEach(i=>idx.forEach(j=>{if(j>i)cand.push([i,j])}));idx.forEach(i=>idx.forEach(j=>idx.forEach(k=>{if(j>i&&k>j)cand.push([i,j,k])})));
-  for(const c of cand){const cs=c.map(i=>hand[i]);if(cs.length>1&&cs.some(x=>x.sp))continue;const e=tkEval(cs,turn);
-    let v=e.r;if(e.sp==="kobu")v=hpRate>.6?3:-5;if(e.heal)v=hpRate<.5?100:20;if(v>bv){bv=v;best=c}}
+  for(const c of cand){const cs=c.map(i=>hand[i]);if(cs.length>1&&cs.some(x=>x.sp))continue;const e=tkEval(cs,turn,hero);
+    let v=e.r;if(e.sp==="kobu")v=hpRate>.6?3:-5;if(e.sp==="kanpa")v=.07;if(e.sp==="yaku")v=.08;if(e.heal)v=hpRate<.5?e.r:.05;if(e.y&&e.y.fx==="reset")v=hpRate<.4?e.r:-5;if(v>bv){bv=v;best=c}}
   return best}
-/* 1手の勝負：a=殿、b=敵 → 結果 */
-function tkResolve(st,pc,ec){const t=st.turn,pe=tkEval(pc,t),ee=tkEval(ec,t),out={pe,ee,win:null,dmg:0,heal:[0,0],note:[]};
-  const att=e=>e.k!=="sp"||e.sp==="hissatsu";
-  let w=null;if(att(pe)&&att(ee)){if(pe.heal&&ee.heal)w="none";else if(pe.r!==ee.r)w=pe.r>ee.r?"p":"e";else w=st.p.spd===st.e.spd?"none":(st.p.spd>st.e.spd?"p":"e")}
+/* 1手の勝負。X＝{ph,eh:両軍の手元, pd,ed:両軍の山, hero} */
+function tkResolve(st,pc,ec,X){X=X||{ph:[],eh:[],pd:{pile:[],disc:[]},ed:{pile:[],disc:[]}};
+  const t=st.turn,pe=tkEval(pc,t,X.hero),ee=tkEval(ec,t,null),out={pe,ee,win:null,dmg:0,heal:[0,0],note:[]};
+  const att=e=>(e.k!=="sp"&&e.k!=="none")||e.sp==="hissatsu",nm=i=>i?"敵":"殿";
+  let w=null;if(pe.sp==="hissatsu"&&ee.sp==="hissatsu"){w="none";out.note.push("必殺どうしで引き分け")}
+  else if(att(pe)&&att(ee)){if(pe.r!==ee.r)w=pe.r>ee.r?"p":"e";else{w=st.p.spd===st.e.spd?"none":(st.p.spd>st.e.spd?"p":"e");out.tie=1}}
   else if(att(pe))w="p";else if(att(ee))w="e";else w="none";
   out.win=w;
-  const me=w==="p"?st.p:st.e,op=w==="p"?st.e:st.p,ev=w==="p"?pe:ee;
-  if(w==="p"||w==="e"){if(ev.heal){const h=Math.round(me.max*.3);me.hp=Math.min(me.max,me.hp+h);out.heal[w==="p"?0:1]=h;out.dmg=0}
-    else{let d;if(ev.sp==="hissatsu")d=me.atk*2;else if(ev.pct)d=op.max*ev.pct;else d=me.atk*ev.sum/18;if(me.kobu){d*=1.5;me.kobu=0;out.note.push("鼓舞で1.5倍")}d=Math.max(1,Math.round(d));op.hp=Math.max(0,op.hp-d);out.dmg=d}}
+  const side=[{s:st.p,h:X.ph,d:X.pd},{s:st.e,h:X.eh,d:X.ed}],drop=(S,sp)=>{let n=0;S.h.forEach((c,i)=>{if(c&&c.sp===sp){S.d.disc.push(c);S.h[i]=null;n++}});return n};
+  if(w==="p"||w==="e"){const mi=w==="p"?0:1,M=side[mi],O=side[1-mi],me=M.s,op=O.s,ev=mi?ee:pe,y=ev.y||{};
+    if(y.hv){const h=Math.round(me.max*y.hv);me.hp=Math.min(me.max,me.hp+h);out.heal[mi]=h}
+    if(y.fx==="reset"){st.p.hp=st.p.max;st.e.hp=st.e.max;out.note.push("両軍の体力が最初にもどった")}
+    let d=0;if(ev.sp==="hissatsu")d=me.atk*2;else if(ev.k==="sum")d=me.atk*ev.sum/18;
+    else if(y.fx==="ichikoro")d=op.hp/op.max<=.3?op.hp:op.max*.10;else if(y.fx==="gokurou")d=op.max*Math.max(.05,(1-me.hp/me.max)*.30);else d=op.max*(ev.pct||0);
+    if(d>0){if(me.kobu){d*=1.5;me.kobu=0;out.note.push("鼓舞で1.5倍")}d=Math.max(1,Math.round(d));
+      const si=O.h.findIndex(c=>c&&c.sp==="shingan");
+      if(si>=0){O.d.disc.push(O.h[si]);O.h[si]=null;out.block=1-mi;out.note.push(`${nm(1-mi)}の心眼：攻撃を打ち消した`)}
+      else{op.hp=Math.max(0,op.hp-d);out.dmg=d;const ki=O.h.findIndex(c=>c&&c.sp==="kiri");
+        if(ki>=0&&op.hp>0){const c=Math.max(1,Math.round(op.atk));O.d.disc.push(O.h[ki]);O.h[ki]=null;me.hp=Math.max(0,me.hp-c);out.counter=c;out.note.push(`${nm(1-mi)}の斬り返し：${c.toLocaleString()}の反撃`)}}}
+    if(y.fx==="kobu")me.kobu=1;
+    if(y.fx==="iyana"){const i=O.h.findIndex(c=>!c);if(i>=0)O.h[i]={sp:"yaku"};else O.d.pile.push({sp:"yaku"});out.note.push(`${nm(1-mi)}の手元に「厄」を送りこんだ`)}
+    if(y.fx==="hakushi"){O.h.forEach((c,i)=>{if(c){O.d.disc.push(c);O.h[i]=null}});op.kobu=0;out.note.push(`${nm(1-mi)}の手札をぜんぶ流した`)}
+    if(y.fx==="yoiko"){const i=M.h.findIndex(c=>!c);if(i>=0){M.h[i]={sp:"shingan"};out.note.push(`${nm(mi)}は心眼を1枚もらった`)}}}
   /* 攻撃のあとに効く札 */
-  [[pe,st.p,0],[ee,st.e,1]].forEach(([e,s,i])=>{if(e.sp==="kobu")s.kobu=1});
+  [pe,ee].forEach((e,i)=>{if(e.sp==="kobu")side[i].s.kobu=1});
+  [pe,ee].forEach((e,i)=>{if(e.sp==="kanpa"){const O=side[1-i],n=drop(O,"shingan")+drop(O,"kiri"),k=O.s.kobu;O.s.kobu=0;out.note.push(`${nm(i)}の看破：${n||k?`${nm(1-i)}の${[n?`札${n}枚`:"",k?"鼓舞":""].filter(x=>x).join("と")}を消した`:"何もなかった"}`)}});
   st.turn++;return out}
+/* 役の一覧（画面用） */
+function tkYakuHtml(hero){const row=y=>`<div class="tkYR${y.hero&&!(hero&&hero[y.hero])?" off":""}"><b>${y.num}</b><span><em>${y.nm}${y.yo?`（${y.yo}）`:""}</em>${y.d}${y.hero?`<i>${y.who}の札を持っている人だけ（${y.why}）</i>`:""}</span></div>`;
+  const H=TK_YAKU.filter(y=>y.hero),G=TK_YAKU.filter(y=>!y.hero);
+  return `<div class="tkYH">役は3枚の組み合わせ（順番は自由）。上にあるほど強い。役で勝つと、攻撃力に関係なく「敵の体力の最大値の○%ぶん」を一気に削る</div>
+   ${row(G[0])}<div class="tkYH">偉人の役</div>${H.map(row).join("")}<div class="tkYH">語呂合わせの役</div>${G.slice(1).map(row).join("")}
+   <div class="tkYR"><b>同じ3枚</b><span><em>三揃</em>敵の体力の12%を削る（九九九が最強）</span></div><div class="tkYR"><b>続き3枚</b><span><em>三連</em>敵の体力の10%を削る（一二三だけ13%で最強）</span></div>
+   <div class="tkYR"><b>役なし</b><span><em>合計</em>数字の合計が大きいほど強い（攻撃力×合計÷18）</span></div>
+   <div class="tkYH">特別な札</div>${Object.keys(TK_SPD).map(k=>`<div class="tkYR"><b class="s">${TK_SP[k]}</b><span>${TK_SPD[k].split("：")[1]}</span></div>`).join("")}`}
+function tkHelp(on){const o=document.getElementById("tkHelp");if(o)o.remove();if(!on||!TKB)return;const d=document.createElement("div");d.id="tkHelp";d.className="tkHelp";
+  d.innerHTML=`<div class="tkHelpIn">${tkYakuHtml(TKB.hero)}</div><button class="musBtn" onclick="tkHelp(0)">とじる</button>`;TKB.el.appendChild(d)}
 
 /* ---------- 画面 ---------- */
+function tkHero(mode){const own=kzSt().own,h={};TK_YAKU.forEach(y=>{if(y.hero&&KZM[y.hero]&&(mode==="full"||own[y.hero]))h[y.hero]=1});return h}
 function tkTotals(mode){const own=kzSt().own,ids=mode==="full"?KZ.map(c=>c.id):Object.keys(own).filter(id=>KZM[id]);let hp=0,atk=0,spd=0;
   ids.forEach(id=>{const s=kzStats(id,mode==="full"?1:kzStar(id),mode!=="full"&&own[id]&&own[id].gold);hp+=s.hp;atk+=s.atk;spd+=s.spd});return {n:ids.length,hp,atk,spd}}
 function tkGo(mode,hand){sohoClose();const T=tkTotals(mode),el=document.createElement("div");el.className="mus";el.id="sohoW";el.dataset.noruby="";document.body.appendChild(el);document.body.classList.add("musOn");
-  TKB={mode,el,hand:hand||TK_LAST_HAND,turn:1,st:{turn:1,p:{hp:T.hp,max:T.hp,atk:T.atk,spd:T.spd},e:{hp:TK_EN.hp,max:TK_EN.hp,atk:TK_EN.atk,spd:TK_EN.spd}},T,cards:[],ecards:[],D:{pile:[],disc:[]},ED:{pile:[],disc:[]},phase:"swap",sel:[],busy:false,log:[]};
+  TKB={mode,el,hand:hand||TK_LAST_HAND,turn:1,st:{turn:1,p:{hp:T.hp,max:T.hp,atk:T.atk,spd:T.spd},e:{hp:TK_EN.hp,max:TK_EN.hp,atk:TK_EN.atk,spd:TK_EN.spd}},T,cards:[],ecards:[],D:{pile:[],disc:[]},ED:{pile:[],disc:[]},hero:tkHero(mode),phase:"swap",sel:[],busy:false,log:[]};
   const f=n=>n.toLocaleString();
   el.innerHTML=`<div class="musCard"><div class="musT">荒山合戦</div><div class="musS">札合戦　天正10年（1582年）能登</div>
    <div class="musVs"><div><div class="musL">殿の軍（札${T.n}枚の合計）</div><b>${f(T.hp)}</b><small>体力　攻撃${f(T.atk)}　速さ${f(T.spd)}</small></div><div class="musX">対</div><div><div class="musL">${TK_EN.n}</div><b>${f(TK_EN.hp)}</b><small>体力　攻撃${f(TK_EN.atk)}　速さ${f(TK_EN.spd)}</small></div></div>
-   <div class="musHow"><b>あそびかた</b><br>・札が配られる。まず、いらない札を3枚まで捨てて引きなおす<br>・つぎに勝負に出す札を1〜3枚選んで決定（必ず1枚）。出さなかった札は手元に残る<br>・数字の合計が大きいほうが攻撃する。同じなら速いほうが先に斬る<br>・必殺は何よりも先に斬る。鼓舞は1枚で出す（次の攻撃が1.5倍）</div>
-   <div class="musHow"><b>役（数値を無視して大きな痛手）</b><br>癒（一八四）体力回復　＞　嵐（一一一）　＞　地獄（二五九）　＞　南無三（七六三）　＞　苦肉（九二九・手数がたつほど強い）　＞　三揃（同じ数字3枚）　＞　三連（続き数字3枚・一二三が最強）</div>
+   <div class="musHow"><b>あそびかた</b><br>・札が配られる。まず、いらない札を3枚まで捨てて引きなおす<br>・つぎに勝負に出す札を選んで決定。数字は1〜3枚、特別な札は1枚で出す<br>・強いほうだけが攻撃する。同じ強さなら速いほうが攻撃する<br>・出さなかった札は手元に残る</div>
+   <details class="musHow tkDet"><summary>役と札の一覧を見る</summary>${tkYakuHtml(TKB.hero)}</details>
    <div class="musL" style="margin-top:10px">位（配られる札の枚数）※試作用に選べます</div>
    <div class="tkPick">${[3,4,5,6].map(n=>`<button class="${n===TKB.hand?"on":""}" onclick="TK_LAST_HAND=${n};tkGo('${mode}',${n})">${n}枚</button>`).join("")}</div>
    <button class="musBtn" onclick="tkStart()">出陣する</button><button class="musSub" onclick="sohoQuit()">やめる</button></div>`}
@@ -5400,6 +5458,7 @@ function tkStart(){TKB.el.innerHTML=`<div class="tkW">
    <div class="tkHand" id="tkHand"></div>
    <button class="musBtn tkGoB" id="tkGoB" onclick="tkGoBtn()">決定</button>
    <button class="musSub tkSkipB" id="tkSkipB" onclick="tkSwap(true)">捨てずに進む</button>
+   <button class="musSub tkSkipB" style="display:block" onclick="tkHelp(1)">役と札の一覧</button>
    <button class="musSub" style="width:calc(100% - 24px);margin:4px auto 16px;display:block" onclick="sohoQuit()">やめる</button></div>`;tkBars();tkNewHand()}
 function tkBars(){const s=TKB.st,f=n=>Math.max(0,Math.round(n)).toLocaleString();
   document.getElementById("tkEHp").style.width=s.e.hp/s.e.max*100+"%";document.getElementById("tkPHp").style.width=s.p.hp/s.p.max*100+"%";
@@ -5420,18 +5479,19 @@ function tkDealAnim(fresh,then){const K=TKB;K.busy=true;document.getElementById(
 function tkNewHand(){const K=TKB;K.sel=[];K.phase="swap";document.getElementById("tkERow").innerHTML="";document.getElementById("tkPRow").innerHTML="";
   document.getElementById("tkMid").innerHTML=`<div class="tkTurn">第${K.st.turn}手</div>`;
   const fresh=tkFill(K.D,K.cards,K.hand);tkFill(K.ED,K.ecards,TK_EHAND);tkDealAnim(fresh,tkPrev)}
-function tkTap(i){const K=TKB;if(!K||K.busy||!K.cards[i])return;const c=K.cards[i],at=K.sel.indexOf(i);K.msg="";
-  if(K.phase==="swap"){if(at>=0)K.sel.splice(at,1);else{if(K.sel.length>=3){K.msg="捨てられるのは3枚まで";return tkPrev()}K.sel.push(i)}}
-  else{if(at>=0)K.sel.splice(at,1);else{if(c.sp)K.sel=[i];else{K.sel=K.sel.filter(j=>!K.cards[j].sp);if(K.sel.length>=3){K.msg="出せるのは3枚まで";return tkPrev()}K.sel.push(i)}}}
+function tkTap(i){const K=TKB;if(!K||K.busy||!K.cards[i])return;const c=K.cards[i],at=K.sel.indexOf(i);K.msg=c.sp?TK_SPD[c.sp]:"";
+  if(K.phase==="swap"){if(at>=0)K.sel.splice(at,1);else{if(c.sp==="yaku")return tkPrev();if(K.sel.length>=3){K.msg="捨てられるのは3枚まで";return tkPrev()}K.sel.push(i)}}
+  else{if(at>=0)K.sel.splice(at,1);else{if(!tkCanPlay(c))return tkPrev();if(c.sp)K.sel=[i];else{K.sel=K.sel.filter(j=>!K.cards[j].sp);if(K.sel.length>=3){K.msg="出せるのは3枚まで";return tkPrev()}K.sel.push(i)}}}
   tkMark();tkPrev()}
 function tkMark(){const K=TKB,cls=K.phase==="swap"?"dis":"up";document.querySelectorAll("#tkHand .tkC").forEach(e=>{const j=+e.dataset.i;e.classList.remove("dis","up");if(K.sel.includes(j))e.classList.add(cls)})}
 function tkPrev(){const K=TKB,b=document.getElementById("tkGoB"),sk=document.getElementById("tkSkipB"),p=document.getElementById("tkPrev");if(!p)return;
   if(K.phase==="swap"){sk.style.display=K.busy?"none":"block";b.disabled=K.busy||!K.sel.length;b.textContent=K.sel.length?`${K.sel.length}枚捨てて引く`:"捨てる札を選ぶ";
     p.innerHTML=K.msg||"いらない札を選んで捨てる（3枚まで）";return}
   sk.style.display="none";b.textContent="決定";
-  if(!K.sel.length){p.innerHTML=K.msg||"勝負に出す札を1〜3枚選ぶ";b.disabled=true;return}
-  const e=tkEval(K.sel.map(i=>K.cards[i]),K.st.turn);b.disabled=K.busy;
-  p.innerHTML=K.msg||(e.k==="yaku"||e.k==="soro"||e.k==="ren"?`<b class="tkYk">${e.name}</b>　${tkLabel(K.sel.map(i=>K.cards[i]))}`:e.k==="sp"?`<b class="tkYk">${e.name}</b>`:`合計 <b>${e.sum}</b>`)}
+  const can=K.cards.some(tkCanPlay);
+  if(!K.sel.length){if(!can){p.innerHTML=K.msg||"出せる札がない";b.textContent="見送る";b.disabled=K.busy;return}p.innerHTML=K.msg||"勝負に出す札を選ぶ（数字は1〜3枚）";b.disabled=true;return}
+  const e=tkEval(K.sel.map(i=>K.cards[i]),K.st.turn,K.hero);b.disabled=K.busy;
+  p.innerHTML=e.k==="yaku"?`<b class="tkYk">${e.name}</b>　${e.y.d}`:e.k==="soro"||e.k==="ren"?`<b class="tkYk">${e.name}</b>　敵の体力の${Math.round(e.pct*100)}%を削る`:e.k==="sp"?(K.msg||`<b class="tkYk">${e.name}</b>`):(K.msg||`合計 <b>${e.sum}</b>`)}
 function tkGoBtn(){const K=TKB;if(!K||K.busy)return;if(K.phase==="swap")return tkSwap(false);tkDecide()}
 /* 捨てて引く（skip＝捨てずに進む） */
 function tkSwap(skip){const K=TKB;if(!K||K.busy||K.phase!=="swap")return;tkEnemySwap();
@@ -5446,7 +5506,7 @@ function tkEnemySwap(){const K=TKB,st=K.st,h=K.ecards,best=tkBest(h,st.turn,st.e
   if(e.k!=="sum")return;const out=h.map((c,i)=>i).filter(i=>!best.includes(i)&&h[i].n&&h[i].n<=4).slice(0,3);
   out.forEach(i=>{K.ED.disc.push(h[i]);h[i]=null});tkFill(K.ED,h,TK_EHAND)}
 /* 決定：選んだ札だけ場へ。残りは手元にそのまま残る */
-function tkDecide(){const K=TKB;if(!K||K.busy||K.phase!=="play"||!K.sel.length)return;K.busy=true;document.getElementById("tkGoB").disabled=true;const st=K.st;
+function tkDecide(){const K=TKB;if(!K||K.busy||K.phase!=="play"||(!K.sel.length&&K.cards.some(tkCanPlay)))return;tkHelp(0);K.busy=true;document.getElementById("tkGoB").disabled=true;const st=K.st;
   const pc=K.sel.map(i=>K.cards[i]),eh=K.ecards,ei=tkBest(eh,st.turn,st.e.hp/st.e.max),ec=ei.map(i=>eh[i]);
   K.sel.forEach(i=>{K.D.disc.push(K.cards[i]);K.cards[i]=null});ei.forEach(i=>{K.ED.disc.push(eh[i]);eh[i]=null});K.sel=[];
   document.querySelectorAll("#tkHand .tkC.up").forEach(e=>e.classList.add("gone"));
@@ -5454,20 +5514,20 @@ function tkDecide(){const K=TKB;if(!K||K.busy||K.phase!=="play"||!K.sel.length)r
     document.getElementById("tkPRow").innerHTML=pc.map(c=>tkCardHtml(c,"show")).join("");
     document.getElementById("tkERow").innerHTML=ec.map(c=>tkCardHtml(c,"hid")).join("");document.getElementById("tkPrev").innerHTML="";
     setTimeout(()=>{if(TKB!==K)return;document.querySelectorAll("#tkERow .tkC").forEach((e,j)=>setTimeout(()=>e.classList.remove("hid"),j*150));if(typeof SE==="function")SE("flip");
-      setTimeout(()=>{if(TKB!==K)return;tkShow(tkResolve(st,pc,ec),pc,ec)},650)},450)},380)}
+      setTimeout(()=>{if(TKB!==K)return;const r=tkResolve(st,pc,ec,{ph:K.cards,eh:K.ecards,pd:K.D,ed:K.ED,hero:K.hero});tkDrawHand(null);tkShow(r,pc,ec)},650)},450)},380)}
 function tkShow(r,pc,ec){const K=TKB,mid=document.getElementById("tkMid"),big=e=>e.k==="yaku"||e.k==="soro"||e.k==="ren"||e.sp==="hissatsu";
-  const lab=(e,cs)=>big(e)?`<b class="tkYk">${e.name}</b>`:e.k==="sp"?`<b>${e.name}</b>`:`合計 <b>${e.sum}</b>`;
+  const lab=(e,cs)=>big(e)?`<b class="tkYk">${e.name}</b>`:e.k==="sp"||e.k==="none"?`<b>${e.name}</b>`:`合計 <b>${e.sum}</b>`;
   let head="";if(r.win==="p")head=`<div class="tkWin p">殿の攻撃！</div>`;else if(r.win==="e")head=`<div class="tkWin e">敵の攻撃！</div>`;else head=`<div class="tkWin">引き分け</div>`;
   const yk=r.win==="p"&&big(r.pe)?r.pe.name:r.win==="e"&&big(r.ee)?r.ee.name:"";
   let res="";if(r.dmg)res=`<div class="tkDmg ${r.win}">−${r.dmg.toLocaleString()}</div>`;
   if(r.heal[0])res+=`<div class="tkHeal">殿の軍 体力＋${r.heal[0].toLocaleString()}</div>`;if(r.heal[1])res+=`<div class="tkHeal">敵 体力＋${r.heal[1].toLocaleString()}</div>`;
-  if(r.note.length)res+=`<div class="tkHeal">${r.note.join("・")}</div>`;
-  if(r.win!=="none"&&r.pe.r===r.ee.r&&!r.pe.heal)res+=`<div class="tkHeal">同じ強さ：速さで${r.win==="p"?"殿":"敵"}が先に斬った</div>`;
+  if(r.note.length)res+=r.note.map(n=>`<div class="tkHeal nt">${n}</div>`).join("");
+  if(r.tie&&r.win!=="none")res+=`<div class="tkHeal">同じ強さ：速さで${r.win==="p"?"殿":"敵"}が上回った</div>`;
   mid.innerHTML=`<div class="tkVs"><span>敵 ${lab(r.ee,ec)}</span><span>殿 ${lab(r.pe,pc)}</span></div>${head}${yk?`<div class="tkSplash">${yk}</div>`:""}${res}`;
   if(typeof SE==="function")SE(yk?"rare":r.win==="p"?"ok":r.win==="e"?"ng":"bu");
   if(r.dmg){const box=document.querySelector(r.win==="p"?".tkSide.e":".tkSide.p");box.classList.remove("hit");void box.offsetWidth;box.classList.add("hit")}
   tkBars();
-  setTimeout(()=>{if(TKB!==K)return;if(K.st.e.hp<=0||K.st.p.hp<=0)return tkEnd();tkNewHand()},yk?2300:1700)}
+  setTimeout(()=>{if(TKB!==K)return;if(K.st.e.hp<=0||K.st.p.hp<=0)return tkEnd();tkNewHand()},(yk?2300:1700)+r.note.length*500)}
 function tkEnd(){const K=TKB,win=K.st.e.hp<=0;if(typeof SE==="function")SE(win?"win":"lose");
   K.el.innerHTML=`<div class="musCard"><div class="musS">荒山合戦　札合戦</div><div class="musT" style="color:${win?"#ffd76a":"#f99"}">${win?"勝利　能登を守った":"敗走"}</div>
    <p class="musP">${win?`${K.st.turn-1}手で${TK_EN.n}を討ち破った。`:`${K.st.turn-1}手目で殿の軍が力尽きた。`}</p>
