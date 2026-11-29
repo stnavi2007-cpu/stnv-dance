@@ -576,6 +576,11 @@ body.musOn{overflow:hidden}
 .tkC.gone{transition:transform .35s,opacity .35s;transform:translateY(-70px) scale(.6);opacity:0}
 .tkSkipB{width:calc(100% - 24px)!important;margin:4px auto!important;display:block}
 .tkPh{color:#ffd76a}
+.tkF{background-size:cover!important;background-position:center!important;border-width:1px!important;overflow:hidden;display:block!important}
+.tkC.num .tkF b{position:absolute;left:0;top:0;min-width:24px;height:25px;line-height:25px;padding:0 2px;font-size:21px!important;text-align:center;background:#161a33;color:#ffd76a;border-radius:6px 0 6px 0;font-family:"Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+.tkC.sp .tkF b{position:absolute;left:0;right:0;top:0;height:20px;line-height:20px;font-size:14px!important;text-align:center;background:#1a1420;color:#ffd76a;writing-mode:horizontal-tb!important;letter-spacing:0!important;font-family:"Hiragino Mincho ProN","Noto Serif CJK JP",serif}
+.tkBk,.tkDeck i{background:url(hyakumangoku_img/tk/tk_ura.webp) center/cover!important;border-width:1px!important}
+.tkC.up .tkF,.tkRow.win .tkC .tkF{box-shadow:0 0 0 3px #ffd76a,0 0 14px #ffd76a}
 .tkSide{position:relative}.tkPop{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:34px;font-weight:900;color:#ff4040;text-shadow:0 0 6px #000,0 2px 0 #000;pointer-events:none;z-index:3;animation:tkPopA 1.6s ease-out both}.tkPop.heal{color:#6f6}.tkPop.zero{color:#9cf}
 @keyframes tkPopA{0%{transform:translate(-50%,10px) scale(2);opacity:0}15%{transform:translate(-50%,0) scale(1);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-22px);opacity:0}}
 .tkRow{transition:opacity .35s,filter .35s,transform .25s}.tkRow.lose{opacity:.35;filter:grayscale(1)}.tkRow.lose .tkC.rev{opacity:1}.tkRow.win .tkC .tkF{box-shadow:0 0 0 3px #ffd76a,0 0 18px #ffd76a}
@@ -5461,7 +5466,10 @@ function tkBars(hp){const s=TKB.st,f=n=>Math.max(0,Math.round(n)).toLocaleString
   document.getElementById("tkESt").innerHTML=`体力 ${f(eh)}／${f(s.e.max)}　攻撃 ${f(s.e.atk)}　<span class="tkSpd${fl===1?" on":""}">速さ ${f(s.e.spd)}</span>${s.e.kobu?"　<b class=\"tkKb\">鼓舞</b>":""}`;
   document.getElementById("tkPSt").innerHTML=`体力 ${f(ph)}／${f(s.p.max)}　攻撃 ${f(s.p.atk)}　<span class="tkSpd${fl===0?" on":""}">速さ ${f(s.p.spd)}</span>${s.p.kobu?"　<b class=\"tkKb\">鼓舞</b>":""}`}
 function tkPop(i,txt,cls){const box=document.querySelector(i?".tkSide.e":".tkSide.p");if(!box)return;const d=document.createElement("div");d.className="tkPop "+(cls||"");d.dataset.noruby="";d.textContent=txt;box.appendChild(d);box.classList.remove("hit");void box.offsetWidth;if(cls!=="heal"&&cls!=="zero")box.classList.add("hit");setTimeout(()=>d.remove(),1600)}
-function tkCardHtml(c,cls,i,style){const t=c.n?TK_NUM[c.n]:TK_SP[c.sp];return `<div class="tkC ${c.sp?"sp "+c.sp:"num"} ${cls||""}" data-noruby ${i!=null?`data-i="${i}" onclick="tkTap(${i})"`:""} style="${style||""}"><div class="tkIn"><div class="tkF"><b>${t}</b>${c.n?`<small>${c.n}</small>`:""}</div><div class="tkBk"></div></div></div>`}
+const TK_IMG={hissatsu:"totsugeki",kobu:"kobu",kanpa:"kanpa",shingan:"kansei",kiri:"fukuhei",yaku:"konran"};
+const tkImg=n=>`hyakumangoku_img/tk/tk_${n}.webp${typeof IMGQ==="string"?IMGQ:""}`;
+/* 札の絵はMUSE（第109回）。数字・札名は絵にも入っているが小さいので、同じ場所に大きく重ねて隠す（二重に見えない） */
+function tkCardHtml(c,cls,i,style){const t=c.n?TK_NUM[c.n]:TK_SP[c.sp];return `<div class="tkC ${c.sp?"sp "+c.sp:"num"} ${cls||""}" data-noruby ${i!=null?`data-i="${i}" onclick="tkTap(${i})"`:""} style="${style||""}"><div class="tkIn"><div class="tkF" style="background-image:url(${tkImg(c.n?"n"+c.n:TK_IMG[c.sp])})"><b>${t}</b></div><div class="tkBk"></div></div></div>`}
 /* 山札：配る・捨て札が尽きたら混ぜ直す */
 function tkDraw(D){if(!D.pile.length){D.pile=D.disc.length?D.disc.splice(0):tkDeck();for(let i=D.pile.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[D.pile[i],D.pile[j]]=[D.pile[j],D.pile[i]]}}return D.pile.pop()}
 function tkFill(D,hand,n){const got=[];for(let i=0;i<n;i++)if(!hand[i]){hand[i]=tkDraw(D);got.push(i)}return got}
