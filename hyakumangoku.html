@@ -5348,29 +5348,12 @@ const TK_SPD={hissatsu:"必殺：1枚で出す。何よりも先に打つ（攻�
   shingan:"心眼：持っているだけで効く。敵の攻撃を1回打ち消す（出せない札）",kiri:"斬り返し：持っているだけで効く。攻撃を受けたら攻撃力ぶん反撃する（出せない札）",yaku:"厄：捨てられない。1枚で出して流すしかない（その手は攻撃できない）"};
 const TK_PASSIVE={shingan:1,kiri:1};
 /* 役：k＝数字を小さい順に並べた鍵。r＝強さ（大きいほうが勝つ）。pct＝敵の体力の最大値の何割を削るか。hv＝自分の体力の何割を回復するか。hero＝この偉人札を持っている人だけ
-   出典：癒・嵐・地獄・南無三・苦肉・御破算は太閤立志伝IV（Wikipedia「太閤立志伝IV」）。入城＝前田利家の金沢城入城 天正11年6月14日（尾山神社誌・金沢百万石まつりの由来）。
-   六花＝雪の結晶の別名。中谷宇吉郎は1936年に世界で初めて人工雪を作った。俳句＝千代女は俳人。そのほかは数字の語呂合わせ */
+   出典：癒・嵐・地獄・南無三は太閤立志伝IV（Wikipedia「太閤立志伝IV」）。2026-11-29 運営指示：役はこの4つ＋三揃・三連だけ（苦肉は強すぎるので消した。語呂の追加と偉人の役も外した） */
 const TK_YAKU=[
  {k:"148",num:"一八四",nm:"癒",yo:"いやし",r:100,hv:.30,d:"自分の体力を30%回復する（攻撃はしない）"},
- {k:"146",num:"六一四",nm:"入城",yo:"にゅうじょう",r:96,pct:.30,hero:"toshiie",who:"前田利家",d:"敵の体力の30%を削る",why:"利家の金沢城入城は6月14日"},
- {k:"358",num:"五八三",nm:"御破算",yo:"ごはさん",r:95,fx:"reset",hero:"zeniya",who:"銭屋五兵衛",d:"両軍の体力を最初にもどす",why:"商人のそろばん"},
- {k:"666",num:"六六六",nm:"六花",yo:"りっか",r:94,pct:.25,hero:"j090",who:"中谷宇吉郎",d:"敵の体力の25%を削る",why:"雪の結晶は六角形"},
- {k:"189",num:"八一九",nm:"俳句",yo:"はいく",r:93,pct:.20,hero:"j115",who:"千代女",d:"敵の体力の20%を削る",why:"は・い・く"},
  {k:"111",num:"一一一",nm:"嵐",yo:"あらし",r:90,pct:.25,d:"敵の体力の25%を削る"},
  {k:"259",num:"二五九",nm:"地獄",yo:"じごく",r:80,pct:.20,d:"敵の体力の20%を削る"},
- {k:"367",num:"七六三",nm:"南無三",yo:"なむさん",r:70,pct:.18,d:"敵の体力の18%を削る"},
- {k:"299",num:"九二九",nm:"苦肉",yo:"くにく",r:60,fx:"kuniku",d:"敵の体力の6%から。手数がたつほど増える（最大25%）"},
- {k:"135",num:"三一五",nm:"最高",yo:"さいこう",r:59,pct:.16,d:"敵の体力の16%を削る"},
- {k:"223",num:"二二三",nm:"富士山",yo:"ふじさん",r:58,pct:.16,d:"敵の体力の16%を削る"},
- {k:"139",num:"一九三",nm:"戦",yo:"いくさ",r:57,pct:.15,d:"敵の体力の15%を削る"},
- {k:"156",num:"一五六",nm:"イチコロ",yo:"",r:56,fx:"ichikoro",d:"敵の体力が残り3割以下なら一撃で倒す。それ以外は10%を削る"},
- {k:"357",num:"七五三",nm:"七五三",yo:"しちごさん",r:55,hv:.15,fx:"kobu",d:"自分の体力を15%回復し、次の攻撃が1.5倍になる"},
- {k:"339",num:"三三九",nm:"三三九度",yo:"さんさんくど",r:54,hv:.20,d:"自分の体力を20%回復する"},
- {k:"129",num:"一二九",nm:"いい肉",yo:"",r:53,pct:.10,hv:.10,d:"敵の体力の10%を削り、自分の体力を10%回復する"},
- {k:"145",num:"四一五",nm:"よい子",yo:"",r:52,pct:.08,fx:"yoiko",d:"敵の体力の8%を削り、心眼の札を1枚もらう"},
- {k:"359",num:"五九三",nm:"ご苦労さん",yo:"",r:51.5,fx:"gokurou",d:"自分の体力が減っているほど強い（敵の体力の5〜30%を削る）"},
- {k:"178",num:"一八七",nm:"嫌な",yo:"いやな",r:51,pct:.10,fx:"iyana",d:"敵の体力の10%を削り、敵の手元に「厄」を送りこむ"},
- {k:"489",num:"八九四",nm:"白紙",yo:"はくし",r:50.5,pct:.08,fx:"hakushi",d:"敵の体力の8%を削り、敵の手札をぜんぶ流す。敵の鼓舞も消す"}];
+ {k:"367",num:"七六三",nm:"南無三",yo:"なむさん",r:70,pct:.18,d:"敵の体力の18%を削る"}];
 const TK_EN={n:"温井景隆勢",hp:4300,atk:480,spd:600},TK_EHAND=5;
 let TKB=null;
 function tkDeck(){const d=[];for(let n=1;n<=9;n++)for(let k=0;k<4;k++)d.push({n});["hissatsu","kobu","kanpa","shingan","kiri","yaku"].forEach(s=>{d.push({sp:s});d.push({sp:s})});
@@ -5382,9 +5365,9 @@ function tkEval(cs,turn,hero){
   if(cs.length===1&&cs[0].sp){const s=cs[0].sp;return s==="hissatsu"?{k:"sp",sp:s,name:"必殺",r:200}:{k:"sp",sp:s,name:TK_SP[s],r:s==="yaku"?-2:-1}}
   const ns=cs.filter(c=>c.n).map(c=>c.n),key=ns.slice().sort().join(""),sum=ns.reduce((a,b)=>a+b,0);
   if(ns.length===3){const y=TK_YAKU.find(y=>y.k===key&&(!y.hero||(hero&&hero[y.hero])));
-    if(y)return {k:"yaku",name:y.nm,r:y.r,y,pct:y.fx==="kuniku"?Math.min(.25,.06+.015*turn):(y.pct||0),heal:!!y.hv&&!y.pct&&y.fx!=="kobu"||(!y.pct&&!!y.hv)};
+    if(y)return {k:"yaku",name:y.nm,r:y.r,y,pct:y.fx==="kuniku"?Math.min(.25,.06+.015*(turn-1)):(y.pct||0),heal:!!y.hv&&!y.pct&&y.fx!=="kobu"||(!y.pct&&!!y.hv)};
     const s=ns.slice().sort((a,b)=>a-b);
-    if(s[0]===s[1]&&s[1]===s[2])return {k:"soro",name:"三揃",r:50-.9+s[0]/10,pct:.12};
+    if(s[0]===s[1]&&s[1]===s[2])return {k:"soro",name:"三揃",r:50+s[0]/10,pct:.12};
     if(s[1]===s[0]+1&&s[2]===s[1]+1)return {k:"ren",name:"三連",r:s[0]===1?45:40+s[0]/10,pct:s[0]===1?.13:.10}}
   return {k:"sum",name:`合計${sum}`,r:sum/100,sum}}
 function tkLabel(cs){return cs.filter(c=>c).map(c=>c.n?TK_NUM[c.n]:TK_SP[c.sp]).join("・")}
@@ -5423,11 +5406,10 @@ function tkResolve(st,pc,ec,X){X=X||{ph:[],eh:[],pd:{pile:[],disc:[]},ed:{pile:[
   [pe,ee].forEach((e,i)=>{if(e.sp==="kanpa"){const O=side[1-i],n=drop(O,"shingan")+drop(O,"kiri"),k=O.s.kobu;O.s.kobu=0;out.note.push(`${nm(i)}の看破：${n||k?`${nm(1-i)}の${[n?`札${n}枚`:"",k?"鼓舞":""].filter(x=>x).join("と")}を消した`:"何もなかった"}`)}});
   st.turn++;return out}
 /* 役の一覧（画面用） */
-function tkYakuHtml(hero){const row=y=>`<div class="tkYR${y.hero&&!(hero&&hero[y.hero])?" off":""}"><b>${y.num}</b><span><em>${y.nm}${y.yo?`（${y.yo}）`:""}</em>${y.d}${y.hero?`<i>${y.who}の札を持っている人だけ（${y.why}）</i>`:""}</span></div>`;
-  const H=TK_YAKU.filter(y=>y.hero),G=TK_YAKU.filter(y=>!y.hero);
+function tkYakuHtml(hero){const row=y=>`<div class="tkYR"><b>${y.num}</b><span><em>${y.nm}（${y.yo}）</em>${y.d}</span></div>`;
   return `<div class="tkYH">役は3枚の組み合わせ（順番は自由）。上にあるほど強い。役で勝つと、攻撃力に関係なく「敵の体力の最大値の○%ぶん」を一気に削る</div>
-   ${row(G[0])}<div class="tkYH">偉人の役</div>${H.map(row).join("")}<div class="tkYH">語呂合わせの役</div>${G.slice(1).map(row).join("")}
-   <div class="tkYR"><b>同じ3枚</b><span><em>三揃</em>敵の体力の12%を削る（九九九が最強）</span></div><div class="tkYR"><b>続き3枚</b><span><em>三連</em>敵の体力の10%を削る（一二三だけ13%で最強）</span></div>
+   ${TK_YAKU.map(row).join("")}
+   <div class="tkYR"><b>同じ3枚</b><span><em>三揃</em>敵の体力の12%を削る（九九九が最強、二二二が最弱）</span></div><div class="tkYR"><b>続き3枚</b><span><em>三連</em>敵の体力の10%を削る（一二三だけ13%で最強）</span></div>
    <div class="tkYR"><b>役なし</b><span><em>合計</em>数字の合計が大きいほど強い（攻撃力×合計÷18）</span></div>
    <div class="tkYH">特別な札</div>${Object.keys(TK_SPD).map(k=>`<div class="tkYR"><b class="s">${TK_SP[k]}</b><span>${TK_SPD[k].split("：")[1]}</span></div>`).join("")}`}
 function tkHelp(on){const o=document.getElementById("tkHelp");if(o)o.remove();if(!on||!TKB)return;const d=document.createElement("div");d.id="tkHelp";d.className="tkHelp";
