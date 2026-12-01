@@ -365,7 +365,7 @@ body.ipon{overflow:hidden}
 @keyframes spin{to{transform:rotate(360deg)}}
 .kzMachIn{position:relative;text-align:center}.kzMachIn span{display:block;font-size:30px;font-weight:900;color:#ffd76a;text-shadow:0 0 14px rgba(255,215,106,.7);letter-spacing:4px}.kzMachIn small{font-size:11px;color:#f3dc9a}
 /* 札まわしの看板：偉人札の裏面の絵（丹頂鶴）を背景に。光る輪はやめる。ふりがなと確率が重ならないように（2026-11-29） */
-.kzMach{height:auto!important;min-height:150px;background:#1c140c url(hyakumangoku_img/mg/kz_back.webp?v=1129) center 35%/cover no-repeat!important;border:2px solid #c9a227}
+.kzMach{height:auto!important;min-height:150px;background:#1c140c url(hyakumangoku_img/mg/kz_back.webp?v=1201) center 35%/cover no-repeat!important;border:2px solid #c9a227}
 .kzMach::before{content:"";position:absolute;inset:0;animation:none!important;background:linear-gradient(180deg,rgba(14,10,6,.15),rgba(14,10,6,.65))!important}
 .kzMachIn{padding:18px 10px 12px}
 .kzMachIn>span{font-size:32px!important;color:#fff3c8!important;text-shadow:0 2px 6px #000,0 0 2px #000!important;letter-spacing:6px;line-height:1.9}
@@ -684,7 +684,7 @@ body.furi .tkC.sp .tkF b{height:auto;min-height:20px;line-height:1;padding:2px 0
 .kzPickW.on>.kc{box-shadow:0 0 0 3px #ffd76a,0 0 12px rgba(255,215,106,.8)!important}
 .kzPickW.on::after{content:"編成中";position:absolute;left:50%;top:30%;transform:translateX(-50%);z-index:5;background:#b3261e;color:#fff;font-weight:900;font-size:12px;padding:2px 8px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}
 /* 偉人札の裏面：MUSEの絵（丹頂鶴） */
-.kzBack{background:#2a1f14 url(hyakumangoku_img/mg/kz_back.webp?v=1129) center/cover no-repeat!important;border:0!important}
+.kzBack{background:#2a1f14 url(hyakumangoku_img/mg/kz_back.webp?v=1201) center/cover no-repeat!important;border:0!important}
 .kzBack span{display:none}
 </style>
 </head>
@@ -3588,7 +3588,7 @@ sndBtn();
 
 /* ===== BGM（オープニング曲・ゲーム内BGM）
    ファイル側で下げた音量に、さらに再生側で45%をかける（運営指示 2026-11-15）。つなぎ目は1.5秒のクロスフェードでループ。 */
-const BGM_URL={op:"hyakumangoku_img/bgm_opening.mp3",game:"hyakumangoku_img/bgm_ingame.mp3"},BGM_XF=1.5,BGM_VOL=.45; // BGM音量45%
+const BGM_URL={op:"hyakumangoku_img/bgm_opening.mp3",game:"hyakumangoku_img/bgm_ingame.mp3"},BGM_XF=1.5,BGM_VOL=.45,BGM_K={op:1,game:.2}; // BGM音量45%。ゲーム中の曲はさらに5分の1（運営指示 2026-12-01）
 const BG={buf:{},want:null,cur:null,nodes:[],timer:0,el:null};
 function bgmBuf(k){if(!BG.buf[k]){const a=acGet();BG.buf[k]=!a?Promise.reject():fetch(BGM_URL[k]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,ng)=>a.decodeAudioData(b,ok,ng)));BG.buf[k].catch(()=>{})}return BG.buf[k]}
 function bgmKill(fade){const a=AC;clearTimeout(BG.timer);BG.nodes.forEach(n=>{try{if(a&&fade){const t=a.currentTime;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(0,t+fade);n.s.stop(t+fade+.05)}else n.s.stop()}catch(e){}});BG.nodes=[];
@@ -3598,13 +3598,13 @@ function bgmKill(fade){const a=AC;clearTimeout(BG.timer);BG.nodes.forEach(n=>{tr
 function acUnlock(){const a=acGet();if(!a)return;try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0)}catch(e){}}
 function bgmOut(){if(!BG.out){BG.out=AC.createGain();BG.out.gain.value=BGM_VOL;BG.out.connect(AC.destination)}return BG.out}
 function bgmLoop(k,buf,t0,fadeIn){const a=AC;if(BG.want!==k||!SND)return;const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.connect(g);g.connect(bgmOut());
-  const d=buf.duration,xf=Math.min(BGM_XF,d/4);g.gain.setValueAtTime(fadeIn?0:1,t0);if(fadeIn)g.gain.linearRampToValueAtTime(1,t0+fadeIn);
-  g.gain.setValueAtTime(1,t0+d-xf);g.gain.linearRampToValueAtTime(0,t0+d);s.start(t0);s.stop(t0+d+.05);const n={s,g};BG.nodes.push(n);s.onended=()=>{BG.nodes=BG.nodes.filter(x=>x!==n)};
+  const d=buf.duration,xf=Math.min(BGM_XF,d/4);const V=BGM_K[k]||1;g.gain.setValueAtTime(fadeIn?0:V,t0);if(fadeIn)g.gain.linearRampToValueAtTime(V,t0+fadeIn);
+  g.gain.setValueAtTime(V,t0+d-xf);g.gain.linearRampToValueAtTime(0,t0+d);s.start(t0);s.stop(t0+d+.05);const n={s,g};BG.nodes.push(n);s.onended=()=>{BG.nodes=BG.nodes.filter(x=>x!==n)};
   BG.timer=setTimeout(()=>bgmLoop(k,buf,t0+d-xf,xf),Math.max(0,(t0+d-xf-a.currentTime-2)*1000))}
 function bgmPlay(k){BG.want=k;if(!SND||BG.cur===k)return;const a=acGet(),had=!!BG.cur;bgmKill(had?BGM_XF:0);BG.cur=k;
   bgmBuf(k).then(buf=>{if(BG.want!==k||BG.cur!==k||!SND)return;bgmLoop(k,buf,AC.currentTime+.05,had?BGM_XF:.4)}).catch(()=>{
     // fetchできない環境（ファイルを直接開いたとき等）は<audio>で鳴らす
-    if(BG.want!==k||!SND)return;try{const el=new Audio(BGM_URL[k]);el.loop=true;el.volume=BGM_VOL;el.play().catch(()=>{});BG.el=el}catch(e){}})}
+    if(BG.want!==k||!SND)return;try{const el=new Audio(BGM_URL[k]);el.loop=true;el.volume=BGM_VOL*(BGM_K[k]||1);el.play().catch(()=>{});BG.el=el}catch(e){}})}
 function bgmStop(){bgmKill(.4)}
 document.addEventListener("visibilitychange",()=>{if(!AC)return;if(document.hidden){AC.suspend();if(BG.el)BG.el.pause()}else{AC.resume();if(BG.el&&SND)BG.el.play().catch(()=>{})}});
 /* ===== 第1週「前田家の物語」（MUSE作・2026-11-14下書き） =====
@@ -4200,7 +4200,7 @@ function kzHelp(){return `<p>金沢検定に出てくる偉人の札を集めて
  <p><b>必殺技</b>：Nは持たず、Rは持つ札と持たない札があり、SR以上は全員が持ちます。同じ技でも、並（R・SR）・上（SSR）・極（UR）の順に強くなります。</p>
  <p><b>補佐の札</b>：戦いには出ませんが、補佐の効果が戦いのあいだずっと続きます。戦型の札を補佐に入れても効果はなく、速さが合計に加わるだけです。</p>
  <p><b>縁（えにし）</b>：史実でつながりのある人物を、4枚の中に一緒に入れるとボーナスがあります（1枚につき2つまで）。</p><ul>${Object.keys(KZ_ENB).map(k=>`<li><b>${k}</b>：${KZ_ENB[k].t}${k==="組"?"（組の全員がそろったとき）":"（2人とも）"}</li>`).join("")}</ul>
- <p><b>レア度</b>は、金沢検定道場と過去問に、その人物が出てくる問題の数で決めています。出る確率は UR0.5%・SSR3%・SR10%・R30%・N56.5%。3%の確率で金箔仕様になり、体力と攻撃が5%上がります。</p>
+ <p><b>レア度</b>は、金沢検定道場と過去問に、その人物が出てくる問題の数で決めています。出る確率は UR${KZ_RAR.UR.w}%・SSR${KZ_RAR.SSR.w}%・SR${KZ_RAR.SR.w}%・R${KZ_RAR.R.w}%・N${KZ_RAR.N.w}%。3%の確率で金箔仕様になり、体力と攻撃が5%上がります。</p>
  <p><b>札のほかの使いみち</b>：<b>図鑑の力</b>＝持っている札10種ごとに、すべての石 +1%（最大+30%）。<b>助っ人</b>＝十問・一問入魂でその人物の問題が出たら、正解で石が上乗せ（★1でN+0.5・R+1・SR+1.5・SSR+2・UR+3石。★が1つ上がるごとに1割ずつふえ、いちばん多いのはUR★5の+4.2石）。<b>奉行</b>＝城下町の建物に置くと、その建物の効き目が最大3割上がる。</p>
  <p><b>必殺技の一覧</b></p>${kzSkHelp()}`}
 /* ---------- 札まわし（ガチャ） ---------- */
@@ -4209,7 +4209,7 @@ function kzAsk(n,how){const pay=how==="tix"?`札券${n}枚を使います`:how==
   infoPop({title:"札をまわしますか？",btn:"やめる",body:`<p style="text-align:center;font-size:18px"><b>${n===1?"1回":"10連"}</b>まわします。<br>${pay}。</p><p class="mute center" style="font-size:13px">「めくる」を押すと札が決まり、取り消せません。</p><button class="pri big" onclick="$('#ipop').remove();document.body.classList.remove('ipon');kzPull(${n},'${how}')">めくる</button>`});const ok=$("#ipop .ipok");if(ok)ok.className="ipok"}
 function kzGacha(){abar.className="abar";const z=kzSt(),fr=z.free!==today();
   app.innerHTML=`<div class="card kzG"><h2 class="row" style="align-items:center;gap:6px">${IC("fudamawashi")} 札まわし ${infoBtn("金沢偉人札とは",kzHelp())}</h2>
-   <div class="kzMach"><div class="kzMachIn"><span>偉人札</span><small>UR ${KZ_RAR.UR.w}%・SSR ${KZ_RAR.SSR.w}%・SR ${KZ_RAR.SR.w}%</small></div></div>
+   <div class="kzMach"><div class="kzMachIn"><span>偉人札</span></div></div>
    <div class="kzBar"><span>札券 <b>${z.tix}</b>枚</span><span>蔵の石 <b>${f1(S.kura)}</b>石</span>${infoBtn("札券とは",kzTixHelp())}</div>
    ${!z.starter?`<button class="pri big" onclick="kzAsk(10,'starter')">はじめの10連（無料）</button>`:`
    ${fr?`<button class="pri big" onclick="kzAsk(1,'free')">きょうの無料1回</button>`:""}
