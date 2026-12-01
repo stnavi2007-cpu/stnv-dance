@@ -5612,7 +5612,11 @@ const SHOBU_G=()=>[...MINI.map(m=>({k:m.k,n:m.n,home:1})),...Object.keys(MASTER)
 /* 上乗せは微減（2026-11-25 運営「20%はやりすぎ」）：1〜4位15%・上位1割10%・上位2割5% */
 const SHOBU_RW=[["横綱",.15,0],["大関",.15,0],["関脇",.15,0],["小結",.15,0]];
 function shobuDay(d){return Math.floor(dBetween("2026-01-04",d||today()))}
-function shobuToday(d){const G=SHOBU_G(),n=shobuDay(d),cyc=Math.floor(n/G.length),r=rng(hash("shobu"+cyc));const o=G.map((_,i)=>i);for(let i=o.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return G[o[((n%G.length)+G.length)%G.length]]}
+/* 2026-12-01 運営「順繰りにしてね」：27種類を決まった順に1日1つずつ回す。
+   その日のミニゲームと同じゲームになる日だけ、順番の次のゲームにする（同じゲームが1日に2回出ないように） */
+function shobuToday(d){const G=SHOBU_G(),n=shobuDay(d),L=G.length,i=((n%L)+L)%L;
+  const dd=d||today(),md=Math.floor(new Date(dd+"T00:00:00+09:00").getTime()/864e5),mk=MINI[((md%MINI.length)+MINI.length)%MINI.length].k;
+  return G[i].k===mk?G[(i+1)%L]:G[i]}
 // 見本（デモ）の相手：その日のゲームごとに100人ぶんの点数
 function shobuDemo(d){const r=rng(hash("sbd"+d)),B=SB_BASE[shobuToday(d).k]||1000;return [...Array(100)].map(()=>Math.round(Math.max(0,Math.min(1.25,.62+(r()+r()+r()-1.5)*.42))*B+r()*B*.06)).sort((a,b)=>b-a)}
 function shobuRank(d,pts){const L=shobuDemo(d);let k=L.findIndex(x=>pts>x);if(k<0)k=L.length;return {pos:k+1,n:L.length+1}}
