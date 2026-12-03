@@ -6818,7 +6818,7 @@ function hrStage(){const i=hrTier(),R=HOME_ROOMS[i],nx=HOME_ROOMS[i+1],se=hrSeas
  const pt=fx&&HR_PREV==null?`<div class="hrFx ${fx}">${Array.from({length:7},(_,k)=>`<i style="--x:${8+k*13}%;--d:${(k*1.7%5).toFixed(1)}s;--t:${(7+k%3*2)}s"></i>`).join("")}</div>`:"";
  const sn="season_"+String((+today().slice(5,7))||12).padStart(2,"0"),im=hrHas(i);  // 季節の隅飾り：MUSEの絵（season_MM）があればそれ
  const sea=hrF(sn)?`<img class="hrSea hrSeaI" src="${hrU(sn)}" alt="" aria-hidden="true" decoding="async">`:`<div class="hrSea" aria-hidden="true"><svg viewBox="0 0 110 110">${se.s}</svg></div>`;
- return `<div class="hrStage${im?" hrHasImg":""}" onclick="hrGallery()">${im?`<img class="hrWin" src="${hrU(R.img)}"${R.y!=null?` style="object-position:50% ${R.y}%"`:""} alt="" aria-hidden="true" decoding="async" fetchpriority="high"><i class="hrVig"></i>`:""}${pt}${sea}
+ return `<div class="hrStage${im?" hrHasImg":""}" onclick="hrGallery()">${im?`<img class="hrWin" src="${hrU(R.img)}"${R.y!=null?` style="object-position:50% ${R.y}%"`:""} alt="" aria-hidden="true" decoding="async" fetchpriority="high"><i class="hrVig"></i>`:""}${pt}${im?"":sea}/* 部屋の絵があるときは季節の隅飾りを重ねない（2026-12-03 運営「余計ななんかある」） */
   <div class="hrPlate"><small>いまの間${HR_PREV!=null?"（試し見）":""}</small><b>${hrUmeImg("1em")}<span>${R.n}</span></b></div>
   ${nx?`<span class="hrNext">つぎの間 ${YA("r")}</span>`:`<span class="hrNext">部屋の一覧 ${YA("r")}</span>`}</div>`}
 function hrApply(){hrDefsOnce();let el=document.getElementById("hRoom");if(!el){el=document.createElement("div");el.id="hRoom";el.setAttribute("aria-hidden","true");el.setAttribute("data-noruby","");el.innerHTML=`<div class="hrArt"></div><div class="hrShade"></div><div class="hrGold"></div>`;document.body.prepend(el)}
