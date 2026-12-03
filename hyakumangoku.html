@@ -6813,7 +6813,7 @@ const HR_SEASON={
 };
 const hrSeason=()=>HR_SEASON[(+today().slice(5,7))||12]||HR_SEASON[12];
 /* ---- ホームの飾りの部品 ---- */
-const hrUmeImg=(h)=>`<img class="hrUme" src="${hrF("umebachi_gold")?hrU("umebachi_gold"):"hyakumangoku_img/kaga_umebachi.svg"}" alt="" style="height:${h||"1em"};width:${h||"1em"}">`;
+const hrUmeImg=(h)=>`<img class="hrUme" src="hyakumangoku_img/mark.webp?v=1122" alt="百万石クエストの家紋" style="height:${h||"1em"};width:${h||"1em"};border-radius:50%">`;
 function hrStage(){const i=hrTier(),R=HOME_ROOMS[i],nx=HOME_ROOMS[i+1],se=hrSeason(),fx=se.fx;
  const pt=fx&&HR_PREV==null?`<div class="hrFx ${fx}">${Array.from({length:7},(_,k)=>`<i style="--x:${8+k*13}%;--d:${(k*1.7%5).toFixed(1)}s;--t:${(7+k%3*2)}s"></i>`).join("")}</div>`:"";
  const sn="season_"+String((+today().slice(5,7))||12).padStart(2,"0"),im=hrHas(i);  // 季節の隅飾り：MUSEの絵（season_MM）があればそれ
