@@ -6628,18 +6628,19 @@ function sohoClose(){const o=document.getElementById("sohoW");if(o)o.remove();TK
 function sohoQuit(silent){sohoClose();document.body.classList.remove("musOn");if(!silent){if(TK_FROM==="kz"&&typeof kzHomeGo==="function")kzHomeGo();else if(typeof tstBack==="function")tstBack()}}
 /* ===== ホームの「位の間」（2026-12-03 運営「位で部屋が豪華に。信長の野望みたいに昇進すると部屋が豪華になる」・MUSE第130回の飾り） =====
    位（RL）ごとに1部屋。MUSEの絵（hyakumangoku_img/home/room_XX.webp）が届いたらそれを使い、なければ下のSVGの部屋を描く。 */
-const HOME_FILES=["asanoha", "castle_sil", "corner_bl", "corner_br", "corner_tl", "corner_tr", "hanko_shin", "room_00", "room_00_s", "room_01", "room_01_s", "room_02", "room_02_s", "room_03", "room_03_s", "room_04", "room_04_s", "room_05", "room_05_s", "room_06", "room_06_s", "room_07", "room_07_s", "room_08", "room_08_s", "room_09", "room_09_s", "season_01", "season_02", "season_03", "season_04", "season_05", "season_06", "season_07", "season_08", "season_09", "season_10", "season_11", "season_12", "umebachi_gold", "washi_kinpaku", "zuiun"];
+const HOME_FILES=["asanoha", "castle_sil", "corner_bl", "corner_br", "corner_tl", "corner_tr", "hanko_shin", "room_00", "room_00_s", "room_02", "room_02_s", "room_04", "room_04_s", "room_07", "room_07_s", "room_09", "room_09_s", "season_01", "season_02", "season_03", "season_04", "season_05", "season_06", "season_07", "season_08", "season_09", "season_10", "season_11", "season_12", "umebachi_gold", "washi_kinpaku", "zuiun"];
+/* 2026-12-03 MUSE第135・136回（運営決定）：部屋の絵は2つの位で1枚を共用。絵が変わるのは2位ごと */
 const HOME_ROOMS=[
  {n:"土間の小屋",d:"土間と粗末な板戸。ここから出世がはじまる",img:"room_00"},
- {n:"長屋の板の間",d:"足軽長屋の板の間。行灯のあかりと槍",img:"room_01"},
+ {n:"土間の小屋",d:"足軽になっても、まだ土間の小屋ぐらし",img:"room_00"},
  {n:"障子の一間",d:"畳の一間。障子ごしのやわらかな光",img:"room_02"},
- {n:"床の間の座敷",d:"掛け軸と花をかざる床の間つきの座敷",img:"room_03"},
- {n:"縁側の座敷",d:"松の襖絵。縁側から庭の灯籠が見える",img:"room_04"},
- {n:"欄間の広間",d:"雲と鶴を彫った欄間。山水の襖が広がる",img:"room_05"},
- {n:"書院の大広間",d:"床の間・違い棚・付書院。格天井の大広間",img:"room_06"},
- {n:"金襖の間",d:"金箔の襖に大きな松。刀掛けと蒔絵の箱",img:"room_07"},
- {n:"本丸御殿 御座の間",d:"梅鉢紋の幕、金屏風、上段の間",img:"room_08",y:12},  // y＝ステージの窓で見せる高さ（%）。梅鉢紋の幕が見えるよう上寄せ
- {n:"百万石 黄金の間",d:"金雲の向こうに、月夜の金沢城",img:"room_09"},
+ {n:"障子の一間",d:"与力の一間。障子ごしの光で書を読む",img:"room_02"},
+ {n:"縁側の間",d:"松の襖絵。縁側の先に緑の庭と池、石灯籠",img:"room_04"},
+ {n:"縁側の間",d:"人持組の縁側の間。庭をながめて客をもてなす",img:"room_04"},
+ {n:"金襖の間",d:"金箔の襖に大きな松。家老の格式",img:"room_07"},
+ {n:"金襖の間",d:"加賀八家の年寄にふさわしい金襖の間",img:"room_07"},
+ {n:"黄金の間",d:"金雲の向こうに、月夜の金沢城",img:"room_09"},
+ {n:"百万石 黄金の間",d:"百万石の主。金色の大広間から城下を望む",img:"room_09"},
 ];
 let HR_PREV=null,HR_K=null;  // HR_PREV＝試作パネルで部屋だけ見るとき／HR_K＝前に見せた石高（増えたらキラッ）
 const hrTier=()=>Math.max(0,Math.min(HOME_ROOMS.length-1,HR_PREV??RL()));
@@ -6830,7 +6831,7 @@ function hrReveal(from,to){document.getElementById("hrRev")?.remove();const v=do
  v.onclick=()=>{v.classList.add("out");setTimeout(()=>v.remove(),350)};document.body.appendChild(v)}
 // 試作パネル：部屋だけを試し見（S は変えない）
 function homeRoomPreview(i){HR_PREV=i==null?null:Math.max(0,Math.min(9,i));home();window.scrollTo(0,0)}
-function hrAfterHome(enter){hrApply();const lv=RL();if(S.hrSeen==null){S.hrSeen=lv;save()}if(lv>S.hrSeen&&HR_PREV==null){const f=S.hrSeen;S.hrSeen=lv;save();setTimeout(()=>hrReveal(f,lv),250)}
+function hrAfterHome(enter){hrApply();const lv=RL();if(S.hrSeen==null){S.hrSeen=lv;save()}if(lv>S.hrSeen&&HR_PREV==null){const f=S.hrSeen;S.hrSeen=lv;save();if(HOME_ROOMS[f].img!==HOME_ROOMS[lv].img)setTimeout(()=>hrReveal(f,lv),250)}/* 絵が変わる昇進（2位ごと）のときだけ演出 */
  const pk=app.querySelector(".prof .pkoku");if(pk&&HR_K!=null&&S.koku>HR_K+.05){pk.classList.add("kUp")}HR_K=S.koku;
  if(enter&&!HUB_SEC){app.classList.add("hEnter");clearTimeout(hrAfterHome.t);hrAfterHome.t=setTimeout(()=>app.classList.remove("hEnter"),1200)}}
 // タイルを押した瞬間の波紋と金の粉
