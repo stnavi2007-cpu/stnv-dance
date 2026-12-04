@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>理想のホーム（見本）｜百万石クエスト</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#3d5e2e;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;color:#fff}
+#vp{position:fixed;inset:0;overflow:hidden}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#ground{position:absolute;left:0;top:0}
+.b{position:absolute;transform:translate(-50%,-100%);transition:filter .15s}
+.b img{display:block;width:100%;pointer-events:none;filter:drop-shadow(0 6px 4px rgba(0,0,0,.35))}
+.b.press{filter:brightness(1.25)}
+.nm{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:900;background:rgba(20,12,4,.72);border:1px solid rgba(232,196,106,.7);border-radius:8px;padding:1px 7px;color:#ffe9b0}
+.lv{color:#9fe08a;margin-left:3px}
+.bub{position:absolute;left:50%;top:6%;transform:translate(-50%,-100%);background:#fff;border-radius:16px;padding:3px 8px 3px 4px;display:flex;align-items:center;gap:3px;color:#3a2200;font-weight:900;font-size:13px;box-shadow:0 3px 0 rgba(0,0,0,.3);animation:bob 1s ease-in-out infinite;cursor:pointer;z-index:5}
+.bub:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+.bub i{width:20px;height:15px;border-radius:50%;background:radial-gradient(ellipse at 35% 30%,#fff7c2,#f0c040 45%,#a87410)}
+.bub.tk i{border-radius:3px;width:14px;height:18px;background:linear-gradient(#c0392b,#7a1a10);border:1.5px solid #ffd76a}
+@keyframes bob{50%{transform:translate(-50%,-112%)}}
+.arrow{position:absolute;left:50%;top:-14%;transform:translateX(-50%);font-size:34px;animation:bob2 .7s ease-in-out infinite;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4));z-index:6}
+@keyframes bob2{50%{transform:translate(-50%,10px)}}
+.flag{position:absolute;right:16%;top:8%;width:30px;height:20px;background:#c0392b;clip-path:polygon(0 0,100% 15%,85% 50%,100% 85%,0 100%);animation:wave 1s ease-in-out infinite;transform-origin:0 50%}
+@keyframes wave{50%{transform:skewY(6deg) scaleX(.92)}}
+.lot{position:absolute;transform:translate(-50%,-50%);text-align:center}
+.lotT{font-size:20px;font-weight:900;color:#fff;text-shadow:0 2px 0 #3a2200,0 0 6px #000;display:flex;align-items:center;gap:4px;justify-content:center}
+.lotT i{width:20px;height:15px;border-radius:50%;background:radial-gradient(ellipse at 35% 30%,#fff7c2,#f0c040 45%,#a87410)}
+.lotS{font-size:11px;font-weight:900;background:rgba(20,12,4,.72);border-radius:7px;padding:1px 6px;display:inline-block;color:#ffe9b0}
+.ppl{position:absolute;width:10px;height:22px;transform:translate(-50%,-100%);pointer-events:none}
+.ppl:before{content:"";position:absolute;left:1px;top:0;width:8px;height:8px;border-radius:50%;background:#f1cfa8;box-shadow:inset 0 3px 0 #1a1008}
+.ppl:after{content:"";position:absolute;left:0;top:8px;width:10px;height:13px;border-radius:4px 4px 2px 2px;background:var(--c)}
+.cloud{position:absolute;width:260px;height:120px;border-radius:50%;background:rgba(0,0,0,.10);filter:blur(14px);pointer-events:none}
+/* 上のHUD */
+.hud{position:fixed;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 8px 0;display:flex;gap:6px;align-items:flex-start;z-index:20;pointer-events:none}
+.me{display:flex;align-items:center;gap:6px;background:rgba(20,12,4,.8);border:2px solid #e8c46a;border-radius:30px;padding:3px 10px 3px 3px;pointer-events:auto}
+.face{width:42px;height:42px;border-radius:50%;background:#3a2a14 url(hyakumangoku_img/av_m_sonen_r2.webp) center 12%/170% no-repeat;border:2px solid #ffd76a;position:relative}
+.face b{position:absolute;right:-6px;bottom:-4px;background:#c0392b;color:#fff;font-size:10px;border-radius:8px;padding:0 4px;border:1.5px solid #fff}
+.me .n{font-size:13px;font-weight:900;line-height:1.2}.me .n small{display:block;font-size:10px;color:#ffd76a;font-weight:700}
+.xp{width:70px;height:5px;background:#3b2c1a;border-radius:3px;margin-top:3px;overflow:hidden}.xp i{display:block;height:100%;width:68%;background:linear-gradient(90deg,#b8913c,#ffe08a)}
+.sp{flex:1}
+.res{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.pill{background:rgba(20,12,4,.8);border:2px solid #e8c46a;border-radius:20px;padding:2px 10px 2px 4px;display:flex;align-items:center;gap:5px;font-weight:900;font-size:16px;font-variant-numeric:tabular-nums;transition:transform .12s}
+.pill.bump{transform:scale(1.18)}
+.pill i{width:22px;height:16px;border-radius:50%;background:radial-gradient(ellipse at 35% 30%,#fff7c2,#f0c040 45%,#a87410)}
+.pill.tk{border-color:#e07a6a;font-size:14px}.pill.tk i{border-radius:3px;width:13px;height:17px;background:linear-gradient(#c0392b,#7a1a10);border:1.5px solid #ffd76a}
+.rival{position:fixed;left:8px;right:8px;top:calc(62px + env(safe-area-inset-top));z-index:19;background:linear-gradient(90deg,rgba(120,20,10,.88),rgba(20,12,4,.85));border:1.5px solid #ff9a7a;border-radius:12px;padding:5px 10px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:900}
+.rival .r{font-size:20px;color:#ffd76a}.rival .u{color:#9fe08a;font-size:12px}.rival .g{margin-left:auto;font-size:12px;font-weight:700;color:#ffd9c9;text-align:right;line-height:1.3}
+.rbar{height:5px;background:rgba(255,255,255,.2);border-radius:3px;margin-top:2px;overflow:hidden;width:110px;margin-left:auto}.rbar i{display:block;height:100%;width:78%;background:#ffd76a}
+/* 右のイベント */
+.evs{position:fixed;right:8px;top:calc(118px + env(safe-area-inset-top));z-index:19;display:flex;flex-direction:column;gap:9px}
+.ev{width:58px;height:58px;border-radius:16px;background:rgba(20,12,4,.8);border:2px solid #e8c46a;position:relative;display:flex;align-items:center;justify-content:center;pointer-events:auto}
+.ev img{width:40px;height:40px}
+.ev small{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10px;font-weight:900;background:#c0392b;border-radius:7px;padding:0 5px;border:1.5px solid #fff}
+.ev.hot{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 16px #ffb37a}}
+/* 左のお勤め */
+.quest{position:fixed;left:8px;top:calc(118px + env(safe-area-inset-top));z-index:19;width:178px;background:rgba(20,12,4,.84);border:2px solid #e8c46a;border-radius:14px;padding:8px 10px;pointer-events:auto}
+.quest .t{font-size:11px;color:#ffd76a;font-weight:900;display:flex;justify-content:space-between}
+.quest .m{font-size:14px;font-weight:900;margin:3px 0 6px;line-height:1.35}
+.qs{display:flex;gap:3px}.qs i{flex:1;height:6px;border-radius:3px;background:#3b2c1a}.qs i.ok{background:#7fe08a}.qs i.now{background:#ffd76a;animation:pulse 1s infinite}
+.quest .rw{font-size:11px;margin-top:6px;color:#ffe9b0}
+/* 下 */
+.bot{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:0 8px calc(8px + env(safe-area-inset-bottom));display:flex;align-items:flex-end;gap:6px;background:linear-gradient(rgba(20,12,4,0),rgba(20,12,4,.85) 40%)}
+.nb{flex:1;text-align:center;font-size:11px;font-weight:900;color:#e8dcc0;padding-top:16px;pointer-events:auto;position:relative}
+.nb img{width:40px;height:40px;display:block;margin:0 auto 1px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.nb .dot{position:absolute;top:14px;right:22%;width:11px;height:11px;border-radius:50%;background:#e74c3c;border:2px solid #fff}
+.go{flex:1.4;margin-bottom:6px;background:radial-gradient(circle at 50% 30%,#fff1b0,#e8b740 55%,#9a6a10);border:3px solid #fff3c4;border-radius:50%;aspect-ratio:1;max-width:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#3a1a00;font-weight:900;font-size:19px;line-height:1.1;box-shadow:0 6px 0 #6b4a08,0 0 24px rgba(255,215,106,.6);animation:breathe 1.6s ease-in-out infinite;pointer-events:auto}
+.go small{font-size:10px}
+@keyframes breathe{50%{transform:scale(1.06)}}
+/* 演出 */
+.coin{position:fixed;width:20px;height:15px;border-radius:50%;background:radial-gradient(ellipse at 35% 30%,#fff7c2,#f0c040 45%,#a87410);z-index:40;pointer-events:none;transition:transform .65s cubic-bezier(.5,-.4,.7,1),opacity .65s}
+.fx{position:fixed;z-index:41;font-weight:900;font-size:24px;color:#ffe27a;text-shadow:0 2px 0 #5a3a00,0 0 8px rgba(255,200,80,.8);pointer-events:none;animation:up 1s ease-out forwards}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+.petal{position:fixed;top:-20px;width:9px;height:7px;border-radius:60% 0 60% 0;background:#f8c6d4;z-index:15;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(-120px,110vh) rotate(540deg)}}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:linear-gradient(170deg,#3a2812,#1c130a);border-top:2px solid #e8c46a;border-radius:22px 22px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .3s cubic-bezier(.3,1.3,.6,1)}
+.sheet.on{transform:none}
+.sheet .h{display:flex;gap:12px;align-items:center}.sheet img{width:96px;height:96px}
+.sheet b{font-size:20px;color:#ffd76a;display:block}.sheet p{margin:4px 0 0;font-size:13px;line-height:1.6;color:#e8dcc0}
+.sheet .btn{display:block;width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;background:linear-gradient(#ffe08a,#d39a2c);color:#2a1a05;font:inherit;font-weight:900;font-size:17px;box-shadow:0 4px 0 #7a5410}
+.sheet .x{position:absolute;right:12px;top:8px;font-size:22px;color:#bba987}
+.note{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + env(safe-area-inset-bottom));z-index:25;background:rgba(20,12,4,.9);border:1px solid #e8c46a;border-radius:12px;padding:8px 12px;font-size:12.5px;max-width:92vw;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center;line-height:1.5}
+.note.on{opacity:1}
+.tag{position:fixed;left:50%;transform:translateX(-50%);top:calc(100px + env(safe-area-inset-top));z-index:18;font-size:10px;background:#7a2a1e;color:#ffd9c9;border-radius:6px;padding:1px 7px;display:none}
+.conf{position:fixed;width:8px;height:12px;z-index:45;pointer-events:none;animation:cf 1.6s ease-in forwards}
+@keyframes cf{to{transform:translate(var(--dx),110vh) rotate(720deg)}}
+</style></head><body>
+<div id="vp"><div id="world"><canvas id="ground"></canvas></div></div>
+<div class="hud">
+ <div class="me"><div class="face"><b>平士</b></div><div class="n">おまんさま<small>米丸校下・縁側の間</small><div class="xp"><i></i></div></div></div>
+ <div class="sp"></div>
+ <div class="res"><div class="pill" id="koku"><i></i><span id="kn">1,200</span></div><div class="pill tk"><i></i><span id="tn">12</span></div></div>
+</div>
+<div class="rival"><div><div style="font-size:10px;color:#ffd9c9">校下対抗</div><span class="r">米丸 57位</span> <span class="u">▲3</span></div><div class="g">三馬まで あと<b style="color:#ffd76a;font-size:15px"> 120</b>石<div class="rbar"><i></i></div></div></div>
+<div class="quest" onclick="focusB('shogakko')"><div class="t"><span>きょうのお勤め</span><span>2/4</span></div><div class="m">寺子屋で<br>「今日の十問」</div><div class="qs"><i class="ok"></i><i class="ok"></i><i class="now"></i><i></i></div><div class="rw">ぜんぶで 🎁 札券3枚</div></div>
+<div class="evs">
+ <div class="ev hot" onclick="focusB('yagura')"><img src="hyakumangoku_img/ic_taiko.webp"><small>決戦3日</small></div>
+ <div class="ev" onclick="note('すごろく：きょうはあと2回ふれる')"><img src="hyakumangoku_img/ic_saikoro.webp"><small>あと2回</small></div>
+ <div class="ev" onclick="note('かわら版：きょうのお知らせ')"><img src="hyakumangoku_img/ic_kawaraban.webp"><small>新着</small></div>
+ <div class="ev" onclick="note('通い帳：あと2日で札券6枚')"><img src="hyakumangoku_img/ic_chobo.webp"><small>5/7</small></div>
+</div>
+<div class="bot">
+ <div class="nb" onclick="note('札：偉人札を引く・見る')"><img src="hyakumangoku_img/ic_kzfuda.webp">札<span class="dot"></span></div>
+ <div class="nb" onclick="note('図鑑：集めた札と名所')"><img src="hyakumangoku_img/ic_zukan.webp">図鑑</div>
+ <div class="go" onclick="focusB('shogakko')">お勤め<small>あと2つ</small></div>
+ <div class="nb" onclick="note('金沢地図：全校下の勢力')"><img src="hyakumangoku_img/ic_chizu.webp">地図</div>
+ <div class="nb" onclick="note('合戦：荒山合戦・援軍')"><img src="hyakumangoku_img/ic_gunbai.webp">合戦<span class="dot"></span></div>
+</div>
+<div class="sheet" id="sheet"><span class="x" onclick="closeSheet()">✕</span><div class="h"><img id="shImg"><div><b id="shN"></b><p id="shD"></p></div></div><button class="btn" id="shB" onclick="sheetGo()"></button></div>
+<div class="note" id="note"></div>
+<script>
+"use strict";
+const TW=128,TH=64,N=8,OX=N*TW/2+40,OY=150;
+const iso=(i,j)=>[(i-j)*TW/2+OX,(i+j)*TH/2+OY];
+const WWID=N*TW+80,WHEI=N*TH+OY+80;
+/* 建物：本体のどの遊びの入口かを書く（見本） */
+const B=[
+ {id:"shiro",img:"shiro",i:1,j:1,w:230,n:"金沢城",lv:"",d:"校下の石高がたまるほど、城が大きく立派になる。百万石で天守がそびえる。",go:"城を見る"},
+ {id:"toshokan",img:"toshokan",i:4,j:0,w:150,n:"文庫",lv:"Lv3",d:"「しらべる」。金沢のことばと歴史を調べる。",go:"しらべる"},
+ {id:"chaya",img:"chaya",i:6,j:1,w:150,n:"茶屋",lv:"Lv4",d:"「ミニゲーム」。きょうの一品であそぶ。",go:"あそぶ"},
+ {id:"honjin",img:"honjin",i:0,j:4,w:150,n:"道場",lv:"Lv2",d:"「一問入魂」。一問に石を賭ける真剣勝負。",go:"入魂する"},
+ {id:"shogakko",img:"shogakko",i:3,j:3,w:156,n:"寺子屋",lv:"Lv5",d:"「今日の十問」。毎日の学びの中心。お勤めの次はここ。",go:"十問をはじめる"},
+ {id:"banjo",img:"banjo",i:6,j:3,w:140,n:"番所",lv:"Lv2",d:"「きょうの勝負」。他の校下の人と腕くらべ。",go:"勝負する"},
+ {id:"ichiba",img:"ichiba",i:0,j:6,w:150,n:"札屋",lv:"Lv3",d:"「偉人札」。札券で偉人札を引く。",go:"札を引く"},
+ {id:"yagura",img:"yagura",i:3,j:6,w:120,n:"物見櫓",lv:"",d:"「荒山合戦」。決戦まであと3日。温井本隊を討て。",go:"出陣する",flag:1},
+ {id:"kinpaku",img:"kinpaku",i:6,j:5,w:150,n:"御細工所",lv:"NEW",d:"運んで、積んで、建てる。加賀の工芸の工房を切り盛りする。",go:"工房へ行く"},
+ {id:"koen",img:"koen",i:6,j:7,w:140,n:"広場",lv:"",d:"援軍（なかま）が集まる場所。",go:"援軍をよぶ"},
+ {id:"shobo",img:"shobo",i:1,j:7,w:140,n:"火消し",lv:"",d:"「防災の日」。町を守る。",go:"見る"}
+];
+const LOTS=[{id:"kenroku",img:"kenroku",i:4,j:1,cost:800,n:"兼六園",w:160},{id:"yosui",img:"yosui",i:7,j:4,cost:3000,n:"用水",w:150},{id:"eki",img:"eki",i:3,j:7,cost:5000,n:"駅",w:150}];
+const ROAD=new Set();for(let k=0;k<N;k++){ROAD.add(`2,${k}`);ROAD.add(`${k},2`);ROAD.add(`5,${k}`);ROAD.add(`${k},5`)}
+B.concat(LOTS).forEach(b=>ROAD.delete(`${b.i},${b.j}`));
+/* 地面 */
+const gc=document.getElementById("ground"),g=gc.getContext("2d");gc.width=WWID;gc.height=WHEI;gc.style.width=WWID+"px";gc.style.height=WHEI+"px";
+g.fillStyle="#3d5e2e";g.fillRect(0,0,WWID,WHEI);
+for(let i=-2;i<N+2;i++)for(let j=-2;j<N+2;j++){const[x,y]=iso(i,j);const inside=i>=0&&j>=0&&i<N&&j<N;
+ g.beginPath();g.moveTo(x,y);g.lineTo(x+TW/2,y+TH/2);g.lineTo(x,y+TH);g.lineTo(x-TW/2,y+TH/2);g.closePath();
+ const r=ROAD.has(`${i},${j}`);g.fillStyle=!inside?((i+j)%2?"#33502a":"#365529"):r?((i+j)%2?"#c9b083":"#c2a87a"):((i*3+j*5)%4?"#5f8c43":"#669548");g.fill();
+ g.strokeStyle=r?"rgba(120,90,50,.35)":"rgba(0,0,0,.06)";g.lineWidth=1;g.stroke();
+ if(r){for(let s=0;s<4;s++){g.fillStyle="rgba(150,130,100,.5)";g.fillRect(x-10+Math.random()*20,y+TH/2-6+Math.random()*12,6,3)}}
+ else if(inside&&Math.random()<.3){g.fillStyle="rgba(255,255,255,.12)";g.fillRect(x-20+Math.random()*40,y+TH/2-8+Math.random()*16,2,5)}}
+/* 校下のさかい（となりの校下） */
+g.strokeStyle="rgba(255,90,70,.75)";g.lineWidth=4;g.setLineDash([12,8]);g.beginPath();{const a=iso(0,0),b=iso(N,0),c=iso(N,N),d=iso(0,N);g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.lineTo(d[0],d[1]);g.closePath()}g.stroke();g.setLineDash([]);
+g.font="900 16px sans-serif";g.fillStyle="rgba(255,255,255,.75)";g.textAlign="center";{const[x,y]=iso(N+1.3,-1);g.fillText("← 三馬校下",x,y)}{const[x,y]=iso(-1.6,N+.5);g.fillText("長田町校下 →",x,y)}
+const W=document.getElementById("world");
+function el(h){const d=document.createElement("div");d.innerHTML=h;return d.firstChild}
+const EL={};
+function place(b){const[x,y]=iso(b.i,b.j);const e=el(`<div class="b" style="left:${x}px;top:${y+TH*.85}px;width:${b.w}px;z-index:${10+b.i+b.j}"><img src="hyakumangoku_img/${b.img}.webp">${b.flag?'<div class="flag"></div>':""}<div class="nm">${b.n}${b.lv?`<span class="lv">${b.lv}</span>`:""}</div></div>`);
+ e.onclick=ev=>{if(dragged)return;e.classList.add("press");setTimeout(()=>e.classList.remove("press"),150);openSheet(b)};W.appendChild(e);EL[b.id]=e}
+B.forEach(place);
+const LOT={};let koku=1200,tix=12;
+LOTS.forEach(l=>{const[x,y]=iso(l.i,l.j);const e=el(`<div class="b" style="left:${x}px;top:${y+TH*.85}px;width:130px;z-index:${10+l.i+l.j}"><img src="hyakumangoku_img/lot_empty.webp"></div>`);W.appendChild(e);
+ const t=el(`<div class="lot" style="left:${x}px;top:${y+TH*.25}px;z-index:${30}"><div class="lotT"><i></i>${l.cost.toLocaleString()}</div><div class="lotS">${l.n}を建てる</div></div>`);W.appendChild(t);
+ t.onclick=e.onclick=ev=>{if(dragged)return;if(koku>=l.cost){koku-=l.cost;kn();e.remove();t.remove();const b=Object.assign({},l,{lv:"Lv1",d:"建てたばかり。",go:"見る"});place(b);EL[b.id].style.animation="none";EL[b.id].animate([{transform:"translate(-50%,-100%) scale(.2)"},{transform:"translate(-50%,-100%) scale(1.15)"},{transform:"translate(-50%,-100%) scale(1)"}],{duration:500,easing:"cubic-bezier(.3,1.6,.6,1)"});confetti();note(l.n+"が建った！ 町がひとまわり大きくなった")}else note(`${l.n}まで あと${(l.cost-koku).toLocaleString()}石`)};LOT[l.id]=t});
+/* 案内の指（お勤めの次の場所） */
+EL.shogakko.appendChild(el('<div class="arrow">👇</div>'));
+/* 町の人 */
+const roadList=[...ROAD].map(s=>s.split(",").map(Number)).filter(([i,j])=>i>=0&&j>=0);
+const PPL=[];for(let k=0;k<12;k++){const r=roadList[Math.floor(Math.random()*roadList.length)];const e=el(`<div class="ppl" style="--c:${["#c94f4f","#4f7ac9","#5aa36a","#b07ad0","#d49a3a","#2f4f8f"][k%6]}"></div>`);W.appendChild(e);PPL.push({e,i:r[0],j:r[1],ti:r[0],tj:r[1],t:0})}
+function stepPeople(dt){for(const p of PPL){if(Math.abs(p.i-p.ti)<.02&&Math.abs(p.j-p.tj)<.02){const opts=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>[Math.round(p.ti)+a,Math.round(p.tj)+b]).filter(([a,b])=>ROAD.has(`${a},${b}`));if(opts.length){const o=opts[Math.floor(Math.random()*opts.length)];p.ti=o[0];p.tj=o[1]}}
+ const sp=.9*dt;p.i+=Math.sign(p.ti-p.i)*Math.min(sp,Math.abs(p.ti-p.i));p.j+=Math.sign(p.tj-p.j)*Math.min(sp,Math.abs(p.tj-p.j));p.t+=dt*10;
+ const[x,y]=iso(p.i,p.j);p.e.style.left=x+"px";p.e.style.top=(y+TH/2+Math.abs(Math.sin(p.t))*-2)+"px";p.e.style.zIndex=10+Math.floor(p.i+p.j)}}
+/* 雲の影 */
+const CL=[];for(let k=0;k<3;k++){const e=el('<div class="cloud"></div>');W.appendChild(e);CL.push({e,x:Math.random()*WWID,y:Math.random()*WHEI})}
+/* 収穫の吹き出し */
+function spawnBub(){const cand=B.filter(b=>!EL[b.id].querySelector(".bub")&&b.id!=="shiro");if(!cand.length)return;const b=cand[Math.floor(Math.random()*cand.length)];const tk=Math.random()<.18;const n=tk?1:5+Math.floor(Math.random()*20);
+ const e=el(`<div class="bub ${tk?"tk":""}"><i></i>+${n}</div>`);e.onclick=ev=>{ev.stopPropagation();collect(e,n,tk)};EL[b.id].appendChild(e)}
+for(let k=0;k<5;k++)spawnBub();setInterval(()=>{if(document.querySelectorAll(".bub").length<6)spawnBub()},2500);
+function collect(e,n,tk){const r=e.getBoundingClientRect();e.remove();const tgt=document.getElementById(tk?"tn":"kn").getBoundingClientRect();
+ for(let k=0;k<(tk?3:Math.min(8,2+n/4));k++){const c=el(`<div class="coin" ${tk?'style="border-radius:3px;width:13px;height:17px;background:linear-gradient(#c0392b,#7a1a10)"':""}></div>`);const x0=r.left+r.width/2+(Math.random()-.5)*30,y0=r.top+(Math.random()-.5)*16;c.style.left=x0+"px";c.style.top=y0+"px";document.body.appendChild(c);setTimeout(()=>{c.style.transform=`translate(${tgt.left-x0}px,${tgt.top-y0}px) scale(.6)`;c.style.opacity=".3"},20+k*45);setTimeout(()=>c.remove(),800+k*45)}
+ const f=el(`<div class="fx">+${n}${tk?" 札券":""}</div>`);f.style.left=(r.left-10)+"px";f.style.top=(r.top-10)+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),1000);
+ snd(1200);setTimeout(()=>{if(tk)tix+=n;else koku+=n;kn();const p=document.getElementById(tk?"tn":"kn").parentNode;p.classList.add("bump");setTimeout(()=>p.classList.remove("bump"),130);snd(1600)},650)}
+function kn(){document.getElementById("kn").textContent=koku.toLocaleString();document.getElementById("tn").textContent=tix;
+ LOTS.forEach(l=>{const t=LOT[l.id];if(t&&t.isConnected)t.querySelector(".lotT").style.color=koku>=l.cost?"#ffe27a":"#fff"})}
+/* 音 */
+let AC=null;function snd(f){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),gg=AC.createGain();o.type="sine";o.frequency.value=f;gg.gain.setValueAtTime(.06,t);gg.gain.exponentialRampToValueAtTime(.0001,t+.12);o.connect(gg);gg.connect(AC.destination);o.start(t);o.stop(t+.14)}catch(e){}}
+/* 地図を指で動かす */
+const vp=document.getElementById("vp");let cam={x:0,y:0,s:1},drag=null,dragged=false;
+function apply(){const vw=innerWidth,vh=innerHeight;cam.x=Math.min(60,Math.max(vw-WWID*cam.s-60,cam.x));cam.y=Math.min(140,Math.max(vh-WHEI*cam.s-120,cam.y));W.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.s})`}
+function focusB(id){const b=B.find(x=>x.id===id);const[x,y]=iso(b.i,b.j);cam.x=innerWidth/2-x*cam.s;cam.y=innerHeight*.55-y*cam.s;W.style.transition="transform .5s";apply();setTimeout(()=>W.style.transition="",520);if(id!=="shogakko")openSheet(b)}
+vp.addEventListener("touchstart",e=>{const t=e.touches[0];drag={x:t.clientX,y:t.clientY,cx:cam.x,cy:cam.y};dragged=false},{passive:true});
+vp.addEventListener("touchmove",e=>{if(!drag)return;const t=e.touches[0];const dx=t.clientX-drag.x,dy=t.clientY-drag.y;if(Math.hypot(dx,dy)>8)dragged=true;cam.x=drag.cx+dx;cam.y=drag.cy+dy;apply();e.preventDefault()},{passive:false});
+vp.addEventListener("touchend",()=>{drag=null;setTimeout(()=>dragged=false,30)});
+vp.addEventListener("mousedown",e=>{drag={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y};dragged=false});
+addEventListener("mousemove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>8)dragged=true;cam.x=drag.cx+dx;cam.y=drag.cy+dy;apply()});
+addEventListener("mouseup",()=>{drag=null;setTimeout(()=>dragged=false,30)});
+/* 下から出る説明 */
+let cur=null;
+function openSheet(b){cur=b;document.getElementById("shImg").src=`hyakumangoku_img/${b.img}.webp`;document.getElementById("shN").textContent=b.n+(b.lv?" "+b.lv:"");document.getElementById("shD").textContent=b.d;document.getElementById("shB").textContent=b.go+" ▶";document.getElementById("sheet").classList.add("on");snd(880)}
+function closeSheet(){document.getElementById("sheet").classList.remove("on")}
+function sheetGo(){closeSheet();note(cur.id==="kinpaku"?"本体では、ここから御細工所が開きます":`見本です。本体では、ここで「${cur.go}」が始まります`)}
+let nt=0;function note(t){const n=document.getElementById("note");n.textContent=t;n.classList.add("on");clearTimeout(nt);nt=setTimeout(()=>n.classList.remove("on"),2600)}
+function confetti(){const cs=["#2f8f4e","#e2b522","#6b3f8f","#1f3c7a","#c0392b","#ffd76a"];for(let k=0;k<60;k++){const c=el('<div class="conf"></div>');c.style.left=Math.random()*100+"vw";c.style.top="-10px";c.style.background=cs[k%6];c.style.setProperty("--dx",(Math.random()-.5)*200+"px");c.style.animationDelay=Math.random()*.4+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),2200)}snd(1046);setTimeout(()=>snd(1318),120);setTimeout(()=>snd(1568),240)}
+/* 花びら */
+setInterval(()=>{const p=el('<div class="petal"></div>');p.style.left=(Math.random()*110)+"vw";p.style.animationDuration=(5+Math.random()*4)+"s";document.body.appendChild(p);setTimeout(()=>p.remove(),9500)},700);
+/* うごかす */
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;stepPeople(dt);for(const c of CL){c.x+=12*dt;if(c.x>WWID+200)c.x=-300;c.e.style.left=c.x+"px";c.e.style.top=c.y+"px"}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+cam.s=innerWidth<500?.78:1;{const[x,y]=iso(3,3);cam.x=innerWidth/2-x*cam.s;cam.y=innerHeight*.55-y*cam.s}apply();addEventListener("resize",apply);kn();
+document.addEventListener("contextmenu",e=>e.preventDefault());document.addEventListener("gesturestart",e=>e.preventDefault());
+</script>
+</body></html>
