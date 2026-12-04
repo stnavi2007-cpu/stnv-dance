@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>御細工所（テスト版）｜百万石クエスト</title>
+<style>
+:root{--bg:#120d08;--card:#22180f;--card2:#2c2014;--gold:#e8c46a;--gold2:#b8913c;--ink:#f3e8d2;--mute:#b5a58a;--red:#c0392b;--ok:#5fb36b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{background:radial-gradient(ellipse at 50% -10%,#3a2810 0,#120d08 60%) fixed;min-height:100vh;padding-bottom:84px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.wrap{max-width:480px;margin:0 auto;padding:0 12px}
+/* ヘッダー */
+.hd{position:sticky;top:0;z-index:20;background:linear-gradient(#120d08 70%,rgba(18,13,8,0));padding:10px 12px 14px;margin:0 -12px}
+.hdR{display:flex;align-items:center;gap:10px}
+.mon{width:42px;height:42px;flex:none}
+.ttl{flex:1;min-width:0}
+.ttl b{display:block;font-size:20px;letter-spacing:.12em;color:var(--gold);font-weight:800}
+.ttl small{display:block;font-size:11px;color:var(--mute)}
+.test{font-size:10px;background:#7a2a1e;color:#ffd9c9;padding:2px 6px;border-radius:6px;margin-left:6px;letter-spacing:0;vertical-align:3px}
+.koku{text-align:right}
+.koku b{display:block;font-size:24px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.1;transition:transform .15s}
+.koku b.bump{transform:scale(1.18)}
+.koku small{font-size:11px;color:var(--mute)}
+.mei{margin-top:8px;display:flex;align-items:center;gap:8px;font-size:12px}
+.mei .rk{color:var(--gold);font-weight:700;white-space:nowrap}
+.bar{flex:1;height:8px;border-radius:5px;background:#3b2c1a;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#b8913c,#ffe08a);border-radius:5px;transition:width .3s}
+.mei .n{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* 注文 */
+.sec{margin:14px 0 6px;font-size:13px;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+.sec b{color:var(--ink);font-size:15px}
+.ords{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x mandatory}
+.ord{flex:none;width:72%;max-width:300px;scroll-snap-align:start;background:var(--card);border:1px solid #4a3720;border-radius:14px;padding:10px;position:relative}
+.ord.can{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset,0 0 18px rgba(232,196,106,.25)}
+.ordH{display:flex;align-items:center;gap:8px}
+.who{font-size:26px;width:38px;height:38px;border-radius:50%;background:#3b2c1a;display:flex;align-items:center;justify-content:center;flex:none}
+.say{font-size:12px;color:var(--mute);line-height:1.4}
+.say b{color:var(--ink);font-size:13px;display:block}
+.need{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.nd{display:flex;align-items:center;gap:3px;background:#1a120a;border-radius:8px;padding:3px 7px 3px 4px;font-size:13px;font-variant-numeric:tabular-nums}
+.nd svg{width:20px;height:20px}
+.nd.ok{color:var(--ok)}
+.ordB{width:100%;padding:9px;border-radius:10px;background:#3b2c1a;color:var(--mute);font-weight:700;font-size:14px}
+.ord.can .ordB{background:linear-gradient(#f2d27e,#c99a3c);color:#2a1a05}
+.rew{font-size:12px;color:var(--gold);float:right;margin-top:2px}
+.empty{color:var(--mute);font-size:13px;padding:12px;background:var(--card);border-radius:12px;width:100%}
+/* 工房 */
+.ws{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid #4a3720;border-radius:16px;padding:12px;margin-bottom:10px;position:relative;overflow:hidden}
+.wsT{display:flex;align-items:center;gap:10px}
+.wsI{width:54px;height:54px;flex:none;border-radius:12px;background:#1a120a;display:flex;align-items:center;justify-content:center;position:relative;transition:transform .08s}
+.wsI svg{width:40px;height:40px}
+.wsI.hit{transform:scale(.88) rotate(-6deg)}
+.wsN{flex:1;min-width:0}
+.wsN b{font-size:16px;display:block}
+.wsN small{font-size:12px;color:var(--mute)}
+.ring{position:absolute;inset:-3px;border-radius:14px}
+.prog{height:6px;border-radius:4px;background:#3b2c1a;margin:10px 0 8px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#7fb3d5,#e8c46a)}
+.prog.full i{background:#c0392b}
+.shelf{display:flex;flex-wrap:wrap;gap:2px;min-height:30px;align-items:flex-end;padding:4px 6px;background:repeating-linear-gradient(0deg,#3a2a16 0 3px,transparent 3px 30px),#1a120a;border-radius:10px}
+.shelf svg{width:26px;height:26px;animation:pop .35s ease-out}
+.shelf svg.mei2{filter:drop-shadow(0 0 4px #ffe08a)}
+.shelf .cap{margin-left:auto;font-size:11px;color:var(--mute);align-self:center;font-variant-numeric:tabular-nums}
+.shelf .full{color:#ff8a7a;font-weight:700}
+@keyframes pop{0%{transform:scale(0) translateY(-10px)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.wsB{display:flex;gap:6px;margin-top:8px}
+.btn{flex:1;padding:10px 4px;border-radius:10px;font-weight:700;font-size:13px;background:#3b2c1a;line-height:1.25}
+.btn small{display:block;font-weight:400;font-size:11px;opacity:.8}
+.btn.g{background:linear-gradient(#f2d27e,#c99a3c);color:#2a1a05}
+.btn.b{background:#2e4a5e;color:#d8ecf7}
+.btn:disabled{opacity:.38}
+.btn:active:not(:disabled){transform:translateY(1px) scale(.98)}
+.tapHint{font-size:11px;color:var(--mute);text-align:center;margin-top:6px}
+/* 鍵 */
+.ws.lock{background:repeating-linear-gradient(135deg,#1c140c 0 10px,#20170e 10px 20px);border-style:dashed}
+.ws.lock .wsI{filter:grayscale(1) brightness(.5)}
+.ws.lock.afford{border-color:var(--gold);border-style:solid;animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 22px rgba(232,196,106,.45)}}
+.ato{font-size:22px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+.ato small{font-size:12px;color:var(--mute);font-weight:400}
+/* 浮く数字・飛ぶ石 */
+.fx{position:fixed;pointer-events:none;z-index:50;font-weight:900;color:#ffe08a;text-shadow:0 2px 0 #5a3a00,0 0 8px rgba(255,200,80,.6);font-size:22px;animation:up 1s ease-out forwards}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+.coin{position:fixed;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c8,#e8b740 60%,#8a5c10);z-index:49;pointer-events:none;transition:transform .7s cubic-bezier(.5,-.3,.7,1),opacity .7s}
+/* 下のタブ */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(18,13,8,.96);border-top:1px solid #4a3720;display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabs button{flex:1;padding:6px 0;font-size:11px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.tabs button span{font-size:22px}
+.tabs button.on{color:var(--gold)}
+.dot{position:absolute;top:2px;right:28%;width:9px;height:9px;border-radius:50%;background:#e74c3c}
+/* 図鑑 */
+.zk{background:var(--card);border:1px solid #4a3720;border-radius:14px;padding:12px;margin-bottom:10px;display:flex;gap:12px}
+.zk.no{opacity:.45}
+.zk svg{width:52px;height:52px;flex:none}
+.zk b{font-size:15px}
+.zk p{margin:4px 0 0;font-size:13px;line-height:1.65;color:#e3d6bd}
+.zk .src{font-size:11px;color:var(--mute);margin-top:6px}
+.intro{background:var(--card);border-radius:14px;padding:12px;font-size:13px;line-height:1.7;color:#e3d6bd;margin-bottom:10px;border:1px solid #4a3720}
+.intro b{color:var(--gold)}
+/* ポップアップ */
+.ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.pop{background:linear-gradient(170deg,#2f2213,#1b130b);border:1px solid var(--gold2);border-radius:18px;padding:18px;max-width:400px;width:100%;text-align:center;animation:zoom .3s cubic-bezier(.3,1.5,.6,1)}
+@keyframes zoom{from{transform:scale(.7);opacity:0}}
+.pop h3{margin:0 0 6px;color:var(--gold);font-size:19px;letter-spacing:.06em}
+.pop p{font-size:14px;line-height:1.7;margin:6px 0;color:#e3d6bd;text-align:left}
+.pop .big svg{width:90px;height:90px;animation:spin 1s ease-out}
+@keyframes spin{from{transform:rotate(-30deg) scale(.3)}}
+.pop .btn{width:100%;margin-top:10px;padding:12px}
+.ch{display:block;width:100%;text-align:left;background:#2a1e11;border:1px solid #5a4325;border-radius:12px;padding:11px 12px;margin-top:8px}
+.ch b{color:var(--gold);font-size:15px}
+.ch small{display:block;font-size:12px;color:#e3d6bd;margin-top:3px;line-height:1.5}
+.ch:active{background:#3b2c1a}
+.kago{background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13px;border:1px solid #4a3720}
+.kago b{color:var(--gold)}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.tools button{background:#1d2a33;color:#cfe3ee;border-radius:9px;padding:8px 10px;font-size:12px}
+.tools button.on{background:#2e6a8a}
+.note{font-size:11px;color:var(--mute);line-height:1.6}
+.confetti{position:fixed;width:8px;height:12px;z-index:70;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(100vh) rotate(720deg);opacity:.6}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="hd">
+  <div class="hdR">
+   <img class="mon" src="hyakumangoku_img/mark_t.webp" alt="" onerror="this.style.display='none'">
+   <div class="ttl"><b>御細工所<span class="test">テスト版</span></b><small>加賀藩のお細工所をまかされた</small></div>
+   <div class="koku"><b id="koku">0</b><small>石</small></div>
+  </div>
+  <div class="mei"><span class="rk" id="rk"></span><div class="bar"><i id="meiBar"></i></div><span class="n" id="meiN"></span></div>
+ </div>
+ <div id="main"></div>
+</div>
+<div class="tabs">
+ <button id="t_ws" class="on" onclick="tab('ws')"><span>🏯</span>工房</button>
+ <button id="t_zk" onclick="tab('zk')"><span>📜</span>百工比照<i class="dot" id="zkDot" style="display:none"></i></button>
+ <button id="t_kg" onclick="tab('kg')"><span>🎴</span>加護</button>
+</div>
+<script>
+"use strict";
+/* ===== 品物の絵（その場で描くSVG） ===== */
+const IC={
+ haku:`<svg viewBox="0 0 40 40"><defs><linearGradient id="gH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#e8b740"/><stop offset="1" stop-color="#a8761c"/></linearGradient></defs><rect x="7" y="7" width="26" height="26" rx="2" fill="url(#gH)" transform="rotate(-8 20 20)"/><path d="M11 14 L22 10" stroke="#fff" stroke-width="2" opacity=".7" stroke-linecap="round"/></svg>`,
+ kutani:`<svg viewBox="0 0 40 40"><ellipse cx="20" cy="22" rx="16" ry="11" fill="#f4efe4" stroke="#8a7a5a"/><ellipse cx="20" cy="21" rx="11" ry="7" fill="#f8f4ea"/><circle cx="13" cy="20" r="2.6" fill="#2f8f4e"/><circle cx="18" cy="17" r="2.6" fill="#e2b522"/><circle cx="24" cy="18" r="2.6" fill="#6b3f8f"/><circle cx="27" cy="23" r="2.6" fill="#1f3c7a"/><circle cx="19" cy="24" r="2.6" fill="#c0392b"/></svg>`,
+ yuzen:`<svg viewBox="0 0 40 40"><path d="M12 6 L20 12 L28 6 L36 12 L31 18 L29 16 L29 35 L11 35 L11 16 L9 18 L4 12 Z" fill="#7a2a3a"/><path d="M20 12 L16 35 M20 12 L24 35" stroke="#e8d7b0" stroke-width="1.4"/><circle cx="15" cy="25" r="3" fill="#e7a0b0"/><circle cx="25" cy="29" r="2.4" fill="#d9a441"/><circle cx="24" cy="21" r="2" fill="#5a8a4a"/></svg>`,
+ zogan:`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#3d3a36" stroke="#7a756c" stroke-width="2"/><path d="M11 22 Q16 12 20 20 T29 18" stroke="#ffd76a" stroke-width="2.4" fill="none"/><circle cx="14" cy="15" r="2" fill="#e8e8e8"/><circle cx="26" cy="26" r="2" fill="#ffd76a"/></svg>`,
+ makie:`<svg viewBox="0 0 40 40"><rect x="6" y="12" width="28" height="20" rx="3" fill="#1a1210"/><rect x="5" y="9" width="30" height="7" rx="3" fill="#2a1d18"/><path d="M10 27 Q16 19 22 26 T32 22" stroke="#e8c46a" stroke-width="1.6" fill="none"/><circle cx="27" cy="14" r="2.4" fill="#f1e6c8"/><circle cx="12" cy="20" r="1.2" fill="#e8c46a"/><circle cx="16" cy="18" r="1" fill="#e8c46a"/></svg>`,
+ mikoshi:`<svg viewBox="0 0 40 40"><path d="M8 16 L20 6 L32 16 Z" fill="#e8b740"/><circle cx="20" cy="5" r="2.4" fill="#ffe08a"/><rect x="11" y="16" width="18" height="12" fill="#1a1210" stroke="#e8b740"/><circle cx="20" cy="22" r="3.2" fill="none" stroke="#e8b740" stroke-width="1.4"/><rect x="3" y="29" width="34" height="3" rx="1.5" fill="#8a5c10"/><rect x="9" y="32" width="3" height="5" fill="#8a5c10"/><rect x="28" y="32" width="3" height="5" fill="#8a5c10"/></svg>`
+};
+/* ===== 工房の表（強さはここだけで変えられる） =====
+   t＝1つ作るのにかかる秒・v＝売り値（石）・cap＝棚に置ける数・open＝開くのに要る石・up＝職人を1人ふやす最初の値段
+   出典：観光庁 多言語解説文データベース（金沢・石川の工芸の解説）／政府広報オンライン Highlighting Japan 2022年10月号「金沢の金箔」 */
+const WS=[
+ {id:"haku",n:"箔打ち場",item:"金箔",t:4,v:1,cap:10,open:0,up:12,who:"箔打ち職人",
+  tap:"たたく",zk:"金を小さな金づちで何万回も打ちのばす。仕上がった縁付金箔は厚さが1万分の1ミリほどで、息がかかっても破れるほど薄い。いま日本の金箔の98%以上が金沢でつくられている。",
+  src:"政府広報オンライン「金沢の金箔」（2022年10月）／観光庁 多言語解説「截金」"},
+ {id:"kutani",n:"色絵窯",item:"九谷の皿",t:8,v:3,cap:8,open:40,up:40,who:"絵付け師",
+  tap:"絵をつける",zk:"九谷焼は緑・黄・紫・紺・赤の「九谷五彩」で大胆に絵付けする焼き物。1655年ごろから17世紀の終わりまでの「古九谷」のあと、およそ100年とだえ、のちに「再興九谷」として復活した。",
+  src:"観光庁 多言語解説「古九谷」"},
+ {id:"yuzen",n:"染め場",item:"友禅の反物",t:15,v:8,cap:6,open:150,up:110,who:"染め師",
+  tap:"色をさす",zk:"加賀友禅は、藍・臙脂（えんじ）・黄土・草・古代紫の「加賀五彩」で自然を写す染め物。虫に食われた葉まで描く「虫喰い」や、花びらの外側から内側へうすくしていくぼかしが特徴。18世紀のはじめ、宮崎友禅（友禅斎）がこの染めの技を加賀にもたらしたとされる。",
+  src:"観光庁 多言語解説「加賀友禅」"},
+ {id:"zogan",n:"金工場",item:"象嵌の鐙",t:25,v:18,cap:5,open:400,up:260,who:"金工",
+  tap:"打ちこむ",zk:"加賀象嵌（ぞうがん）は、かたい金属に底の広い溝を彫り、金や銀を打ちこんで平らにする技。鐙（あぶみ）や刀の飾り、馬具に使われた。17世紀のはじめ、前田利長が京の金工・後藤家の後藤徳乗をまねいて広めた。",
+  src:"観光庁 多言語解説「加賀象嵌」"},
+ {id:"makie",n:"漆の間",item:"蒔絵の箱",t:40,v:35,cap:4,open:900,up:520,who:"蒔絵師",
+  tap:"金をまく",zk:"蒔絵（まきえ）は、やわらかい漆に金の粉をまいて絵を描く技。前田利常は、江戸の清水九兵衛と京都の五十嵐道甫という二人の蒔絵師を金沢にまねき、加賀蒔絵のもとを築いた。",
+  src:"観光庁 多言語解説「加賀蒔絵」"},
+ {id:"mikoshi",n:"献上の間",item:"御輿",t:60,v:0,cap:3,open:2000,up:900,who:"職人頭",need:{haku:6,zogan:2,makie:2},rew:400,
+  tap:"組み上げる",zk:"江戸時代の終わりごろ、御細工所の職人70人あまりが技を合わせて神輿（みこし）をつくった。金の蒔絵や螺鈿（らでん）でつる草の花模様と前田家の梅鉢紋をあしらった、御細工所を代表する作品とされる。",
+  src:"観光庁 多言語解説「加賀藩御細工所」"}
+];
+const WM=Object.fromEntries(WS.map(w=>[w.id,w]));
+const RANKS=[[0,"見習い奉行"],[20,"細工所 書役"],[70,"細工所 奉行"],[180,"御用細工の目付"],[400,"名工をたばねる者"],[800,"百工比照の守り手"],[1500,"加賀の工芸奉行"],[3000,"百万石の御細工所"]];
+/* 加護：格が上がるたびに3つから1つ選ぶ */
+const KAGO=[
+ {id:"tsuna",n:"綱紀公のお褒め",d:"すべての工房が15%はやくなる",f:"前田綱紀は、すぐれた作品をつくった職人をほめたたえた"},
+ {id:"goto",n:"後藤家の指南",d:"象嵌の鐙の売り値が1.5倍",f:"前田利長が後藤徳乗をまねき、象嵌を教えさせた"},
+ {id:"doho",n:"五十嵐道甫の技",d:"漆の間が30%はやくなる",f:"前田利常が京都から五十嵐道甫をまねいた"},
+ {id:"yuzensai",n:"友禅斎の工夫",d:"染め場が30%はやくなる",f:"宮崎友禅（友禅斎）が加賀に染めの技をもたらした"},
+ {id:"gosai",n:"九谷五彩",d:"九谷の皿が名品になりやすい（5%→15%）",f:"緑・黄・紫・紺・赤の五つの色"},
+ {id:"tana",n:"棚大工の腕",d:"すべての棚に2つ多く置ける",f:""},
+ {id:"kome",n:"加賀の米",d:"売り値がぜんぶ10%上がる",f:"米の取れ高の多さが前田家の豊かさを支えた"},
+ {id:"noh",n:"能の稽古",d:"「手伝う」の効き目が2倍",f:"御細工所の職人の多くは、能や茶の湯でも名を上げた"},
+ {id:"hyakko",n:"百工比照の目",d:"注文のほうびが1.3倍",f:"前田綱紀は全国の工芸の見本を11箱・2000点あまり集めた"},
+ {id:"nana",n:"七十人の合作",d:"献上の間が40%はやくなる",f:"職人70人あまりで御輿をつくった"}
+];
+const KM=Object.fromEntries(KAGO.map(k=>[k.id,k]));
+const WHO=[["🧔","越中の商人"],["👳","京の呉服屋"],["🧓","茶人"],["👩","茶屋街のおかみ"],["🙏","尾山の寺"],["🎎","江戸の大名家"],["🏯","金沢城の御用"]];
+/* ===== 状態 ===== */
+const KEY="osaikusho_test_v1";
+let S,SPD=1,MUTE=false,TAB="ws";
+function fresh(){const w={};WS.forEach(x=>w[x.id]={open:x.open===0,lv:1,stock:0,mei:0,p:0});return {koku:0,mei:0,rank:0,w,ord:[],kago:[],zk:{},zkNew:0,made:{},last:Date.now(),ordT:0,pend:[],mikoshi:0,start:Date.now()}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.w){S=s;WS.forEach(x=>{if(!S.w[x.id])S.w[x.id]={open:x.open===0,lv:1,stock:0,mei:0,p:0}});return}}catch(e){}S=fresh()}
+function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const has=k=>S.kago.includes(k);
+function speed(id){let m=1+.6*(S.w[id].lv-1);if(has("tsuna"))m*=1.15;if(id==="makie"&&has("doho"))m*=1.3;if(id==="yuzen"&&has("yuzensai"))m*=1.3;if(id==="mikoshi"&&has("nana"))m*=1.4;return m}
+function cap(id){return WM[id].cap+(has("tana")?2:0)+Math.floor((S.w[id].lv-1)/2)}
+function val(id){let v=WM[id].v;if(id==="zogan"&&has("goto"))v*=1.5;if(has("kome"))v*=1.1;return v}
+function upCost(id){return Math.round(WM[id].up*Math.pow(1.55,S.w[id].lv-1))}
+function meiRate(id){return id==="kutani"&&has("gosai")?.15:.05}
+const fmt=n=>Math.floor(n).toLocaleString();
+/* ===== 音 ===== */
+let AC=null;function snd(f,d=.08,type="triangle",vol=.08){if(MUTE)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=vol;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const chime=()=>{[880,1175,1568].forEach((f,i)=>setTimeout(()=>snd(f,.18,"sine",.07),i*70))};
+/* ===== 進める ===== */
+function canMakeMikoshi(){const n=WM.mikoshi.need;return Object.keys(n).every(k=>S.w[k].stock>=n[k])}
+function tick(dt,quiet){
+ WS.forEach(x=>{const w=S.w[x.id];if(!w.open)return;const c=cap(x.id);if(w.stock>=c){w.p=0;return}
+  if(x.id==="mikoshi"){if(!canMakeMikoshi()&&w.p===0)return}
+  w.p+=dt*speed(x.id)/x.t;produce(x,quiet)});
+ S.ordT+=dt;const ordEvery=35;if(S.ordT>=ordEvery){S.ordT=0;if(S.ord.length<3)newOrder()}}
+function produce(x,quiet){const w=S.w[x.id],c=cap(x.id);
+  while(w.p>=1&&w.stock<c){
+   if(x.id==="mikoshi"){if(!canMakeMikoshi()){w.p=0;break}Object.entries(x.need).forEach(([k,n])=>{S.w[k].stock-=n;S.w[k].mei=Math.min(S.w[k].mei,S.w[k].stock)})}
+   w.p-=1;w.stock++;const isMei=x.id!=="mikoshi"&&Math.random()<meiRate(x.id);if(isMei)w.mei++;
+   S.made[x.id]=(S.made[x.id]||0)+1;if(!S.zk[x.id]){S.zk[x.id]=1;S.zkNew=1;if(!quiet){S.pend=S.pend||[];if(!Array.isArray(S.pend))S.pend=[];S.pend.push(x.id)}}
+   if(!quiet)lastAdd[x.id]=1}
+  if(w.stock>=c)w.p=0}
+let lastAdd={};
+function newOrder(){const op=WS.filter(x=>S.w[x.id].open&&x.id!=="mikoshi");if(!op.length)return;
+ const k=Math.min(op.length,1+Math.floor(Math.random()*Math.min(3,op.length))),pick=op.slice().sort(()=>Math.random()-.5).slice(0,k),need={};let base=0;
+ pick.forEach(x=>{const q=Math.max(1,Math.round((x.cap*.5)*(.6+Math.random()*.7)));need[x.id]=q;base+=q*x.v});
+ const who=WHO[Math.floor(Math.random()*WHO.length)];S.ord.push({who,need,rew:Math.round(base*1.8),mei:Math.max(2,Math.round(base/3))})}
+function ordOK(o){return Object.entries(o.need).every(([k,n])=>S.w[k].stock>=n)}
+/* ===== 操作 ===== */
+function addKoku(n,el){S.koku+=n;flyCoins(el,Math.min(10,3+Math.floor(n/20)));const k=document.getElementById("koku");setTimeout(()=>{k.classList.add("bump");setTimeout(()=>k.classList.remove("bump"),150);paintHd()},650)}
+function addMei(n){S.mei+=n;let up=false;while(S.rank+1<RANKS.length&&S.mei>=RANKS[S.rank+1][0]){S.rank++;up=true}if(up){save();setTimeout(rankUp,700)}}
+function help(id,ev){const x=WM[id],w=S.w[id];if(!w.open)return;if(w.stock>=cap(id)){floatTxt(ev,"棚がいっぱい","#ff8a7a");snd(200,.1);return}
+ if(id==="mikoshi"&&!canMakeMikoshi()&&w.p===0){floatTxt(ev,"材料が足りない","#ff8a7a");snd(200,.1);return}
+ const g=(has("noh")?.24:.12);w.p+=g;produce(x,false);
+ const ic=document.querySelector(`#ws_${id} .wsI`);if(ic){ic.classList.add("hit");setTimeout(()=>ic.classList.remove("hit"),80)}
+ snd(id==="haku"?1300:id==="zogan"?900:id==="kutani"?700:500,.05,"square",.05);if(navigator.vibrate)navigator.vibrate(8);render()}
+function sell(id,ev){const w=S.w[id];if(!w.stock)return;const n=w.stock,m=Math.min(w.mei,n);const g=Math.round((n-m)*val(id)+m*val(id)*5);w.stock=0;w.mei=0;addKoku(g,ev.currentTarget);floatTxt(ev,"+"+fmt(g)+"石");snd(1046,.12,"sine");addMei(Math.max(1,Math.round(g/10)));save();render()}
+function offer(ev){const w=S.w.mikoshi;if(!w.stock)return;const n=w.stock;w.stock=0;S.mikoshi+=n;const g=WM.mikoshi.rew*n;addKoku(g,ev.currentTarget);floatTxt(ev,"献上！ +"+fmt(g)+"石");chime();confetti();addMei(60*n);save();render()}
+function upg(id,ev){const c=upCost(id);if(S.koku<c)return;S.koku-=c;S.w[id].lv++;floatTxt(ev,WM[id].who+"が来た！","#bfe3ff");snd(660,.1,"sine");setTimeout(()=>snd(990,.12,"sine"),80);save();render()}
+function openWs(id,ev){const x=WM[id];if(S.koku<x.open)return;S.koku-=x.open;S.w[id].open=true;chime();confetti();save();render();
+ showPop(`<div class="big">${IC[id]}</div><h3>${x.n}が開いた！</h3><p>${x.who}がやって来て、「${x.item}」をつくりはじめた。</p><button class="btn g" onclick="closePop()">見に行く</button>`)}
+function deliver(i,ev){const o=S.ord[i];if(!o||!ordOK(o))return;Object.entries(o.need).forEach(([k,n])=>{const w=S.w[k];w.stock-=n;w.mei=Math.min(w.mei,w.stock)});
+ const r=Math.round(o.rew*(has("hyakko")?1.3:1));S.ord.splice(i,1);addKoku(r,ev.currentTarget);floatTxt(ev,"+"+fmt(r)+"石");chime();addMei(o.mei);save();render()}
+/* ===== 演出 ===== */
+function floatTxt(ev,t,c){const e=ev&&ev.currentTarget?ev.currentTarget.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0};const d=document.createElement("div");d.className="fx";d.textContent=t;if(c)d.style.color=c;d.style.left=(e.left+e.width/2-60)+"px";d.style.width="120px";d.style.textAlign="center";d.style.top=(e.top-10)+"px";document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
+function flyCoins(el,n){const k=document.getElementById("koku").getBoundingClientRect(),s=el&&el.getBoundingClientRect?el.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0};
+ for(let i=0;i<n;i++){const c=document.createElement("div");c.className="coin";const x0=s.left+s.width/2+(Math.random()-.5)*40,y0=s.top+s.height/2+(Math.random()-.5)*20;c.style.left=x0+"px";c.style.top=y0+"px";document.body.appendChild(c);
+  setTimeout(()=>{c.style.transform=`translate(${k.left+k.width/2-x0}px,${k.top+10-y0}px) scale(.6)`;c.style.opacity=".2"},20+i*45);setTimeout(()=>c.remove(),900+i*45)}
+ setTimeout(()=>snd(1568,.06,"sine",.05),650)}
+function confetti(){const cs=["#2f8f4e","#e2b522","#6b3f8f","#1f3c7a","#c0392b","#e8c46a"];for(let i=0;i<40;i++){const c=document.createElement("div");c.className="confetti";c.style.left=Math.random()*100+"vw";c.style.top="-20px";c.style.background=cs[i%cs.length];c.style.animationDelay=Math.random()*.4+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),2200)}}
+function showPop(h){closePop();const o=document.createElement("div");o.className="ov";o.id="ov";o.innerHTML=`<div class="pop">${h}</div>`;document.body.appendChild(o)}
+function closePop(){const o=document.getElementById("ov");if(o)o.remove()}
+function zkPop(id){const x=WM[id];chime();showPop(`<div class="big">${IC[id]}</div><h3>百工比照に収めた</h3><p><b>${x.item}</b>　${x.zk}</p><p class="note">出典：${x.src}</p><button class="btn g" onclick="closePop()">つづける</button>`)}
+function rankUp(){const pool=KAGO.filter(k=>!has(k.id)&&(k.id!=="nana"||S.w.mikoshi.open||S.rank>=4)),ch=pool.sort(()=>Math.random()-.5).slice(0,3);chime();confetti();
+ if(!ch.length){showPop(`<h3>格が上がった！</h3><p>「${RANKS[S.rank][1]}」になった。</p><button class="btn g" onclick="closePop()">つづける</button>`);return}
+ showPop(`<h3>格が上がった！</h3><p style="text-align:center">「${RANKS[S.rank][1]}」になった。<br>加護を一つえらぼう</p>${ch.map(k=>`<button class="ch" onclick="pickKago('${k.id}')"><b>${k.n}</b><small>${k.d}${k.f?`<br><span style="color:#b5a58a">${k.f}</span>`:""}</small></button>`).join("")}`)}
+function pickKago(id){if(!has(id))S.kago.push(id);snd(1318,.15,"sine");save();closePop();render()}
+/* ===== 画面 ===== */
+function paintHd(){document.getElementById("koku").textContent=fmt(S.koku);const r=RANKS[S.rank],nx=RANKS[S.rank+1];document.getElementById("rk").textContent=r[1];
+ document.getElementById("meiBar").style.width=nx?Math.min(100,(S.mei-r[0])/(nx[0]-r[0])*100)+"%":"100%";document.getElementById("meiN").textContent=nx?`名声 ${fmt(S.mei)}/${fmt(nx[0])}`:`名声 ${fmt(S.mei)}`;
+ document.getElementById("zkDot").style.display=S.zkNew?"":"none"}
+function wsHtml(x){const w=S.w[x.id],c=cap(x.id);
+ if(!w.open){const ok=S.koku>=x.open,pct=Math.min(100,S.koku/x.open*100);
+  return `<div class="ws lock ${ok?"afford":""}" id="ws_${x.id}"><div class="wsT"><div class="wsI">${IC[x.id]}</div><div class="wsN"><b>🔒 ${x.n}</b><small>${x.item}をつくる工房</small></div>
+   <div style="text-align:right">${ok?`<div class="ato" style="font-size:16px">開ける！</div>`:`<div class="ato">あと${fmt(x.open-S.koku)}<small>石</small></div>`}</div></div>
+   <div class="prog"><i style="width:${pct}%"></i></div><button class="btn ${ok?"g":""}" style="width:100%" ${ok?"":"disabled"} onclick="openWs('${x.id}',event)">${fmt(x.open)}石で開く</button></div>`}
+ const full=w.stock>=c,uc=upCost(x.id),mk=x.id==="mikoshi";
+ let shelf="";const mei=Math.min(w.mei,w.stock);for(let i=0;i<w.stock;i++)shelf+=IC[x.id].replace("<svg",`<svg class="${i<mei?"mei2":""}"`+(lastAdd[x.id]&&i===w.stock-1?"":` style="animation:none"`));
+ const needTxt=mk?`<div class="need">${Object.entries(x.need).map(([k,n])=>`<span class="nd ${S.w[k].stock>=n?"ok":""}">${IC[k]}${S.w[k].stock}/${n}</span>`).join("")}</div>`:"";
+ const sellV=Math.round((w.stock-mei)*val(x.id)+mei*val(x.id)*5);
+ return `<div class="ws" id="ws_${x.id}"><div class="wsT" onclick="help('${x.id}',event)"><div class="wsI">${IC[x.id]}</div><div class="wsN"><b>${x.n}</b><small>${x.who} ${w.lv}人・${mk?"材料がそろうと組み上げる":(x.t/speed(x.id)).toFixed(1)+"秒で1つ"}</small></div>
+  <div style="font-size:12px;color:var(--mute);text-align:right">👆 ${x.tap}</div></div>
+  ${needTxt}<div class="prog ${full?"full":""}"><i style="width:${full?100:Math.min(100,w.p*100)}%"></i></div>
+  <div class="shelf">${shelf}<span class="cap ${full?"full":""}">${full?"棚がいっぱい！":""} ${w.stock}/${c}</span></div>
+  <div class="wsB">${mk?`<button class="btn g" ${w.stock?"":"disabled"} onclick="offer(event)">献上する<small>+${fmt(x.rew*w.stock)}石</small></button>`:`<button class="btn g" ${w.stock?"":"disabled"} onclick="sell('${x.id}',event)">売る<small>+${fmt(sellV)}石${mei?`（名品${mei}）`:""}</small></button>`}
+   <button class="btn b" ${S.koku>=uc?"":"disabled"} onclick="upg('${x.id}',event)">職人をふやす<small>${fmt(uc)}石</small></button></div></div>`}
+function render(){paintHd();const m=document.getElementById("main");
+ if(TAB==="ws"){const nextLock=WS.find(x=>!S.w[x.id].open);
+  m.innerHTML=`<div class="sec"><b>📮 町からの注文</b><span>${S.ord.length}/3・あと${Math.ceil(35-S.ordT)}秒で次</span></div>
+   <div class="ords">${S.ord.length?S.ord.map((o,i)=>{const ok=ordOK(o);return `<div class="ord ${ok?"can":""}"><div class="ordH"><div class="who">${o.who[0]}</div><div class="say"><b>${o.who[1]}</b>これを納めてくだされ</div></div>
+    <div class="need">${Object.entries(o.need).map(([k,n])=>`<span class="nd ${S.w[k].stock>=n?"ok":""}">${IC[k]}${Math.min(S.w[k].stock,n)}/${n}</span>`).join("")}</div>
+    <button class="ordB" ${ok?"":"disabled"} onclick="deliver(${i},event)">${ok?"納める":"品物を集めよう"}<span class="rew">+${fmt(Math.round(o.rew*(has("hyakko")?1.3:1)))}石</span></button></div>`}).join(""):`<div class="empty">いまは注文がありません。品物をつくっておこう。</div>`}</div>
+   <div class="sec"><b>🏯 工房</b><span>工房の絵をタップで手伝える</span></div>
+   ${WS.filter(x=>S.w[x.id].open||x===nextLock).map(wsHtml).join("")}
+   ${WS.filter(x=>!S.w[x.id].open&&x!==nextLock).length?`<div class="note" style="text-align:center;margin:6px 0 4px">まだ見ぬ工房が ${WS.filter(x=>!S.w[x.id].open&&x!==nextLock).length} つあります</div>`:""}
+   ${toolsHtml()}`}
+ else if(TAB==="zk"){S.zkNew=0;save();paintHd();const n=Object.keys(S.zk).length;
+  m.innerHTML=`<div class="sec"><b>📜 百工比照</b><span>${n}/${WS.length}</span></div>
+   <div class="intro"><b>百工比照（ひゃっこうひしょう）</b>は、加賀藩5代藩主の前田綱紀が、全国の工芸の見本を集めたもの。11の箱に2000点あまりが収められている。つくった品物は、ここに一つずつ収まっていく。<div class="note" style="margin-top:6px">出典：観光庁 多言語解説「百工比照：大名の工芸標本集」</div></div>
+   ${WS.map(x=>S.zk[x.id]?`<div class="zk">${IC[x.id]}<div><b>${x.item}</b><span class="note">　${x.n}・これまで${fmt(S.made[x.id]||0)}こ</span><p>${x.zk}</p><div class="src">出典：${x.src}</div></div></div>`:`<div class="zk no">${IC[x.id].replace("<svg",'<svg style="filter:brightness(0)"')}<div><b>？？？</b><p>${x.n}でつくると、ここに収まる。</p></div></div>`).join("")}
+   <div class="intro"><b>加賀藩御細工所</b>は、もとは武具をなおす所だったが、前田利常のころから工芸を育てる工房になった。漆・絵・金工など、ちがう技の職人が一つ所で腕をみがき合い、多くの名品が生まれた。1868年に閉じられた。<div class="note" style="margin-top:6px">出典：観光庁 多言語解説「加賀藩御細工所」</div></div>`}
+ else{m.innerHTML=`<div class="sec"><b>🎴 加護</b><span>格が上がるたびに1つ</span></div>${S.kago.length?S.kago.map(id=>{const k=KM[id];return `<div class="kago"><b>${k.n}</b><br>${k.d}${k.f?`<div class="note">${k.f}</div>`:""}</div>`}).join(""):`<div class="empty">まだ加護はありません。名声をためて格を上げよう。</div>`}
+  <div class="note" style="margin-top:10px">いまの格：${RANKS[S.rank][1]}／献上した御輿：${S.mikoshi}基</div>`}
+ lastAdd={}}
+function toolsHtml(){return `<div class="tools"><button class="${SPD>1?"on":""}" onclick="SPD=SPD>1?1:10;render()">⏩ 時間10倍${SPD>1?"（いま10倍）":""}</button><button onclick="MUTE=!MUTE;render()">${MUTE?"🔇 音なし":"🔊 音あり"}</button><button onclick="if(confirm('はじめからにしますか？')){S=fresh();save();render()}">はじめから</button></div>
+ <div class="note">テスト版：百万石クエスト本体とは別で、石も本体とはつながっていません。記録はこの端末だけに残ります。画面を閉じている間も、最大8時間ぶん工房は動きます。</div>`}
+function tab(t){TAB=t;["ws","zk","kg"].forEach(k=>document.getElementById("t_"+k).classList.toggle("on",k===t));render();scrollTo(0,0)}
+/* ===== はじまり ===== */
+load();
+(function away(){const dt=Math.min(8*3600,(Date.now()-S.last)/1000);if(dt>30){const before=WS.map(x=>S.w[x.id].stock);tick(dt,true);const got=WS.map((x,i)=>S.w[x.id].stock-before[i]);const any=got.some(g=>g>0);save();
+  if(any)setTimeout(()=>showPop(`<h3>おかえりなさいませ</h3><p style="text-align:center">留守の間に、職人たちがはたらいていた。</p><div class="need" style="justify-content:center">${WS.map((x,i)=>got[i]>0?`<span class="nd">${IC[x.id]}+${got[i]}</span>`:"").join("")}</div><button class="btn g" onclick="closePop()">棚を見に行く</button>`),300)}})();
+if(!S.ord.length)newOrder();
+render();
+if(!localStorage.getItem(KEY+"_seen")){try{localStorage.setItem(KEY+"_seen","1")}catch(e){}showPop(`<img src="hyakumangoku_img/mark_t.webp" style="width:70px" onerror="this.remove()"><h3>御細工所をまかされた</h3><p>加賀藩の「御細工所」は、殿さまの品々をつくる工芸の工房。きょうから、ここの奉行です。</p><p>👆 工房の絵をタップして職人を手伝う<br>💰 棚にたまった品物を売って石にする<br>📮 町の注文に品物を納めると、ほうびが多い<br>🔓 石がたまったら新しい工房を開く</p><button class="btn g" onclick="closePop()">はじめる</button>`)}
+let T0=performance.now();
+setInterval(()=>{const now=performance.now(),dt=(now-T0)/1000*SPD;T0=now;const before=JSON.stringify(WS.map(x=>S.w[x.id].stock))+S.ord.length;tick(dt,false);
+ if(Array.isArray(S.pend)&&S.pend.length&&!document.getElementById("ov")){zkPop(S.pend.shift())}
+ const after=JSON.stringify(WS.map(x=>S.w[x.id].stock))+S.ord.length;
+ if(TAB==="ws"){if(before!==after)render();else{WS.forEach(x=>{const e=document.querySelector(`#ws_${x.id} .prog i`);const w=S.w[x.id];if(e&&w.open&&w.stock<cap(x.id))e.style.width=Math.min(100,w.p*100)+"%"});const s=document.querySelector(".sec span");if(s)s.textContent=`${S.ord.length}/3・あと${Math.max(0,Math.ceil(35-S.ordT))}秒で次`;
+  WS.forEach(x=>{if(!S.w[x.id].open){const el=document.getElementById("ws_"+x.id);if(el&&(S.koku>=x.open)!==el.classList.contains("afford"))render()}})}}
+ save()},250);
+document.addEventListener("contextmenu",e=>e.preventDefault());
+</script>
+</body>
+</html>
