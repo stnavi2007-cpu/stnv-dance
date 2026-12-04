@@ -2026,7 +2026,7 @@ function home(){if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQui
   ${hrStage()}<div class="card prof">
     <div class="av"><img class="avMon" src="hyakumangoku_img/mark_t.webp${IMGQ}" alt="百万石クエストの家紋" draggable="false">${avatar(S.g,S.a,RA(),undefined,S.invites>=10)}<button class="avAbB" onclick="secOpen('ab')">${IC("noryoku","18px")} 能力 ▶</button></div>
     <div style="flex:1;min-width:0">
-      <div class="pname">${S.name}${hrUmeImg("1.05em")}<span class="tag rkTag">${title(S.total||0)}</span>${S.kaiden?`<span class="tag ktTag">百万石検定 皆伝</span>`:""}</div>
+      <div class="pname">${S.name}<span class="tag rkTag">${title(S.total||0)}</span>${S.kaiden?`<span class="tag ktTag">百万石検定 皆伝</span>`:""}</div>
       <div class="pk"><span class="kf sm">${flagSvg(kF(),color(kF()))}</span>${kName()}</div>
       <div class="mute">${S.age?`${ageG(S.age).n}（${ageG(S.age).y}）${!S.ageGo&&ageWord(S.age)?"・"+ageWord(S.age).n:""}`:""}</div>
       <div class="pkoku">${f1(S.koku)}<small>石</small></div>
@@ -6830,7 +6830,7 @@ function hrGallery(){const lv=RL();infoPop({title:"位の間の一覧",body:`<di
 // 昇進の演出：前の部屋→新しい部屋（金の粒）
 function hrReveal(from,to){document.getElementById("hrRev")?.remove();const v=document.createElement("div");v.id="hrRev";v.setAttribute("role","dialog");
  v.innerHTML=`<div class="hrRvA old">${hrPic(from,"0 40 390 280")}</div><div class="hrRvA new">${hrPic(to,"0 40 390 280")}</div><div class="hrRvG">${Array.from({length:22},(_,k)=>`<i style="--x:${(k*37)%100}%;--d:${(k%7)*.12+.9}s;--s:${4+k%4*2}px"></i>`).join("")}</div>
-  <div class="hrRvT"><small>昇進！「${TITLES[to][1]}」</small><b>${hrUmeImg("1em")}<span>${HOME_ROOMS[to].n}</span></b><span>${HOME_ROOMS[to].d}</span><button class="gold">新しい間に入る</button></div>`;
+  <div class="hrRvT"><small>昇進！「${TITLES[to][1]}」</small><b><span>${HOME_ROOMS[to].n}</span></b><span>${HOME_ROOMS[to].d}</span><button class="gold">新しい間に入る</button></div>`;
  v.onclick=()=>{v.classList.add("out");setTimeout(()=>v.remove(),350)};document.body.appendChild(v)}
 // 試作パネル：部屋だけを試し見（S は変えない）
 function homeRoomPreview(i){HR_PREV=i==null?null:Math.max(0,Math.min(9,i));home();window.scrollTo(0,0)}
