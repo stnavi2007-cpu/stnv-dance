@@ -6,312 +6,265 @@
 <meta name="robots" content="noindex">
 <title>御細工所（テスト版）｜百万石クエスト</title>
 <style>
-:root{--bg:#120d08;--card:#22180f;--card2:#2c2014;--gold:#e8c46a;--gold2:#b8913c;--ink:#f3e8d2;--mute:#b5a58a;--red:#c0392b;--ok:#5fb36b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-body{background:radial-gradient(ellipse at 50% -10%,#3a2810 0,#120d08 60%) fixed;min-height:100vh;padding-bottom:84px}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-.wrap{max-width:480px;margin:0 auto;padding:0 12px}
-/* ヘッダー */
-.hd{position:sticky;top:0;z-index:20;background:linear-gradient(#120d08 70%,rgba(18,13,8,0));padding:10px 12px 14px;margin:0 -12px}
-.hdR{display:flex;align-items:center;gap:10px}
-.mon{width:42px;height:42px;flex:none}
-.ttl{flex:1;min-width:0}
-.ttl b{display:block;font-size:20px;letter-spacing:.12em;color:var(--gold);font-weight:800}
-.ttl small{display:block;font-size:11px;color:var(--mute)}
-.test{font-size:10px;background:#7a2a1e;color:#ffd9c9;padding:2px 6px;border-radius:6px;margin-left:6px;letter-spacing:0;vertical-align:3px}
-.koku{text-align:right}
-.koku b{display:block;font-size:24px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.1;transition:transform .15s}
-.koku b.bump{transform:scale(1.18)}
-.koku small{font-size:11px;color:var(--mute)}
-.mei{margin-top:8px;display:flex;align-items:center;gap:8px;font-size:12px}
-.mei .rk{color:var(--gold);font-weight:700;white-space:nowrap}
-.bar{flex:1;height:8px;border-radius:5px;background:#3b2c1a;overflow:hidden}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#b8913c,#ffe08a);border-radius:5px;transition:width .3s}
-.mei .n{color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
-/* 注文 */
-.sec{margin:14px 0 6px;font-size:13px;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
-.sec b{color:var(--ink);font-size:15px}
-.ords{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x mandatory}
-.ord{flex:none;width:72%;max-width:300px;scroll-snap-align:start;background:var(--card);border:1px solid #4a3720;border-radius:14px;padding:10px;position:relative}
-.ord.can{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset,0 0 18px rgba(232,196,106,.25)}
-.ordH{display:flex;align-items:center;gap:8px}
-.who{font-size:26px;width:38px;height:38px;border-radius:50%;background:#3b2c1a;display:flex;align-items:center;justify-content:center;flex:none}
-.say{font-size:12px;color:var(--mute);line-height:1.4}
-.say b{color:var(--ink);font-size:13px;display:block}
-.need{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.nd{display:flex;align-items:center;gap:3px;background:#1a120a;border-radius:8px;padding:3px 7px 3px 4px;font-size:13px;font-variant-numeric:tabular-nums}
-.nd svg{width:20px;height:20px}
-.nd.ok{color:var(--ok)}
-.ordB{width:100%;padding:9px;border-radius:10px;background:#3b2c1a;color:var(--mute);font-weight:700;font-size:14px}
-.ord.can .ordB{background:linear-gradient(#f2d27e,#c99a3c);color:#2a1a05}
-.rew{font-size:12px;color:var(--gold);float:right;margin-top:2px}
-.empty{color:var(--mute);font-size:13px;padding:12px;background:var(--card);border-radius:12px;width:100%}
-/* 工房 */
-.ws{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid #4a3720;border-radius:16px;padding:12px;margin-bottom:10px;position:relative;overflow:hidden}
-.wsT{display:flex;align-items:center;gap:10px}
-.wsI{width:54px;height:54px;flex:none;border-radius:12px;background:#1a120a;display:flex;align-items:center;justify-content:center;position:relative;transition:transform .08s}
-.wsI svg{width:40px;height:40px}
-.wsI.hit{transform:scale(.88) rotate(-6deg)}
-.wsN{flex:1;min-width:0}
-.wsN b{font-size:16px;display:block}
-.wsN small{font-size:12px;color:var(--mute)}
-.ring{position:absolute;inset:-3px;border-radius:14px}
-.prog{height:6px;border-radius:4px;background:#3b2c1a;margin:10px 0 8px;overflow:hidden}
-.prog i{display:block;height:100%;background:linear-gradient(90deg,#7fb3d5,#e8c46a)}
-.prog.full i{background:#c0392b}
-.shelf{display:flex;flex-wrap:wrap;gap:2px;min-height:30px;align-items:flex-end;padding:4px 6px;background:repeating-linear-gradient(0deg,#3a2a16 0 3px,transparent 3px 30px),#1a120a;border-radius:10px}
-.shelf svg{width:26px;height:26px;animation:pop .35s ease-out}
-.shelf svg.mei2{filter:drop-shadow(0 0 4px #ffe08a)}
-.shelf .cap{margin-left:auto;font-size:11px;color:var(--mute);align-self:center;font-variant-numeric:tabular-nums}
-.shelf .full{color:#ff8a7a;font-weight:700}
-@keyframes pop{0%{transform:scale(0) translateY(-10px)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
-.wsB{display:flex;gap:6px;margin-top:8px}
-.btn{flex:1;padding:10px 4px;border-radius:10px;font-weight:700;font-size:13px;background:#3b2c1a;line-height:1.25}
-.btn small{display:block;font-weight:400;font-size:11px;opacity:.8}
-.btn.g{background:linear-gradient(#f2d27e,#c99a3c);color:#2a1a05}
-.btn.b{background:#2e4a5e;color:#d8ecf7}
-.btn:disabled{opacity:.38}
-.btn:active:not(:disabled){transform:translateY(1px) scale(.98)}
-.tapHint{font-size:11px;color:var(--mute);text-align:center;margin-top:6px}
-/* 鍵 */
-.ws.lock{background:repeating-linear-gradient(135deg,#1c140c 0 10px,#20170e 10px 20px);border-style:dashed}
-.ws.lock .wsI{filter:grayscale(1) brightness(.5)}
-.ws.lock.afford{border-color:var(--gold);border-style:solid;animation:glow 1.4s ease-in-out infinite}
-@keyframes glow{50%{box-shadow:0 0 22px rgba(232,196,106,.45)}}
-.ato{font-size:22px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
-.ato small{font-size:12px;color:var(--mute);font-weight:400}
-/* 浮く数字・飛ぶ石 */
-.fx{position:fixed;pointer-events:none;z-index:50;font-weight:900;color:#ffe08a;text-shadow:0 2px 0 #5a3a00,0 0 8px rgba(255,200,80,.6);font-size:22px;animation:up 1s ease-out forwards}
-@keyframes up{to{transform:translateY(-60px);opacity:0}}
-.coin{position:fixed;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c8,#e8b740 60%,#8a5c10);z-index:49;pointer-events:none;transition:transform .7s cubic-bezier(.5,-.3,.7,1),opacity .7s}
-/* 下のタブ */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(18,13,8,.96);border-top:1px solid #4a3720;display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-.tabs button{flex:1;padding:6px 0;font-size:11px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
-.tabs button span{font-size:22px}
-.tabs button.on{color:var(--gold)}
-.dot{position:absolute;top:2px;right:28%;width:9px;height:9px;border-radius:50%;background:#e74c3c}
-/* 図鑑 */
-.zk{background:var(--card);border:1px solid #4a3720;border-radius:14px;padding:12px;margin-bottom:10px;display:flex;gap:12px}
-.zk.no{opacity:.45}
-.zk svg{width:52px;height:52px;flex:none}
-.zk b{font-size:15px}
-.zk p{margin:4px 0 0;font-size:13px;line-height:1.65;color:#e3d6bd}
-.zk .src{font-size:11px;color:var(--mute);margin-top:6px}
-.intro{background:var(--card);border-radius:14px;padding:12px;font-size:13px;line-height:1.7;color:#e3d6bd;margin-bottom:10px;border:1px solid #4a3720}
-.intro b{color:var(--gold)}
-/* ポップアップ */
-.ov{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:18px;animation:fade .2s}
-@keyframes fade{from{opacity:0}}
-.pop{background:linear-gradient(170deg,#2f2213,#1b130b);border:1px solid var(--gold2);border-radius:18px;padding:18px;max-width:400px;width:100%;text-align:center;animation:zoom .3s cubic-bezier(.3,1.5,.6,1)}
-@keyframes zoom{from{transform:scale(.7);opacity:0}}
-.pop h3{margin:0 0 6px;color:var(--gold);font-size:19px;letter-spacing:.06em}
-.pop p{font-size:14px;line-height:1.7;margin:6px 0;color:#e3d6bd;text-align:left}
-.pop .big svg{width:90px;height:90px;animation:spin 1s ease-out}
-@keyframes spin{from{transform:rotate(-30deg) scale(.3)}}
-.pop .btn{width:100%;margin-top:10px;padding:12px}
-.ch{display:block;width:100%;text-align:left;background:#2a1e11;border:1px solid #5a4325;border-radius:12px;padding:11px 12px;margin-top:8px}
-.ch b{color:var(--gold);font-size:15px}
-.ch small{display:block;font-size:12px;color:#e3d6bd;margin-top:3px;line-height:1.5}
-.ch:active{background:#3b2c1a}
-.kago{background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13px;border:1px solid #4a3720}
-.kago b{color:var(--gold)}
-.tools{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
-.tools button{background:#1d2a33;color:#cfe3ee;border-radius:9px;padding:8px 10px;font-size:12px}
-.tools button.on{background:#2e6a8a}
-.note{font-size:11px;color:var(--mute);line-height:1.6}
-.confetti{position:fixed;width:8px;height:12px;z-index:70;pointer-events:none;animation:fall 1.6s ease-in forwards}
-@keyframes fall{to{transform:translateY(100vh) rotate(720deg);opacity:.6}}
+html,body{margin:0;height:100%;overflow:hidden;background:#2a3a22;font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 10px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
+.pill{background:rgba(20,12,4,.78);color:#fff;border-radius:22px;padding:5px 14px 5px 6px;display:flex;align-items:center;gap:6px;font-weight:900;font-size:22px;border:2px solid #e8c46a;box-shadow:0 3px 0 rgba(0,0,0,.35);font-variant-numeric:tabular-nums;transition:transform .12s}
+.pill.bump{transform:scale(1.15)}
+.koban{width:30px;height:22px;border-radius:50%;background:radial-gradient(ellipse at 35% 30%,#fff7c2,#f0c040 45%,#a87410);border:1.5px solid #6b4a08}
+.bag{font-size:15px;padding:5px 12px;border-color:#9ad}
+.bag.full{border-color:#ff6b5a;color:#ffb3a8;animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.toast{position:fixed;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);z-index:6;background:rgba(20,12,4,.88);color:#f6ead0;border:1.5px solid #e8c46a;border-radius:14px;padding:9px 14px;font-size:13.5px;line-height:1.55;width:min(92vw,400px);pointer-events:none;opacity:0;transition:opacity .3s}
+.toast b{color:#ffd76a;font-size:15px}
+.toast small{display:block;color:#bba987;font-size:10.5px;margin-top:3px}
+.toast.on{opacity:1}
+.menu{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:6px}
+.menu button{font:inherit;font-size:12px;background:rgba(20,12,4,.7);color:#ddd;border:1px solid #776;border-radius:10px;padding:6px 9px}
+.tag{position:fixed;left:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:6;font-size:11px;color:#ffd9c9;background:#7a2a1e;border-radius:6px;padding:2px 7px}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}
+.pop{background:linear-gradient(170deg,#3a2812,#1c130a);border:2px solid #e8c46a;border-radius:20px;padding:20px;max-width:380px;width:100%;color:#f3e8d2;text-align:center;animation:zoom .35s cubic-bezier(.3,1.6,.6,1)}
+@keyframes zoom{from{transform:scale(.6);opacity:0}}
+.pop h2{margin:4px 0 8px;color:#ffd76a;font-size:22px;letter-spacing:.08em}
+.pop p{font-size:14px;line-height:1.75;margin:6px 0;text-align:left}
+.pop button{font:inherit;width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;background:linear-gradient(#ffe08a,#d39a2c);color:#2a1a05;font-weight:900;font-size:17px;box-shadow:0 4px 0 #7a5410}
+.pop button:active{transform:translateY(3px);box-shadow:0 1px 0 #7a5410}
 </style>
 </head>
 <body>
-<div class="wrap">
- <div class="hd">
-  <div class="hdR">
-   <img class="mon" src="hyakumangoku_img/mark_t.webp" alt="" onerror="this.style.display='none'">
-   <div class="ttl"><b>御細工所<span class="test">テスト版</span></b><small>加賀藩のお細工所をまかされた</small></div>
-   <div class="koku"><b id="koku">0</b><small>石</small></div>
-  </div>
-  <div class="mei"><span class="rk" id="rk"></span><div class="bar"><i id="meiBar"></i></div><span class="n" id="meiN"></span></div>
- </div>
- <div id="main"></div>
-</div>
-<div class="tabs">
- <button id="t_ws" class="on" onclick="tab('ws')"><span>🏯</span>工房</button>
- <button id="t_zk" onclick="tab('zk')"><span>📜</span>百工比照<i class="dot" id="zkDot" style="display:none"></i></button>
- <button id="t_kg" onclick="tab('kg')"><span>🎴</span>加護</button>
-</div>
+<canvas id="cv"></canvas>
+<div class="hud"><div class="pill" id="kp"><span class="koban"></span><span id="kn">0</span></div><div class="pill bag" id="bag">背負い 0/6</div></div>
+<div class="toast" id="toast"></div>
+<div class="tag">テスト版</div>
+<div class="menu"><button id="snd">🔊</button><button id="rst">はじめから</button></div>
 <script>
 "use strict";
-/* ===== 品物の絵（その場で描くSVG） ===== */
-const IC={
- haku:`<svg viewBox="0 0 40 40"><defs><linearGradient id="gH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#e8b740"/><stop offset="1" stop-color="#a8761c"/></linearGradient></defs><rect x="7" y="7" width="26" height="26" rx="2" fill="url(#gH)" transform="rotate(-8 20 20)"/><path d="M11 14 L22 10" stroke="#fff" stroke-width="2" opacity=".7" stroke-linecap="round"/></svg>`,
- kutani:`<svg viewBox="0 0 40 40"><ellipse cx="20" cy="22" rx="16" ry="11" fill="#f4efe4" stroke="#8a7a5a"/><ellipse cx="20" cy="21" rx="11" ry="7" fill="#f8f4ea"/><circle cx="13" cy="20" r="2.6" fill="#2f8f4e"/><circle cx="18" cy="17" r="2.6" fill="#e2b522"/><circle cx="24" cy="18" r="2.6" fill="#6b3f8f"/><circle cx="27" cy="23" r="2.6" fill="#1f3c7a"/><circle cx="19" cy="24" r="2.6" fill="#c0392b"/></svg>`,
- yuzen:`<svg viewBox="0 0 40 40"><path d="M12 6 L20 12 L28 6 L36 12 L31 18 L29 16 L29 35 L11 35 L11 16 L9 18 L4 12 Z" fill="#7a2a3a"/><path d="M20 12 L16 35 M20 12 L24 35" stroke="#e8d7b0" stroke-width="1.4"/><circle cx="15" cy="25" r="3" fill="#e7a0b0"/><circle cx="25" cy="29" r="2.4" fill="#d9a441"/><circle cx="24" cy="21" r="2" fill="#5a8a4a"/></svg>`,
- zogan:`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#3d3a36" stroke="#7a756c" stroke-width="2"/><path d="M11 22 Q16 12 20 20 T29 18" stroke="#ffd76a" stroke-width="2.4" fill="none"/><circle cx="14" cy="15" r="2" fill="#e8e8e8"/><circle cx="26" cy="26" r="2" fill="#ffd76a"/></svg>`,
- makie:`<svg viewBox="0 0 40 40"><rect x="6" y="12" width="28" height="20" rx="3" fill="#1a1210"/><rect x="5" y="9" width="30" height="7" rx="3" fill="#2a1d18"/><path d="M10 27 Q16 19 22 26 T32 22" stroke="#e8c46a" stroke-width="1.6" fill="none"/><circle cx="27" cy="14" r="2.4" fill="#f1e6c8"/><circle cx="12" cy="20" r="1.2" fill="#e8c46a"/><circle cx="16" cy="18" r="1" fill="#e8c46a"/></svg>`,
- mikoshi:`<svg viewBox="0 0 40 40"><path d="M8 16 L20 6 L32 16 Z" fill="#e8b740"/><circle cx="20" cy="5" r="2.4" fill="#ffe08a"/><rect x="11" y="16" width="18" height="12" fill="#1a1210" stroke="#e8b740"/><circle cx="20" cy="22" r="3.2" fill="none" stroke="#e8b740" stroke-width="1.4"/><rect x="3" y="29" width="34" height="3" rx="1.5" fill="#8a5c10"/><rect x="9" y="32" width="3" height="5" fill="#8a5c10"/><rect x="28" y="32" width="3" height="5" fill="#8a5c10"/></svg>`
-};
-/* ===== 工房の表（強さはここだけで変えられる） =====
-   t＝1つ作るのにかかる秒・v＝売り値（石）・cap＝棚に置ける数・open＝開くのに要る石・up＝職人を1人ふやす最初の値段
-   出典：観光庁 多言語解説文データベース（金沢・石川の工芸の解説）／政府広報オンライン Highlighting Japan 2022年10月号「金沢の金箔」 */
-const WS=[
- {id:"haku",n:"箔打ち場",item:"金箔",t:4,v:1,cap:10,open:0,up:12,who:"箔打ち職人",
-  tap:"たたく",zk:"金を小さな金づちで何万回も打ちのばす。仕上がった縁付金箔は厚さが1万分の1ミリほどで、息がかかっても破れるほど薄い。いま日本の金箔の98%以上が金沢でつくられている。",
-  src:"政府広報オンライン「金沢の金箔」（2022年10月）／観光庁 多言語解説「截金」"},
- {id:"kutani",n:"色絵窯",item:"九谷の皿",t:8,v:3,cap:8,open:40,up:40,who:"絵付け師",
-  tap:"絵をつける",zk:"九谷焼は緑・黄・紫・紺・赤の「九谷五彩」で大胆に絵付けする焼き物。1655年ごろから17世紀の終わりまでの「古九谷」のあと、およそ100年とだえ、のちに「再興九谷」として復活した。",
-  src:"観光庁 多言語解説「古九谷」"},
- {id:"yuzen",n:"染め場",item:"友禅の反物",t:15,v:8,cap:6,open:150,up:110,who:"染め師",
-  tap:"色をさす",zk:"加賀友禅は、藍・臙脂（えんじ）・黄土・草・古代紫の「加賀五彩」で自然を写す染め物。虫に食われた葉まで描く「虫喰い」や、花びらの外側から内側へうすくしていくぼかしが特徴。18世紀のはじめ、宮崎友禅（友禅斎）がこの染めの技を加賀にもたらしたとされる。",
-  src:"観光庁 多言語解説「加賀友禅」"},
- {id:"zogan",n:"金工場",item:"象嵌の鐙",t:25,v:18,cap:5,open:400,up:260,who:"金工",
-  tap:"打ちこむ",zk:"加賀象嵌（ぞうがん）は、かたい金属に底の広い溝を彫り、金や銀を打ちこんで平らにする技。鐙（あぶみ）や刀の飾り、馬具に使われた。17世紀のはじめ、前田利長が京の金工・後藤家の後藤徳乗をまねいて広めた。",
-  src:"観光庁 多言語解説「加賀象嵌」"},
- {id:"makie",n:"漆の間",item:"蒔絵の箱",t:40,v:35,cap:4,open:900,up:520,who:"蒔絵師",
-  tap:"金をまく",zk:"蒔絵（まきえ）は、やわらかい漆に金の粉をまいて絵を描く技。前田利常は、江戸の清水九兵衛と京都の五十嵐道甫という二人の蒔絵師を金沢にまねき、加賀蒔絵のもとを築いた。",
-  src:"観光庁 多言語解説「加賀蒔絵」"},
- {id:"mikoshi",n:"献上の間",item:"御輿",t:60,v:0,cap:3,open:2000,up:900,who:"職人頭",need:{haku:6,zogan:2,makie:2},rew:400,
-  tap:"組み上げる",zk:"江戸時代の終わりごろ、御細工所の職人70人あまりが技を合わせて神輿（みこし）をつくった。金の蒔絵や螺鈿（らでん）でつる草の花模様と前田家の梅鉢紋をあしらった、御細工所を代表する作品とされる。",
-  src:"観光庁 多言語解説「加賀藩御細工所」"}
-];
-const WM=Object.fromEntries(WS.map(w=>[w.id,w]));
-const RANKS=[[0,"見習い奉行"],[20,"細工所 書役"],[70,"細工所 奉行"],[180,"御用細工の目付"],[400,"名工をたばねる者"],[800,"百工比照の守り手"],[1500,"加賀の工芸奉行"],[3000,"百万石の御細工所"]];
-/* 加護：格が上がるたびに3つから1つ選ぶ */
-const KAGO=[
- {id:"tsuna",n:"綱紀公のお褒め",d:"すべての工房が15%はやくなる",f:"前田綱紀は、すぐれた作品をつくった職人をほめたたえた"},
- {id:"goto",n:"後藤家の指南",d:"象嵌の鐙の売り値が1.5倍",f:"前田利長が後藤徳乗をまねき、象嵌を教えさせた"},
- {id:"doho",n:"五十嵐道甫の技",d:"漆の間が30%はやくなる",f:"前田利常が京都から五十嵐道甫をまねいた"},
- {id:"yuzensai",n:"友禅斎の工夫",d:"染め場が30%はやくなる",f:"宮崎友禅（友禅斎）が加賀に染めの技をもたらした"},
- {id:"gosai",n:"九谷五彩",d:"九谷の皿が名品になりやすい（5%→15%）",f:"緑・黄・紫・紺・赤の五つの色"},
- {id:"tana",n:"棚大工の腕",d:"すべての棚に2つ多く置ける",f:""},
- {id:"kome",n:"加賀の米",d:"売り値がぜんぶ10%上がる",f:"米の取れ高の多さが前田家の豊かさを支えた"},
- {id:"noh",n:"能の稽古",d:"「手伝う」の効き目が2倍",f:"御細工所の職人の多くは、能や茶の湯でも名を上げた"},
- {id:"hyakko",n:"百工比照の目",d:"注文のほうびが1.3倍",f:"前田綱紀は全国の工芸の見本を11箱・2000点あまり集めた"},
- {id:"nana",n:"七十人の合作",d:"献上の間が40%はやくなる",f:"職人70人あまりで御輿をつくった"}
-];
-const KM=Object.fromEntries(KAGO.map(k=>[k.id,k]));
-const WHO=[["🧔","越中の商人"],["👳","京の呉服屋"],["🧓","茶人"],["👩","茶屋街のおかみ"],["🙏","尾山の寺"],["🎎","江戸の大名家"],["🏯","金沢城の御用"]];
-/* ===== 状態 ===== */
-const KEY="osaikusho_test_v1";
-let S,SPD=1,MUTE=false,TAB="ws";
-function fresh(){const w={};WS.forEach(x=>w[x.id]={open:x.open===0,lv:1,stock:0,mei:0,p:0});return {koku:0,mei:0,rank:0,w,ord:[],kago:[],zk:{},zkNew:0,made:{},last:Date.now(),ordT:0,pend:[],mikoshi:0,start:Date.now()}}
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.w){S=s;WS.forEach(x=>{if(!S.w[x.id])S.w[x.id]={open:x.open===0,lv:1,stock:0,mei:0,p:0}});return}}catch(e){}S=fresh()}
-function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const has=k=>S.kago.includes(k);
-function speed(id){let m=1+.6*(S.w[id].lv-1);if(has("tsuna"))m*=1.15;if(id==="makie"&&has("doho"))m*=1.3;if(id==="yuzen"&&has("yuzensai"))m*=1.3;if(id==="mikoshi"&&has("nana"))m*=1.4;return m}
-function cap(id){return WM[id].cap+(has("tana")?2:0)+Math.floor((S.w[id].lv-1)/2)}
-function val(id){let v=WM[id].v;if(id==="zogan"&&has("goto"))v*=1.5;if(has("kome"))v*=1.1;return v}
-function upCost(id){return Math.round(WM[id].up*Math.pow(1.55,S.w[id].lv-1))}
-function meiRate(id){return id==="kutani"&&has("gosai")?.15:.05}
-const fmt=n=>Math.floor(n).toLocaleString();
-/* ===== 音 ===== */
-let AC=null;function snd(f,d=.08,type="triangle",vol=.08){if(MUTE)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=vol;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
-const chime=()=>{[880,1175,1568].forEach((f,i)=>setTimeout(()=>snd(f,.18,"sine",.07),i*70))};
-/* ===== 進める ===== */
-function canMakeMikoshi(){const n=WM.mikoshi.need;return Object.keys(n).every(k=>S.w[k].stock>=n[k])}
-function tick(dt,quiet){
- WS.forEach(x=>{const w=S.w[x.id];if(!w.open)return;const c=cap(x.id);if(w.stock>=c){w.p=0;return}
-  if(x.id==="mikoshi"){if(!canMakeMikoshi()&&w.p===0)return}
-  w.p+=dt*speed(x.id)/x.t;produce(x,quiet)});
- S.ordT+=dt;const ordEvery=35;if(S.ordT>=ordEvery){S.ordT=0;if(S.ord.length<3)newOrder()}}
-function produce(x,quiet){const w=S.w[x.id],c=cap(x.id);
-  while(w.p>=1&&w.stock<c){
-   if(x.id==="mikoshi"){if(!canMakeMikoshi()){w.p=0;break}Object.entries(x.need).forEach(([k,n])=>{S.w[k].stock-=n;S.w[k].mei=Math.min(S.w[k].mei,S.w[k].stock)})}
-   w.p-=1;w.stock++;const isMei=x.id!=="mikoshi"&&Math.random()<meiRate(x.id);if(isMei)w.mei++;
-   S.made[x.id]=(S.made[x.id]||0)+1;if(!S.zk[x.id]){S.zk[x.id]=1;S.zkNew=1;if(!quiet){S.pend=S.pend||[];if(!Array.isArray(S.pend))S.pend=[];S.pend.push(x.id)}}
-   if(!quiet)lastAdd[x.id]=1}
-  if(w.stock>=c)w.p=0}
-let lastAdd={};
-function newOrder(){const op=WS.filter(x=>S.w[x.id].open&&x.id!=="mikoshi");if(!op.length)return;
- const k=Math.min(op.length,1+Math.floor(Math.random()*Math.min(3,op.length))),pick=op.slice().sort(()=>Math.random()-.5).slice(0,k),need={};let base=0;
- pick.forEach(x=>{const q=Math.max(1,Math.round((x.cap*.5)*(.6+Math.random()*.7)));need[x.id]=q;base+=q*x.v});
- const who=WHO[Math.floor(Math.random()*WHO.length)];S.ord.push({who,need,rew:Math.round(base*1.8),mei:Math.max(2,Math.round(base/3))})}
-function ordOK(o){return Object.entries(o.need).every(([k,n])=>S.w[k].stock>=n)}
-/* ===== 操作 ===== */
-function addKoku(n,el){S.koku+=n;flyCoins(el,Math.min(10,3+Math.floor(n/20)));const k=document.getElementById("koku");setTimeout(()=>{k.classList.add("bump");setTimeout(()=>k.classList.remove("bump"),150);paintHd()},650)}
-function addMei(n){S.mei+=n;let up=false;while(S.rank+1<RANKS.length&&S.mei>=RANKS[S.rank+1][0]){S.rank++;up=true}if(up){save();setTimeout(rankUp,700)}}
-function help(id,ev){const x=WM[id],w=S.w[id];if(!w.open)return;if(w.stock>=cap(id)){floatTxt(ev,"棚がいっぱい","#ff8a7a");snd(200,.1);return}
- if(id==="mikoshi"&&!canMakeMikoshi()&&w.p===0){floatTxt(ev,"材料が足りない","#ff8a7a");snd(200,.1);return}
- const g=(has("noh")?.24:.12);w.p+=g;produce(x,false);
- const ic=document.querySelector(`#ws_${id} .wsI`);if(ic){ic.classList.add("hit");setTimeout(()=>ic.classList.remove("hit"),80)}
- snd(id==="haku"?1300:id==="zogan"?900:id==="kutani"?700:500,.05,"square",.05);if(navigator.vibrate)navigator.vibrate(8);render()}
-function sell(id,ev){const w=S.w[id];if(!w.stock)return;const n=w.stock,m=Math.min(w.mei,n);const g=Math.round((n-m)*val(id)+m*val(id)*5);w.stock=0;w.mei=0;addKoku(g,ev.currentTarget);floatTxt(ev,"+"+fmt(g)+"石");snd(1046,.12,"sine");addMei(Math.max(1,Math.round(g/10)));save();render()}
-function offer(ev){const w=S.w.mikoshi;if(!w.stock)return;const n=w.stock;w.stock=0;S.mikoshi+=n;const g=WM.mikoshi.rew*n;addKoku(g,ev.currentTarget);floatTxt(ev,"献上！ +"+fmt(g)+"石");chime();confetti();addMei(60*n);save();render()}
-function upg(id,ev){const c=upCost(id);if(S.koku<c)return;S.koku-=c;S.w[id].lv++;floatTxt(ev,WM[id].who+"が来た！","#bfe3ff");snd(660,.1,"sine");setTimeout(()=>snd(990,.12,"sine"),80);save();render()}
-function openWs(id,ev){const x=WM[id];if(S.koku<x.open)return;S.koku-=x.open;S.w[id].open=true;chime();confetti();save();render();
- showPop(`<div class="big">${IC[id]}</div><h3>${x.n}が開いた！</h3><p>${x.who}がやって来て、「${x.item}」をつくりはじめた。</p><button class="btn g" onclick="closePop()">見に行く</button>`)}
-function deliver(i,ev){const o=S.ord[i];if(!o||!ordOK(o))return;Object.entries(o.need).forEach(([k,n])=>{const w=S.w[k];w.stock-=n;w.mei=Math.min(w.mei,w.stock)});
- const r=Math.round(o.rew*(has("hyakko")?1.3:1));S.ord.splice(i,1);addKoku(r,ev.currentTarget);floatTxt(ev,"+"+fmt(r)+"石");chime();addMei(o.mei);save();render()}
-/* ===== 演出 ===== */
-function floatTxt(ev,t,c){const e=ev&&ev.currentTarget?ev.currentTarget.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0};const d=document.createElement("div");d.className="fx";d.textContent=t;if(c)d.style.color=c;d.style.left=(e.left+e.width/2-60)+"px";d.style.width="120px";d.style.textAlign="center";d.style.top=(e.top-10)+"px";document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
-function flyCoins(el,n){const k=document.getElementById("koku").getBoundingClientRect(),s=el&&el.getBoundingClientRect?el.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0};
- for(let i=0;i<n;i++){const c=document.createElement("div");c.className="coin";const x0=s.left+s.width/2+(Math.random()-.5)*40,y0=s.top+s.height/2+(Math.random()-.5)*20;c.style.left=x0+"px";c.style.top=y0+"px";document.body.appendChild(c);
-  setTimeout(()=>{c.style.transform=`translate(${k.left+k.width/2-x0}px,${k.top+10-y0}px) scale(.6)`;c.style.opacity=".2"},20+i*45);setTimeout(()=>c.remove(),900+i*45)}
- setTimeout(()=>snd(1568,.06,"sine",.05),650)}
-function confetti(){const cs=["#2f8f4e","#e2b522","#6b3f8f","#1f3c7a","#c0392b","#e8c46a"];for(let i=0;i<40;i++){const c=document.createElement("div");c.className="confetti";c.style.left=Math.random()*100+"vw";c.style.top="-20px";c.style.background=cs[i%cs.length];c.style.animationDelay=Math.random()*.4+"s";document.body.appendChild(c);setTimeout(()=>c.remove(),2200)}}
-function showPop(h){closePop();const o=document.createElement("div");o.className="ov";o.id="ov";o.innerHTML=`<div class="pop">${h}</div>`;document.body.appendChild(o)}
-function closePop(){const o=document.getElementById("ov");if(o)o.remove()}
-function zkPop(id){const x=WM[id];chime();showPop(`<div class="big">${IC[id]}</div><h3>百工比照に収めた</h3><p><b>${x.item}</b>　${x.zk}</p><p class="note">出典：${x.src}</p><button class="btn g" onclick="closePop()">つづける</button>`)}
-function rankUp(){const pool=KAGO.filter(k=>!has(k.id)&&(k.id!=="nana"||S.w.mikoshi.open||S.rank>=4)),ch=pool.sort(()=>Math.random()-.5).slice(0,3);chime();confetti();
- if(!ch.length){showPop(`<h3>格が上がった！</h3><p>「${RANKS[S.rank][1]}」になった。</p><button class="btn g" onclick="closePop()">つづける</button>`);return}
- showPop(`<h3>格が上がった！</h3><p style="text-align:center">「${RANKS[S.rank][1]}」になった。<br>加護を一つえらぼう</p>${ch.map(k=>`<button class="ch" onclick="pickKago('${k.id}')"><b>${k.n}</b><small>${k.d}${k.f?`<br><span style="color:#b5a58a">${k.f}</span>`:""}</small></button>`).join("")}`)}
-function pickKago(id){if(!has(id))S.kago.push(id);snd(1318,.15,"sine");save();closePop();render()}
-/* ===== 画面 ===== */
-function paintHd(){document.getElementById("koku").textContent=fmt(S.koku);const r=RANKS[S.rank],nx=RANKS[S.rank+1];document.getElementById("rk").textContent=r[1];
- document.getElementById("meiBar").style.width=nx?Math.min(100,(S.mei-r[0])/(nx[0]-r[0])*100)+"%":"100%";document.getElementById("meiN").textContent=nx?`名声 ${fmt(S.mei)}/${fmt(nx[0])}`:`名声 ${fmt(S.mei)}`;
- document.getElementById("zkDot").style.display=S.zkNew?"":"none"}
-function wsHtml(x){const w=S.w[x.id],c=cap(x.id);
- if(!w.open){const ok=S.koku>=x.open,pct=Math.min(100,S.koku/x.open*100);
-  return `<div class="ws lock ${ok?"afford":""}" id="ws_${x.id}"><div class="wsT"><div class="wsI">${IC[x.id]}</div><div class="wsN"><b>🔒 ${x.n}</b><small>${x.item}をつくる工房</small></div>
-   <div style="text-align:right">${ok?`<div class="ato" style="font-size:16px">開ける！</div>`:`<div class="ato">あと${fmt(x.open-S.koku)}<small>石</small></div>`}</div></div>
-   <div class="prog"><i style="width:${pct}%"></i></div><button class="btn ${ok?"g":""}" style="width:100%" ${ok?"":"disabled"} onclick="openWs('${x.id}',event)">${fmt(x.open)}石で開く</button></div>`}
- const full=w.stock>=c,uc=upCost(x.id),mk=x.id==="mikoshi";
- let shelf="";const mei=Math.min(w.mei,w.stock);for(let i=0;i<w.stock;i++)shelf+=IC[x.id].replace("<svg",`<svg class="${i<mei?"mei2":""}"`+(lastAdd[x.id]&&i===w.stock-1?"":` style="animation:none"`));
- const needTxt=mk?`<div class="need">${Object.entries(x.need).map(([k,n])=>`<span class="nd ${S.w[k].stock>=n?"ok":""}">${IC[k]}${S.w[k].stock}/${n}</span>`).join("")}</div>`:"";
- const sellV=Math.round((w.stock-mei)*val(x.id)+mei*val(x.id)*5);
- return `<div class="ws" id="ws_${x.id}"><div class="wsT" onclick="help('${x.id}',event)"><div class="wsI">${IC[x.id]}</div><div class="wsN"><b>${x.n}</b><small>${x.who} ${w.lv}人・${mk?"材料がそろうと組み上げる":(x.t/speed(x.id)).toFixed(1)+"秒で1つ"}</small></div>
-  <div style="font-size:12px;color:var(--mute);text-align:right">👆 ${x.tap}</div></div>
-  ${needTxt}<div class="prog ${full?"full":""}"><i style="width:${full?100:Math.min(100,w.p*100)}%"></i></div>
-  <div class="shelf">${shelf}<span class="cap ${full?"full":""}">${full?"棚がいっぱい！":""} ${w.stock}/${c}</span></div>
-  <div class="wsB">${mk?`<button class="btn g" ${w.stock?"":"disabled"} onclick="offer(event)">献上する<small>+${fmt(x.rew*w.stock)}石</small></button>`:`<button class="btn g" ${w.stock?"":"disabled"} onclick="sell('${x.id}',event)">売る<small>+${fmt(sellV)}石${mei?`（名品${mei}）`:""}</small></button>`}
-   <button class="btn b" ${S.koku>=uc?"":"disabled"} onclick="upg('${x.id}',event)">職人をふやす<small>${fmt(uc)}石</small></button></div></div>`}
-function render(){paintHd();const m=document.getElementById("main");
- if(TAB==="ws"){const nextLock=WS.find(x=>!S.w[x.id].open);
-  m.innerHTML=`<div class="sec"><b>📮 町からの注文</b><span>${S.ord.length}/3・あと${Math.ceil(35-S.ordT)}秒で次</span></div>
-   <div class="ords">${S.ord.length?S.ord.map((o,i)=>{const ok=ordOK(o);return `<div class="ord ${ok?"can":""}"><div class="ordH"><div class="who">${o.who[0]}</div><div class="say"><b>${o.who[1]}</b>これを納めてくだされ</div></div>
-    <div class="need">${Object.entries(o.need).map(([k,n])=>`<span class="nd ${S.w[k].stock>=n?"ok":""}">${IC[k]}${Math.min(S.w[k].stock,n)}/${n}</span>`).join("")}</div>
-    <button class="ordB" ${ok?"":"disabled"} onclick="deliver(${i},event)">${ok?"納める":"品物を集めよう"}<span class="rew">+${fmt(Math.round(o.rew*(has("hyakko")?1.3:1)))}石</span></button></div>`}).join(""):`<div class="empty">いまは注文がありません。品物をつくっておこう。</div>`}</div>
-   <div class="sec"><b>🏯 工房</b><span>工房の絵をタップで手伝える</span></div>
-   ${WS.filter(x=>S.w[x.id].open||x===nextLock).map(wsHtml).join("")}
-   ${WS.filter(x=>!S.w[x.id].open&&x!==nextLock).length?`<div class="note" style="text-align:center;margin:6px 0 4px">まだ見ぬ工房が ${WS.filter(x=>!S.w[x.id].open&&x!==nextLock).length} つあります</div>`:""}
-   ${toolsHtml()}`}
- else if(TAB==="zk"){S.zkNew=0;save();paintHd();const n=Object.keys(S.zk).length;
-  m.innerHTML=`<div class="sec"><b>📜 百工比照</b><span>${n}/${WS.length}</span></div>
-   <div class="intro"><b>百工比照（ひゃっこうひしょう）</b>は、加賀藩5代藩主の前田綱紀が、全国の工芸の見本を集めたもの。11の箱に2000点あまりが収められている。つくった品物は、ここに一つずつ収まっていく。<div class="note" style="margin-top:6px">出典：観光庁 多言語解説「百工比照：大名の工芸標本集」</div></div>
-   ${WS.map(x=>S.zk[x.id]?`<div class="zk">${IC[x.id]}<div><b>${x.item}</b><span class="note">　${x.n}・これまで${fmt(S.made[x.id]||0)}こ</span><p>${x.zk}</p><div class="src">出典：${x.src}</div></div></div>`:`<div class="zk no">${IC[x.id].replace("<svg",'<svg style="filter:brightness(0)"')}<div><b>？？？</b><p>${x.n}でつくると、ここに収まる。</p></div></div>`).join("")}
-   <div class="intro"><b>加賀藩御細工所</b>は、もとは武具をなおす所だったが、前田利常のころから工芸を育てる工房になった。漆・絵・金工など、ちがう技の職人が一つ所で腕をみがき合い、多くの名品が生まれた。1868年に閉じられた。<div class="note" style="margin-top:6px">出典：観光庁 多言語解説「加賀藩御細工所」</div></div>`}
- else{m.innerHTML=`<div class="sec"><b>🎴 加護</b><span>格が上がるたびに1つ</span></div>${S.kago.length?S.kago.map(id=>{const k=KM[id];return `<div class="kago"><b>${k.n}</b><br>${k.d}${k.f?`<div class="note">${k.f}</div>`:""}</div>`}).join(""):`<div class="empty">まだ加護はありません。名声をためて格を上げよう。</div>`}
-  <div class="note" style="margin-top:10px">いまの格：${RANKS[S.rank][1]}／献上した御輿：${S.mikoshi}基</div>`}
- lastAdd={}}
-function toolsHtml(){return `<div class="tools"><button class="${SPD>1?"on":""}" onclick="SPD=SPD>1?1:10;render()">⏩ 時間10倍${SPD>1?"（いま10倍）":""}</button><button onclick="MUTE=!MUTE;render()">${MUTE?"🔇 音なし":"🔊 音あり"}</button><button onclick="if(confirm('はじめからにしますか？')){S=fresh();save();render()}">はじめから</button></div>
- <div class="note">テスト版：百万石クエスト本体とは別で、石も本体とはつながっていません。記録はこの端末だけに残ります。画面を閉じている間も、最大8時間ぶん工房は動きます。</div>`}
-function tab(t){TAB=t;["ws","zk","kg"].forEach(k=>document.getElementById("t_"+k).classList.toggle("on",k===t));render();scrollTo(0,0)}
-/* ===== はじまり ===== */
-load();
-(function away(){const dt=Math.min(8*3600,(Date.now()-S.last)/1000);if(dt>30){const before=WS.map(x=>S.w[x.id].stock);tick(dt,true);const got=WS.map((x,i)=>S.w[x.id].stock-before[i]);const any=got.some(g=>g>0);save();
-  if(any)setTimeout(()=>showPop(`<h3>おかえりなさいませ</h3><p style="text-align:center">留守の間に、職人たちがはたらいていた。</p><div class="need" style="justify-content:center">${WS.map((x,i)=>got[i]>0?`<span class="nd">${IC[x.id]}+${got[i]}</span>`:"").join("")}</div><button class="btn g" onclick="closePop()">棚を見に行く</button>`),300)}})();
-if(!S.ord.length)newOrder();
-render();
-if(!localStorage.getItem(KEY+"_seen")){try{localStorage.setItem(KEY+"_seen","1")}catch(e){}showPop(`<img src="hyakumangoku_img/mark_t.webp" style="width:70px" onerror="this.remove()"><h3>御細工所をまかされた</h3><p>加賀藩の「御細工所」は、殿さまの品々をつくる工芸の工房。きょうから、ここの奉行です。</p><p>👆 工房の絵をタップして職人を手伝う<br>💰 棚にたまった品物を売って石にする<br>📮 町の注文に品物を納めると、ほうびが多い<br>🔓 石がたまったら新しい工房を開く</p><button class="btn g" onclick="closePop()">はじめる</button>`)}
-let T0=performance.now();
-setInterval(()=>{const now=performance.now(),dt=(now-T0)/1000*SPD;T0=now;const before=JSON.stringify(WS.map(x=>S.w[x.id].stock))+S.ord.length;tick(dt,false);
- if(Array.isArray(S.pend)&&S.pend.length&&!document.getElementById("ov")){zkPop(S.pend.shift())}
- const after=JSON.stringify(WS.map(x=>S.w[x.id].stock))+S.ord.length;
- if(TAB==="ws"){if(before!==after)render();else{WS.forEach(x=>{const e=document.querySelector(`#ws_${x.id} .prog i`);const w=S.w[x.id];if(e&&w.open&&w.stock<cap(x.id))e.style.width=Math.min(100,w.p*100)+"%"});const s=document.querySelector(".sec span");if(s)s.textContent=`${S.ord.length}/3・あと${Math.max(0,Math.ceil(35-S.ordT))}秒で次`;
-  WS.forEach(x=>{if(!S.w[x.id].open){const el=document.getElementById("ws_"+x.id);if(el&&(S.koku>=x.open)!==el.classList.contains("afford"))render()}})}}
- save()},250);
+/* 御細工所（テスト版）— 運んで・積んで・建てる
+   解説の出典：観光庁 多言語解説文データベース／政府広報オンライン Highlighting Japan 2022年10月「金沢の金箔」 */
+const cv=document.getElementById("cv"),cx=cv.getContext("2d");
+let DPR=1,VW=0,VH=0,SC=1;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;SC=VW/400}
+addEventListener("resize",resize);resize();
+const WW=720,WH=1340;
+const ITEM={gold:{c:"#e6b33a",h:7},haku:{c:"#ffe27a",h:4,price:2},toseki:{c:"#cfc8bb",h:8},sara:{c:"#f4efe4",h:6,price:5},kinu:{c:"#f3e6ff",h:7},tan:{c:"#a3324a",h:8,price:9},mikoshi:{c:"#e8b740",h:16}};
+const SRC={gold:{x:130,y:760,item:"gold",every:.45,max:14,lbl:"金蔵"},
+ toseki:{x:110,y:420,item:"toseki",every:.55,max:12,lbl:"陶石の山",need:"kutani"},
+ kinu:{x:620,y:420,item:"kinu",every:.6,max:12,lbl:"絹蔵",need:"yuzen"}};
+const ST={haku:{x:360,y:690,in:["gold"],out:"haku",t:.75,lbl:"箔打ち場",col:"#8a5a2b",roof:"#3b2a1a"},
+ kutani:{x:230,y:430,in:["toseki"],out:"sara",t:1.1,lbl:"九谷の窯",col:"#7a4a3a",roof:"#2b3550",need:"kutani"},
+ yuzen:{x:490,y:430,in:["kinu"],out:"tan",t:1.5,lbl:"友禅の染め場",col:"#6a3a4a",roof:"#3a2030",need:"yuzen"},
+ kenjo:{x:360,y:200,in:["haku","sara","tan"],recipe:{haku:6,sara:3,tan:2},out:"mikoshi",t:3,lbl:"献上の間",col:"#9a6a1a",roof:"#1a1a1a",need:"kenjo"}};
+const PADS=[
+ {id:"kago",x:560,y:820,cost:25,lbl:"背負い籠",sub:"運べる数 +4",after:null},
+ {id:"shoku1",x:220,y:880,cost:60,lbl:"箔打ち職人",sub:"金を運んでくれる",after:"kago"},
+ {id:"kutani",x:230,y:560,cost:120,lbl:"九谷の窯",sub:"九谷の皿をつくる",after:"kago"},
+ {id:"kanban",x:600,y:1120,cost:90,lbl:"看板",sub:"お客がふえる",after:"kutani"},
+ {id:"kago2",x:560,y:700,cost:150,lbl:"大きな籠",sub:"運べる数 +6",after:"kutani"},
+ {id:"yuzen",x:490,y:560,cost:260,lbl:"友禅の染め場",sub:"反物をつくる",after:"kutani"},
+ {id:"uriko",x:150,y:1060,cost:200,lbl:"売り子",sub:"品物を店に運んでくれる",after:"yuzen"},
+ {id:"kenjo",x:360,y:330,cost:600,lbl:"献上の間",sub:"御輿をつくって献上",after:"yuzen"}];
+const FACT={
+ kutani:["九谷の窯","九谷焼は緑・黄・紫・紺・赤の「九谷五彩」で絵付けする。1655年ごろからの「古九谷」は、のちに約100年とだえ「再興九谷」として復活した。","観光庁 多言語解説「古九谷」"],
+ yuzen:["友禅の染め場","加賀友禅は藍・臙脂（えんじ）・黄土・草・古代紫の「加賀五彩」で自然を写す。虫に食われた葉まで描く「虫喰い」が特徴。","観光庁 多言語解説「加賀友禅」"],
+ kenjo:["献上の間","江戸時代の終わりごろ、加賀藩の御細工所の職人70人あまりが技を合わせて神輿（みこし）をつくった。","観光庁 多言語解説「加賀藩御細工所」"],
+ shoku1:["箔打ち職人","加賀藩の御細工所では、ちがう技の職人たちが一つ所で腕をみがき合った。","観光庁 多言語解説「加賀藩御細工所」"],
+ haku:["金箔","金を何万回も打ちのばした縁付金箔は、厚さが1万分の1ミリほど。いま日本の金箔の98%以上が金沢でつくられている。","政府広報オンライン「金沢の金箔」2022年10月"],
+ mikoshi:["御輿を献上！","職人70人あまりの合作の御輿は、金の蒔絵や螺鈿（らでん）で前田家の梅鉢紋をあしらった、御細工所を代表する作品とされる。","観光庁 多言語解説「加賀藩御細工所」"]};
+const SHOP={x:360,y:1000,drop:{x:360,y:945},coin:{x:520,y:1010}};
+const PRODUCTS=["haku","sara","tan"];
+const KEY="osaikusho_test_v2";
+function fresh(){return {koban:0,built:{},paid:{},cap:6,tut:0,first:{}}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.built)return Object.assign(fresh(),s)}catch(e){}return fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
+let G=load();
+const P={x:360,y:900,vx:0,vy:0,stack:[],walk:0,face:1};
+const src={},st={},shelf={haku:0,sara:0,tan:0};let coinPile=0,coinShow=0;
+for(const k in SRC)src[k]={n:4,t:0};
+for(const k in ST)st[k]={in:{},out:0,p:0,anim:0};
+const custs=[],parts=[],floats=[],flyers=[],npcs=[];
+let custT=0,MUTE=false;
+const isOpen=k=>!k||!!G.built[k];
+let AC=null;
+function snd(f,d=.07,type="triangle",v=.07){if(MUTE)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const fanfare=()=>[523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>snd(f,.22,"triangle",.08),i*90));
+const J={on:false,sx:0,sy:0,x:0,y:0,id:null};
+cv.addEventListener("touchstart",e=>{const t=e.changedTouches[0];J.on=true;J.id=t.identifier;J.sx=J.x=t.clientX;J.sy=J.y=t.clientY;if(AC&&AC.state==="suspended")AC.resume();e.preventDefault()},{passive:false});
+cv.addEventListener("touchmove",e=>{for(const t of e.changedTouches)if(t.identifier===J.id){J.x=t.clientX;J.y=t.clientY}e.preventDefault()},{passive:false});
+const jEnd=e=>{for(const t of e.changedTouches)if(t.identifier===J.id){J.on=false;J.id=null}};
+cv.addEventListener("touchend",jEnd);cv.addEventListener("touchcancel",jEnd);
+cv.addEventListener("mousedown",e=>{J.on=true;J.sx=J.x=e.clientX;J.sy=J.y=e.clientY});
+addEventListener("mousemove",e=>{if(J.on){J.x=e.clientX;J.y=e.clientY}});addEventListener("mouseup",()=>J.on=false);
+const KB={};addEventListener("keydown",e=>KB[e.key]=1);addEventListener("keyup",e=>KB[e.key]=0);
+const d2=(a,b,c,d)=>Math.hypot(a-c,b-d);
+function pf(x,y,t,col="#ffe27a",size=24){floats.push({x,y,t,col,size,life:1})}
+function burst(x,y,col,n=12,sp=120){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=sp*(.4+Math.random());parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:.7+Math.random()*.4,col,r:2+Math.random()*3})}}
+function confetti(x,y){const cs=["#2f8f4e","#e2b522","#6b3f8f","#1f3c7a","#c0392b","#ffd76a"];for(let i=0;i<70;i++){const a=Math.random()*6.28,s=150+Math.random()*250;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-200,life:1.4+Math.random()*.6,col:cs[i%6],r:3+Math.random()*3,g:1})}}
+let shake=0;
+const toastEl=document.getElementById("toast");let toastT=0;
+function toast(h,sec=5){toastEl.innerHTML=h;toastEl.classList.add("on");toastT=sec}
+function fact(k){const f=FACT[k];if(!f)return;toast(`<b>${f[0]}</b>　${f[1]}<small>出典：${f[2]}</small>`,7)}
+const kn=document.getElementById("kn"),kp=document.getElementById("kp"),bagEl=document.getElementById("bag");
+function hud(){kn.textContent=Math.floor(G.koban).toLocaleString();bagEl.textContent=`背負い ${P.stack.length}/${G.cap}`;bagEl.classList.toggle("full",P.stack.length>=G.cap)}
+function bump(){kp.classList.remove("bump");void kp.offsetWidth;kp.classList.add("bump")}
+let pickT=0,dropT=0,payT=0,coinT=0;
+const stackPitch=n=>520+n*55;
+function update(dt){
+ let ax=0,ay=0;
+ if(J.on){const dx=J.x-J.sx,dy=J.y-J.sy,l=Math.hypot(dx,dy);if(l>6){const m=Math.min(1,l/40);ax=dx/l*m;ay=dy/l*m}}
+ if(KB.ArrowLeft)ax=-1;if(KB.ArrowRight)ax=1;if(KB.ArrowUp)ay=-1;if(KB.ArrowDown)ay=1;
+ const spd=210;P.vx=ax*spd;P.vy=ay*spd;P.x=Math.max(30,Math.min(WW-30,P.x+P.vx*dt));P.y=Math.max(160,Math.min(WH-60,P.y+P.vy*dt));
+ const moving=Math.hypot(P.vx,P.vy)>5;if(moving){P.walk+=dt*12;if(Math.abs(P.vx)>3)P.face=P.vx>0?1:-1}
+ P.moving=moving;
+ for(const k in SRC){if(!isOpen(SRC[k].need))continue;const s=src[k];s.t+=dt;if(s.t>=SRC[k].every&&s.n<SRC[k].max){s.t=0;s.n++}}
+ for(const k in ST){if(!isOpen(ST[k].need))continue;const d=ST[k],s=st[k];s.anim=Math.max(0,s.anim-dt);
+  const ready=d.recipe?Object.entries(d.recipe).every(([i,n])=>(s.in[i]||0)>=n):(s.in[d.in[0]]||0)>0;
+  if(ready&&s.out<30){const before=s.p;s.p+=dt/d.t;if(Math.floor(s.p*4)!==Math.floor(before*4)){s.anim=.12;snd(k==="haku"?1400:k==="kutani"?600:420,.04,"square",.035)}
+   if(s.p>=1){s.p=0;if(d.recipe)Object.entries(d.recipe).forEach(([i,n])=>s.in[i]-=n);else s.in[d.in[0]]--;
+    if(d.out==="mikoshi")kenjoDone(d);else{s.out++;burst(d.x+46,d.y+70,ITEM[d.out].c,8,80);if(!G.first[d.out]){G.first[d.out]=1;if(d.out==="haku")setTimeout(()=>fact("haku"),300)}}}}
+  else if(!ready)s.p=0}
+ pickT-=dt;dropT-=dt;payT-=dt;coinT-=dt;
+ const full=P.stack.length>=G.cap;
+ for(const k in SRC){const d=SRC[k];if(!isOpen(d.need))continue;if(d2(P.x,P.y,d.x,d.y+60)<44&&src[k].n>0&&!full&&pickT<=0){src[k].n--;P.stack.push(d.item);pickT=.09;snd(stackPitch(P.stack.length),.05,"triangle",.06);G.tut=Math.max(G.tut,1)}}
+ for(const k in ST){const d=ST[k],s=st[k];if(!isOpen(d.need))continue;
+  if(d2(P.x,P.y,d.x-46,d.y+82)<40&&dropT<=0){const i=P.stack.findIndex(t=>d.in.includes(t)&&(!d.recipe||(s.in[t]||0)<d.recipe[t]*2));if(i>=0){const t=P.stack.splice(i,1)[0];s.in[t]=(s.in[t]||0)+1;dropT=.08;snd(stackPitch(P.stack.length)*.8,.05,"sine",.06);flyers.push({t,x:P.x,y:P.y-50,tx:d.x-46,ty:d.y+70,k:0});G.tut=Math.max(G.tut,2)}}
+  if(!d.recipe&&d2(P.x,P.y,d.x+46,d.y+82)<40&&s.out>0&&!full&&pickT<=0){s.out--;P.stack.push(d.out);pickT=.08;snd(stackPitch(P.stack.length),.05,"triangle",.06);G.tut=Math.max(G.tut,3)}}
+ if(d2(P.x,P.y,SHOP.drop.x,SHOP.drop.y)<62&&dropT<=0){const i=P.stack.findIndex(t=>PRODUCTS.includes(t));if(i>=0){const t=P.stack.splice(i,1)[0];shelf[t]++;dropT=.07;snd(stackPitch(P.stack.length)*.8,.05,"sine",.06);flyers.push({t,x:P.x,y:P.y-50,tx:shelfX(t),ty:SHOP.y-6,k:0});G.tut=Math.max(G.tut,4)}}
+ if(d2(P.x,P.y,SHOP.coin.x,SHOP.coin.y)<54&&coinPile>0&&coinT<=0){const n=Math.max(1,Math.ceil(coinPile/12));coinPile-=n;G.koban+=n;coinT=.04;snd(1500+Math.random()*300,.05,"sine",.05);flyers.push({t:"koban",x:SHOP.coin.x,y:SHOP.coin.y,tx:P.x,ty:P.y-20,k:0});bump();G.tut=Math.max(G.tut,5)}
+ for(const pd of PADS){if(G.built[pd.id]||!padVisible(pd))continue;if(d2(P.x,P.y,pd.x,pd.y)<44&&G.koban>0&&payT<=0){const rem=pd.cost-(G.paid[pd.id]||0);const n=Math.min(rem,G.koban,Math.max(1,Math.ceil(pd.cost/40)));G.koban-=n;G.paid[pd.id]=(G.paid[pd.id]||0)+n;payT=.05;flyers.push({t:"koban",x:P.x,y:P.y-30,tx:pd.x,ty:pd.y,k:0});snd(900+(G.paid[pd.id]/pd.cost)*900,.04,"sine",.05);if(G.paid[pd.id]>=pd.cost)build(pd)}}
+ custT-=dt;const avail=PRODUCTS.filter(p=>p==="haku"||(p==="sara"&&isOpen("kutani"))||(p==="tan"&&isOpen("yuzen")));
+ const maxQ=G.built.kanban?6:4,every=G.built.kanban?1.6:2.6;
+ if(custT<=0&&custs.filter(c=>c.st!=="leave").length<maxQ){custT=every;const want=avail[Math.floor(Math.random()*avail.length)];const n=want==="haku"?2+Math.floor(Math.random()*4):1+Math.floor(Math.random()*3);
+  custs.push({x:-30,y:1250,want,n,got:0,st:"walk",t:0,walk:0,col:["#c94f4f","#4f7ac9","#5aa36a","#b07ad0","#d49a3a"][Math.floor(Math.random()*5)]})}
+ let qi=0;for(const c of custs){if(c.st==="leave"){c.x+=150*dt;c.y+=40*dt;c.walk+=dt*10;continue}
+  const tx=SHOP.x-60,ty=1075+qi*52;qi++;const ddx=tx-c.x,ddy=ty-c.y,l=Math.hypot(ddx,ddy);
+  if(l>3){c.x+=ddx/l*Math.min(l,140*dt);c.y+=ddy/l*Math.min(l,140*dt);c.walk+=dt*10}
+  else if(qi===1){c.t+=dt;if(c.t>.28&&shelf[c.want]>0){c.t=0;shelf[c.want]--;c.got++;flyers.push({t:c.want,x:shelfX(c.want),y:SHOP.y-6,tx:c.x,ty:c.y-30,k:0});snd(700,.04,"sine",.04);
+    if(c.got>=c.n){c.st="leave";const pay=ITEM[c.want].price*c.n;coinPile+=pay;pf(c.x,c.y-80,"❤","#ff7a8a",28);for(let i=0;i<Math.min(8,pay);i++)flyers.push({t:"koban",x:c.x,y:c.y-20,tx:SHOP.coin.x,ty:SHOP.coin.y,k:-i*.05});snd(1200,.1,"sine",.06)}}}}
+ for(let i=custs.length-1;i>=0;i--)if(custs[i].x>WW+60)custs.splice(i,1);
+ npcUpdate(dt);
+ for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g?500:300)*dt;if(p.life<=0)parts.splice(i,1)}
+ for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.life-=dt*.8;f.y-=50*dt;if(f.life<=0)floats.splice(i,1)}
+ for(let i=flyers.length-1;i>=0;i--){const f=flyers[i];f.k+=dt*4;if(f.k>=1)flyers.splice(i,1)}
+ coinShow+=(coinPile-coinShow)*Math.min(1,dt*10);
+ if(toastT>0){toastT-=dt;if(toastT<=0)toastEl.classList.remove("on")}
+ shake=Math.max(0,shake-dt*20);hud()}
+const shelfX=t=>SHOP.x-70+PRODUCTS.indexOf(t)*70;
+const padVisible=pd=>!pd.after||G.built[pd.after];
+function build(pd){G.built[pd.id]=1;fanfare();confetti(pd.x,pd.y);shake=8;pf(pd.x,pd.y-60,pd.lbl+"！","#fff",28);
+ if(pd.id==="kago")G.cap+=4;if(pd.id==="kago2")G.cap+=6;
+ if(pd.id==="shoku1")npcs.push(mkNpc("shoku1"));if(pd.id==="uriko")npcs.push(mkNpc("uriko"));
+ if(FACT[pd.id])setTimeout(()=>fact(pd.id),400);save()}
+function kenjoDone(d){const g=150;coinPile+=g;for(let i=0;i<14;i++)flyers.push({t:"koban",x:d.x,y:d.y+40,tx:SHOP.coin.x,ty:SHOP.coin.y,k:-i*.04});confetti(d.x,d.y);fanfare();shake=10;pf(d.x,d.y-80,"献上！ +150","#ffe27a",30);if(!G.first.mikoshi){G.first.mikoshi=1;setTimeout(()=>fact("mikoshi"),500)}save()}
+function mkNpc(kind){return {kind,x:kind==="uriko"?SHOP.drop.x:SRC.gold.x,y:kind==="uriko"?SHOP.drop.y:SRC.gold.y+60,stack:[],t:0,walk:0,face:1,mode:"get"}}
+if(G.built.shoku1)npcs.push(mkNpc("shoku1"));if(G.built.uriko)npcs.push(mkNpc("uriko"));
+function npcUpdate(dt){for(const n of npcs){n.t-=dt;let tx,ty;
+ if(n.kind==="shoku1"){if(n.mode==="get"){tx=SRC.gold.x;ty=SRC.gold.y+60;if(d2(n.x,n.y,tx,ty)<20&&src.gold.n>0&&n.t<=0){src.gold.n--;n.stack.push("gold");n.t=.25}if(n.stack.length>=4)n.mode="put"}
+  else{tx=ST.haku.x-46;ty=ST.haku.y+82;if(d2(n.x,n.y,tx,ty)<20&&n.t<=0){n.stack.pop();st.haku.in.gold=(st.haku.in.gold||0)+1;n.t=.18}if(!n.stack.length)n.mode="get"}}
+ else{const ks=["haku","kutani","yuzen"].filter(k=>isOpen(ST[k].need));
+  if(n.mode==="get"){const best=ks.slice().sort((a,b)=>st[b].out-st[a].out)[0];tx=ST[best].x+46;ty=ST[best].y+82;
+   if(d2(n.x,n.y,tx,ty)<20&&n.t<=0){if(st[best].out>0){st[best].out--;n.stack.push(ST[best].out);n.t=.25}else if(n.stack.length)n.mode="put"}
+   if(n.stack.length>=5)n.mode="put"}
+  else{tx=SHOP.drop.x+40;ty=SHOP.drop.y;if(d2(n.x,n.y,tx,ty)<20&&n.t<=0){const t=n.stack.pop();if(t){shelf[t]++;n.t=.2}}if(!n.stack.length)n.mode="get"}}
+ const dx=tx-n.x,dy=ty-n.y,l=Math.hypot(dx,dy);if(l>2){n.x+=dx/l*Math.min(l,120*dt);n.y+=dy/l*Math.min(l,120*dt);n.walk+=dt*10;if(Math.abs(dx)>1)n.face=dx>0?1:-1}}}
+const DECO=[["pine",70,250],["pine",650,260],["lantern",300,600],["lantern",420,600],["ume",660,980],["pine",60,1180],["ume",80,600],["lantern",640,700],["pine",680,1180],["ume",470,880]];
+function drawDeco(k,x,y){shadow(x,y,18,6);const[sx,sy]=W2S(x,y);
+ if(k==="pine"){cx.fillStyle="#5a3a1a";cx.fillRect(sx-3*SC,sy-30*SC,6*SC,30*SC);[["#2f5a2a",-44,26],["#3a6e32",-60,20],["#4a8040",-74,13]].forEach(([c,yy,r])=>{cx.fillStyle=c;cx.beginPath();cx.ellipse(sx,sy+yy*SC,r*SC,r*.55*SC,0,0,6.3);cx.fill()})}
+ else if(k==="lantern"){cx.fillStyle="#8d8a84";cx.fillRect(sx-4*SC,sy-18*SC,8*SC,18*SC);cx.fillStyle="#a9a59e";cx.fillRect(sx-9*SC,sy-30*SC,18*SC,12*SC);cx.fillStyle="#ffd76a";cx.fillRect(sx-4*SC,sy-27*SC,8*SC,6*SC);cx.fillStyle="#6f6c66";cx.beginPath();cx.moveTo(sx-14*SC,sy-30*SC);cx.lineTo(sx+14*SC,sy-30*SC);cx.lineTo(sx,sy-40*SC);cx.fill()}
+ else{cx.fillStyle="#5a3a1a";cx.fillRect(sx-2.5*SC,sy-26*SC,5*SC,26*SC);for(let i=0;i<9;i++){const a=i*0.7,r=14+((i*7)%9);cx.fillStyle=i%2?"#f3b6c8":"#fde3ea";cx.beginPath();cx.arc(sx+Math.cos(a)*r*SC*.9,sy-34*SC+Math.sin(a)*r*.6*SC,5*SC,0,6.3);cx.fill()}}}
+let camX=P.x,camY=P.y;
+const W2S=(x,y)=>[(x-camX)*SC+VW/2,(y-camY)*SC+VH/2];
+function drawItem(t,x,y,s=1){cx.save();cx.translate(x,y);cx.scale(s,s);
+ if(t==="gold"){cx.fillStyle="#a87410";cx.fillRect(-11,-3,22,7);cx.fillStyle="#f3c34a";cx.beginPath();cx.moveTo(-9,-3);cx.lineTo(9,-3);cx.lineTo(7,-7);cx.lineTo(-7,-7);cx.fill();cx.fillStyle="#fff2b0";cx.fillRect(-6,-6,7,1.5)}
+ else if(t==="haku"){cx.fillStyle="#c9952a";cx.fillRect(-10,-2,20,4);cx.fillStyle="#ffe27a";cx.fillRect(-10,-4,20,3);cx.fillStyle="#fff8d0";cx.fillRect(-7,-4,6,1)}
+ else if(t==="toseki"){cx.fillStyle="#9e968a";cx.beginPath();cx.ellipse(0,0,10,5,0,0,6.3);cx.fill();cx.fillStyle="#d8d1c4";cx.beginPath();cx.ellipse(-1,-2,8,3.5,0,0,6.3);cx.fill()}
+ else if(t==="sara"){cx.fillStyle="#bdb6a6";cx.beginPath();cx.ellipse(0,1,11,4,0,0,6.3);cx.fill();cx.fillStyle="#f8f4ea";cx.beginPath();cx.ellipse(0,-1,11,4,0,0,6.3);cx.fill();["#2f8f4e","#e2b522","#6b3f8f","#1f3c7a","#c0392b"].forEach((c,i)=>{cx.fillStyle=c;cx.beginPath();cx.arc(-6+i*3,-1,1.4,0,6.3);cx.fill()})}
+ else if(t==="kinu"){cx.fillStyle="#d8c8ea";cx.fillRect(-10,-3,20,6);cx.fillStyle="#f6eeff";cx.fillRect(-10,-5,20,3)}
+ else if(t==="tan"){cx.fillStyle="#6e1f30";cx.fillRect(-10,-3,20,7);cx.fillStyle="#b23a55";cx.fillRect(-10,-5,20,4);cx.fillStyle="#f2b6c4";cx.beginPath();cx.arc(-4,-3,1.6,0,6.3);cx.arc(4,-3,1.3,0,6.3);cx.fill()}
+ else if(t==="koban"){cx.fillStyle="#8a5c10";cx.beginPath();cx.ellipse(0,1,8,5.5,0,0,6.3);cx.fill();cx.fillStyle="#f3c94a";cx.beginPath();cx.ellipse(0,0,8,5.5,0,0,6.3);cx.fill();cx.fillStyle="#fff2b0";cx.fillRect(-1,-4,2,8)}
+ cx.restore()}
+function box(x,y,w,h,d,front,top){const[sx,sy]=W2S(x,y),W=w*SC,H=h*SC,D=d*SC;cx.fillStyle=front;cx.fillRect(sx-W/2,sy-H,W,H);cx.fillStyle=top;cx.beginPath();cx.moveTo(sx-W/2-4*SC,sy-H);cx.lineTo(sx+W/2+4*SC,sy-H);cx.lineTo(sx+W/2-D*.3,sy-H-D);cx.lineTo(sx-W/2+D*.3,sy-H-D);cx.closePath();cx.fill()}
+function shadow(x,y,rx,ry){const[sx,sy]=W2S(x,y);cx.fillStyle="rgba(0,0,0,.25)";cx.beginPath();cx.ellipse(sx,sy,rx*SC,ry*SC,0,0,6.3);cx.fill()}
+function rr(x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+function label(x,y,t,col="#fff",size=13,bg="rgba(20,12,4,.65)"){const[sx,sy]=W2S(x,y);cx.font=`900 ${size*SC}px sans-serif`;const w=cx.measureText(t).width;cx.fillStyle=bg;rr(sx-w/2-6*SC,sy-size*SC*.8-3*SC,w+12*SC,size*SC*1.25,6*SC);cx.fill();cx.fillStyle=col;cx.textAlign="center";cx.textBaseline="middle";cx.fillText(t,sx,sy-size*SC*.15)}
+function pad(x,y,r,col,fill){const[sx,sy]=W2S(x,y);cx.save();cx.strokeStyle=col;cx.lineWidth=3*SC;cx.setLineDash([8*SC,6*SC]);rr(sx-r*SC,sy-r*.6*SC,r*2*SC,r*1.2*SC,10*SC);if(fill){cx.fillStyle=fill;cx.fill()}cx.stroke();cx.restore()}
+function person(x,y,col,walk,face,hat,stack,mov){shadow(x,y,13,5);const[sx,sy]=W2S(x,y);const b=Math.sin(walk)*2*SC,lg=Math.sin(walk)*4*SC;
+ cx.fillStyle="#2a1a10";cx.fillRect(sx-6*SC+lg*.3,sy-10*SC,4*SC,10*SC);cx.fillRect(sx+2*SC-lg*.3,sy-10*SC,4*SC,10*SC);
+ cx.fillStyle=col;rr(sx-10*SC,sy-32*SC+b,20*SC,24*SC,7*SC);cx.fill();cx.fillStyle="rgba(255,255,255,.18)";cx.fillRect(sx-2*SC,sy-31*SC+b,4*SC,22*SC);
+ cx.fillStyle="#f1cfa8";cx.beginPath();cx.arc(sx,sy-40*SC+b,9*SC,0,6.3);cx.fill();cx.fillStyle="#1a1008";cx.beginPath();cx.arc(sx,sy-43*SC+b,9*SC,3.3,6.1);cx.fill();
+ if(hat){cx.fillRect(sx-2*SC,sy-54*SC+b,4*SC,6*SC)}
+ cx.fillRect(sx+face*3*SC-1*SC,sy-41*SC+b,2*SC,2*SC);
+ if(stack&&stack.length){let yy=sy-52*SC+b;stack.forEach((t,i)=>{const sw=mov?Math.sin(walk*.5+i*.35)*i*.45*SC:0;drawItem(t,sx+sw,yy,SC);yy-=ITEM[t].h*SC})}}
+function render(){
+ camX+=(P.x-camX)*.12;camY+=(P.y-60-camY)*.12;const hw=VW/2/SC,hh=VH/2/SC;camX=Math.max(hw,Math.min(WW-hw,camX));camY=Math.max(hh-40,Math.min(WH-hh+40,camY));
+ cx.setTransform(DPR,0,0,DPR,0,0);if(shake>0)cx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+ cx.fillStyle="#4a6b35";cx.fillRect(-20,-20,VW+40,VH+40);
+ {const[x0,y0]=W2S(40,140),[x1,y1]=W2S(WW-40,WH-150);cx.fillStyle="#d8c49a";rr(x0,y0,x1-x0,y1-y0,24*SC);cx.fill();cx.strokeStyle="rgba(120,90,50,.22)";cx.lineWidth=1;for(let gy=180;gy<WH-150;gy+=40){const[a,b]=W2S(40,gy),[c]=W2S(WW-40,gy);cx.beginPath();cx.moveTo(a,b);cx.lineTo(c,b);cx.stroke()}}
+ {cx.fillStyle="rgba(150,140,125,.55)";const pts=[[360,980,90,330],[360,720,70,240],[140,700,280,60]];for(const[x,y,w,h]of [[315,760,90,280],[110,770,260,50],[315,200,90,560]]){const[a,b]=W2S(x,y);cx.fillRect(a,b,w*SC,h*SC)}}
+ {const[x0,y0]=W2S(0,WH-150),[x1]=W2S(WW,0);cx.fillStyle="#6d6a66";cx.fillRect(x0,y0,x1-x0,140*SC);cx.fillStyle="#827f7a";cx.fillRect(x0,y0,x1-x0,6*SC)}
+ box(WW/2,150,WW-60,26,10,"#efe7d6","#3a3a3a");
+ for(const pd of PADS){if(G.built[pd.id]||!padVisible(pd))continue;drawPad(pd)}
+ drawGuideArrow();
+ const draws=[];
+ for(const k in SRC)if(isOpen(SRC[k].need))draws.push([SRC[k].y+40,()=>drawSrc(k)]);
+ for(const k in ST)if(isOpen(ST[k].need))draws.push([ST[k].y+40,()=>drawSt(k)]);
+ draws.push([SHOP.y+20,drawShop]);
+ for(const[k,x,y]of DECO)draws.push([y,()=>drawDeco(k,x,y)]);
+ for(const c of custs)draws.push([c.y,()=>{person(c.x,c.y,c.col,c.walk,1,false,Array(c.got).fill(c.want),true);if(c.st!=="leave")bubble(c)}]);
+ for(const n of npcs)draws.push([n.y,()=>person(n.x,n.y,n.kind==="uriko"?"#d0607a":"#3d6e9e",n.walk,n.face,true,n.stack,true)]);
+ draws.push([P.y,()=>person(P.x,P.y,"#2f4f8f",P.walk,P.face,true,P.stack,P.moving)]);
+ draws.sort((a,b)=>a[0]-b[0]).forEach(d=>d[1]());
+ drawGuideHand();
+ for(const f of flyers){if(f.k<0)continue;const k=f.k,x=f.x+(f.tx-f.x)*k,y=f.y+(f.ty-f.y)*k-Math.sin(k*Math.PI)*60;const[sx,sy]=W2S(x,y);drawItem(f.t,sx,sy,SC*1.1)}
+ for(const p of parts){const[sx,sy]=W2S(p.x,p.y);cx.globalAlpha=Math.max(0,Math.min(1,p.life*1.5));cx.fillStyle=p.col;cx.fillRect(sx-p.r*SC/2,sy-p.r*SC/2,p.r*SC,p.r*SC*(p.g?1.6:1))}cx.globalAlpha=1;
+ for(const f of floats){const[sx,sy]=W2S(f.x,f.y);cx.globalAlpha=Math.min(1,f.life*2);cx.font=`900 ${f.size*SC}px sans-serif`;cx.textAlign="center";cx.lineWidth=4*SC;cx.strokeStyle="#3a2200";cx.strokeText(f.t,sx,sy);cx.fillStyle=f.col;cx.fillText(f.t,sx,sy)}cx.globalAlpha=1;
+ if(J.on){cx.fillStyle="rgba(255,255,255,.15)";cx.beginPath();cx.arc(J.sx,J.sy,46,0,6.3);cx.fill();const dx=J.x-J.sx,dy=J.y-J.sy,l=Math.min(40,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);cx.fillStyle="rgba(255,255,255,.45)";cx.beginPath();cx.arc(J.sx+Math.cos(a)*l,J.sy+Math.sin(a)*l,22,0,6.3);cx.fill()}}
+function drawSrc(k){const d=SRC[k],s=src[k];shadow(d.x,d.y+38,46,14);box(d.x,d.y+30,92,14,30,"#6b4a2a","#8a6038");
+ for(let i=0;i<s.n;i++){const col=i%4,row=Math.floor(i/4);const[sx,sy]=W2S(d.x-27+col*18,d.y+12-row*9);drawItem(d.item,sx,sy,SC*1.05)}
+ pad(d.x,d.y+60,34,"rgba(255,255,255,.75)","rgba(255,255,255,.06)");label(d.x,d.y-34,d.lbl+(s.n>=d.max?"（満杯）":""),"#ffe9b0",12)}
+function drawSt(k){const d=ST[k],s=st[k];shadow(d.x,d.y+40,80,18);box(d.x,d.y+30,150,60,40,d.col,d.roof);{const[a,b]=W2S(d.x,d.y+30);cx.fillStyle="rgba(0,0,0,.35)";cx.fillRect(a-16*SC,b-34*SC,32*SC,34*SC);cx.fillStyle="#e8dcc0";cx.fillRect(a-16*SC,b-34*SC,32*SC,10*SC);cx.fillStyle=d.col;cx.fillRect(a-1*SC,b-34*SC,2*SC,10*SC);cx.strokeStyle="rgba(255,255,255,.12)";cx.lineWidth=1.5*SC;for(let i=1;i<5;i++){cx.beginPath();cx.moveTo(a-75*SC+i*4*SC,b-60*SC-i*8*SC);cx.lineTo(a+75*SC-i*4*SC,b-60*SC-i*8*SC);cx.stroke()}}
+ const[sx,sy]=W2S(d.x,d.y-30);cx.fillStyle="#3a2a1a";const hy=s.anim>0?6:-6;cx.fillRect(sx-4*SC,sy-24*SC+hy*SC,8*SC,22*SC);cx.fillStyle="#bbb";cx.fillRect(sx-12*SC,sy-30*SC+hy*SC,24*SC,10*SC);
+ if(s.p>0){const[bx,by]=W2S(d.x-40,d.y+38);cx.fillStyle="rgba(0,0,0,.5)";rr(bx,by,80*SC,7*SC,3*SC);cx.fill();cx.fillStyle="#7fe08a";rr(bx,by,80*SC*s.p,7*SC,3*SC);cx.fill()}
+ pad(d.x-46,d.y+82,30,"#7fd0ff","rgba(127,208,255,.14)");
+ if(d.recipe){let i=0;for(const[t,n]of Object.entries(d.recipe)){const[a,b]=W2S(d.x-66+i*32,d.y+66);drawItem(t,a,b,SC);cx.font=`900 ${10*SC}px sans-serif`;cx.fillStyle=(s.in[t]||0)>=n?"#8f8":"#fff";cx.textAlign="center";cx.fillText(`${s.in[t]||0}/${n}`,a,b+12*SC);i++}}
+ else{const n=s.in[d.in[0]]||0;for(let i=0;i<Math.min(n,8);i++){const[a,b]=W2S(d.x-46,d.y+82-i*5);drawItem(d.in[0],a,b,SC*.9)}if(n>8)label(d.x-46,d.y+46,"×"+n,"#fff",10)}
+ if(!d.recipe){pad(d.x+46,d.y+82,30,"#ffd76a","rgba(255,215,106,.14)");for(let i=0;i<Math.min(s.out,10);i++){const[a,b]=W2S(d.x+46,d.y+82-i*4.5);drawItem(d.out,a,b,SC)}if(s.out>10)label(d.x+46,d.y+40,"×"+s.out,"#fff",10)}
+ label(d.x,d.y-58,d.lbl,"#fff",13)}
+function drawShop(){pad(SHOP.drop.x,SHOP.drop.y,60,"rgba(255,255,255,.8)","rgba(255,255,255,.08)");
+ box(SHOP.x,SHOP.y+18,250,26,22,"#7a4a22","#a8743a");
+ PRODUCTS.forEach(t=>{if(t==="sara"&&!isOpen("kutani"))return;if(t==="tan"&&!isOpen("yuzen"))return;const x=shelfX(t);for(let j=0;j<Math.min(shelf[t],12);j++){const[a,b]=W2S(x,SHOP.y-6-j*4);drawItem(t,a,b,SC)}if(shelf[t]>12)label(x,SHOP.y-70,"×"+shelf[t],"#fff",10)});
+ label(SHOP.x,SHOP.y-90,"店先","#ffe9b0",13);
+ const n=Math.round(coinShow);shadow(SHOP.coin.x,SHOP.coin.y+8,30,9);for(let i=0;i<Math.min(n,40);i++){const r=Math.floor(i/8),c=i%8;const[a,b]=W2S(SHOP.coin.x-14+(c%4)*9+(r%2)*4,SHOP.coin.y+4-Math.floor(c/4)*5-r*5);drawItem("koban",a,b,SC*.9)}
+ if(n>0)label(SHOP.coin.x,SHOP.coin.y-44,"小判 "+n,"#ffe27a",12)}
+function drawPad(pd){const paid=G.paid[pd.id]||0,rem=pd.cost-paid,can=G.koban>=rem;const t=performance.now()/1000;
+ const[sx,sy]=W2S(pd.x,pd.y),r=42;cx.save();cx.lineWidth=3.5*SC;cx.strokeStyle=can?`rgba(255,226,122,${.7+.3*Math.sin(t*6)})`:"rgba(255,255,255,.85)";cx.setLineDash([9*SC,6*SC]);cx.lineDashOffset=-t*20*SC;rr(sx-r*SC,sy-r*.62*SC,r*2*SC,r*1.24*SC,10*SC);cx.fillStyle=can?"rgba(255,226,122,.2)":"rgba(0,0,0,.18)";cx.fill();cx.stroke();cx.restore();
+ if(paid>0){const h=r*1.24*SC*(paid/pd.cost);cx.fillStyle="rgba(255,215,106,.5)";cx.fillRect(sx-r*SC+2*SC,sy+r*.62*SC-h,r*2*SC-4*SC,h)}
+ cx.textAlign="center";cx.textBaseline="middle";cx.font=`900 ${26*SC}px sans-serif`;const w=cx.measureText(rem).width;cx.lineWidth=5*SC;cx.strokeStyle="#3a2200";cx.strokeText(rem,sx+8*SC,sy-2*SC);cx.fillStyle="#fff";cx.fillText(rem,sx+8*SC,sy-2*SC);drawItem("koban",sx-w/2-6*SC,sy-2*SC,SC);
+ label(pd.x,pd.y+40,pd.lbl,"#ffe9b0",12);const[a,b]=W2S(pd.x,pd.y+58);cx.font=`700 ${10*SC}px sans-serif`;cx.fillStyle="#fff";cx.fillText(pd.sub,a,b)}
+function bubble(c){const[sx,sy]=W2S(c.x,c.y-70-c.got*ITEM[c.want].h);cx.fillStyle="#fff";rr(sx-26*SC,sy-16*SC,52*SC,24*SC,10*SC);cx.fill();cx.beginPath();cx.moveTo(sx-5*SC,sy+8*SC);cx.lineTo(sx,sy+15*SC);cx.lineTo(sx+5*SC,sy+8*SC);cx.fill();drawItem(c.want,sx-10*SC,sy-3*SC,SC*.95);cx.font=`900 ${12*SC}px sans-serif`;cx.fillStyle="#3a2200";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(`${c.n-c.got}`,sx+14*SC,sy-3*SC)}
+function guideTarget(){const has=t=>P.stack.includes(t);
+ const nextPad=PADS.find(pd=>!G.built[pd.id]&&padVisible(pd)&&G.koban>=pd.cost-(G.paid[pd.id]||0));
+ if(nextPad)return [nextPad.x,nextPad.y,"建てよう！"];
+ if(coinPile>=3)return [SHOP.coin.x,SHOP.coin.y,"小判を拾う"];
+ if(P.stack.some(t=>PRODUCTS.includes(t))&&!(isOpen("kenjo")&&G.tut>=5&&Math.random()<0))return [SHOP.drop.x,SHOP.drop.y,"店に並べる"];
+ for(const k in ST){const d=ST[k];if(!isOpen(d.need)||d.recipe)continue;if(has(d.in[0]))return [d.x-46,d.y+82,"入れる"]}
+ for(const k of ["yuzen","kutani","haku"]){const d=ST[k];if(isOpen(d.need)&&st[k].out>=2&&P.stack.length<G.cap)return [d.x+46,d.y+82,"受け取る"]}
+ if(P.stack.length<G.cap)for(const k of ["kinu","toseki","gold"]){const d=SRC[k];if(isOpen(d.need)&&src[k].n>=2)return [d.x,d.y+60,"拾う"]}
+ return null}
+let GT=null;
+function drawGuideArrow(){GT=null;const anyPad=PADS.some(pd=>!G.built[pd.id]&&padVisible(pd)&&G.koban>=pd.cost-(G.paid[pd.id]||0));if(G.tut>=5&&!anyPad)return;
+ const g=guideTarget();if(!g)return;GT=g;const[tx,ty]=g;if(d2(P.x,P.y,tx,ty)<=70)return;const t=performance.now()/1000,a=Math.atan2(ty-P.y,tx-P.x);
+ for(let i=0;i<3;i++){const k=(t*1.5+i/3)%1,r=40+k*60;const[sx,sy]=W2S(P.x+Math.cos(a)*r,P.y+Math.sin(a)*r);cx.save();cx.translate(sx,sy);cx.rotate(a);cx.globalAlpha=.9*(1-k);cx.fillStyle="#fff";cx.beginPath();cx.moveTo(12*SC,0);cx.lineTo(-7*SC,-9*SC);cx.lineTo(-2*SC,0);cx.lineTo(-7*SC,9*SC);cx.closePath();cx.fill();cx.restore()}cx.globalAlpha=1}
+function drawGuideHand(){if(!GT)return;const[tx,ty,txt]=GT;const t=performance.now()/1000;const[sx,sy]=W2S(tx,ty);const bob=Math.sin(t*6)*6*SC;cx.font=`${30*SC}px sans-serif`;cx.textAlign="center";cx.textBaseline="middle";cx.fillText("👇",sx,sy-44*SC+bob);if(G.tut<5)label(tx,ty-80,txt,"#3a2200",13,"rgba(255,236,170,.95)")}
+let last=performance.now(),saveT=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);render();saveT+=dt;if(saveT>3){saveT=0;save()}requestAnimationFrame(loop)}
+document.getElementById("snd").onclick=e=>{MUTE=!MUTE;e.target.textContent=MUTE?"🔇":"🔊"};
+document.getElementById("rst").onclick=()=>{if(confirm("はじめからにしますか？")){localStorage.removeItem(KEY);location.reload()}};
+function start(){const o=document.createElement("div");o.className="ov";o.innerHTML=`<div class="pop"><h2>御細工所</h2><p>加賀藩の工芸の工房「御細工所」をまかされた。</p><p>👆 画面のどこでも指をすべらせて歩く<br>🪙 金蔵の前に立つと、金を背負う<br>🔨 箔打ち場の<span style="color:#7fd0ff">青い四角</span>で金を入れる<br>✨ <span style="color:#ffd76a">黄色い四角</span>で金箔を受け取る<br>🏪 店先に並べると、お客が買っていく<br>💰 小判を拾って、<b>数字の四角</b>に立つと建物が建つ</p><button id="go">はじめる</button></div>`;document.body.appendChild(o);document.getElementById("go").onclick=()=>{o.remove();try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}snd(784,.12,"triangle",.07)}}
+if(!G.tut)start();
 document.addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("gesturestart",e=>e.preventDefault());
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
