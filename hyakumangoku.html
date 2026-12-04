@@ -810,6 +810,7 @@ html.hk-washi_kinpaku{--hcWashi:url(hyakumangoku_img/home/washi_kinpaku.webp);--
   var(--hcWashi) 0 0/256px!important}
 .prof .pname{display:flex;align-items:center;flex-wrap:wrap;gap:2px 0}
 .prof .pname .hrUme{margin-left:6px}
+.prof .av .avMon{display:block;width:64px;height:64px;margin:0 auto 4px;opacity:.92;filter:drop-shadow(0 0 6px rgba(255,200,90,.35));pointer-events:none}
 .prof .pname .tag.rkTag{margin-left:4px;background:linear-gradient(135deg,#3a2c12,#5a4318);border:1px solid #c9a24a;color:#ffe9a8;font-size:12px;padding:1px 10px}
 .prof .pkoku{position:relative;display:inline-block;background:linear-gradient(180deg,#fff4c8 0%,#f3d27a 45%,#c8952e 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;filter:drop-shadow(0 0 6px rgba(255,200,90,.35))}
 .prof .pkoku small,.prof .pkoku small *{-webkit-text-fill-color:#efcd76;color:#efcd76}
@@ -2023,7 +2024,7 @@ function home(){if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQui
   const rep=S.report;const hrEnt=VIEW!=="home";
   app.innerHTML=`
   ${hrStage()}<div class="card prof">
-    <div class="av">${avatar(S.g,S.a,RA(),undefined,S.invites>=10)}<button class="avAbB" onclick="secOpen('ab')">${IC("noryoku","18px")} 能力 ▶</button></div>
+    <div class="av"><img class="avMon" src="hyakumangoku_img/mark_t.webp${IMGQ}" alt="百万石クエストの家紋" draggable="false">${avatar(S.g,S.a,RA(),undefined,S.invites>=10)}<button class="avAbB" onclick="secOpen('ab')">${IC("noryoku","18px")} 能力 ▶</button></div>
     <div style="flex:1;min-width:0">
       <div class="pname">${S.name}${hrUmeImg("1.05em")}<span class="tag rkTag">${title(S.total||0)}</span>${S.kaiden?`<span class="tag ktTag">百万石検定 皆伝</span>`:""}</div>
       <div class="pk"><span class="kf sm">${flagSvg(kF(),color(kF()))}</span>${kName()}</div>
@@ -6813,13 +6814,13 @@ const HR_SEASON={
 };
 const hrSeason=()=>HR_SEASON[(+today().slice(5,7))||12]||HR_SEASON[12];
 /* ---- ホームの飾りの部品 ---- */
-const hrUmeImg=(h)=>`<img class="hrUme" src="hyakumangoku_img/mark.webp?v=1122" alt="百万石クエストの家紋" style="height:${h||"1em"};width:${h||"1em"};border-radius:50%">`;
+const hrUmeImg=(h)=>`<img class="hrUme" src="hyakumangoku_img/mark_t.webp${typeof IMGQ==="string"?IMGQ:""}" alt="百万石クエストの家紋" style="height:${h||"1em"};width:${h||"1em"}">`;
 function hrStage(){const i=hrTier(),R=HOME_ROOMS[i],nx=HOME_ROOMS[i+1],se=hrSeason(),fx=se.fx;
  const pt=fx&&HR_PREV==null?`<div class="hrFx ${fx}">${Array.from({length:7},(_,k)=>`<i style="--x:${8+k*13}%;--d:${(k*1.7%5).toFixed(1)}s;--t:${(7+k%3*2)}s"></i>`).join("")}</div>`:"";
  const sn="season_"+String((+today().slice(5,7))||12).padStart(2,"0"),im=hrHas(i);  // 季節の隅飾り：MUSEの絵（season_MM）があればそれ
  const sea=hrF(sn)?`<img class="hrSea hrSeaI" src="${hrU(sn)}" alt="" aria-hidden="true" decoding="async">`:`<div class="hrSea" aria-hidden="true"><svg viewBox="0 0 110 110">${se.s}</svg></div>`;
  return `<div class="hrStage${im?" hrHasImg":""}" onclick="hrGallery()">${im?`<img class="hrWin" src="${hrU(R.img)}"${R.y!=null?` style="object-position:50% ${R.y}%"`:""} alt="" aria-hidden="true" decoding="async" fetchpriority="high"><i class="hrVig"></i>`:""}${pt}${im?"":sea}/* 部屋の絵があるときは季節の隅飾りを重ねない（2026-12-03 運営「余計ななんかある」） */
-  <div class="hrPlate"><small>いまの間${HR_PREV!=null?"（試し見）":""}</small><b>${hrUmeImg("1em")}<span>${R.n}</span></b></div>
+  <div class="hrPlate"><small>いまの間${HR_PREV!=null?"（試し見）":""}</small><b><span>${R.n}</span></b></div>
   ${nx?`<span class="hrNext">つぎの間 ${YA("r")}</span>`:`<span class="hrNext">部屋の一覧 ${YA("r")}</span>`}</div>`}
 function hrApply(){hrDefsOnce();let el=document.getElementById("hRoom");if(!el){el=document.createElement("div");el.id="hRoom";el.setAttribute("aria-hidden","true");el.setAttribute("data-noruby","");el.innerHTML=`<div class="hrArt"></div><div class="hrShade"></div><div class="hrGold"></div>`;document.body.prepend(el)}
  const i=hrTier();if(el.dataset.t!==String(i)){el.dataset.t=i;el.querySelector(".hrArt").innerHTML=hrArt(i);el.classList.toggle("hrTop",i>=9);el.classList.toggle("hrNoArt",hrHas(i))}
