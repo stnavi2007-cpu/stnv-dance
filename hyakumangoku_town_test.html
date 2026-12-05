@@ -47,7 +47,7 @@ button:disabled{opacity:.4}
 <script>
 "use strict";
 /* ===== 百万石クエスト 町の試作（マス式）2026-12-05 ／ 絵はすべて仮（今ある建物の絵を当てている） ===== */
-const IMG="hyakumangoku_img/",V="?v=1205f";
+const IMG="hyakumangoku_img/",V="?v=1205h";
 const TW=128,TH=64,GW=9,GH=9;
 const TITLES=["小者","足軽","御歩","与力","平士","人持組","家老","年寄（加賀八家）","藩主","百万石"];
 // 位ごとに開いている土地（x0,x1,y0,y1）
@@ -69,16 +69,14 @@ const SZ=b=>b.w*b.h===1?"小（1マス）":b.w*b.h===2?"中（2マス）":"大�
 const KEY="hq_town_test_v1";
 let S={rk:0,b:[]};try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.b))S=s}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const pics={};function pic(n){if(!pics[n]){const i=new Image();i.src=IMG+n+".webp"+V;i.onload=()=>dirty=true;pics[n]=i}return pics[n]}
-const opts={};function opt(n){if(!(n in opts)){const i=new Image();opts[n]=i;i.onerror=()=>{i.bad=true};i.src=IMG+"town2/"+n+".webp"+V}const i=opts[n];return i.complete&&i.naturalWidth&&!i.bad?i:null}
+const pics={};function pic(n){if(!pics[n]){const i=new Image();i.src=IMG+n+".webp"+V;i.onload=()=>{ver++};pics[n]=i}return pics[n]}
+const opts={};function opt(n){if(!(n in opts)){const i=new Image();opts[n]=i;i.onerror=()=>{i.bad=true};i.onload=()=>{ver++};i.src=IMG+"town2/"+n+".webp"+V}const i=opts[n];return i.complete&&i.naturalWidth&&!i.bad?i:null}
 // 絵の基準点（ax,ay）を世界の点 wp に合わせて、倍率 k でかく
-function spr(im,ax,ay,wp,k,flip){if(flip){g.save();g.translate(wp[0],wp[1]);g.scale(-1,1);g.drawImage(im,-ax*k,-ay*k,im.naturalWidth*k,im.naturalHeight*k);g.restore()}else g.drawImage(im,wp[0]-ax*k,wp[1]-ay*k,im.naturalWidth*k,im.naturalHeight*k)}
 const KA=TW/704,KB=TW*1.5/704;  // 下絵A（1マス分の幅）・下絵B/C（2×1）の倍率
 const HOME_SP=[1,1,2,2,3,3,4,4,5,5],PEOPLE=["chonin","musume","bushi","kodomo","uo","so"],KO=["toro","yanagi","yukizuri","michishirube","tensuioke","kasa","jizo","ido"];
 ["home_1","home_2","home_3","home_4","home_5","m_toshokan","m_kageki","m_honjin","m_kinpaku","m_yosui","hashi_asano","hashi_sai","hashi_ume","utatsuyama","tera_1","tera_2","tera_3","gake_1","gake_2","ki_1","ki_2","ki_3","enkei"].concat(KO.map(k=>"ko_"+k),PEOPLE.flatMap(k=>["hito_"+k+"_f","hito_"+k+"_b"])).forEach(opt);
-const tiles=pic("town2/tiles");function tile(idx,p){if(tiles.complete)g.drawImage(tiles,(idx%22)*256,Math.floor(idx/22)*128,256,128,p[0]-TW/2-.5,p[1]-.5,TW+1,TH+1)}
-const ANC={"hito_bushi_b":[60.8,174],"hito_bushi_f":[51.0,174],"hito_kodomo_b":[63.5,180],"hito_kodomo_f":[62.5,180],"hito_musume_b":[55.5,174],"hito_musume_f":[60.2,173],"hito_so_b":[61.5,175],"hito_so_f":[59.0,175],"hito_uo_b":[66.0,181],"hito_uo_f":[67.5,181],"ki_1":[127.5,296],"ki_2":[128.0,296],"ki_3":[126.0,296],"ko_ido":[127.5,296],"ko_jizo":[136.5,296],"ko_kasa":[134.3,296],"ko_michishirube":[128.0,295],"ko_tensuioke":[127.0,295],"ko_yanagi":[127.5,295],"ko_yukizuri":[131.5,293]};const anc=(n,d)=>ANC[n]||d;BLD.forEach(b=>pic(b.id));
-const cv=document.getElementById("cv"),g=cv.getContext("2d");
+const tiles=pic("town2/tiles");const ANC={"hito_bushi_b":[60.8,174],"hito_bushi_f":[51.0,174],"hito_kodomo_b":[63.5,180],"hito_kodomo_f":[62.5,180],"hito_musume_b":[55.5,174],"hito_musume_f":[60.2,173],"hito_so_b":[61.5,175],"hito_so_f":[59.0,175],"hito_uo_b":[66.0,181],"hito_uo_f":[67.5,181],"ki_1":[127.5,296],"ki_2":[128.0,296],"ki_3":[126.0,296],"ko_ido":[127.5,296],"ko_jizo":[136.5,296],"ko_kasa":[134.3,296],"ko_michishirube":[128.0,295],"ko_tensuioke":[127.0,295],"ko_yanagi":[127.5,295],"ko_yukizuri":[131.5,293]};const anc=(n,d)=>ANC[n]||d;BLD.forEach(b=>pic(b.id));
+const cv=document.getElementById("cv");let g=cv.getContext("2d");
 let W=0,H=0,DPR=1,dirty=true;
 let cam={x:0,y:0,s:1},camT={x:0,y:0,s:1};
 let mode=null;   // {b:建物の定義, from:動かす元の番号}
@@ -89,8 +87,8 @@ const P=(x,y)=>[(x-y)*TW/2,(x+y)*TH/2];
 function fit(){const a=AREA[S.rk];const c=[P(a[0],a[2]),P(a[1]+1,a[2]),P(a[1]+1,a[3]+1),P(a[0],a[3]+1)];
  const xs=c.map(p=>p[0]),ys=c.map(p=>p[1]);const x0=Math.min(...xs)-TW*.12,x1=Math.max(...xs)+TW*.12,y0=Math.min(...ys)-TH*2.2,y1=Math.max(...ys)+TH*.5;
  const s=Math.min(W/(x1-x0),H/(y1-y0))*ZM;camT={s,x:W/2-(x0+x1)/2*s,y:H/2-(y0+y1)/2*s}}
-let ZM=1;function zoom(k){ZM=Math.max(.35,Math.min(3,ZM*k));fit()}
-function resize(){DPR=Math.min(3,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;fit();cam={...camT};dirty=true}
+let ZM=1;function zoom(k){const s0=camT.s/ZM;ZM=Math.max(.3/s0,Math.min(1.9/s0,ZM*k));fit()}
+function resize(){DPR=Math.min(3,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;fit();cam={...camT};dirty=true,ver++,animUntil=performance.now()+1000}
 window.addEventListener("resize",resize);
 function occ(skip){const m={};const put=(o,k)=>{for(let i=0;i<o.w;i++)for(let j=0;j<o.h;j++)m[(o.x+i)+","+(o.y+j)]=k};put(HOME,"home");
  S.b.forEach((b,k)=>{if(k===skip)return;const d=BLD.find(z=>z.id===b.id);put({x:b.x,y:b.y,w:d.w,h:d.h},k)});return m}
@@ -103,124 +101,146 @@ function diamond(x,y,w,h){const a=P(x,y),b=P(x+w,y),c=P(x+w,y+h),d=P(x,y+h);g.be
 function drawPlate(id,x,y,w,h,sc,al){const im=pic(id),m=META[id];if(!im.complete||!im.naturalWidth)return;
  const fw=(w+h)*TW/2*(w!==h?.8:1)*(sc||1),k=fw/(m[1]-m[0]);const bc=P(x+w,y+h);
  const cx=(P(x,y+h)[0]+P(x+w,y)[0])/2,cy=bc[1]-(1-(sc||1))*(w+h)*TH/4-(w!==h?(w+h)*TH/4*.2:0);
- g.globalAlpha=al==null?1:al;g.drawImage(im,cx-(m[2]-0)*k,cy-(m[3]-16)*k,360*k,360*k);g.globalAlpha=1}
-function tree(x,y,t){const p=P(x+.5,y+.5);const r=(n)=>{const v=Math.sin(x*127.1+y*311.7+n*74.7)*43758.5453;return v-Math.floor(v)};
- const nn=(inA(x-1,y)||inA(x,y-1)||inA(x-1,y-1)||x<-3||x>11)?1:3;for(let k=0;k<nn;k++){const ox=(r(k)-.5)*70,oy=(r(k+5)-.5)*30,s=.8+r(k+9)*.5,X=p[0]+ox,Y=p[1]+oy;const tn="ki_"+(1+Math.floor(r(k+3)*3)),ti=opt(tn);if(ti){const A=anc(tn,[128,300]);spr(ti,A[0],A[1],[X,Y],.3*s);continue}
-  g.fillStyle="rgba(0,0,0,.25)";g.beginPath();g.ellipse(X+6,Y+2,20*s,8*s,0,0,7);g.fill();
-  g.fillStyle="#4a3420";g.fillRect(X-3*s,Y-22*s,6*s,24*s);
-  g.fillStyle="#24462a";g.beginPath();g.arc(X,Y-40*s,24*s,0,7);g.fill();
-  g.fillStyle="#2f5a34";g.beginPath();g.arc(X-7*s,Y-47*s,16*s,0,7);g.fill();
-  g.fillStyle="#3d7040";g.beginPath();g.arc(X-10*s,Y-52*s,8*s,0,7);g.fill()}}
-// ===== 町のまわり（金沢の地形）：左上＝浅野川と卯辰山／右下＝犀川と寺町／右上＝小立野台地／横の大通り＝北国街道 =====
-const WX0=-12,WX1=18,WY0=-7,WY1=15;
+ dimg(im,im.src,cx-(m[2]-0)*k,cy-(m[3]-16)*k,360*k,360*k)}
+// ===== 町のまわり（金沢の地形）：左上＝浅野川と卯辰山／右下＝犀川と寺町／右上＝小立野台地（一段高い）／横の大通り＝北国街道 =====
+const E_PL=46;                                   // 小立野台地の高さ
 const isRiver=(x)=>x===-3||x===-2||x===10||x===11;
 const BRIDGES=[{y:6,x:-3,k:"asano",n:"浅野川大橋"},{y:6,x:10,k:"sai",n:"犀川大橋"},{y:2,x:-3,k:"ume",n:"梅ノ橋"}];
 const bridgeAt=(x,y)=>BRIDGES.some(b=>b.y===y&&(x===b.x||x===b.x+1));
 const inGrid=(x,y)=>x>=0&&x<GW&&y>=0&&y<GH;
-const roadAt=(x,y)=>{if(isRiver(x))return false;if(y===6&&x>=-6&&x<=14)return true;if(y===2&&(x===-1||x===-4)&&inA(0,2))return true;return inGrid(x,y)&&isRoad(x,y)&&inA(x,y)};
+const roadAt=(x,y)=>{if(isRiver(x))return false;if(y===6)return true;if(y===2&&(x===-1||x===-4)&&inA(0,2))return true;return inGrid(x,y)&&isRoad(x,y)&&inA(x,y)};
 const HILL={x:-8,y:0,w:4,h:4};
-const TEMPLES=[{x:-5,y:4,n:"卯辰山のふもとの寺"},{x:12,y:3,n:"寺町の寺"},{x:12,y:7,n:"寺町の寺"}];
+const TEMPLES=[{x:-5,y:4,n:"卯辰山のふもとの寺"},{x:12,y:3,n:"寺町の寺"},{x:12,y:7,n:"寺町の寺"},{x:14,y:1,n:"寺町の寺"}];
 const inRect=(o,x,y,w,h)=>x>=o.x&&x<o.x+(w||o.w)&&y>=o.y&&y<o.y+(h||o.h);
-const special=(x,y)=>isRiver(x)||inRect(HILL,x,y)||TEMPLES.some(t=>inRect(t,x,y,2,2))||(y===-1&&x>=0&&x<GW)||x===-1||x===9;
-function water(x,y,now){const p=P(x,y);if(tiles.complete)tile(!isRiver(x-1)?26:!isRiver(x+1)?27:22+((x*3+y*5)&3),p);else{diamond(x,y,1,1);g.fillStyle="#3b7fa6";g.fill()}
- g.strokeStyle="rgba(210,235,250,.55)";g.lineWidth=1.5;const ph=((now/1400)+(x*.37+y*.61))%1;
- for(let k=0;k<2;k++){const t=(ph+k*.5)%1,a=P(x+.2+k*.3,y+t),b=P(x+.45+k*.3,y+t+.12);g.globalAlpha=Math.sin(t*Math.PI)*.8;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}g.globalAlpha=1;
-}
-function bridge(b){const w=b.k==="ume"?.3:.56,o=(1-w)/2,c={asano:["#d9d2c2","#8d8574"],sai:["#9fb3c2","#5d7384"],ume:["#a9743f","#6b4423"]}[b.k];
- const q=(X,Y,up)=>{const p=P(X,Y);return[p[0],p[1]-(up||0)]};const x0=b.x-.12,x1=b.x+2.12,y0=b.y+o,y1=b.y+o+w,H=10;
- const poly=(pts,f)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle=f;g.fill()};
- poly([q(x0,y1,H),q(x1,y1,H),q(x1,y1,-6),q(x0,y1,-6)],c[1]);poly([q(x0,y0,H),q(x1,y0,H),q(x1,y1,H),q(x0,y1,H)],c[0]);
- g.strokeStyle=c[1];g.lineWidth=2;
- if(b.k==="sai"){for(const Y of[y0,y1]){g.beginPath();for(let i=0;i<=8;i++){const X=x0+(x1-x0)*i/8,u=H+(i%2?46:0)*Math.sin(Math.PI*Math.min(i,8-i)/8+.6);const p=q(X,Y,i===0||i===8?H:u);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}g.stroke();g.beginPath();for(let i=1;i<8;i+=2){const X=x0+(x1-x0)*i/8,p=q(X,Y,H+46*Math.sin(Math.PI*Math.min(i,8-i)/8+.6)),p2=q(x0+(x1-x0)*(i+2)/8,Y,H+46*Math.sin(Math.PI*Math.min(i+2,6-i)/8+.6));if(i<7){g.moveTo(p[0],p[1]);g.lineTo(p2[0],p2[1])}}g.stroke()}}
- else if(b.k==="asano"){for(let i=0;i<3;i++){const a=q(x0+(x1-x0)*(i+.12)/3,y1,-6),m=q(x0+(x1-x0)*(i+.5)/3,y1,6),e=q(x0+(x1-x0)*(i+.88)/3,y1,-6);g.beginPath();g.moveTo(a[0],a[1]);g.quadraticCurveTo(m[0],m[1]-6,e[0],e[1]);g.strokeStyle="#5f584a";g.stroke()}}
- for(const Y of[y0,y1]){const a=q(x0,Y,H+7),e=q(x1,Y,H+7);g.strokeStyle=c[1];g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(e[0],e[1]);g.stroke()}}
-function hill(){const c=P(HILL.x+2,HILL.y+2),L=P(HILL.x,HILL.y+4),R=P(HILL.x+4,HILL.y),B=P(HILL.x+4,HILL.y+4);
- const lay=(k,col,h)=>{g.beginPath();g.moveTo(L[0]+(c[0]-L[0])*(1-k),L[1]);g.bezierCurveTo(L[0]+60*k,c[1]-h*1.5,R[0]-60*k,c[1]-h*1.5,R[0]-(R[0]-c[0])*(1-k),R[1]);g.quadraticCurveTo(c[0],B[1]+20*k,L[0]+(c[0]-L[0])*(1-k),L[1]);g.fillStyle=col;g.fill()};
- lay(1,"#2c5231",170);lay(.78,"#356339",185);lay(.5,"#40753f",195);
- const r=n=>{const v=Math.sin(n*91.7)*43758.5;return v-Math.floor(v)};for(let i=0;i<26;i++){const X=L[0]+(R[0]-L[0])*(.12+.76*r(i)),Y=c[1]-150*r(i+50)*Math.sin(Math.PI*(X-L[0])/(R[0]-L[0]))+20;g.fillStyle=i%3?"#27492c":"#4a8448";g.beginPath();g.arc(X,Y,12+8*r(i+9),0,7);g.fill()}}
-function cliff(x,y){const gi=opt("gake_"+(1+((x*3)&1)));if(gi){spr(gi,360,628,P(x+1,y+1),KA);return}const q=(X,Y,u)=>{const p=P(X,Y);return[p[0],p[1]-u]},H=38;g.beginPath();[q(x,y+1,H),q(x+1,y+1,H),q(x+1,y+1,0),q(x,y+1,0)].forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle="#7c6548";g.fill();
- g.beginPath();[q(x,y,H),q(x+1,y,H),q(x+1,y+1,H),q(x,y+1,H)].forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fillStyle="#5f8a4d";g.fill()}
-function prop(x,y,kind){const p=P(x,y);const pi=opt("ko_"+kind);if(pi){const A=anc("ko_"+kind,[128,300]);spr(pi,A[0],A[1],p,.27);return}if(kind==="yanagi"){g.fillStyle="#4a3420";g.fillRect(p[0]-2,p[1]-30,4,30);g.fillStyle="#7fae5a";g.beginPath();g.ellipse(p[0],p[1]-34,17,22,0,0,7);g.fill();g.fillStyle="#98c46e";g.beginPath();g.ellipse(p[0]-5,p[1]-40,9,12,0,0,7);g.fill()}
- else{g.fillStyle="#8d8d86";g.fillRect(p[0]-2,p[1]-14,4,14);g.fillRect(p[0]-6,p[1]-22,12,8);g.fillStyle="#ffd77a";g.fillRect(p[0]-3,p[1]-20,6,4);g.fillStyle="#6e6e68";g.beginPath();g.moveTo(p[0]-8,p[1]-22);g.lineTo(p[0],p[1]-29);g.lineTo(p[0]+8,p[1]-22);g.fill()}}
+const plateau=(x,y)=>y<=-1&&x>=-1&&x<=9;
+const elev=(x,y)=>plateau(x,y)?E_PL:0;
+const h2=(x,y,n)=>{const v=Math.sin(x*127.1+y*311.7+(n||0)*74.7)*43758.5453;return v-Math.floor(v)};
+function vn(x,y){const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,sm=t=>t*t*(3-2*t),a=h2(xi,yi,9),b=h2(xi+1,yi,9),c=h2(xi,yi+1,9),d=h2(xi+1,yi+1,9),u=sm(fx),v=sm(fy);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+// そのマスが何か（どこまでも続く）
+function cls(x,y){
+ if(isRiver(x))return"river";if(inRect(HILL,x,y))return"hill";if(roadAt(x,y))return"road";if(inA(x,y))return"open";
+ if(TEMPLES.some(t=>inRect(t,x,y,2,2)))return"temple";
+ if(plateau(x,y)){const n=vn(x*.31+2,y*.31+8),r=h2(x,y,3);if(y===-1)return r<.5?"grove":"meadow";const ev=(x&1)===0&&(y&1)===0;if(ev&&r<.2)return"ptemple";if(ev&&r<.5)return"farm";return n>.52?"forest":n>.4?"grove":"meadow"}
+ if(x===-1||x===9)return"bank";
+ if(inGrid(x,y))return vn(x*.4+3,y*.4+7)>.42?"forest":"grove";         // まだ開いていない土地
+ const n=vn(x*.21+11,y*.21+5),r=h2(x,y,3);
+ const ev=((x+y)&1)===0&&(x&1)===0;if(Math.abs(y-6)===1&&ev&&r<.6)return"farm";                 // 街道ぞいの家
+ if(n<.4){if(ev&&r<.3)return"farm";return vn(x*.45+40,y*.45)>.5?"ta":"ha"}
+ if(n<.52)return r<.35?"grove":"meadow";
+ return"forest"}
+// 小さく使う絵は、あらかじめ縮めた写しを使う（速く・きれいに）
+const mips=new Map();
+function mip(im,pw,key,sx,sy,sw,sh){if(pw>=(sw||im.naturalWidth)*.72)return null;const b=Math.max(8,Math.pow(2,Math.ceil(Math.log2(pw)*2)/2)),k=key+"|"+b;let c=mips.get(k);
+ if(!c){if(mips.size>700)mips.clear();const w0=sw||im.naturalWidth,h0=sh||im.naturalHeight;c=document.createElement("canvas");c.width=Math.ceil(b);c.height=Math.max(1,Math.ceil(h0*b/w0));const x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(im,sx||0,sy||0,w0,h0,0,0,c.width,c.height);mips.set(k,c)}return c}
+function dimg(im,key,dx,dy,dw,dh){const c=mip(im,dw*cam.s*DPR,key);g.drawImage(c||im,dx,dy,dw,dh)}
+function tile(idx,p,up){if(!tiles.complete||!tiles.naturalWidth)return;const sx=(idx%22)*256,sy=Math.floor(idx/22)*128,c=mip(tiles,(TW+1)*cam.s*DPR,"T"+idx,sx,sy,256,128);
+ if(c)g.drawImage(c,p[0]-TW/2-.5,p[1]-.5-(up||0),TW+1,TH+1);else g.drawImage(tiles,sx,sy,256,128,p[0]-TW/2-.5,p[1]-.5-(up||0),TW+1,TH+1)}
+function spr(im,ax,ay,wp,k,flip,rot){const w=im.naturalWidth*k,h=im.naturalHeight*k;if(flip||rot){g.save();g.translate(wp[0],wp[1]);if(rot)g.rotate(rot);if(flip)g.scale(-1,1);dimg(im,im.src,-ax*k,-ay*k,w,h);g.restore()}else dimg(im,im.src,wp[0]-ax*k,wp[1]-ay*k,w,h)}
+function tree(x,y,n,sc,up){const p=P(x+.5,y+.5);for(let k=0;k<n;k++){const ox=(h2(x,y,k)-.5)*84,oy=(h2(x,y,k+5)-.5)*40,s=(.72+h2(x,y,k+9)*.55)*(sc||1),tn="ki_"+(1+Math.floor(h2(x,y,k+3)*3)),ti=opt(tn);if(ti){const A=anc(tn,[128,300]);spr(ti,A[0],A[1],[p[0]+ox,p[1]+oy-(up||0)],.3*s)}}}
+function prop(x,y,kind,up){const p=P(x,y),pi=opt("ko_"+kind);if(pi){const A=anc("ko_"+kind,[128,300]);spr(pi,A[0],A[1],[p[0],p[1]-(up||0)],.27)}}
 function sign(t,x,y,up){const p=P(x,y);g.font="800 17px sans-serif";g.textAlign="center";const m=g.measureText(t).width+16;g.fillStyle="rgba(250,244,225,.92)";rr(p[0]-m/2,p[1]-(up||0)-13,m,25,6);g.fill();g.strokeStyle="#7a5a22";g.lineWidth=1.5;g.stroke();g.fillStyle="#3a2608";g.fillText(t,p[0],p[1]-(up||0)+5)}
+const wallI=pic("town2/wall");
+function wall(x,y,side){if(!wallI.complete||!wallI.naturalWidth)return;const sx=((x*37+y*11)&1)*128;g.save();
+ if(side===0){const l=P(x,y+1);g.transform(1,.5,0,1,l[0],l[1]-E_PL)}else{const b=P(x+1,y+1);g.transform(1,-.5,0,1,b[0],b[1]-E_PL)}
+ g.drawImage(wallI,sx,0,128,76,0,-1,TW/2+.6,E_PL+2);if(side===1){g.fillStyle="rgba(20,12,4,.28)";g.fillRect(0,-1,TW/2+.6,E_PL+2)}g.restore()}
 // 歩く人
-const RK=["toro","michishirube","toro","tensuioke","kasa","toro","jizo","ido"];const WCOL=["#3f5f8a","#a0453f","#5b7d4a","#7a5a8c","#c98b2e","#444b55","#b06a7c","#2f6f72"];let walkers=[];
-const nodeOK=(x,y)=>roadAt(x,y)||bridgeAt(x,y);
-function spawn(){const A=AREA[S.rk],c=[];for(let x=A[0]-5;x<=A[1]+5;x++)for(let y=WY0;y<=WY1;y++)if(nodeOK(x,y))c.push([x,y]);walkers=[];const n=6+S.rk*2;for(let i=0;i<n&&c.length;i++){const a=c[(i*7919+13*S.rk)%c.length];walkers.push({x:a[0],y:a[1],fx:a[0],fy:a[1],tx:a[0],ty:a[1],t:1,c:WCOL[i%WCOL.length],k:i%3,pi:i%6,ph:i*1.7,sp:.45+.25*((i*37)%10)/10,ox:((i*53)%10-5)/28,oy:((i*29)%10-5)/28})}}
-function stepW(dt){for(const w of walkers){w.t+=dt*w.sp;if(w.t>=1){w.px=w.fx;w.py=w.fy;const fx=w.tx,fy=w.ty;let o=[[1,0],[-1,0],[0,1],[0,-1]].map(d=>[fx+d[0],fy+d[1]]).filter(q=>nodeOK(q[0],q[1]));const nb=o.filter(q=>!(q[0]===w.fx&&q[1]===w.fy));if(nb.length)o=nb;w.fx=fx;w.fy=fy;if(o.length){const q=o[Math.floor(Math.random()*o.length)];w.tx=q[0];w.ty=q[1]}w.t=0}
+const RK=["toro","michishirube","toro","tensuioke","kasa","toro","jizo","ido"];let walkers=[];
+const nodeOK=(x,y)=>x>=-9&&x<=17&&(roadAt(x,y)||bridgeAt(x,y));
+function spawn(){const A=AREA[S.rk],c=[];for(let x=A[0]-6;x<=A[1]+6;x++)for(let y=-1;y<=10;y++)if(nodeOK(x,y))c.push([x,y]);walkers=[];const n=7+S.rk*2;for(let i=0;i<n&&c.length;i++){const a=c[(i*7919+13*S.rk)%c.length];walkers.push({x:a[0],y:a[1],fx:a[0],fy:a[1],tx:a[0],ty:a[1],t:1,pi:i%6,ph:i*1.7,dist:i*.37,sp:.42+.22*((i*37)%10)/10,ox:((i*53)%10-5)/26,oy:((i*29)%10-5)/26})}}
+function stepW(dt){for(const w of walkers){w.t+=dt*w.sp;w.dist+=dt*w.sp;if(w.t>=1){const fx=w.tx,fy=w.ty;let o=[[1,0],[-1,0],[0,1],[0,-1]].map(d=>[fx+d[0],fy+d[1]]).filter(q=>nodeOK(q[0],q[1]));const nb=o.filter(q=>!(q[0]===w.fx&&q[1]===w.fy));if(nb.length)o=nb;w.fx=fx;w.fy=fy;if(o.length){const st=o.find(q=>q[0]-fx===fx-(w.px==null?fx:w.px)&&q[1]-fy===fy-(w.py==null?fy:w.py));const q=(st&&Math.random()<.7)?st:o[Math.floor(Math.random()*o.length)];w.px=fx;w.py=fy;w.tx=q[0];w.ty=q[1]}w.t-=1}
   w.x=w.fx+(w.tx-w.fx)*w.t;w.y=w.fy+(w.ty-w.fy)*w.t}}
-function person(w,now){const nm=PEOPLE[w.pi],pim=opt("hito_"+nm+(((w.tx<w.fx)||(w.ty<w.fy))?"_b":"_f"));if(pim){const up=bridgeAt(Math.round(w.x),Math.round(w.y))?10:0,p=P(w.x+.5+w.ox,w.y+.5+w.oy),b=Math.abs(Math.sin(now/130+w.ph))*2;const A=anc("hito_"+nm+(((w.tx<w.fx)||(w.ty<w.fy))?"_b":"_f"),[64,176]);spr(pim,A[0],A[1],[p[0],p[1]-up-b],.24,w.tx!==w.fx);return}const up=bridgeAt(Math.round(w.x),Math.round(w.y))?10:0,p=P(w.x+.5+w.ox,w.y+.5+w.oy),b=Math.abs(Math.sin(now/130+w.ph))*3,X=p[0],Y=p[1]-up;
- g.fillStyle="rgba(0,0,0,.28)";g.beginPath();g.ellipse(X,Y,7,3,0,0,7);g.fill();g.fillStyle=w.c;rr(X-5,Y-19-b,10,17,4);g.fill();g.fillStyle="#f0cfa8";g.beginPath();g.arc(X,Y-23-b,5,0,7);g.fill();
- if(w.k===0){g.fillStyle="#d8c07a";g.beginPath();g.moveTo(X-9,Y-25-b);g.lineTo(X,Y-32-b);g.lineTo(X+9,Y-25-b);g.fill()}else{g.fillStyle="#1d1712";g.beginPath();g.arc(X,Y-25-b,5,Math.PI,0);g.fill();if(w.k===1){g.fillRect(X-1.5,Y-32-b,3,4)}}}
-function draw(now){g.setTransform(DPR,0,0,DPR,0,0);const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#b9d3e6");sky.addColorStop(.22,"#dfe9e6");sky.addColorStop(.23,"#1c2a1e");sky.addColorStop(1,"#10190f");g.fillStyle=sky;g.fillRect(0,0,W,H);
- // 遠くの山なみ（医王山・戸室山のほう）
- const mt=(col,base,amp,seed)=>{g.beginPath();g.moveTo(0,H*.24);for(let i=0;i<=24;i++){const t=i/24;g.lineTo(W*t,base-amp*(.55+.45*Math.sin(t*7+seed))*(.6+.4*Math.sin(t*17+seed*3)))}g.lineTo(W,H*.24);g.closePath();g.fillStyle=col;g.fill()};
- const ek=opt("enkei");if(ek){const eh=Math.max(H*.235,W/3),ew=eh*3;g.drawImage(ek,(W-ew)/2,H*.235-eh,ew,eh)}else{mt("#8fa9bd",H*.2,H*.13,1.3);mt("#5f7f86",H*.225,H*.09,4.1);mt("#3d5c4a",H*.24,H*.05,2.2)}
- g.setTransform(DPR*cam.s,0,0,DPR*cam.s,DPR*cam.x,DPR*cam.y);
- const v=mode?validMap(mode.b,mode.from):null,objs=[],A=AREA[S.rk];
- for(let s=WX0+WY0;s<=WX1+WY1;s++)for(let x=WX0;x<=WX1;x++){const y=s-x;if(y<WY0||y>WY1)continue;
-  const p=P(x,y),open=inA(x,y);
-  if(isRiver(x)){water(x,y,now);continue}
-  if(inRect(HILL,x,y)){tile(20,p);continue}
-  let idx;const rd=roadAt(x,y);
-  if(rd){const R=(a,b)=>roadAt(a,b)||bridgeAt(a,b);idx=(y===6?28:4)+((R(x,y-1)?1:0)|(R(x+1,y)?2:0)|(R(x,y+1)?4:0)|(R(x-1,y)?8:0))}
-  else if(open||x===-1||x===9||TEMPLES.some(t=>inRect(t,x,y,2,2)))idx=((x*5+y*11)&3);
-  else idx=20+((x*7+y*3)&1);
-  tile(idx,p);
-  const t=rev[x+","+y];if(open&&t&&now-t<900){g.globalAlpha=1-(now-t)/900;diamond(x,y,1,1);g.fillStyle="#fff2b0";g.fill();g.globalAlpha=1}
-  if(y===-1&&x>=0&&x<GW)objs.push({d:x+y+1.9,f:()=>cliff(x,y)});
-  else if((x===-1||x===9)&&!rd&&((y&1)===0))objs.push({d:x+y+1.2,f:()=>prop(x+.5,y+.5,(y%6===0)?"yukizuri":"yanagi")});
-  else if(rd&&((x*3+y*5)%4===0)&&!bridgeAt(x,y))objs.push({d:x+y+1.05,f:()=>prop(x+.12,y+.5,RK[((x*7+y*13)%RK.length+RK.length)%RK.length])});
-  else if(!open&&!rd&&!special(x,y))objs.push({d:x+y+1.5,f:()=>tree(x,y)});
-  if(v&&open&&v[x+","+y]){diamond(x,y,1,1);g.fillStyle="rgba(120,255,140,"+(.30+.12*Math.sin(now/260))+")";g.fill();g.strokeStyle="rgba(210,255,200,.9)";g.lineWidth=1.5;g.stroke()}
+function bridgeUp(w){for(const b of BRIDGES){if(Math.round(w.y)!==b.y)continue;const u=(w.x+.5-(b.x-.25))/2.5;if(u>0&&u<1)return 11*Math.sin(Math.PI*u)}return 0}
+function person(w){const back=(w.tx<w.fx)||(w.ty<w.fy),nm="hito_"+PEOPLE[w.pi]+(back?"_b":"_f"),im=opt(nm);if(!im)return;const p=P(w.x+.5+w.ox,w.y+.5+w.oy),ph=w.dist*Math.PI*2*1.5+w.ph,A=anc(nm,[64,176]);
+ spr(im,A[0],A[1],[p[0],p[1]-bridgeUp(w)-Math.abs(Math.sin(ph))*1.3],.24,w.tx!==w.fx,Math.sin(ph)*.045+1e-6)}
+// ===== かく：動かない物は1枚の絵にためておき、人だけ毎回かく =====
+const oc=document.createElement("canvas"),og=oc.getContext("2d");let statKey="",ver=0,sobjs=[],animUntil=0;
+function view(){const wx0=-cam.x/cam.s,wx1=(W-cam.x)/cam.s,wy0=-cam.y/cam.s,wy1=(H-cam.y)/cam.s;return{s0:Math.floor(wy0/(TH/2))-2,s1:Math.ceil(wy1/(TH/2))+8,d0:Math.floor(wx0/(TW/2))-3,d1:Math.ceil(wx1/(TW/2))+3}}
+function buildStatic(now){const main=g;if(oc.width!==cv.width||oc.height!==cv.height){oc.width=cv.width;oc.height=cv.height}g=og;
+ g.setTransform(1,0,0,1,0,0);g.fillStyle="#56703f";g.fillRect(0,0,oc.width,oc.height);g.setTransform(DPR*cam.s,0,0,DPR*cam.s,DPR*cam.x,DPR*cam.y);
+ const v=mode?validMap(mode.b,mode.from):null,objs=[],V=view();
+ const add=(d,x,y,f,x1,y1)=>objs.push({d,x0:x,y0:y,x1:x1==null?x:x1,y1:y1==null?y:y1,f});
+ for(let s=V.s0;s<=V.s1;s++)for(let dd=V.d0;dd<=V.d1;dd++){if((s+dd)&1)continue;const x=(s+dd)/2,y=(s-dd)/2,p=P(x,y),c=cls(x,y),up=elev(x,y);
+  if(c==="river"){tile(!isRiver(x-1)?26:!isRiver(x+1)?27:22+((x*3+y*5)&3),p);continue}
+  let idx=((x*5+y*11)&3);
+  if(c==="road"){const R=(a,b)=>roadAt(a,b)||bridgeAt(a,b);idx=(y===6?28:4)+((R(x,y-1)?1:0)|(R(x+1,y)?2:0)|(R(x,y+1)?4:0)|(R(x-1,y)?8:0))}
+  else if(c==="forest")idx=20+((x*7+y*3)&1);else if(c==="ha")idx=44+((x+y)&1);else if(c==="ta")idx=46+((x*3+y)&1);else if(c==="meadow")idx=48+((x+y*3)&1);
+  tile(idx,p,up);
+  // 草の色に大きなむらを付ける
+  if(c!=="road"){const sh=c==="ta"?-.6:vn(x*.17+50,y*.17+20)-.5;g.globalAlpha=c==="ta"?.26:Math.min(.1,Math.abs(sh)*.24);g.fillStyle=sh>0?"#fff6c8":"#0c1f10";g.beginPath();g.moveTo(p[0],p[1]-up);g.lineTo(p[0]+TW/2,p[1]+TH/2-up);g.lineTo(p[0],p[1]+TH-up);g.lineTo(p[0]-TW/2,p[1]+TH/2-up);g.closePath();g.fill();g.globalAlpha=1}
+  if(up){if(!plateau(x,y+1))wall(x,y,0);if(!plateau(x+1,y))wall(x,y,1)}
+  const t=rev[x+","+y];if(c==="open"&&t&&now-t<900){g.globalAlpha=1-(now-t)/900;diamond(x,y,1,1);g.fillStyle="#fff2b0";g.fill();g.globalAlpha=1}
+  const D=x+y;
+  if(c==="forest")add(D+1.5,x,y,()=>tree(x,y,3,1,up));
+  else if(c==="grove")add(D+1.5,x,y,()=>{tree(x,y,1+(h2(x,y,21)>.5?1:0),.9,up);if(h2(x,y,22)>.6)tree(x+.2,y-.2,1,.42,up)});
+  else if(c==="meadow"){if(h2(x,y,23)<.28)add(D+1.5,x,y,()=>tree(x,y,1,.5+h2(x,y,24)*.5,up))}
+  else if(c==="farm")add(D+2,x,y,()=>{const im=opt("home_"+(h2(x,y,25)>.5?1:2));if(im)spr(im,360,628,[P(x+1,y+1)[0],P(x+1,y+1)[1]-up],KA)});
+  else if(c==="ptemple")add(D+2,x,y,()=>{const im=opt("tera_"+(h2(x,y,26)>.5?1:2));if(im)spr(im,360,628,[P(x+1,y+1)[0],P(x+1,y+1)[1]-up],KA)});
+  else if(c==="ha"||c==="ta"){const r=h2(x,y,27);if(r<.05)add(D+1.2,x,y,()=>prop(x+.85,y+.5,r<.025?"jizo":"ido"));else if(r>.93)add(D+1.5,x,y,()=>tree(x+.3,y-.3,1,.6))}
+  else if(c==="bank"){if((y&1)===0)add(D+1.2,x,y,()=>prop(x+.5,y+.5,(((y%6)+6)%6===0)?"yukizuri":"yanagi"))}
+  else if(c==="road"){if(!bridgeAt(x,y)&&x>=-7&&x<=15&&(((x*3+y*5)%5)+5)%5===0)add(D+1.05,x,y,()=>prop(x+.12,y+.5,RK[((x*7+y*13)%RK.length+RK.length)%RK.length]))}
+  if(v&&c==="open"&&v[x+","+y]){diamond(x,y,1,1);g.fillStyle="rgba(120,255,140,"+(.30+.12*Math.sin(now/260))+")";g.fill();g.strokeStyle="rgba(210,255,200,.9)";g.lineWidth=1.5;g.stroke()}
  }
- BRIDGES.forEach(b=>objs.push({d:b.x+b.y+1.01,f:()=>{const im=opt("hashi_"+b.k);if(im)spr(im,477,628,P(b.x+2,b.y+1),KB);else bridge(b)}}));
- objs.push({d:HILL.x+HILL.y+8,f:()=>{const im=opt("utatsuyama");if(im)spr(im,720,1136,P(HILL.x+4,HILL.y+4),.5);else hill()}});
- TEMPLES.forEach((t,i)=>objs.push({d:t.x+t.y+4,f:()=>{const im=opt("tera_"+(i===0?3:i))||opt("tera_1");if(im)spr(im,360,628,P(t.x+2,t.y+2),KA*2);else drawPlate("honjin",t.x,t.y,2,2,.9)}}));
- walkers.forEach(w=>objs.push({d:w.x+w.y+1.3,f:()=>person(w,now)}));
- objs.push({d:HOME.x+HOME.w+HOME.y+HOME.h,f:()=>{const hm=opt("home_"+HOME_SP[S.rk]);if(hm)spr(hm,360,628,P(HOME.x+2,HOME.y+2),KA*2);else{const h=HOMEIMG[S.rk];drawPlate(h[0],HOME.x,HOME.y,2,2,h[1])}label("わが家",HOME.x,HOME.y,2,2)}});
- S.b.forEach((b,k)=>{if(mode&&mode.from===k)return;const d=BLD.find(z=>z.id===b.id);objs.push({d:b.x+d.w+b.y+d.h,f:()=>{const pp=pops.find(q=>q.k===k);let sc=1;if(pp){const t=(now-pp.t)/380;if(t<1){sc=.6+.4*(1-Math.pow(1-t,3))+.12*Math.sin(t*Math.PI)}}
-  const mi=d.w===2&&d.h===1?opt("m_"+b.id):null;if(mi)spr(mi,477,628,P(b.x+2,b.y+1),KB*sc);else drawPlate(b.id,b.x,b.y,d.w,d.h,sc)}})});
- objs.sort((a,b)=>a.d-b.d).forEach(o=>o.f());
- sign("浅野川",-2,9.5);sign("犀川",11,9.5);sign("卯辰山",-6,2,150);sign("小立野台地",4.5,-1,60);sign("寺町",13,6);sign("北国街道",7.5,6.5);
- BRIDGES.forEach(b=>sign(b.n,b.x+1,b.y+.5,b.k==="sai"?64:30))}
+ BRIDGES.forEach(b=>add(b.x+b.y+1.01,b.x,b.y,()=>{const im=opt("hashi_"+b.k);if(im)spr(im,477,628,P(b.x+2,b.y+1),KB)},b.x+1,b.y));
+ add(HILL.x+HILL.y+8,HILL.x,HILL.y,()=>{const im=opt("utatsuyama");if(im)spr(im,720,1136,P(HILL.x+4,HILL.y+4),.5)},HILL.x+3,HILL.y+3);
+ TEMPLES.forEach((t,i)=>add(t.x+t.y+4,t.x,t.y,()=>{const im=opt("tera_"+(i===0?3:1+(i&1)))||opt("tera_1");if(im)spr(im,360,628,P(t.x+2,t.y+2),KA*2)},t.x+1,t.y+1));
+ add(HOME.x+HOME.w+HOME.y+HOME.h,HOME.x,HOME.y,()=>{const hm=opt("home_"+HOME_SP[S.rk]);if(hm)spr(hm,360,628,P(HOME.x+2,HOME.y+2),KA*2);else{const h=HOMEIMG[S.rk];drawPlate(h[0],HOME.x,HOME.y,2,2,h[1])}},HOME.x+1,HOME.y+1);
+ S.b.forEach((b,k)=>{if(mode&&mode.from===k)return;const d=BLD.find(z=>z.id===b.id);add(b.x+d.w+b.y+d.h,b.x,b.y,()=>{const pp=pops.find(q=>q.k===k);let sc=1;if(pp){const t=(performance.now()-pp.t)/380;if(t<1){sc=.6+.4*(1-Math.pow(1-t,3))+.12*Math.sin(t*Math.PI)}}
+  const mi=d.w===2&&d.h===1?opt("m_"+b.id):null;if(mi)spr(mi,477,628,P(b.x+2,b.y+1),KB*sc);else drawPlate(b.id,b.x,b.y,d.w,d.h,sc)},b.x+d.w-1,b.y+d.h-1)});
+ objs.sort((a,b)=>a.d-b.d).forEach(o=>o.f());sobjs=objs;g=main}
+function draw(now){const anim=now<animUntil||!!mode,key=[cam.x.toFixed(1),cam.y.toFixed(1),cam.s.toFixed(4),ver,W,H].join();
+ if(key!==statKey||anim){buildStatic(now);statKey=key}
+ g.setTransform(1,0,0,1,0,0);g.drawImage(oc,0,0);
+ g.setTransform(DPR*cam.s,0,0,DPR*cam.s,DPR*cam.x,DPR*cam.y);
+ // 人と、その手前にある物だけをかき直す
+ const dyn=[],seen=new Set(),V=view();
+ for(const w of walkers){const D=w.x+w.y;if(D<V.s0-2||D>V.s1+2||(w.x-w.y)<V.d0-2||(w.x-w.y)>V.d1+2)continue;const d=D+1.3;dyn.push({d,f:()=>person(w)});
+  for(const o of sobjs)if(o.d>d&&!seen.has(o)&&o.x1>=w.x-1&&o.x0<=w.x+4&&o.y1>=w.y-1&&o.y0<=w.y+4){seen.add(o);dyn.push(o)}}
+ dyn.sort((a,b)=>a.d-b.d).forEach(o=>o.f());
+ label("わが家",HOME.x,HOME.y,2,2);
+ sign("浅野川",-2,9.5);sign("犀川",11,9.5);sign("卯辰山",-6,2,150);sign("小立野台地",4.5,-2,E_PL+34);sign("寺町",13,6);sign("北国街道",7.5,6.5);
+ BRIDGES.forEach(b=>sign(b.n,b.x+1,b.y+.5,b.k==="sai"?64:30));
+ // 奥の山なみと、かすみ（画面の上のはし）
+ g.setTransform(DPR,0,0,DPR,0,0);const ek=opt("enkei"),eh=H*.17;
+ if(ek){const ew=Math.max(W,eh*1440/400),hh=ew*400/1440;g.drawImage(ek,0,0,1440,400,(W-ew)/2,eh-hh,ew,hh)}
+ const y0=eh*.72,y1=eh+H*.11,hz=g.createLinearGradient(0,y0,0,y1);hz.addColorStop(0,"rgba(210,224,226,0)");hz.addColorStop((eh-y0)/(y1-y0),"rgba(206,221,222,.92)");hz.addColorStop(1,"rgba(196,214,208,0)");g.fillStyle=hz;g.fillRect(0,y0,W,y1-y0)}
 function label(t,x,y,w,h){const p=P(x+w,y+h);g.font="800 15px sans-serif";g.textAlign="center";const m=g.measureText(t).width+14;g.fillStyle="rgba(30,20,8,.85)";rr(p[0]-m/2,p[1]-6,m,22,11);g.fill();g.fillStyle="#ffe7a0";g.fillText(t,p[0],p[1]+10)}
 function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
-function loop(now){const k=.14;if(Math.abs(cam.s-camT.s)>.0005||Math.abs(cam.x-camT.x)>.3||Math.abs(cam.y-camT.y)>.3){cam.s+=(camT.s-cam.s)*k;cam.x+=(camT.x-cam.x)*k;cam.y+=(camT.y-cam.y)*k;dirty=true}
- if(now-lastT>30){stepW(Math.min(.1,(now-lastT)/1000));lastT=now;draw(now)}requestAnimationFrame(loop)}
 let lastT=0;
+function loop(now){const dt=Math.min(.05,(now-lastT)/1000||0);lastT=now;const k=1-Math.pow(.001,dt*1.6);
+ if(Math.abs(cam.s-camT.s)>.0005||Math.abs(cam.x-camT.x)>.3||Math.abs(cam.y-camT.y)>.3){cam.s+=(camT.s-cam.s)*k;cam.x+=(camT.x-cam.x)*k;cam.y+=(camT.y-cam.y)*k}
+ stepW(dt);draw(now);requestAnimationFrame(loop)}
 function toast(t){const e=document.getElementById("ms");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2200)}
 function head(){document.getElementById("rk").innerHTML=`${TITLES[S.rk]}<small>土地 ${AREA[S.rk][1]-AREA[S.rk][0]+1}×${AREA[S.rk][3]-AREA[S.rk][2]+1}マス・建物 ${S.b.length}けん</small>`}
 function rank(n){const o=S.rk,r=Math.max(0,Math.min(9,o+n));if(r===o)return;
  if(r<o){const lost=S.b.filter(b=>{const d=BLD.find(z=>z.id===b.id);for(let i=0;i<d.w;i++)for(let j=0;j<d.h;j++)if(!inA(b.x+i,b.y+j,r))return true;return false});S.b=S.b.filter(b=>!lost.includes(b))}
  else{const t=performance.now();for(let x=0;x<GW;x++)for(let y=0;y<GH;y++)if(inA(x,y,r)&&!inA(x,y,o))rev[x+","+y]=t}
- S.rk=r;ZM=1;save();head();fit();spawn();dirty=true;closeSheet();mode=null;
+ S.rk=r;ZM=1;save();head();fit();spawn();dirty=true,ver++,animUntil=performance.now()+1000;closeSheet();mode=null;
  if(r>o)toast(`「${TITLES[r]}」に出世！ 土地が広がった`+(ROOMS[r][1]!==ROOMS[o][1]?"・家が建てかわった":""))}
-function resetAll(){S={rk:0,b:[]};ZM=1;save();mode=null;head();fit();spawn();dirty=true;closeSheet();toast("最初にもどした")}
+function resetAll(){S={rk:0,b:[]};ZM=1;save();mode=null;head();fit();spawn();dirty=true,ver++,animUntil=performance.now()+1000;closeSheet();toast("最初にもどした")}
 const sheet=document.getElementById("sheet");
 function closeSheet(){sheet.classList.remove("on")}
-function openBuild(){if(mode){mode=null;setBar();dirty=true;return}
+function openBuild(){if(mode){mode=null;setBar();dirty=true,ver++,animUntil=performance.now()+1000;return}
  sheet.innerHTML=`<h3>建てる（試作なので石はかからない）</h3>`+BLD.map((b,i)=>{const has=S.b.some(z=>z.id===b.id),ok=S.rk>=b.rk&&!has;
   return `<div class="it ${ok?"":"off"}"><img src="${IMG+b.id}.webp${V}" alt=""><div><b>${b.n}</b><small>${SZ(b)}${has?"・建設済":S.rk<b.rk?"・「"+TITLES[b.rk]+"」から":""}</small></div><button ${ok?"":"disabled"} onclick="pick(${i})">えらぶ</button></div>`}).join("")+`<div class="row"><button class="sub" onclick="closeSheet()">とじる</button></div>`;
  sheet.classList.add("on");sheet.scrollTop=0}
 function setBar(){document.getElementById("bBuild").textContent=mode?"やめる":"建てる"}
-function pick(i){const b=BLD[i];closeSheet();if(!Object.keys(validMap(b)).length){toast("置ける場所がない（道に面した空きマスが必要）");return}mode={b,from:null};setBar();toast(`光っているマスを押すと「${b.n}」が建つ`);dirty=true}
+function pick(i){const b=BLD[i];closeSheet();if(!Object.keys(validMap(b)).length){toast("置ける場所がない（道に面した空きマスが必要）");return}mode={b,from:null};setBar();toast(`光っているマスを押すと「${b.n}」が建つ`);dirty=true,ver++,animUntil=performance.now()+1000}
 function tapTile(x,y){
  if(mode){const v=validMap(mode.b,mode.from)[x+","+y];if(!v){toast("そこには置けない");return}
   const a=v.find(q=>q[0]===x&&q[1]===y)||v[v.length-1];
   if(mode.from!=null){S.b[mode.from].x=a[0];S.b[mode.from].y=a[1];pops.push({k:mode.from,t:performance.now()})}
   else{S.b.push({id:mode.b.id,x:a[0],y:a[1]});pops.push({k:S.b.length-1,t:performance.now()})}
-  toast(`「${mode.b.n}」を${mode.from!=null?"動かした":"建てた"}`);mode=null;setBar();save();head();dirty=true;return}
+  toast(`「${mode.b.n}」を${mode.from!=null?"動かした":"建てた"}`);mode=null;setBar();save();head();dirty=true,ver++,animUntil=performance.now()+1000;return}
  const o=occ()[x+","+y];
  if(o==="home"){const r=ROOMS[S.rk];sheet.innerHTML=`<h3>わが家（${r[0]}）</h3><div class="note" style="font-size:13px;color:#cdbb92">位が上がると建てかわる。動かせない。</div><div class="row"><button onclick="enterRoom()">部屋に入る</button><button class="sub" onclick="closeSheet()">とじる</button></div>`;sheet.classList.add("on");return}
  if(o!=null){const d=BLD.find(z=>z.id===S.b[o].id);sheet.innerHTML=`<h3>${d.n}</h3><div class="note" style="font-size:13px;color:#cdbb92">${SZ(d)}。本番では、ここから普請の画面に入る。</div><div class="row"><button onclick="moveB(${o})">動かす</button><button class="sub" onclick="removeB(${o})">しまう</button><button class="sub" onclick="closeSheet()">とじる</button></div>`;sheet.classList.add("on");return}
  closeSheet()}
-function moveB(k){const d=BLD.find(z=>z.id===S.b[k].id);closeSheet();mode={b:d,from:k};setBar();toast("光っているマスを押すと、そこへ動く");dirty=true}
-function removeB(k){const d=BLD.find(z=>z.id===S.b[k].id);S.b.splice(k,1);pops=[];save();head();closeSheet();dirty=true;toast(`「${d.n}」をしまった`)}
+function moveB(k){const d=BLD.find(z=>z.id===S.b[k].id);closeSheet();mode={b:d,from:k};setBar();toast("光っているマスを押すと、そこへ動く");dirty=true,ver++,animUntil=performance.now()+1000}
+function removeB(k){const d=BLD.find(z=>z.id===S.b[k].id);S.b.splice(k,1);pops=[];save();head();closeSheet();dirty=true,ver++,animUntil=performance.now()+1000;toast(`「${d.n}」をしまった`)}
 function enterRoom(){const r=ROOMS[S.rk];closeSheet();document.getElementById("rImg").src=IMG+"home/"+r[1]+".webp"+V;document.getElementById("rN").textContent=r[0];document.getElementById("rD").textContent=r[2];document.getElementById("room").classList.add("on")}
 let dg=null;
 cv.addEventListener("pointerdown",e=>{dg={x:e.clientX,y:e.clientY,cx:camT.x,cy:camT.y,mv:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
-cv.addEventListener("pointermove",e=>{if(!dg)return;const dx=e.clientX-dg.x,dy=e.clientY-dg.y;if(!dg.mv&&Math.hypot(dx,dy)<9)return;dg.mv=true;camT.x=cam.x=dg.cx+dx;camT.y=cam.y=dg.cy+dy;dirty=true});
+cv.addEventListener("pointermove",e=>{if(!dg)return;const dx=e.clientX-dg.x,dy=e.clientY-dg.y;if(!dg.mv&&Math.hypot(dx,dy)<9)return;dg.mv=true;camT.x=cam.x=dg.cx+dx;camT.y=cam.y=dg.cy+dy;dirty=true,ver++,animUntil=performance.now()+1000});
 cv.addEventListener("pointercancel",()=>dg=null);
 cv.addEventListener("pointerup",e=>{const mv=dg&&dg.mv;dg=null;if(mv)return;const r=cv.getBoundingClientRect();const sx=(e.clientX-r.left-cam.x)/cam.s,sy=(e.clientY-r.top-cam.y)/cam.s;
  const x=Math.floor((sx/(TW/2)+sy/(TH/2))/2),y=Math.floor((sy/(TH/2)-sx/(TW/2))/2);if(sheet.classList.contains("on")&&!mode){closeSheet();return}tapTile(x,y)});
