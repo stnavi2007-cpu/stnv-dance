@@ -64,12 +64,18 @@ const BLD=[
  {id:"kinpaku",n:"金箔工房",w:2,h:1,rk:2},{id:"yosui",n:"辰巳用水",w:2,h:1,rk:3},{id:"chaya",n:"ひがし茶屋街",w:2,h:1,rk:6},
  {id:"eki",n:"金沢駅",w:2,h:2,rk:4},{id:"bijutsukan",n:"金沢21世紀美術館",w:2,h:2,rk:5},{id:"kenroku",n:"兼六園",w:2,h:2,rk:7},{id:"shiro",n:"金沢城",w:2,h:2,rk:9}];
 const META={"shogakko":[2,355,176,307],"toshokan":[2,357,175,317],"kageki":[2,357,173,296],"ichiba":[2,357,177,317],"koen":[2,357,173,321],"shobo":[2,357,176,324],"bijutsukan":[2,357,179,276],"eki":[2,357,175,331],"kinpaku":[9,352,177,323],"yosui":[7,353,179,319],"chaya":[2,357,174,306],"kenroku":[2,357,175,337],"shiro":[2,357,176,323],"banjo":[6,353,179,312],"yagura":[18,337,174,331],"honjin":[5,354,172,310]};
+const LOT={"shogakko":[5,4,0],"banjo":[5,5,0],"yagura":[3,7,0],"koen":[6,5,1],"ichiba":[2,7,1],"shobo":[5,7,1],"toshokan":[2,3,2],"kageki":[5,3,2],"honjin":[2,8,4],"kinpaku":[5,8,4],"yosui":[6,7,5],"eki":[0,4,7],"bijutsukan":[0,7,7],"chaya":[6,4,6],"kenroku":[3,0,9],"shiro":[1,0,9]};
+BLD.forEach(b=>{const l=LOT[b.id];b.lx=l[0];b.ly=l[1];b.rk=Math.max(b.rk,l[2])});
 const SZ=b=>b.w*b.h===1?"小（1マス）":b.w*b.h===2?"中（2マス）":"大（4マス）";
-const KEY="hq_town_test_v1";
+const KEY="hq_town_lot_v1";
 let S={rk:0,b:[]};try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.b))S=s}catch(e){}
+S.b.forEach(b=>{const d=BLD.find(z=>z.id===b.id);if(d){b.x=d.lx;b.y=d.ly}});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const pics={};function pic(n){if(!pics[n]){const i=new Image();i.src=IMG+n+".webp"+V;i.onload=()=>dirty=true;pics[n]=i}return pics[n]}
-const tiles=pic("town2/tiles_v1");BLD.forEach(b=>pic(b.id));
+const tiles=pic("town2/tiles_v2");
+const opts={};function opt(n){if(!(n in opts)){const i=new Image();opts[n]=i;i.onerror=()=>{i.bad=true};i.onload=()=>{dirty=true};i.src=IMG+"town2/"+n+".webp"+V}const i=opts[n];return i.complete&&i.naturalWidth&&!i.bad?i:null}
+function spr(im,ax,ay,wp,k){g.drawImage(im,wp[0]-ax*k,wp[1]-ay*k,im.naturalWidth*k,im.naturalHeight*k)}
+const KA=TW/704;["ki_1","ki_2","ki_3","b_den_1","b_den_2"].forEach(opt);BLD.forEach(b=>pic(b.id));
 const cv=document.getElementById("cv"),g=cv.getContext("2d");
 let W=0,H=0,DPR=1,dirty=true;
 let cam={x:0,y:0,s:1},camT={x:0,y:0,s:1};
@@ -97,7 +103,7 @@ function drawPlate(id,x,y,w,h,sc,al){const im=pic(id),m=META[id];if(!im.complete
  const cx=(P(x,y+h)[0]+P(x+w,y)[0])/2,cy=bc[1]-(1-(sc||1))*(w+h)*TH/4-(w!==h?(w+h)*TH/4*.2:0);
  g.globalAlpha=al==null?1:al;g.drawImage(im,cx-(m[2]-0)*k,cy-(m[3]-16)*k,360*k,360*k);g.globalAlpha=1}
 function tree(x,y,t){const p=P(x+.5,y+.5);const r=(n)=>{const v=Math.sin(x*127.1+y*311.7+n*74.7)*43758.5453;return v-Math.floor(v)};
- const nn=(inA(x-1,y)||inA(x,y-1)||inA(x-1,y-1))?1:3;for(let k=0;k<nn;k++){const ox=(r(k)-.5)*70,oy=(r(k+5)-.5)*30,s=.8+r(k+9)*.5,X=p[0]+ox,Y=p[1]+oy;
+ const nn=1;for(let k=0;k<nn;k++){const ox=(r(k)-.5)*70,oy=(r(k+5)-.5)*30,s=.8+r(k+9)*.5,X=p[0]+ox,Y=p[1]+oy;{const ti=opt("ki_"+(1+Math.floor(r(k+3)*3)));if(ti){g.fillStyle="rgba(14,24,10,.25)";g.beginPath();g.ellipse(X+10,Y+2,22*s,8*s,0,0,7);g.fill();spr(ti,128,296,[X,Y],.3*s);continue}}
   g.fillStyle="rgba(0,0,0,.25)";g.beginPath();g.ellipse(X+6,Y+2,20*s,8*s,0,0,7);g.fill();
   g.fillStyle="#4a3420";g.fillRect(X-3*s,Y-22*s,6*s,24*s);
   g.fillStyle="#24462a";g.beginPath();g.arc(X,Y-40*s,24*s,0,7);g.fill();
@@ -106,18 +112,21 @@ function tree(x,y,t){const p=P(x+.5,y+.5);const r=(n)=>{const v=Math.sin(x*127.1
 function draw(now){g.setTransform(DPR,0,0,DPR,0,0);const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#1c2a1e");sky.addColorStop(1,"#10190f");g.fillStyle=sky;g.fillRect(0,0,W,H);
  g.setTransform(DPR*cam.s,0,0,DPR*cam.s,DPR*cam.x,DPR*cam.y);
  const v=mode?validMap(mode.b,mode.from):null,objs=[];
- for(let s=-10;s<=GW+GH+10;s++)for(let x=-5;x<=GW+4;x++){const y=s-x;if(y<-5||y>GH+4)continue;
+ for(let s=-32;s<=GW+GH+32;s++)for(let x=-16;x<=GW+15;x++){const y=s-x;if(y<-16||y>GH+15)continue;
   const p=P(x,y),open=inA(x,y),inG=x>=0&&x<GW&&y>=0&&y<GH;
-  const A=AREA[S.rk],near=x>=A[0]-4&&x<=A[1]+4&&y>=A[2]-4&&y<=A[3]+4;
+  const A=AREA[S.rk],near=x>=A[0]-15&&x<=A[1]+15&&y>=A[2]-15&&y<=A[3]+15;
   if(!open&&!near)continue;
   let idx;
-  if(!open)idx=20+((x*7+y*3)&1);
+  const hv=(a,b,n)=>{const q=Math.sin(a*127.1+b*311.7+n*74.7)*43758.5453;return q-Math.floor(q)};const fx=Math.floor(x/2),fy=Math.floor(y/2),kind=hv(fx,fy,3);
+  if(!open)idx=kind<.22?20+((x+y)&1):kind<.4?22+((x*3+y)&1):((x*5+y*11)&3);
   else if(isRoad(x,y)){const R=(a,b)=>isRoad(a,b)&&(inA(a,b)||!(a>=0&&a<GW&&b>=0&&b<GH)||true);idx=4+((R(x,y-1)?1:0)|(R(x+1,y)?2:0)|(R(x,y+1)?4:0)|(R(x-1,y)?8:0))}
   else idx=((x*5+y*11)&3);
   // 手前のふちの土の断面
   if(tiles.complete)g.drawImage(tiles,idx*256,0,256,128,p[0]-TW/2-.5,p[1]-.5,TW+1,TH+1);
   const t=rev[x+","+y];if(open&&t&&now-t<900){g.globalAlpha=1-(now-t)/900;diamond(x,y,1,1);g.fillStyle="#fff2b0";g.fill();g.globalAlpha=1;dirty=true}
-  if(!open)objs.push({d:x+y+1.5,f:()=>tree(x,y)});
+  if(!open&&kind>=.4&&hv(x,y,8)<.22)objs.push({d:x+y+1.5,f:()=>tree(x,y)});
+  if(!open&&kind>=.4&&hv(fx,fy,9)<.16&&x===fx*2&&y===fy*2)objs.push({d:x+y+2,f:()=>{const im=opt("b_den_"+(1+Math.floor(hv(fx,fy,10)*2)));if(im)spr(im,360,628,P(x+1,y+1),KA)}});
+  if(open&&inG&&!isRoad(x,y)){const lb=BLD.find(b=>!S.b.some(z=>z.id===b.id)&&x===b.lx&&y===b.ly);if(lb){const ok=S.rk>=lb.rk;objs.push({d:x+y+.2,f:()=>{diamond(lb.lx,lb.ly,lb.w,lb.h);g.fillStyle=ok?"rgba(255,226,120,.22)":"rgba(0,0,0,.12)";g.fill();g.setLineDash([6,5]);g.strokeStyle=ok?"rgba(255,230,150,.9)":"rgba(255,255,255,.35)";g.lineWidth=2;g.stroke();g.setLineDash([]);if(ok)label(lb.n,lb.lx,lb.ly,lb.w,lb.h,1)}})}}
   if(v&&open){if(v[x+","+y]){diamond(x,y,1,1);g.fillStyle="rgba(120,255,140,"+(.30+.12*Math.sin(now/260))+")";g.fill();g.strokeStyle="rgba(210,255,200,.9)";g.lineWidth=1.5;g.stroke()}}
  }
  objs.push({d:HOME.x+HOME.w+HOME.y+HOME.h,f:()=>{const h=HOMEIMG[S.rk];drawPlate(h[0],HOME.x,HOME.y,2,2,h[1]);label("わが家",HOME.x,HOME.y,2,2)}});
@@ -125,7 +134,7 @@ function draw(now){g.setTransform(DPR,0,0,DPR,0,0);const sky=g.createLinearGradi
   drawPlate(b.id,b.x,b.y,d.w,d.h,sc)}})});
  objs.sort((a,b)=>a.d-b.d).forEach(o=>o.f());
  if(mode)dirty=true}
-function label(t,x,y,w,h){const p=P(x+w,y+h);g.font="800 15px sans-serif";g.textAlign="center";const m=g.measureText(t).width+14;g.fillStyle="rgba(30,20,8,.85)";rr(p[0]-m/2,p[1]-6,m,22,11);g.fill();g.fillStyle="#ffe7a0";g.fillText(t,p[0],p[1]+10)}
+function label(t,x,y,w,h,lot){const p=lot?P(x+w/2,y+h/2):P(x+w,y+h);if(lot)p[1]-=4;g.font="800 15px sans-serif";g.textAlign="center";const m=g.measureText(t).width+14;g.fillStyle="rgba(30,20,8,.85)";rr(p[0]-m/2,p[1]-6,m,22,11);g.fill();g.fillStyle="#ffe7a0";g.fillText(t,p[0],p[1]+10)}
 function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function loop(now){const k=.14;if(Math.abs(cam.s-camT.s)>.0005||Math.abs(cam.x-camT.x)>.3||Math.abs(cam.y-camT.y)>.3){cam.s+=(camT.s-cam.s)*k;cam.x+=(camT.x-cam.x)*k;cam.y+=(camT.y-cam.y)*k;dirty=true}
  if(dirty){dirty=false;draw(now)}requestAnimationFrame(loop)}
@@ -140,11 +149,11 @@ function resetAll(){S={rk:0,b:[]};ZM=1;save();mode=null;head();fit();dirty=true;
 const sheet=document.getElementById("sheet");
 function closeSheet(){sheet.classList.remove("on")}
 function openBuild(){if(mode){mode=null;setBar();dirty=true;return}
- sheet.innerHTML=`<h3>建てる（試作なので石はかからない）</h3>`+BLD.map((b,i)=>{const has=S.b.some(z=>z.id===b.id),ok=S.rk>=b.rk&&!has;
-  return `<div class="it ${ok?"":"off"}"><img src="${IMG+b.id}.webp${V}" alt=""><div><b>${b.n}</b><small>${SZ(b)}${has?"・建設済":S.rk<b.rk?"・「"+TITLES[b.rk]+"」から":""}</small></div><button ${ok?"":"disabled"} onclick="pick(${i})">えらぶ</button></div>`}).join("")+`<div class="row"><button class="sub" onclick="closeSheet()">とじる</button></div>`;
+ sheet.innerHTML=`<h3>建てる（区画は決まっている・試作なので石はかからない）</h3>`+BLD.map((b,i)=>{const has=S.b.some(z=>z.id===b.id),ok=S.rk>=b.rk&&!has;
+  return `<div class="it ${ok?"":"off"}"><img src="${IMG+b.id}.webp${V}" alt=""><div><b>${b.n}</b><small>${SZ(b)}${has?"・建設済":S.rk<b.rk?"・「"+TITLES[b.rk]+"」から":""}</small></div><button ${ok?"":"disabled"} onclick="pick(${i})">建てる</button></div>`}).join("")+`<div class="row"><button class="sub" onclick="closeSheet()">とじる</button></div>`;
  sheet.classList.add("on");sheet.scrollTop=0}
 function setBar(){document.getElementById("bBuild").textContent=mode?"やめる":"建てる"}
-function pick(i){const b=BLD[i];closeSheet();if(!Object.keys(validMap(b)).length){toast("置ける場所がない（道に面した空きマスが必要）");return}mode={b,from:null};setBar();toast(`光っているマスを押すと「${b.n}」が建つ`);dirty=true}
+function pick(i){const b=BLD[i];closeSheet();if(S.b.some(z=>z.id===b.id))return;S.b.push({id:b.id,x:b.lx,y:b.ly});pops.push({k:S.b.length-1,t:performance.now()});save();head();toast(`「${b.n}」を建てた`);dirty=true}
 function tapTile(x,y){
  if(mode){const v=validMap(mode.b,mode.from)[x+","+y];if(!v){toast("そこには置けない");return}
   const a=v.find(q=>q[0]===x&&q[1]===y)||v[v.length-1];
@@ -152,8 +161,9 @@ function tapTile(x,y){
   else{S.b.push({id:mode.b.id,x:a[0],y:a[1]});pops.push({k:S.b.length-1,t:performance.now()})}
   toast(`「${mode.b.n}」を${mode.from!=null?"動かした":"建てた"}`);mode=null;setBar();save();head();dirty=true;return}
  const o=occ()[x+","+y];
+ if(o==null){const lb=BLD.find(b=>!S.b.some(z=>z.id===b.id)&&x>=b.lx&&x<b.lx+b.w&&y>=b.ly&&y<b.ly+b.h&&S.rk>=b.rk);if(lb){const i=BLD.indexOf(lb);sheet.innerHTML=`<h3>ここは「${lb.n}」の区画</h3><div class="it"><img src="${IMG+lb.id}.webp${V}" alt=""><div><b>${lb.n}</b><small>${SZ(lb)}</small></div><button onclick="pick(${i})">建てる</button></div><div class="row"><button class="sub" onclick="closeSheet()">とじる</button></div>`;sheet.classList.add("on");return}}
  if(o==="home"){const r=ROOMS[S.rk];sheet.innerHTML=`<h3>わが家（${r[0]}）</h3><div class="note" style="font-size:13px;color:#cdbb92">位が上がると建てかわる。動かせない。</div><div class="row"><button onclick="enterRoom()">部屋に入る</button><button class="sub" onclick="closeSheet()">とじる</button></div>`;sheet.classList.add("on");return}
- if(o!=null){const d=BLD.find(z=>z.id===S.b[o].id);sheet.innerHTML=`<h3>${d.n}</h3><div class="note" style="font-size:13px;color:#cdbb92">${SZ(d)}。本番では、ここから普請の画面に入る。</div><div class="row"><button onclick="moveB(${o})">動かす</button><button class="sub" onclick="removeB(${o})">しまう</button><button class="sub" onclick="closeSheet()">とじる</button></div>`;sheet.classList.add("on");return}
+ if(o!=null){const d=BLD.find(z=>z.id===S.b[o].id);sheet.innerHTML=`<h3>${d.n}</h3><div class="note" style="font-size:13px;color:#cdbb92">${SZ(d)}。本番では、ここから普請の画面に入る。</div><div class="row"><button class="sub" onclick="closeSheet()">とじる</button></div>`;sheet.classList.add("on");return}
  closeSheet()}
 function moveB(k){const d=BLD.find(z=>z.id===S.b[k].id);closeSheet();mode={b:d,from:k};setBar();toast("光っているマスを押すと、そこへ動く");dirty=true}
 function removeB(k){const d=BLD.find(z=>z.id===S.b[k].id);S.b.splice(k,1);pops=[];save();head();closeSheet();dirty=true;toast(`「${d.n}」をしまった`)}
