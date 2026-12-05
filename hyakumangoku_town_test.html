@@ -134,7 +134,7 @@ function sign(t,x,y,up){const p=P(x,y);g.font="800 17px sans-serif";g.textAlign=
 // 歩く人
 const RK=["toro","michishirube","toro","tensuioke","kasa","toro","jizo","ido"];let walkers=[];
 const nodeOK=(x,y)=>x>=-9&&x<=17&&(roadAt(x,y)||bridgeAt(x,y));
-function spawn(){const A=AREA[S.rk],c=[];for(let x=A[0]-6;x<=A[1]+6;x++)for(let y=-1;y<=10;y++)if(nodeOK(x,y))c.push([x,y]);walkers=[];const n=7+S.rk*2;for(let i=0;i<n&&c.length;i++){const a=c[(i*7919+13*S.rk)%c.length];walkers.push({x:a[0],y:a[1],fx:a[0],fy:a[1],tx:a[0],ty:a[1],t:1,pi:i%6,ph:i*1.7,dist:i*.37,sp:.42+.22*((i*37)%10)/10,ox:((i*53)%10-5)/26,oy:((i*29)%10-5)/26})}}
+function spawn(){walkers=[];return;const A=AREA[S.rk],c=[];for(let x=A[0]-6;x<=A[1]+6;x++)for(let y=-1;y<=10;y++)if(nodeOK(x,y))c.push([x,y]);walkers=[];const n=7+S.rk*2;for(let i=0;i<n&&c.length;i++){const a=c[(i*7919+13*S.rk)%c.length];walkers.push({x:a[0],y:a[1],fx:a[0],fy:a[1],tx:a[0],ty:a[1],t:1,pi:i%6,ph:i*1.7,dist:i*.37,sp:.42+.22*((i*37)%10)/10,ox:((i*53)%10-5)/26,oy:((i*29)%10-5)/26})}}
 function stepW(dt){for(const w of walkers){w.t+=dt*w.sp;w.dist+=dt*w.sp;if(w.t>=1){const fx=w.tx,fy=w.ty;let o=[[1,0],[-1,0],[0,1],[0,-1]].map(d=>[fx+d[0],fy+d[1]]).filter(q=>nodeOK(q[0],q[1]));const nb=o.filter(q=>!(q[0]===w.fx&&q[1]===w.fy));if(nb.length)o=nb;w.fx=fx;w.fy=fy;if(o.length){const st=o.find(q=>q[0]-fx===fx-(w.px==null?fx:w.px)&&q[1]-fy===fy-(w.py==null?fy:w.py));const q=(st&&Math.random()<.7)?st:o[Math.floor(Math.random()*o.length)];w.px=fx;w.py=fy;w.tx=q[0];w.ty=q[1]}w.t-=1}
   w.x=w.fx+(w.tx-w.fx)*w.t;w.y=w.fy+(w.ty-w.fy)*w.t}}
 function bridgeUp(w){for(const b of BRIDGES){if(Math.round(w.y)!==b.y)continue;const u=(w.x+.5-(b.x-.25))/2.5;if(u>0&&u<1)return 11*Math.sin(Math.PI*u)}return 0}
