@@ -47,7 +47,7 @@ button:disabled{opacity:.4}
 <script>
 "use strict";
 /* ===== 百万石クエスト 町の試作（マス式）2026-12-05 ／ 絵はすべて仮（今ある建物の絵を当てている） ===== */
-const IMG="hyakumangoku_img/",V="?v=1205h";
+const IMG="hyakumangoku_img/",V="?v=1205i";
 const TW=128,TH=64,GW=9,GH=9;
 const TITLES=["小者","足軽","御歩","与力","平士","人持組","家老","年寄（加賀八家）","藩主","百万石"];
 // 位ごとに開いている土地（x0,x1,y0,y1）
@@ -74,7 +74,7 @@ const opts={};function opt(n){if(!(n in opts)){const i=new Image();opts[n]=i;i.o
 // 絵の基準点（ax,ay）を世界の点 wp に合わせて、倍率 k でかく
 const KA=TW/704,KB=TW*1.5/704;  // 下絵A（1マス分の幅）・下絵B/C（2×1）の倍率
 const HOME_SP=[1,1,2,2,3,3,4,4,5,5],PEOPLE=["chonin","musume","bushi","kodomo","uo","so"],KO=["toro","yanagi","yukizuri","michishirube","tensuioke","kasa","jizo","ido"];
-["home_1","home_2","home_3","home_4","home_5","m_toshokan","m_kageki","m_honjin","m_kinpaku","m_yosui","hashi_asano","hashi_sai","hashi_ume","utatsuyama","tera_1","tera_2","tera_3","gake_1","gake_2","ki_1","ki_2","ki_3","enkei"].concat(KO.map(k=>"ko_"+k),PEOPLE.flatMap(k=>["hito_"+k+"_f","hito_"+k+"_b"])).forEach(opt);
+["home_1","home_2","home_3","home_4","home_5","m_toshokan","m_kageki","m_honjin","m_kinpaku","m_yosui","m_chaya","hashi_asano","hashi_sai","hashi_ume","utatsuyama","tera_1","tera_2","tera_3","gake_1","gake_2","ki_1","ki_2","ki_3","enkei"].concat(KO.map(k=>"ko_"+k),PEOPLE.flatMap(k=>["hito_"+k+"_f","hito_"+k+"_b"])).forEach(opt);
 const tiles=pic("town2/tiles");const ANC={"hito_bushi_b":[60.8,174],"hito_bushi_f":[51.0,174],"hito_kodomo_b":[63.5,180],"hito_kodomo_f":[62.5,180],"hito_musume_b":[55.5,174],"hito_musume_f":[60.2,173],"hito_so_b":[61.5,175],"hito_so_f":[59.0,175],"hito_uo_b":[66.0,181],"hito_uo_f":[67.5,181],"ki_1":[127.5,296],"ki_2":[128.0,296],"ki_3":[126.0,296],"ko_ido":[127.5,296],"ko_jizo":[136.5,296],"ko_kasa":[134.3,296],"ko_michishirube":[128.0,295],"ko_tensuioke":[127.0,295],"ko_yanagi":[127.5,295],"ko_yukizuri":[131.5,293]};const anc=(n,d)=>ANC[n]||d;BLD.forEach(b=>pic(b.id));
 const cv=document.getElementById("cv");let g=cv.getContext("2d");
 let W=0,H=0,DPR=1,dirty=true;
@@ -150,8 +150,13 @@ function spawn(){const A=AREA[S.rk],c=[];for(let x=A[0]-6;x<=A[1]+6;x++)for(let 
 function stepW(dt){for(const w of walkers){w.t+=dt*w.sp;w.dist+=dt*w.sp;if(w.t>=1){const fx=w.tx,fy=w.ty;let o=[[1,0],[-1,0],[0,1],[0,-1]].map(d=>[fx+d[0],fy+d[1]]).filter(q=>nodeOK(q[0],q[1]));const nb=o.filter(q=>!(q[0]===w.fx&&q[1]===w.fy));if(nb.length)o=nb;w.fx=fx;w.fy=fy;if(o.length){const st=o.find(q=>q[0]-fx===fx-(w.px==null?fx:w.px)&&q[1]-fy===fy-(w.py==null?fy:w.py));const q=(st&&Math.random()<.7)?st:o[Math.floor(Math.random()*o.length)];w.px=fx;w.py=fy;w.tx=q[0];w.ty=q[1]}w.t-=1}
   w.x=w.fx+(w.tx-w.fx)*w.t;w.y=w.fy+(w.ty-w.fy)*w.t}}
 function bridgeUp(w){for(const b of BRIDGES){if(Math.round(w.y)!==b.y)continue;const u=(w.x+.5-(b.x-.25))/2.5;if(u>0&&u<1)return 11*Math.sin(Math.PI*u)}return 0}
-function person(w){const back=(w.tx<w.fx)||(w.ty<w.fy),nm="hito_"+PEOPLE[w.pi]+(back?"_b":"_f"),im=opt(nm);if(!im)return;const p=P(w.x+.5+w.ox,w.y+.5+w.oy),ph=w.dist*Math.PI*2*1.5+w.ph,A=anc(nm,[64,176]);
- spr(im,A[0],A[1],[p[0],p[1]-bridgeUp(w)-Math.abs(Math.sin(ph))*1.3],.24,w.tx!==w.fx,Math.sin(ph)*.045+1e-6)}
+function person(w){const back=(w.tx<w.fx)||(w.ty<w.fy),nm="hito_"+PEOPLE[w.pi]+(back?"_b":"_f"),im=opt(nm);if(!im)return;const p=P(w.x+.5+w.ox,w.y+.5+w.oy),ph=w.dist*Math.PI*2*1.1+w.ph,A=anc(nm,[64,176]);
+ // 歩き：腰から下の開きを、開く→そろう→開く とくり返す（足がそろうとき体が少し上がる）
+ const k=.24,amp=(w.pi===4||w.pi===5)?.2:.4,st=1-amp*(1-Math.abs(Math.cos(ph))),wy=w.pi===3?121:100,fy=184,N=6,c=mip(im,im.naturalWidth*k*cam.s*DPR,im.src)||im,f=c.width/im.naturalWidth,cw=c.width;
+ g.save();g.translate(p[0],p[1]-bridgeUp(w)-(1-st)/amp*1.5);if(w.tx!==w.fx)g.scale(-1,1);
+ g.drawImage(c,0,0,cw,wy*f,-A[0]*k,-A[1]*k,128*k,wy*k);
+ for(let i=0;i<N;i++){const y0=wy+(fy-wy)*i/N,y1=wy+(fy-wy)*(i+1)/N,kk=1+(st-1)*Math.pow((i+.5)/N,1.2);g.drawImage(c,0,y0*f,cw,(y1-y0)*f,-A[0]*k*kk,(y0-A[1])*k,128*k*kk,(y1-y0)*k+.35)}
+ g.restore()}
 // ===== かく：動かない物は1枚の絵にためておき、人だけ毎回かく =====
 const oc=document.createElement("canvas"),og=oc.getContext("2d");let statKey="",ver=0,sobjs=[],animUntil=0;
 function view(){const wx0=-cam.x/cam.s,wx1=(W-cam.x)/cam.s,wy0=-cam.y/cam.s,wy1=(H-cam.y)/cam.s;return{s0:Math.floor(wy0/(TH/2))-2,s1:Math.ceil(wy1/(TH/2))+8,d0:Math.floor(wx0/(TW/2))-3,d1:Math.ceil(wx1/(TW/2))+3}}
