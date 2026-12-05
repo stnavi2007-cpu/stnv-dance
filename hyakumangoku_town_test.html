@@ -46,7 +46,7 @@ button:disabled{opacity:.4}
 <script>
 "use strict";
 /* ===== 百万石クエスト 町の試作（マス式）2026-12-05 ／ 絵はすべて仮（今ある建物の絵を当てている） ===== */
-const IMG="hyakumangoku_img/",V="?v=1206b";
+const IMG="hyakumangoku_img/",V="?v=1206c";
 const TW=128,TH=64,GW=9,GH=9;
 const TITLES=["小者","足軽","御歩","与力","平士","人持組","家老","年寄（加賀八家）","藩主","百万石"];
 // 位ごとに開いている土地（x0,x1,y0,y1）
@@ -126,7 +126,8 @@ function tile(idx,p,up){if(!tiles.complete||!tiles.naturalWidth)return;const sx=
 function spr(im,ax,ay,wp,k,flip,rot){const w=im.naturalWidth*k,h=im.naturalHeight*k;if(flip||rot){g.save();g.translate(wp[0],wp[1]);if(rot)g.rotate(rot);if(flip)g.scale(-1,1);dimg(im,im.src,-ax*k,-ay*k,w,h);g.restore()}else dimg(im,im.src,wp[0]-ax*k,wp[1]-ay*k,w,h)}
 function tree(x,y,n,sc,up){const p=P(x+.5,y+.5);for(let k=0;k<n;k++){const ox=(h2(x,y,k)-.5)*84,oy=(h2(x,y,k+5)-.5)*40,s=(.72+h2(x,y,k+9)*.55)*(sc||1),tn="ki_"+(1+Math.floor(h2(x,y,k+3)*3)),ti=opt(tn);if(ti){const A=anc(tn,[128,300]);shadow(p[0]+ox,p[1]+oy,150*.3*s);spr(ti,A[0],A[1],[p[0]+ox,p[1]+oy-(up||0)],.3*s)}}}
 function shadow(px,py,w){g.fillStyle="rgba(14,24,10,.26)";g.beginPath();g.ellipse(px+w*.22,py+w*.04,w*.42,w*.15,-.12,0,7);g.fill()}
-function worn(x,y,w,h){const a=P(x,y),c=P(x+w,y+h),cx=(a[0]+c[0])/2,cy=(a[1]+c[1])/2,r=(w+h)*TW/4*1.12;g.save();g.translate(cx,cy);g.scale(1,.5);const gr=g.createRadialGradient(0,0,r*.35,0,0,r);gr.addColorStop(0,"rgba(128,100,68,.6)");gr.addColorStop(.7,"rgba(120,98,64,.32)");gr.addColorStop(1,"rgba(120,98,64,0)");g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.restore()}
+const PCOL={"den_1":[132,113,80],"den_2":[122,108,80],"den_3":[86,76,46],"den_4":[133,133,96],"den_5":[98,88,46],"den_6":[90,117,102],"home_1":[103,89,59],"home_2":[121,103,69],"home_3":[126,110,83],"home_4":[129,119,98],"home_5":[106,102,85],"m_chaya":[116,90,67],"m_honjin":[135,133,95],"m_kageki":[101,93,64],"m_kinpaku":[93,86,60],"m_toshokan":[139,128,102],"m_yosui":[131,126,95],"tera_1":[136,125,104],"tera_2":[132,121,101],"tera_3":[108,98,67],"o_shogakko":[136,110,77],"o_toshokan":[118,90,61],"o_kageki":[112,94,64],"o_ichiba":[114,92,65],"o_koen":[114,100,60],"o_shobo":[116,94,68],"o_bijutsukan":[143,131,96],"o_eki":[126,106,73],"o_kinpaku":[121,95,59],"o_yosui":[103,88,60],"o_chaya":[107,86,62],"o_kenroku":[99,90,59],"o_shiro":[105,87,61],"o_banjo":[123,99,63],"o_yagura":[123,98,60],"o_honjin":[105,89,65]};
+function worn(x,y,w,h,id){const a=P(x,y),c=P(x+w,y+h),cx=(a[0]+c[0])/2,cy=(a[1]+c[1])/2,r=(w+h)*TW/4*1.28,q=(PCOL[id]||[124,100,68]).join(",");g.save();g.translate(cx,cy);g.scale(1,.5);const gr=g.createRadialGradient(0,0,r*.3,0,0,r);gr.addColorStop(0,"rgba("+q+",.95)");gr.addColorStop(.62,"rgba("+q+",.8)");gr.addColorStop(1,"rgba("+q+",0)");g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.restore()}
 function bush(x,y,n){const im=opt("ki_5");if(!im)return;const A=anc("ki_5",[128,300]),p=P(x+.5,y+.5);for(let k=0;k<n;k++){const q=[p[0]+(h2(x,y,k+40)-.5)*80,p[1]+(h2(x,y,k+45)-.5)*36],kk=.2+.1*h2(x,y,k+50);shadow(q[0],q[1],110*kk);spr(im,A[0],A[1],q,kk)}}
 function prop(x,y,kind,up){const p=P(x,y),pi=opt("ko_"+kind);if(pi){const A=anc("ko_"+kind,[128,300]);shadow(p[0],p[1],kind==="yanagi"||kind==="yukizuri"?44:18);spr(pi,A[0],A[1],[p[0],p[1]-(up||0)],.27)}}
 function sign(t,x,y,up){const p=P(x,y);g.font="800 17px sans-serif";g.textAlign="center";const m=g.measureText(t).width+16;g.fillStyle="rgba(250,244,225,.92)";rr(p[0]-m/2,p[1]-(up||0)-13,m,25,6);g.fill();g.strokeStyle="#7a5a22";g.lineWidth=1.5;g.stroke();g.fillStyle="#3a2608";g.fillText(t,p[0],p[1]-(up||0)+5)}
@@ -163,7 +164,7 @@ function buildStatic(now){const main=g;if(oc.width!==cv.width||oc.height!==cv.he
   else if(c==="road"){if(!bridgeAt(x,y)&&(((x*3+y*5)%5)+5)%5===0)add(D+1.05,x,y,()=>prop(x+.12,y+.5,RK[((x*7+y*13)%RK.length+RK.length)%RK.length]))}
   if(v&&c==="open"&&v[x+","+y]){diamond(x,y,1,1);g.fillStyle="rgba(120,255,140,"+(.30+.12*Math.sin(now/260))+")";g.fill();g.strokeStyle="rgba(210,255,200,.9)";g.lineWidth=1.5;g.stroke()}
  }
- worn(HOME.x,HOME.y,2,2);S.b.forEach((b,k)=>{if(mode&&mode.from===k)return;const d=BLD.find(z=>z.id===b.id);worn(b.x,b.y,d.w,d.h)});
+ worn(HOME.x,HOME.y,2,2,"home_"+HOME_SP[S.rk]);S.b.forEach((b,k)=>{if(mode&&mode.from===k)return;const d=BLD.find(z=>z.id===b.id);worn(b.x,b.y,d.w,d.h,(d.w===2&&d.h===1&&PCOL["m_"+b.id])?"m_"+b.id:"o_"+b.id)});
  for(const o of LIVE)add(o.d,Math.floor(o.x),Math.floor(o.y),()=>{const im=opt(o.n);if(im)spr(im,o.ax,o.ay,P(o.x,o.y),o.k,!!o.f)});
  add(HOME.x+HOME.w+HOME.y+HOME.h,HOME.x,HOME.y,()=>{const hm=opt("home_"+HOME_SP[S.rk]);if(hm)spr(hm,360,628,P(HOME.x+2,HOME.y+2),KA*2);else{const h=HOMEIMG[S.rk];drawPlate(h[0],HOME.x,HOME.y,2,2,h[1])}},HOME.x+1,HOME.y+1);
  S.b.forEach((b,k)=>{if(mode&&mode.from===k)return;const d=BLD.find(z=>z.id===b.id);add(b.x+d.w+b.y+d.h,b.x,b.y,()=>{const pp=pops.find(q=>q.k===k);let sc=1;if(pp){const t=(performance.now()-pp.t)/380;if(t<1){sc=.6+.4*(1-Math.pow(1-t,3))+.12*Math.sin(t*Math.PI)}}
