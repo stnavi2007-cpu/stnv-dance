@@ -42,7 +42,7 @@ button.gold{background:linear-gradient(135deg,#d8b45a,#9c7a2a);color:#1b1711}
 /* こげ茶など暗いボタンの中の矢印（YA）は明るく。金色のボタン・金色になったボタンの中はそのまま */
 button:not(.gold):not(.on) img[src*="ic_ya"]{filter:brightness(2.3) saturate(.7)}
 button:disabled{opacity:.4}
-.mute{color:var(--mute);font-size:13px}
+.mute{color:var(--mute);font-size:13px}.srcL{overflow-wrap:anywhere}
 .big{font-size:26px;font-weight:900;color:var(--gold)}.big small{font-size:13px;color:var(--mute)}
 input{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0f0d0a;color:var(--ink);font-size:16px}
 .tag{display:inline-block;background:#2a2318;border-radius:999px;padding:1px 9px;font-size:11px;color:var(--gold2);margin-left:6px;vertical-align:middle;font-weight:700}
@@ -1069,7 +1069,7 @@ function pixelate(root){(root||document).querySelectorAll("svg[data-px]").forEac
 if(typeof MutationObserver!=="undefined")new MutationObserver(()=>pixelate()).observe(document.documentElement,{childList:true,subtree:true});
 
 /* ---------- 水彩の絵（MUSE作・透過WebP）で上書き ---------- */
-const IMGP=f=>`<img src="hyakumangoku_img/${f}.webp?v=1204a" alt="" draggable="false">`;
+const IMGP=f=>`<img src="hyakumangoku_img/${f}.webp?v=1205a" alt="" draggable="false">`;
 ART.nabe=IMGP("jibuni_nabe");
 {const F={"鴨肉":"kamo","すだれ麩":"sudarefu","せり":"seri","しいたけ":"shiitake","わさび":"wasabi","小麦粉":"komugiko","豆腐":"tofu","ねぎ":"negi","かまぼこ":"kamaboko","たまご":"tamago","ちくわ":"chikuwa","牛乳":"gyunyu"};for(const k in F)ART.ing[k]=IMGP("ing_"+F[k])}
 const VEGF={"さつまいも（五郎島金時）":"veg_imo","加賀れんこん":"veg_renkon","たけのこ":"veg_take","加賀太きゅうり":"veg_kyuri","金時草":"veg_kinjiso","加賀つるまめ":"veg_tsurumame","ヘタ紫なす":"veg_nasu","源助だいこん":"veg_gensuke","金沢せり":"veg_seri","打木赤皮甘栗かぼちゃ":"veg_kabocha","金沢一本太ねぎ":"veg_negi","二塚からしな":"veg_karashina","赤ずいき":"veg_zuiki","くわい":"veg_kuwai","金沢春菊":"veg_shungiku","青首だいこん":"nveg_aokubi","九条ねぎ":"nveg_kujo","聖護院かぶ":"nveg_shogoin","下仁田ねぎ":"nveg_shimonita","京みず菜":"nveg_mizuna","賀茂なす":"nveg_kamo","桜島だいこん":"nveg_sakurajima","万願寺とうがらし":"nveg_manganji","三浦だいこん":"nveg_miura","小松菜":"nveg_komatsuna"};
@@ -1610,7 +1610,7 @@ const NY_ROT=["chiryaku","kyoyo","sanyo","tosotsu"],nyAb=()=>NY_ROT[((Math.floor
 const nyQ=()=>QB[nyI()];
 // その日の十問・一問入魂に出た問題（ほかの出題では使わない）
 const todayQs=()=>{const s=new Set([...tenQ(),nyI(),...ktX()]),t=today(),r=(S.days||{})[t];if(S.qrun&&S.qrun.d===t)(S.qrun.order||[]).forEach(i=>s.add(i));if(r&&r.quiz)(r.quiz.q||[]).forEach(i=>s.add(i));return s};  /* 問い替えで入れた問題・きょうの検定の問題もふくめる */
-const srcLine=q=>`<div class="mute" style="font-size:11px;margin-top:2px">出典：${q.src}</div>`;
+const srcLine=q=>`<div class="mute srcL" style="font-size:11px;margin-top:2px">出典：${q.src}</div>`;
 const JIBU_OK=["鴨肉","すだれ麩","せり","しいたけ","わさび","小麦粉"];
 const JIBU_NG=["豆腐","ねぎ","かまぼこ","たまご","ちくわ","牛乳"];
 const KAGA=[["さつまいも（五郎島金時）","imo","#a8324a"],["加賀れんこん","renkon","#d8b88a"],["たけのこ","take","#a8804a"],["加賀太きゅうり","kyuri","#5a8a3a"],["金時草","leaf","#4f8a3a","#7a3a8a"],["加賀つるまめ","mame","#6fae4a"],["ヘタ紫なす","nasu","#3a1f4a","#6a2a7a"],["源助だいこん","thick","#f4f0e6"],["金沢せり","leaf","#6fae4a"],["打木赤皮甘栗かぼちゃ","kabocha","#d8582a"],["金沢一本太ねぎ","negi","#f4f0e6"],["二塚からしな","leaf","#5a8a3a"],["赤ずいき","zuiki","#b8404a"],["くわい","kuwai","#7a6a9a"],["金沢春菊","leaf","#4f9a3a"]];
@@ -2414,7 +2414,7 @@ function hgEnd(ok,left){if(!HG)return;clearInterval(HG.timer);$("#hg")?.remove()
   const q=HG.q;if(ok){r.hagure=1;kzSt().tix+=1;const qi=QB.indexOf(q);if(qi>=0&&S.miss){if(HG.pm==null)delete S.miss[qi];else S.miss[qi]=HG.pm}}else{r.hagure=0;const qi=QB.indexOf(q);if(qi>=0){S.miss=S.miss||{};S.miss[qi]=today()}}save();HG=null;home();
   /* 答えたあと（逃げられたときも）、解説と金沢まるっとへのリンクを出す（2026-11-19 運営） */
   const url="https://kanazawa-marutto.jp/",lk="金沢情報サイト「金沢まるっと」をひらく";
-  infoPop({title:ok?"🎫 はぐれツチノコをたおした！ 札券1枚":left?"画面を離れたので、はぐれツチノコは逃げ出した…":ok===false?"ざんねん、ちがう答え":"はぐれツチノコは 逃げ出した…",body:`<p><b>${q.q}</b></p><p>答え：<b>${q.o[q.a]}</b></p>${q.e?`<p class="mute">${q.e}</p>`:""}${q.src?`<p class="mute" style="font-size:12px">出典：${q.src}</p>`:""}<a class="kwL" href="${url}" target="_blank" rel="noopener">${lk}</a>`})}
+  infoPop({title:ok?"🎫 はぐれツチノコをたおした！ 札券1枚":left?"画面を離れたので、はぐれツチノコは逃げ出した…":ok===false?"ざんねん、ちがう答え":"はぐれツチノコは 逃げ出した…",body:`<p><b>${q.q}</b></p><p>答え：<b>${q.o[q.a]}</b></p>${q.e?`<p class="mute">${q.e}</p>`:""}${q.src?`<p class="mute srcL" style="font-size:12px">出典：${q.src}</p>`:""}<a class="kwL" href="${url}" target="_blank" rel="noopener">${lk}</a>`})}
 
 /* ---------- 治部煮をつくれ ---------- */
 let J;
@@ -2619,7 +2619,7 @@ function bsShow(){abar.className="abar";const q=BS.qs[BS.i],ord=shuffle([0,1,2,3
 function bsAns(j){if(!BS||BS.ans===BS.i)return;BS.ans=BS.i;  /* 1問に答えは1回だけ */const q=BS.qs[BS.i],ok=j===q.a;document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const k=+b.dataset.j;if(k===q.a)b.classList.add("ok");else if(k===j)b.classList.add("ng")});
   let got=0,up=null;if(ok){BS.n++;got=addKoku((BS.i===0?6:4)*(waza("tosotsu",0)?2:1),"防災の日");BS.koku+=got;up=abUp("tosotsu",BS.i===0?.3:.2)}
   const last=BS.i===1;if(last){dayRec().bosai={n:BS.n,koku:Math.round(BS.koku*10)/10};S.bosaiForce=0;save()}
-  SE(ok?"ok":"ng");abar.className="abar on";abar.innerHTML=`<div class="res">${ok?IC("maru")+" 正解！ +"+f1(got)+"石":IC("batsu")+" 不正解"} <span class="mute">正解「${q.o[q.a]}」</span></div><div class="mute" style="margin-bottom:2px">${q.e}</div><div class="mute" style="font-size:11px">出典：${BOSAI_SRC}</div>${abTxt(up)}<button class="pri" style="margin-top:6px" onclick="${last?"home()":"BS.i++;bsShow()"}">${last?"ホームへ":"次の問題へ"}</button>`}
+  SE(ok?"ok":"ng");abar.className="abar on";abar.innerHTML=`<div class="res">${ok?IC("maru")+" 正解！ +"+f1(got)+"石":IC("batsu")+" 不正解"} <span class="mute">正解「${q.o[q.a]}」</span></div><div class="mute" style="margin-bottom:2px">${q.e}</div><div class="mute srcL" style="font-size:11px">出典：${BOSAI_SRC}</div>${abTxt(up)}<button class="pri" style="margin-top:6px" onclick="${last?"home()":"BS.i++;bsShow()"}">${last?"ホームへ":"次の問題へ"}</button>`}
 bosai=screen("bosai",bosai);
 
 /* ===== 普請（ふしん）：建物ごとの修練ミニゲームで段を上げる（太閤立志伝Vの技能師事にならう） =====
@@ -4134,7 +4134,7 @@ function stAns(j){if(!STQ||STQ.end)return;STQ.end=1;const i=STQ.i,q=ST1[i],ok=j=
 function stRead(i,fromTrial){const q=ST1[i];VIEW="st";abar.className="abar";
   app.innerHTML=`<div class="card stRead"><div class="mute">${IC("makimono")} ${STSER[stSe(i)]}　第${stNo(i)}話</div><h2 style="margin:4px 0 10px">${q.t}</h2>
    <div class="stBody">${q.s}</div>
-   <div class="mute" style="font-size:11px;margin-top:12px">出典：${q.src.map(([n,u])=>u?`<a href="${u}" target="_blank" rel="noopener">${n}</a>`:n).join("／")}</div></div>
+   <div class="mute srcL" style="font-size:11px;margin-top:12px">出典：${q.src.map(([n,u])=>u?`<a href="${u}" target="_blank" rel="noopener">${n}</a>`:n).join("／")}</div></div>
    ${fromTrial?`<button class="pri" style="width:100%" onclick="REG.step=2;REG.fin=1;register()">どの校下で始める？</button>`
    :`<div class="row" style="gap:8px">${stNo(i)>1&&stDone(i-1)?`<button style="flex:1" onclick="stRead(${i-1})">${YA("l")} 第${stNo(i)-1}話</button>`:""}${i+1<ST1.length&&stSe(i+1)===stSe(i)&&stDone(i+1)?`<button style="flex:1" onclick="stRead(${i+1})">第${stNo(i)+1}話 ${YA("r")}</button>`:""}</div>
    <button class="backb" onclick="secOpen('story1')">${YA("l")} 物語の一覧へ</button>`}`;window.scrollTo(0,0)}
@@ -4416,7 +4416,7 @@ function sgQuiz(){const Q=SGQ.q,R=S.sg;$("#sgMB").innerHTML=`<div class="sgEvY">
 function sgMikiri(){const R=S.sg,Q=SGQ.q;if(R.mk<=0)return;const bs=[...document.querySelectorAll("#sgMB .opt")].filter(b=>+b.dataset.j!==Q.a&&!b.disabled);if(!bs.length)return;const b=bs[Math.floor(Math.random()*bs.length)];b.disabled=true;b.style.opacity=.3;b.style.textDecoration="line-through";R.mk--;save();$("#sgMk")?.remove()}
 function sgAns(j){if(!SGQ||!SGQ.q||SGQ.phase!=="q")return;SGQ.phase="a";  /* 1問に答えは1回だけ */const R=S.sg,Q=SGQ.q,ok=j===Q.a;document.querySelectorAll("#sgMB .opt").forEach(b=>{b.disabled=true;const k=+b.dataset.j;if(k===Q.a)b.classList.add("ok");else if(k===j)b.classList.add("ng")});$("#sgMk")?.remove();
   R.asked++;let up=null,g=0;if(ok){R.ok++;g=addKoku(SG_PT.ok,"","sugoroku");R.tally=Math.round((R.tally+g)*10)/10;up=abUp(ABG[Q.g],.05)}save();hd();
-  $("#sgMB").insertAdjacentHTML("beforeend",`<div class="sgRes ${ok?"ok":"ng"}">${ok?IC("iwai")+` 正解！ +${f1(g)}石`:IC("batsu")+` 残念…　正解「${Q.o[Q.a]}」`}</div><div class="mute" style="margin:4px 0">${Q.e}</div>${up?abTxt(up):""}<div class="mute" style="font-size:11px">出典：${Q.src}</div>
+  $("#sgMB").insertAdjacentHTML("beforeend",`<div class="sgRes ${ok?"ok":"ng"}">${ok?IC("iwai")+` 正解！ +${f1(g)}石`:IC("batsu")+` 残念…　正解「${Q.o[Q.a]}」`}</div><div class="mute" style="margin:4px 0">${Q.e}</div>${up?abTxt(up):""}<div class="mute srcL" style="font-size:11px">出典：${Q.src}</div>
    <button class="pri" id="sgNextB" style="width:100%;margin-top:8px" onclick="${SGQ.gate?"sgGate()":"sgNext()"}">${SGQ.gate?"関所のサイコロへ":"つぎへ"}</button>`);requestAnimationFrame(()=>{const b=$("#sgNextB");if(b)b.scrollIntoView({block:"end",behavior:"smooth"})})}
 // 関所：その時の出来事を見せて、サイコロ2つ。ほうび＝目のかけ算（1〜36石）（2026-12-03 運営）
 function sgGate(){const s=SGQ.s;
@@ -4713,7 +4713,7 @@ function kzZukan(){abar.className="abar";setTimeout(kzNwSeen,0);if(typeof tkArSt
 function kzEnHtml(list){return list.length?list.map(e=>`<div class="kzEn"><b>${e.t==="組"?"組「"+e.g+"」":e.t}</b>${e.with.map(x=>KZM[x].n).join("・")}<small>${e.w}（${KZ_ENB[e.t].t}）</small></div>`).join(""):`<span class="mute">道場と過去問で確かめられたつながりは、まだありません。</span>`}
 function kzDetail(id,keepNew){{const o0=kzSt().own[id];if(o0&&o0.nw&&!keepNew){delete o0.nw;save();document.querySelectorAll(`.kzNwB[data-nw="${id}"]`).forEach(e=>e.remove())}}const c=KZM[id],z=kzSt(),o=z.own[id]||{},star=Math.max(1,kzStar(id)),st=kzStats(id,star,o.gold),nx=KZ_STAR[star+1],qs=kzQs(c);
   infoPop({title:c.n,body:`<div class="kzDet">${kzCard(id,{size:"big"})}</div>
-   <div class="ipsec"><b>人物</b>${c.d}${c.src?`<br><small class="mute">出典：${c.src}</small>`:""}<br><small class="mute">${c.tou?`${c.cls}・荒山合戦の討伐の札（シーズン1限定）`:`${c.cls}・道場と過去問に${c.tot}問出てくる`}</small></div>
+   <div class="ipsec"><b>人物</b>${c.d}${c.src?`<br><small class="mute srcL">出典：${c.src}</small>`:""}<br><small class="mute">${c.tou?`${c.cls}・荒山合戦の討伐の札（シーズン1限定）`:`${c.cls}・道場と過去問に${c.tot}問出てくる`}</small></div>
    <div class="ipsec"><b>能力</b>体力 ${st.hp}・攻撃 ${st.atk}・速さ ${st.spd}（会心${Math.round(st.spd/2*10)/10}%）<br><small class="mute">${c.cls}：${kzFit(c)}</small><br>属性 <b style="color:${KZ_EL[c.el]}">${c.el}</b>：${KZ_ELD[c.el]}<br>★${star}・${o.w||0}勝${star<5?`（あと${nx-(o.w||0)}勝で★${star+1}）`:"（★5 きわめた！）"}${o.gold?"<br>金箔仕様：体力と攻撃が5%強い":""}</div>
    <div class="ipsec"><b>必殺技</b>${c.sk?`<b style="color:${KZ_SK[c.sk].c}">${c.sk}</b>（${KZ_TIER[c.tr]}）気5：${kzSkD(c)}`:"なし（補佐で活躍）"}</div>
    <div class="ipsec"><b>補佐に入れたとき（${KZ_TY[c.ty||"戦"]}）</b>${kzSuL(c,star).length?kzSuL(c,star).map(e=>"・"+KZ_SU[e.k].t.replace("{}",e.v)).join("<br>"):"なし（戦型は補佐の効果を持ちません）"}</div>
@@ -4725,7 +4725,7 @@ function kzQuiz(id){kzQOpen=1;const c=KZM[id],qs=kzQs(c),qi=qs[Math.floor(Math.r
   infoPop({title:`${c.n}の問題`,body:`<div class="q" style="margin-bottom:8px">${Q.q}</div>${ord.map(j=>`<button class="opt" data-j="${j}" onclick="kzQAns('${id}',${qi},${j})">${Q.o[j]}</button>`).join("")}<div id="kzQR"></div>`})}
 function kzQAns(id,qi,j){if(!kzQOpen)return;kzQOpen=0;const Q=QB[qi],ok=j===Q.a,z=kzSt();document.querySelectorAll("#ipop .opt").forEach(b=>{b.disabled=true;const k=+b.dataset.j;if(k===Q.a)b.classList.add("ok");else if(k===j)b.classList.add("ng")});
   SE(ok?"ok":"ng");let msg=ok?"正解！":"残念…";if(ok&&!z.quiz[id]&&z.own[id]){z.quiz[id]=1;const o=z.own[id],s0=kzStar(id);o.w=(o.w||0)+3;msg+=` ${KZM[id].n}の勝ち数 +3`;if(kzStar(id)>s0)msg+=`・★${kzStar(id)}に上がった！`;const up=abUp(ABG[Q.g],.05);save();if(up)msg+=`・${up.a.n}+${ad(up.add)}`}save();
-  $("#kzQR").innerHTML=`<div class="sgRes ${ok?"ok":"ng"}">${msg}</div><div class="mute">${Q.e}</div><div class="mute" style="font-size:11px">出典：${Q.src}</div>`}
+  $("#kzQR").innerHTML=`<div class="sgRes ${ok?"ok":"ng"}">${msg}</div><div class="mute">${Q.e}</div><div class="mute srcL" style="font-size:11px">出典：${Q.src}</div>`}
 /* ---------- 編成 ---------- */
 let KZD=null;
 function kzDeckInfo(d,x){const all=[...d,...(x?[x]:[])];if(d.length<3)return "";const z=kzSt(),gd=id=>!!(z.own[id]&&z.own[id].gold),Sd=kzSide(d,x,id=>kzStar(id),gd,false,fdMine()),spd=Sd.spd,card=all.reduce((a,id)=>a+kzStats(id,kzStar(id),gd(id)).spd,0),plus=spd-card;/* 2026-11-22 運営「速さの合計48？」：札に出ている速さの合計＋補佐・戦場の上乗せで、戦いで先手を決める数字と同じにする */
@@ -5177,7 +5177,7 @@ function kyouList(){const md=today().slice(5);const L=[];for(const id in KYOU){c
   if(k.b&&k.b.slice(5)===md)L.push({id,t:"b",y:+k.b.slice(0,4)});if(k.d&&k.d.slice(5)===md)L.push({id,t:"d",y:+k.d.slice(0,4)})}return L}
 function kyouCard(){if(!S.lock)return "";const L=kyouList();if(!L.length)return "";const yr=+today().slice(0,4),[mo,da]=today().slice(5).split("-").map(Number);
   return `<div class="card kawara kyouC"><div class="kwT">${IC("makimono")} きょうは何の日 <small>${mo}月${da}日</small></div>${L.map(x=>{const c=KZM[x.id],n=yr-x.y;
-   return `<div class="kyouR">${KZ_ARTN[c.n]?`<img class="kyouI" src="${kzArt(c)}" alt="" loading="lazy">`:""}<div class="kyouT"><b>${c.n}</b><div>${x.y}年のきょう、${x.t==="b"?"生まれました":"亡くなりました"}（${n}年前）</div>${KYOU[x.id][x.t+"w"]?`<div class="mute" style="font-size:12px">旧暦では${KYOU[x.id][x.t+"w"]}</div>`:""}<div class="mute">${c.d}</div><div class="mute" style="font-size:11px">出典：${KYOU[x.id].s}</div></div></div>`}).join("")}</div>`}
+   return `<div class="kyouR">${KZ_ARTN[c.n]?`<img class="kyouI" src="${kzArt(c)}" alt="" loading="lazy">`:""}<div class="kyouT"><b>${c.n}</b><div>${x.y}年のきょう、${x.t==="b"?"生まれました":"亡くなりました"}（${n}年前）</div>${KYOU[x.id][x.t+"w"]?`<div class="mute" style="font-size:12px">旧暦では${KYOU[x.id][x.t+"w"]}</div>`:""}<div class="mute">${c.d}</div><div class="mute srcL" style="font-size:11px">出典：${KYOU[x.id].s}</div></div></div>`}).join("")}</div>`}
 /* ---------- 名所札（金沢の建物・名勝・史跡・国宝などを集める札） 2026-11-19 ----------
    中身はMUSE第66回の調査（指定の種類と年はすべて公的な出典で確認ずみ）。レアは本物の指定の格：
    国宝・特別名勝＝UR／重要文化財・国の史跡・名勝・天然記念物＝SSR／県指定・重伝建＝SR／市指定・登録有形＝R／指定なし＝N
@@ -5310,7 +5310,7 @@ function ktShow(re){abar.className="abar";const x=KT.L[KT.i],q=ktQ(x),ord=shuffl
 function ktAns(j,left){if(!KT||!KT.open)return;KT.open=0;KT.a=KT.i+1;const q=ktQ(KT.L[KT.i]),ok=j===q.a,dt=left?30000:Math.min(600000,Date.now()-(KT.ts||Date.now())),pt=hsPts(ok,dt);KT.ts=0;KT.pt=Math.round(((KT.pt||0)+pt)*10)/10;
   document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const k=+b.dataset.j;if(k===q.a)b.classList.add("ok");else if(k===j)b.classList.add("ng")});
   KT.ox+=ok?"o":"x";if(ok)KT.n++;else if(KT.L[KT.i].i!=null){S.miss=S.miss||{};S.miss[KT.L[KT.i].i]=today()}ktSave();SE(ok?"ok":"ng");abar.className="abar on";
-  abar.innerHTML=`<div class="res">${ok?IC("maru")+` 正解！ <b>+${f1(pt)}点</b>`:IC("batsu")+(left?" 画面を離れたので不正解":" 不正解")} <span class="mute">正解「${q.o[q.a]}」</span></div><div class="mute" style="margin-bottom:2px">${q.e||""}</div>${q.src?`<div class="mute" style="font-size:12px">出典：${q.src}</div>`:""}<button class="pri" style="margin-top:6px" onclick="ktNext1()">${KT.i<KT_N-1?"次の問題へ":"結果を見る"}</button>`}
+  abar.innerHTML=`<div class="res">${ok?IC("maru")+` 正解！ <b>+${f1(pt)}点</b>`:IC("batsu")+(left?" 画面を離れたので不正解":" 不正解")} <span class="mute">正解「${q.o[q.a]}」</span></div><div class="mute" style="margin-bottom:2px">${q.e||""}</div>${q.src?`<div class="mute srcL" style="font-size:12px">出典：${q.src}</div>`:""}<button class="pri" style="margin-top:6px" onclick="ktNext1()">${KT.i<KT_N-1?"次の問題へ":"結果を見る"}</button>`}
 function ktNext1(){if(!KT||KT.open||(KT.a||0)<=KT.i)return;/* 2回押しで問題を飛ばさない */KT.i++;if(KT.i<KT_N)return ktShow();
   const n=KT.n,pt=KT.pt||0,got=ktAdd(ktReward(n));dayRec().kentei={n,pt,koku:Math.round(got*10)/10};if(n===KT_N)S.kaiden=(S.kaiden||0)+1;delete S.ktRun;save();if(typeof msCount==="function")msCount("kentei");KT=null;ktResult(true)}
 /* 番付（見本）：個人と校下の平均点。同点は同じ順位。見本の参加者は校下ごとに0〜10人 */
@@ -6263,7 +6263,7 @@ function tq(o){if(TQ)return;const ord=shuffle([0,1,2,3].filter(j=>o.q.o[j]!=null
 function tqAns(j){const T=TQ;if(!T||T.end)return;T.end=true;clearInterval(T.timer);const a=T.q.a||0,ok=j===a;SE(ok?"ok":"ng");
   document.querySelectorAll("#tqp .opt").forEach(b=>{b.disabled=true;const k=+b.dataset.j;if(k===a)b.classList.add("ok");else if(k===j)b.classList.add("ng")});
   const m=T.done(ok)||"";$("#tqsec").textContent=j<0?"時間切れ！":"";
-  $("#tqR").innerHTML=`<div class="sgRes ${ok?"ok":"ng"}">${ok?"正解！ ":j<0?"時間切れ… ":"残念… "}${m}</div><div class="mute">${T.q.e}</div><div class="mute" style="font-size:11px">出典：${T.q.src||KQ_SRC}</div><button class="pri" style="margin-top:8px;width:100%" onclick="tqClose()">とじる</button>`;setTimeout(()=>{const bx=document.querySelector("#tqp .ipb");if(bx)bx.scrollTo({top:bx.scrollHeight,behavior:"smooth"})},60)}
+  $("#tqR").innerHTML=`<div class="sgRes ${ok?"ok":"ng"}">${ok?"正解！ ":j<0?"時間切れ… ":"残念… "}${m}</div><div class="mute">${T.q.e}</div><div class="mute srcL" style="font-size:11px">出典：${T.q.src||KQ_SRC}</div><button class="pri" style="margin-top:8px;width:100%" onclick="tqClose()">とじる</button>`;setTimeout(()=>{const bx=document.querySelector("#tqp .ipb");if(bx)bx.scrollTo({top:bx.scrollHeight,behavior:"smooth"})},60)}
 function tqClose(){const T=TQ;$("#tqp")?.remove();document.body.classList.remove("ipon");TQ=null;if(T&&T.close)T.close()}
 
 /* ---------- 必殺技問答：相手の偉人の問題（答えが本人の名前になる問題は使わない） ---------- */
