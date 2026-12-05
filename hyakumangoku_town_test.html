@@ -47,13 +47,13 @@ button:disabled{opacity:.4}
 "use strict";
 /* ===== 百万石クエスト 町の試作（マス式）2026-12-05 ／ 絵はすべて仮（今ある建物の絵を当てている） ===== */
 const IMG="hyakumangoku_img/",V="?v=1205a";
-const TW=128,TH=64,GW=9,GH=9;
+const TW=128,TH=64,GW=12,GH=12;
 const TITLES=["小者","足軽","御歩","与力","平士","人持組","家老","年寄（加賀八家）","藩主","百万石"];
 // 位ごとに開いている土地（x0,x1,y0,y1）
-const AREA=[[2,5,4,7],[2,6,4,7],[2,6,3,7],[1,6,3,7],[1,6,3,8],[1,7,3,8],[1,7,2,8],[0,7,2,8],[0,8,2,8],[0,8,0,8]];
+const AREA=[[3,7,6,9],[3,8,5,9],[2,8,5,10],[2,9,5,10],[1,9,4,10],[1,10,4,11],[0,10,3,11],[0,11,2,11],[0,11,1,11],[0,11,0,11]];
 // 道（決め打ち）：横の大通り y=6／縦の通り x=4（y=2〜8）／城下の通り y=2
-const isRoad=(x,y)=>x>=0&&x<GW&&y>=0&&y<GH&&(y===6||y===2||(x===4&&y>=2));
-const HOME={x:2,y:4,w:2,h:2};
+const isRoad=(x,y)=>x>=0&&x<GW&&y>=0&&y<GH&&(y===8||y===4||(x===6&&y>=4));
+const HOME={x:4,y:6,w:2,h:2};
 const ROOMS=[["土間の小屋","room_00","土間と粗末な板戸。ここから出世がはじまる"],["土間の小屋","room_00","足軽になっても、まだ土間の小屋ぐらし"],["障子の一間","room_02","畳の一間。障子ごしのやわらかな光"],["障子の一間","room_02","与力の一間。障子ごしの光で書を読む"],["縁側の間","room_04","松の襖絵。縁側の先に緑の庭と池、石灯籠"],["縁側の間","room_04","人持組の縁側の間。庭をながめて客をもてなす"],["金襖の間","room_07","金箔の襖に大きな松。家老の格式"],["金襖の間","room_07","加賀八家の年寄にふさわしい金襖の間"],["黄金の間","room_09","金雲の向こうに、月夜の金沢城"],["百万石 黄金の間","room_09","百万石の主。金色の大広間から城下を望む"]];
 const HOMEIMG=[["banjo",.62],["banjo",.62],["banjo",.8],["banjo",.8],["honjin",.72],["honjin",.72],["honjin",.86],["honjin",.86],["honjin",1],["honjin",1]];
 // 建物：大きさ w×h（マス）・建てられる位
@@ -62,12 +62,12 @@ const BLD=[
  {id:"koen",n:"公園",w:1,h:1,rk:1},{id:"ichiba",n:"市場",w:1,h:1,rk:1},{id:"shobo",n:"消防署",w:1,h:1,rk:1},
  {id:"toshokan",n:"図書館",w:2,h:1,rk:1},{id:"kageki",n:"文化ホール",w:2,h:1,rk:1},{id:"honjin",n:"本陣",w:2,h:1,rk:1},
  {id:"kinpaku",n:"金箔工房",w:2,h:1,rk:2},{id:"yosui",n:"辰巳用水",w:2,h:1,rk:3},{id:"chaya",n:"ひがし茶屋街",w:2,h:1,rk:6},
- {id:"eki",n:"金沢駅",w:2,h:2,rk:4},{id:"bijutsukan",n:"金沢21世紀美術館",w:2,h:2,rk:5},{id:"kenroku",n:"兼六園",w:2,h:2,rk:7},{id:"shiro",n:"金沢城",w:2,h:2,rk:9}];
+ {id:"eki",n:"金沢駅",w:3,h:3,rk:4},{id:"bijutsukan",n:"金沢21世紀美術館",w:3,h:3,rk:5},{id:"kenroku",n:"兼六園",w:3,h:3,rk:7},{id:"shiro",n:"金沢城",w:4,h:4,rk:9}];
 const META={"shogakko":[2,355,176,307],"toshokan":[2,357,175,317],"kageki":[2,357,173,296],"ichiba":[2,357,177,317],"koen":[2,357,173,321],"shobo":[2,357,176,324],"bijutsukan":[2,357,179,276],"eki":[2,357,175,331],"kinpaku":[9,352,177,323],"yosui":[7,353,179,319],"chaya":[2,357,174,306],"kenroku":[2,357,175,337],"shiro":[2,357,176,323],"banjo":[6,353,179,312],"yagura":[18,337,174,331],"honjin":[5,354,172,310]};
-const LOT={"shogakko":[5,4,0],"banjo":[5,5,0],"yagura":[3,7,0],"koen":[6,5,1],"ichiba":[2,7,1],"shobo":[5,7,1],"toshokan":[2,3,2],"kageki":[5,3,2],"honjin":[2,8,4],"kinpaku":[5,8,4],"yosui":[6,7,5],"eki":[0,4,7],"bijutsukan":[0,7,7],"chaya":[6,4,6],"kenroku":[3,0,9],"shiro":[1,0,9]};
+const LOT={"kenroku":[3,1,9],"shiro":[7,0,9],"shogakko":[3,7,0],"banjo":[4,9,0],"yagura":[5,9,0],"koen":[4,5,1],"ichiba":[5,5,1],"shobo":[7,6,1],"toshokan":[7,7,1],"kageki":[7,5,1],"honjin":[7,9,1],"kinpaku":[2,5,2],"yosui":[4,10,3],"eki":[1,9,5],"bijutsukan":[9,5,7],"chaya":[1,7,6]};
 BLD.forEach(b=>{const l=LOT[b.id];b.lx=l[0];b.ly=l[1];b.rk=Math.max(b.rk,l[2])});
 const SZ=b=>b.w*b.h===1?"小（1マス）":b.w*b.h===2?"中（2マス）":"大（4マス）";
-const KEY="hq_town_lot_v1";
+const KEY="hq_town_lot_v2";
 let S={rk:0,b:[]};try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.b))S=s}catch(e){}
 S.b.forEach(b=>{const d=BLD.find(z=>z.id===b.id);if(d){b.x=d.lx;b.y=d.ly}});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -75,7 +75,7 @@ const pics={};function pic(n){if(!pics[n]){const i=new Image();i.src=IMG+n+".web
 const tiles=pic("town2/tiles_v2");
 const opts={};function opt(n){if(!(n in opts)){const i=new Image();opts[n]=i;i.onerror=()=>{i.bad=true};i.onload=()=>{dirty=true};i.src=IMG+"town2/"+n+".webp"+V}const i=opts[n];return i.complete&&i.naturalWidth&&!i.bad?i:null}
 function spr(im,ax,ay,wp,k){g.drawImage(im,wp[0]-ax*k,wp[1]-ay*k,im.naturalWidth*k,im.naturalHeight*k)}
-const KA=TW/704,HOME_SP=[1,1,2,2,3,3,4,4,5,5];["ki_1","ki_2","ki_3","b_den_1","b_den_2","b_home_1","b_home_2","b_home_3","b_home_4","b_home_5"].forEach(opt);BLD.forEach(b=>{opt("b_o_"+b.id);opt("b_m_"+b.id)});BLD.forEach(b=>pic(b.id));
+const KA=TW/704,HOME_SP=[1,1,2,2,3,3,4,4,5,5];["ki_1","ki_2","ki_3","b_den_1","b_den_2","b_home_1","b_home_2","b_home_3","b_home_4","b_home_5"].forEach(opt);BLD.forEach(b=>{opt("b_o_"+b.id);opt("b_m_"+b.id);if(b.w===1)opt("b_s_"+b.id);if(b.w>2)opt("b_l_"+b.id)});BLD.forEach(b=>pic(b.id));
 const cv=document.getElementById("cv"),g=cv.getContext("2d");
 let W=0,H=0,DPR=1,dirty=true;
 let cam={x:0,y:0,s:1},camT={x:0,y:0,s:1};
@@ -141,7 +141,7 @@ function draw(now){g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle="#5d6e3c";g.fillR
  }
  objs.push({d:HOME.x+HOME.w+HOME.y+HOME.h,f:()=>{const hm=opt("b_home_"+HOME_SP[S.rk]);if(hm)spr(hm,360,628,P(HOME.x+2,HOME.y+2),KA*2*1.08);label("わが家",HOME.x,HOME.y,2,2)}});
  S.b.forEach((b,k)=>{const d=BLD.find(z=>z.id===b.id);objs.push({d:b.x+d.w+b.y+d.h,f:()=>{const pp=pops.find(q=>q.k===k);let sc=1;if(pp){const t=(now-pp.t)/380;if(t<1){sc=.6+.4*(1-Math.pow(1-t,3))+.12*Math.sin(t*Math.PI);dirty=true}}
-  const mi=d.w===2&&d.h===1?opt("b_m_"+b.id):null;if(mi)spr(mi,477,628,P(b.x+2,b.y+1),TW*1.5/704*1.08*sc);else bPlate(b.id,b.x,b.y,d.w,d.h,sc)}})});
+  const si=d.w===1?opt("b_s_"+b.id):null,li=d.w>2?opt("b_l_"+b.id):null;const mi=d.w===2&&d.h===1?opt("b_m_"+b.id):null;if(li)spr(li,720,1256,P(b.x+d.w,b.y+d.h),d.w*TW/1408*1.06*sc);else if(si)spr(si,360,628,P(b.x+1,b.y+1),KA*1.08*sc);else if(mi)spr(mi,477,628,P(b.x+2,b.y+1),TW*1.5/704*1.08*sc);else bPlate(b.id,b.x,b.y,d.w,d.h,sc)}})});
  objs.sort((a,b)=>a.d-b.d).forEach(o=>o.f())}
 function bPlate(id,x,y,w,h,sc){const im=opt("b_o_"+id),m=META[id];if(!im||!m)return;const fw=(w+h)*TW/2*1.16*(sc||1),k=fw/(m[1]-m[0]),bc=P(x+w,y+h),cx=(P(x,y+h)[0]+P(x+w,y)[0])/2;g.drawImage(im,cx-m[2]*k,bc[1]-(m[3]-16)*k+4,360*k,360*k)}
 function label(t,x,y,w,h,lot){const p=lot?P(x+w/2,y+h/2):P(x+w,y+h);if(lot)p[1]-=4;g.font="800 15px sans-serif";g.textAlign="center";const m=g.measureText(t).width+14;g.fillStyle="rgba(30,20,8,.85)";rr(p[0]-m/2,p[1]-6,m,22,11);g.fill();g.fillStyle="#ffe7a0";g.fillText(t,p[0],p[1]+10)}
