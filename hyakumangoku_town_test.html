@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>百万石クエスト 町の試作</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#12161c;color:#f3ead6;font-family:"Hiragino Sans","Noto Sans JP",sans-serif;overflow:hidden;touch-action:manipulation}
+#wrap{position:fixed;inset:0;max-width:480px;margin:0 auto;display:flex;flex-direction:column}
+#top{padding:8px 12px calc(6px);padding-top:calc(8px + env(safe-area-inset-top));display:flex;align-items:center;gap:8px;background:linear-gradient(#2a2118,#1c1610);border-bottom:2px solid #8a6a2c}
+#rk{flex:1;font-weight:800;font-size:17px;line-height:1.2}
+#rk small{display:block;font-weight:500;font-size:11px;color:#cdbb92}
+button{font:inherit;color:#2a1b06;background:linear-gradient(#f6d77a,#c9972e);border:0;border-radius:10px;padding:9px 12px;font-weight:800;font-size:14px}
+button.sub{background:#3a3128;color:#f3ead6;border:1px solid #6b5a3c}
+button:disabled{opacity:.4}
+#cv{flex:1;width:100%;display:block;touch-action:none}
+#msg{position:absolute;left:0;right:0;top:calc(64px + env(safe-area-inset-top));text-align:center;pointer-events:none}
+#msg span{display:inline-block;background:rgba(20,14,6,.88);border:1px solid #c9972e;border-radius:20px;padding:7px 14px;font-size:14px;font-weight:700;opacity:0;transition:opacity .3s}
+#msg span.on{opacity:1}
+#zm{position:absolute;right:10px;bottom:calc(86px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}#zm button{width:44px;height:44px;padding:0;font-size:22px}
+#bar{padding:8px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;background:#1c1610;border-top:2px solid #8a6a2c}
+#bar button{flex:1;padding:13px 6px;font-size:16px}
+#sheet{position:absolute;left:0;right:0;bottom:0;background:#231b12;border-top:2px solid #c9972e;border-radius:16px 16px 0 0;padding:12px 12px calc(14px + env(safe-area-inset-bottom));max-height:62%;overflow:auto;transform:translateY(105%);transition:transform .22s;z-index:5}
+#sheet.on{transform:none}
+#sheet h3{margin:0 0 8px;font-size:17px}
+.it{display:flex;align-items:center;gap:10px;padding:7px;border-radius:10px;background:#2e251a;margin-bottom:6px}
+.it img{width:56px;height:56px;object-fit:contain}
+.it b{font-size:15px}.it small{display:block;color:#cdbb92;font-size:12px}
+.it div{flex:1}
+.it.off{opacity:.45}
+.row{display:flex;gap:8px;margin-top:8px}.row button{flex:1}
+#room{position:absolute;inset:0;background:#000;z-index:9;display:none;flex-direction:column;align-items:center;justify-content:center}
+#room.on{display:flex}
+#room img{width:100%;max-height:70%;object-fit:contain}
+#room p{font-size:18px;font-weight:800;margin:12px 0 4px}#room small{color:#cdbb92;padding:0 20px;text-align:center}
+#room button{margin-top:16px;padding:12px 28px}
+.note{font-size:11px;color:#a8997a;margin-top:6px}
+</style></head><body>
+<div id="wrap">
+ <div id="top"><div id="rk"></div><button class="sub" onclick="rank(-1)">位を下げる</button><button onclick="rank(1)">位を上げる</button></div>
+ <canvas id="cv"></canvas>
+ <div id="msg"><span id="ms"></span></div>
+ <div id="zm"><button class="sub" onclick="zoom(1.4)">＋</button><button class="sub" onclick="zoom(1/1.4)">－</button></div>
+ <div id="bar"><button id="bBuild" onclick="openBuild()">建てる</button><button class="sub" onclick="resetAll()">最初にもどす</button></div>
+ <div id="sheet"></div>
+ <div id="room"><img id="rImg" alt=""><p id="rN"></p><small id="rD"></small><button onclick="document.getElementById('room').classList.remove('on')">町にもどる</button></div>
+</div>
+<script>
+"use strict";
+/* ===== 百万石クエスト 町の試作（マス式）2026-12-05 ／ 絵はすべて仮（今ある建物の絵を当てている） ===== */
+const IMG="hyakumangoku_img/",V="?v=1205a";
+const TW=128,TH=64,GW=9,GH=9;
+const TITLES=["小者","足軽","御歩","与力","平士","人持組","家老","年寄（加賀八家）","藩主","百万石"];
+// 位ごとに開いている土地（x0,x1,y0,y1）
+const AREA=[[2,5,4,7],[2,6,4,7],[2,6,3,7],[1,6,3,7],[1,6,3,8],[1,7,3,8],[1,7,2,8],[0,7,2,8],[0,8,2,8],[0,8,0,8]];
+// 道（決め打ち）：横の大通り y=6／縦の通り x=4（y=2〜8）／城下の通り y=2
+const isRoad=(x,y)=>x>=0&&x<GW&&y>=0&&y<GH&&(y===6||y===2||(x===4&&y>=2));
+const HOME={x:2,y:4,w:2,h:2};
+const ROOMS=[["土間の小屋","room_00","土間と粗末な板戸。ここから出世がはじまる"],["土間の小屋","room_00","足軽になっても、まだ土間の小屋ぐらし"],["障子の一間","room_02","畳の一間。障子ごしのやわらかな光"],["障子の一間","room_02","与力の一間。障子ごしの光で書を読む"],["縁側の間","room_04","松の襖絵。縁側の先に緑の庭と池、石灯籠"],["縁側の間","room_04","人持組の縁側の間。庭をながめて客をもてなす"],["金襖の間","room_07","金箔の襖に大きな松。家老の格式"],["金襖の間","room_07","加賀八家の年寄にふさわしい金襖の間"],["黄金の間","room_09","金雲の向こうに、月夜の金沢城"],["百万石 黄金の間","room_09","百万石の主。金色の大広間から城下を望む"]];
+const HOMEIMG=[["banjo",.62],["banjo",.62],["banjo",.8],["banjo",.8],["honjin",.72],["honjin",.72],["honjin",.86],["honjin",.86],["honjin",1],["honjin",1]];
+// 建物：大きさ w×h（マス）・建てられる位
+const BLD=[
+ {id:"shogakko",n:"小学校",w:1,h:1,rk:0},{id:"banjo",n:"番所",w:1,h:1,rk:0},{id:"yagura",n:"物見櫓",w:1,h:1,rk:0},
+ {id:"koen",n:"公園",w:1,h:1,rk:1},{id:"ichiba",n:"市場",w:1,h:1,rk:1},{id:"shobo",n:"消防署",w:1,h:1,rk:1},
+ {id:"toshokan",n:"図書館",w:2,h:1,rk:1},{id:"kageki",n:"文化ホール",w:2,h:1,rk:1},{id:"honjin",n:"本陣",w:2,h:1,rk:1},
+ {id:"kinpaku",n:"金箔工房",w:2,h:1,rk:2},{id:"yosui",n:"辰巳用水",w:2,h:1,rk:3},{id:"chaya",n:"ひがし茶屋街",w:2,h:1,rk:6},
+ {id:"eki",n:"金沢駅",w:2,h:2,rk:4},{id:"bijutsukan",n:"金沢21世紀美術館",w:2,h:2,rk:5},{id:"kenroku",n:"兼六園",w:2,h:2,rk:7},{id:"shiro",n:"金沢城",w:2,h:2,rk:9}];
+const META={"shogakko":[2,355,176,307],"toshokan":[2,357,175,317],"kageki":[2,357,173,296],"ichiba":[2,357,177,317],"koen":[2,357,173,321],"shobo":[2,357,176,324],"bijutsukan":[2,357,179,276],"eki":[2,357,175,331],"kinpaku":[9,352,177,323],"yosui":[7,353,179,319],"chaya":[2,357,174,306],"kenroku":[2,357,175,337],"shiro":[2,357,176,323],"banjo":[6,353,179,312],"yagura":[18,337,174,331],"honjin":[5,354,172,310]};
+const SZ=b=>b.w*b.h===1?"小（1マス）":b.w*b.h===2?"中（2マス）":"大（4マス）";
+const KEY="hq_town_test_v1";
+let S={rk:0,b:[]};try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.b))S=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const pics={};function pic(n){if(!pics[n]){const i=new Image();i.src=IMG+n+".webp"+V;i.onload=()=>dirty=true;pics[n]=i}return pics[n]}
+const tiles=pic("town2/tiles");BLD.forEach(b=>pic(b.id));
+const cv=document.getElementById("cv"),g=cv.getContext("2d");
+let W=0,H=0,DPR=1,dirty=true;
+let cam={x:0,y:0,s:1},camT={x:0,y:0,s:1};
+let mode=null;   // {b:建物の定義, from:動かす元の番号}
+let rev=[];      // マスが開いた時刻（開く動きに使う）
+let pops=[];
+const inA=(x,y,r)=>{const a=AREA[r==null?S.rk:r];return x>=a[0]&&x<=a[1]&&y>=a[2]&&y<=a[3]};
+const P=(x,y)=>[(x-y)*TW/2,(x+y)*TH/2];
+function fit(){const a=AREA[S.rk];const c=[P(a[0],a[2]),P(a[1]+1,a[2]),P(a[1]+1,a[3]+1),P(a[0],a[3]+1)];
+ const xs=c.map(p=>p[0]),ys=c.map(p=>p[1]);const x0=Math.min(...xs)-TW*.12,x1=Math.max(...xs)+TW*.12,y0=Math.min(...ys)-TH*2.2,y1=Math.max(...ys)+TH*.5;
+ const s=Math.min(W/(x1-x0),H/(y1-y0))*ZM;camT={s,x:W/2-(x0+x1)/2*s,y:H/2-(y0+y1)/2*s}}
+let ZM=1;function zoom(k){ZM=Math.max(1,Math.min(3,ZM*k));fit()}
+function resize(){DPR=Math.min(3,window.devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;fit();cam={...camT};dirty=true}
+window.addEventListener("resize",resize);
+function occ(skip){const m={};const put=(o,k)=>{for(let i=0;i<o.w;i++)for(let j=0;j<o.h;j++)m[(o.x+i)+","+(o.y+j)]=k};put(HOME,"home");
+ S.b.forEach((b,k)=>{if(k===skip)return;const d=BLD.find(z=>z.id===b.id);put({x:b.x,y:b.y,w:d.w,h:d.h},k)});return m}
+function canPut(d,x,y,skip,m){m=m||occ(skip);let road=false;
+ for(let i=0;i<d.w;i++)for(let j=0;j<d.h;j++){const X=x+i,Y=y+j;if(!inA(X,Y)||isRoad(X,Y)||m[X+","+Y]!=null)return false;
+  if(isRoad(X+1,Y)&&inA(X+1,Y)||isRoad(X-1,Y)&&inA(X-1,Y)||isRoad(X,Y+1)&&inA(X,Y+1)||isRoad(X,Y-1)&&inA(X,Y-1))road=true}
+ return road}
+function validMap(d,skip){const m=occ(skip),v={};for(let x=0;x<GW;x++)for(let y=0;y<GH;y++)if(canPut(d,x,y,skip,m))for(let i=0;i<d.w;i++)for(let j=0;j<d.h;j++)(v[(x+i)+","+(y+j)]=v[(x+i)+","+(y+j)]||[]).push([x,y]);return v}
+function diamond(x,y,w,h){const a=P(x,y),b=P(x+w,y),c=P(x+w,y+h),d=P(x,y+h);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(c[0],c[1]);g.lineTo(d[0],d[1]);g.closePath()}
+function drawPlate(id,x,y,w,h,sc,al){const im=pic(id),m=META[id];if(!im.complete||!im.naturalWidth)return;
+ const fw=(w+h)*TW/2*(w!==h?.8:1)*(sc||1),k=fw/(m[1]-m[0]);const bc=P(x+w,y+h);
+ const cx=(P(x,y+h)[0]+P(x+w,y)[0])/2,cy=bc[1]-(1-(sc||1))*(w+h)*TH/4-(w!==h?(w+h)*TH/4*.2:0);
+ g.globalAlpha=al==null?1:al;g.drawImage(im,cx-(m[2]-0)*k,cy-(m[3]-16)*k,360*k,360*k);g.globalAlpha=1}
+function tree(x,y,t){const p=P(x+.5,y+.5);const r=(n)=>{const v=Math.sin(x*127.1+y*311.7+n*74.7)*43758.5453;return v-Math.floor(v)};
+ const nn=(inA(x-1,y)||inA(x,y-1)||inA(x-1,y-1))?1:3;for(let k=0;k<nn;k++){const ox=(r(k)-.5)*70,oy=(r(k+5)-.5)*30,s=.8+r(k+9)*.5,X=p[0]+ox,Y=p[1]+oy;
+  g.fillStyle="rgba(0,0,0,.25)";g.beginPath();g.ellipse(X+6,Y+2,20*s,8*s,0,0,7);g.fill();
+  g.fillStyle="#4a3420";g.fillRect(X-3*s,Y-22*s,6*s,24*s);
+  g.fillStyle="#24462a";g.beginPath();g.arc(X,Y-40*s,24*s,0,7);g.fill();
+  g.fillStyle="#2f5a34";g.beginPath();g.arc(X-7*s,Y-47*s,16*s,0,7);g.fill();
+  g.fillStyle="#3d7040";g.beginPath();g.arc(X-10*s,Y-52*s,8*s,0,7);g.fill()}}
+function draw(now){g.setTransform(DPR,0,0,DPR,0,0);const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,"#1c2a1e");sky.addColorStop(1,"#10190f");g.fillStyle=sky;g.fillRect(0,0,W,H);
+ g.setTransform(DPR*cam.s,0,0,DPR*cam.s,DPR*cam.x,DPR*cam.y);
+ const v=mode?validMap(mode.b,mode.from):null,objs=[];
+ for(let s=-10;s<=GW+GH+10;s++)for(let x=-5;x<=GW+4;x++){const y=s-x;if(y<-5||y>GH+4)continue;
+  const p=P(x,y),open=inA(x,y),inG=x>=0&&x<GW&&y>=0&&y<GH;
+  const A=AREA[S.rk],near=x>=A[0]-4&&x<=A[1]+4&&y>=A[2]-4&&y<=A[3]+4;
+  if(!open&&!near)continue;
+  let idx;
+  if(!open)idx=20+((x*7+y*3)&1);
+  else if(isRoad(x,y)){const R=(a,b)=>isRoad(a,b)&&(inA(a,b)||!(a>=0&&a<GW&&b>=0&&b<GH)||true);idx=4+((R(x,y-1)?1:0)|(R(x+1,y)?2:0)|(R(x,y+1)?4:0)|(R(x-1,y)?8:0))}
+  else idx=((x*5+y*11)&3);
+  // 手前のふちの土の断面
+  if(tiles.complete)g.drawImage(tiles,idx*256,0,256,128,p[0]-TW/2-.5,p[1]-.5,TW+1,TH+1);
+  const t=rev[x+","+y];if(open&&t&&now-t<900){g.globalAlpha=1-(now-t)/900;diamond(x,y,1,1);g.fillStyle="#fff2b0";g.fill();g.globalAlpha=1;dirty=true}
+  if(!open)objs.push({d:x+y+1.5,f:()=>tree(x,y)});
+  if(v&&open){if(v[x+","+y]){diamond(x,y,1,1);g.fillStyle="rgba(120,255,140,"+(.30+.12*Math.sin(now/260))+")";g.fill();g.strokeStyle="rgba(210,255,200,.9)";g.lineWidth=1.5;g.stroke()}}
+ }
+ objs.push({d:HOME.x+HOME.w+HOME.y+HOME.h,f:()=>{const h=HOMEIMG[S.rk];drawPlate(h[0],HOME.x,HOME.y,2,2,h[1]);label("わが家",HOME.x,HOME.y,2,2)}});
+ S.b.forEach((b,k)=>{if(mode&&mode.from===k)return;const d=BLD.find(z=>z.id===b.id);objs.push({d:b.x+d.w+b.y+d.h,f:()=>{const pp=pops.find(q=>q.k===k);let sc=1;if(pp){const t=(now-pp.t)/380;if(t<1){sc=.6+.4*(1-Math.pow(1-t,3))+.12*Math.sin(t*Math.PI);dirty=true}}
+  drawPlate(b.id,b.x,b.y,d.w,d.h,sc)}})});
+ objs.sort((a,b)=>a.d-b.d).forEach(o=>o.f());
+ if(mode)dirty=true}
+function label(t,x,y,w,h){const p=P(x+w,y+h);g.font="800 15px sans-serif";g.textAlign="center";const m=g.measureText(t).width+14;g.fillStyle="rgba(30,20,8,.85)";rr(p[0]-m/2,p[1]-6,m,22,11);g.fill();g.fillStyle="#ffe7a0";g.fillText(t,p[0],p[1]+10)}
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function loop(now){const k=.14;if(Math.abs(cam.s-camT.s)>.0005||Math.abs(cam.x-camT.x)>.3||Math.abs(cam.y-camT.y)>.3){cam.s+=(camT.s-cam.s)*k;cam.x+=(camT.x-cam.x)*k;cam.y+=(camT.y-cam.y)*k;dirty=true}
+ if(dirty){dirty=false;draw(now)}requestAnimationFrame(loop)}
+function toast(t){const e=document.getElementById("ms");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2200)}
+function head(){document.getElementById("rk").innerHTML=`${TITLES[S.rk]}<small>土地 ${AREA[S.rk][1]-AREA[S.rk][0]+1}×${AREA[S.rk][3]-AREA[S.rk][2]+1}マス・建物 ${S.b.length}けん</small>`}
+function rank(n){const o=S.rk,r=Math.max(0,Math.min(9,o+n));if(r===o)return;
+ if(r<o){const lost=S.b.filter(b=>{const d=BLD.find(z=>z.id===b.id);for(let i=0;i<d.w;i++)for(let j=0;j<d.h;j++)if(!inA(b.x+i,b.y+j,r))return true;return false});S.b=S.b.filter(b=>!lost.includes(b))}
+ else{const t=performance.now();for(let x=0;x<GW;x++)for(let y=0;y<GH;y++)if(inA(x,y,r)&&!inA(x,y,o))rev[x+","+y]=t}
+ S.rk=r;ZM=1;save();head();fit();dirty=true;closeSheet();mode=null;
+ if(r>o)toast(`「${TITLES[r]}」に出世！ 土地が広がった`+(ROOMS[r][1]!==ROOMS[o][1]?"・家が建てかわった":""))}
+function resetAll(){S={rk:0,b:[]};ZM=1;save();mode=null;head();fit();dirty=true;closeSheet();toast("最初にもどした")}
+const sheet=document.getElementById("sheet");
+function closeSheet(){sheet.classList.remove("on")}
+function openBuild(){if(mode){mode=null;setBar();dirty=true;return}
+ sheet.innerHTML=`<h3>建てる（試作なので石はかからない）</h3>`+BLD.map((b,i)=>{const has=S.b.some(z=>z.id===b.id),ok=S.rk>=b.rk&&!has;
+  return `<div class="it ${ok?"":"off"}"><img src="${IMG+b.id}.webp${V}" alt=""><div><b>${b.n}</b><small>${SZ(b)}${has?"・建設済":S.rk<b.rk?"・「"+TITLES[b.rk]+"」から":""}</small></div><button ${ok?"":"disabled"} onclick="pick(${i})">えらぶ</button></div>`}).join("")+`<div class="row"><button class="sub" onclick="closeSheet()">とじる</button></div>`;
+ sheet.classList.add("on");sheet.scrollTop=0}
+function setBar(){document.getElementById("bBuild").textContent=mode?"やめる":"建てる"}
+function pick(i){const b=BLD[i];closeSheet();if(!Object.keys(validMap(b)).length){toast("置ける場所がない（道に面した空きマスが必要）");return}mode={b,from:null};setBar();toast(`光っているマスを押すと「${b.n}」が建つ`);dirty=true}
+function tapTile(x,y){
+ if(mode){const v=validMap(mode.b,mode.from)[x+","+y];if(!v){toast("そこには置けない");return}
+  const a=v.find(q=>q[0]===x&&q[1]===y)||v[v.length-1];
+  if(mode.from!=null){S.b[mode.from].x=a[0];S.b[mode.from].y=a[1];pops.push({k:mode.from,t:performance.now()})}
+  else{S.b.push({id:mode.b.id,x:a[0],y:a[1]});pops.push({k:S.b.length-1,t:performance.now()})}
+  toast(`「${mode.b.n}」を${mode.from!=null?"動かした":"建てた"}`);mode=null;setBar();save();head();dirty=true;return}
+ const o=occ()[x+","+y];
+ if(o==="home"){const r=ROOMS[S.rk];sheet.innerHTML=`<h3>わが家（${r[0]}）</h3><div class="note" style="font-size:13px;color:#cdbb92">位が上がると建てかわる。動かせない。</div><div class="row"><button onclick="enterRoom()">部屋に入る</button><button class="sub" onclick="closeSheet()">とじる</button></div>`;sheet.classList.add("on");return}
+ if(o!=null){const d=BLD.find(z=>z.id===S.b[o].id);sheet.innerHTML=`<h3>${d.n}</h3><div class="note" style="font-size:13px;color:#cdbb92">${SZ(d)}。本番では、ここから普請の画面に入る。</div><div class="row"><button onclick="moveB(${o})">動かす</button><button class="sub" onclick="removeB(${o})">しまう</button><button class="sub" onclick="closeSheet()">とじる</button></div>`;sheet.classList.add("on");return}
+ closeSheet()}
+function moveB(k){const d=BLD.find(z=>z.id===S.b[k].id);closeSheet();mode={b:d,from:k};setBar();toast("光っているマスを押すと、そこへ動く");dirty=true}
+function removeB(k){const d=BLD.find(z=>z.id===S.b[k].id);S.b.splice(k,1);pops=[];save();head();closeSheet();dirty=true;toast(`「${d.n}」をしまった`)}
+function enterRoom(){const r=ROOMS[S.rk];closeSheet();document.getElementById("rImg").src=IMG+"home/"+r[1]+".webp"+V;document.getElementById("rN").textContent=r[0];document.getElementById("rD").textContent=r[2];document.getElementById("room").classList.add("on")}
+let dg=null;
+cv.addEventListener("pointerdown",e=>{dg={x:e.clientX,y:e.clientY,cx:camT.x,cy:camT.y,mv:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener("pointermove",e=>{if(!dg)return;const dx=e.clientX-dg.x,dy=e.clientY-dg.y;if(!dg.mv&&Math.hypot(dx,dy)<9)return;dg.mv=true;camT.x=cam.x=dg.cx+dx;camT.y=cam.y=dg.cy+dy;dirty=true});
+cv.addEventListener("pointercancel",()=>dg=null);
+cv.addEventListener("pointerup",e=>{const mv=dg&&dg.mv;dg=null;if(mv)return;const r=cv.getBoundingClientRect();const sx=(e.clientX-r.left-cam.x)/cam.s,sy=(e.clientY-r.top-cam.y)/cam.s;
+ const x=Math.floor((sx/(TW/2)+sy/(TH/2))/2),y=Math.floor((sy/(TH/2)-sx/(TW/2))/2);if(sheet.classList.contains("on")&&!mode){closeSheet();return}tapTile(x,y)});
+window.__t={tapTile,S:()=>S,P,cam:()=>cam,validMap,BLD,pick,rank};
+resize();head();setBar();requestAnimationFrame(loop);
+</script></body></html>
