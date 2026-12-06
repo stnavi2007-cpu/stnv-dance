@@ -1034,6 +1034,14 @@ img.hrPic{display:block;object-fit:cover;object-position:50% 50%}
 .nhSp button{padding:7px 4px}
 .nhN b{color:#fff4d6!important;text-shadow:0 1px 2px #000!important;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.55));border-radius:0 0 10px 10px;margin:0 -4px!important}
 .nhN.dn b{color:#b9a880!important}
+
+.nhAv img{width:118%!important;margin:3px 0 0 -9%!important}
+.nhMon{width:22px;height:22px;vertical-align:-4px;margin-right:6px;filter:drop-shadow(0 0 3px rgba(255,215,106,.6))}
+.nhRoomMon{position:absolute;left:50%;top:7%;width:22%;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))}
+.nhBz{font-size:12px;color:#d8c393;border:1px solid #8a6a32;border-radius:10px;padding:3px 10px;white-space:nowrap}.nhBz b{color:#ffd76a;font-size:16px}
+.nhMore{text-align:right;color:#ffd76a!important;margin:0 0 4px!important}
+.ipop{z-index:90}
+.nhRoomPic>img.nhRoomMon{inset:auto;left:50%;top:5%;width:18%;height:auto;object-fit:contain;transform:translateX(-50%);opacity:.95}
 body.nhOn{overflow:hidden}
 .kzTabs{display:flex;gap:8px;margin:12px 0 8px}.kzTabs button{flex:1;padding:12px 6px;border-radius:12px;font-size:15px;font-weight:900;border:1.5px solid #8a6a32;background:#1c140a;color:#cbb88a}.kzTabs button.on{background:linear-gradient(180deg,#e6c46c,#b08a3a);color:#2a1d08;border-color:#ffe2a0}.kzTabs small{font-size:11px;font-weight:700;margin-left:4px}
 </style>
@@ -2165,7 +2173,7 @@ function toTop(sel){const go=()=>{const e=typeof sel==="string"?$(sel):sel,h=$("
 /* ---------- 画面：ホーム ---------- */
 /* ===== 新しいホーム（試作：横にめくる5画面）2026-12-06 ===== */
 var NH_TAB=2;
-function nhHook(){try{if(!HUB_SEC&&!HUB_GRP&&S.lock&&S.name&&S.age&&!(typeof REG!=="undefined"&&REG.fin)&&app.querySelector(".card.prof"))homeNew()}catch(e){console.error(e)}}
+function nhHook(){try{if(!HUB_SEC&&!HUB_GRP&&S.lock&&S.name&&S.age&&!(typeof REG!=="undefined"&&REG.fin)&&app.querySelector(".card.prof")){homeNew();if(NH_RET==="room"){NH_RET="";setTimeout(nhRoom,30)}}}catch(e){console.error(e)}}var NH_RET="";
 const NHI=p=>`hyakumangoku_img/${p}${p.includes(".")?"":".webp"}${typeof IMGQ==="string"?IMGQ:""}`;
 function nhGo(js){NH_POS[NH_TAB]=($("#nhP"+NH_TAB)||{}).scrollTop||0;try{(new Function(js))()}catch(e){console.error(e);toast("この画面はまだ開けません")}}
 var NH_POS={};
@@ -2197,7 +2205,7 @@ function homeNew(){
  </div></section>
  <section class="nhPg nhTown" id="nhP1"><div class="nhIn">
   <div class="nhH"><span>${kName()}の町</span></div>
-  ${nhCard({n:"城下町",s:`空き地 ${S.lots}つ・建物から毎朝 石が入る`,img:"home/nh_town.webp",pos:"center 40%",fit:"cover",w:1,js:"town()"})}
+  ${nhCard({n:"城下町",s:`空き地 ${S.lots}つ・建物から毎朝 石が入る`,img:"ms/ms_m46.webp",pos:"center 45%",fit:"cover",w:1,js:"town()"})}
   <div class="nhG2">
    ${nhCard({n:"内政",s:"みんなで投資",img:"naisei_kogei.webp",fit:"contain",js:"naisei()",lock:lock(2)})}
    ${nhCard({n:"陣地図",s:"金沢の陣取り",img:"sg_komap.webp",js:"mapView()"})}
@@ -2211,11 +2219,10 @@ function homeNew(){
  </section>
  <section class="nhPg" id="nhP3"><div class="nhIn">
   <button class="nhBox" onclick="nhGo(&quot;secOpen('all')&quot;)"><div class="nhRow"><b>みんなで百万石</b><b class="gd">${(Math.min(100,tt.koku/GOAL*100)).toFixed(1)}%</b></div><div class="nhBar"><i style="width:${Math.min(100,tt.koku/GOAL*100)}%"></i></div><small>全員で百万石に届くか、${SEASON_DAYS}日で決着</small></button>
-  <button class="nhBox" onclick="nhGo(&quot;secOpen('rank')&quot;)"><small>わが${isMuni()?"市町":"校下"}</small><div class="nhRow"><b class="big">${kName()}</b><b class="gd big">${myI+1}<small>位</small></b></div>
-   ${up?`<small>${myI}位 ${tN(up)}まで あと <b class="gd">${fmt(up.koku-my.koku)}石</b></small><div class="nhBar"><i style="width:${Math.max(4,Math.min(100,my.koku/up.koku*100))}%"></i></div>`:`<small>いま1位！</small>`}
-   <div class="nhRks">${rowK(up,myI-1)}${rowK(my,myI,1)}${rowK(dn,myI+1)}</div><small>${fmt(my.m)}人が参加（デモ）</small></button>
+  <button class="nhBox" onclick="nhGo(&quot;secOpen('rank')&quot;)"><small>わが${isMuni()?"市町":"校下"}</small><div class="nhRow"><b class="big">${kName()}</b><span class="nhBz">番付 <b>${BANZUKE(myI)}</b></span></div>
+   ${up?`<small>${myI}位 ${tN(up)}まで あと <b class="gd">${fmt(up.koku-my.koku)}石</b></small><div class="nhBar"><i style="width:${Math.max(4,Math.min(100,my.koku/up.koku*100))}%"></i></div>`:(dn?`<small>2番手の${tN(dn)}と <b class="gd">${fmt(my.koku-dn.koku)}石</b> の差</small>`:"")}
+   <div class="nhRks"><small class="nhMore">番付をぜんぶ見る ▶</small>${rowK(up,myI-1)}${rowK(my,myI,1)}${rowK(dn,myI+1)}</div><small>${fmt(my.m)}人が参加（デモ）</small></button>
   ${nhCard({n:"援軍をよぶ",s:"LINEで誘う・3日続けたら +100石",img:"ic_engun",fit:"contain",w:1,js:"secOpen('inv')"})}
-  ${nhCard({n:"校下・市町 番付",s:"ぜんぶの順位を見る",img:"ic_ishikawamon",fit:"contain",w:1,js:"secOpen('rank')"})}
  </div></section>
  <section class="nhPg" id="nhP4"><div class="nhIn">
   <div class="nhH"><span>あそぶ</span></div>
@@ -2229,14 +2236,13 @@ function homeNew(){
    ${nhCard({n:"めぐりあわせ",s:"きょうの出来事",img:"meguri_kitamae.webp",fit:"contain",dot:r.irr&&!r.irr.done,js:"secOpen('meguri')"})}
    ${nhCard({n:"できごと",img:"ic_nenpyo",fit:"contain",js:"secOpen('story')"})}
    ${nhCard({n:"年代別",img:"ic_nendai",fit:"contain",js:"secOpen('age')"})}
-   ${nhCard({n:"能力",img:"ic_noryoku",fit:"contain",js:"secOpen('ab')"})}
    ${nhCard({n:"石の出入り",img:"ic_chobo",fit:"contain",js:"secOpen('ledger')"})}
   </div>
   ${nhCard({n:"問い合わせ",s:"ご意見・まちがいのご指摘",img:"ic_fumi",fit:"contain",w:1,js:"secOpen('toia')"})}
   ${typeof ADMIN_ON!=="undefined"&&ADMIN_ON?`<div class="nhH"><span>テストプレイ用</span></div><div class="nhAdm">${adminPanel()}</div>`:""}
  </div></section>
  </div>
- <div class="nhProf" onclick="nhRoom()"><div class="nhAv">${avatar(S.g,S.a,RA(),undefined,S.invites>=10)}</div><div class="nhWho"><b>${TITLES[lv][1]}</b><span class="nhRmT">${HOME_ROOMS[hrTier()].n} ▶</span>${nx?`<small>次の「${nx[1]}」まで ${fmt(Math.max(0,nx[0]-Math.floor(t)))}石</small><div class="nhBar s"><i style="width:${Math.min(100,(t-TITLES[lv][0])/(nx[0]-TITLES[lv][0])*100)}%"></i></div>`:"<small>最高位</small>"}</div></div>
+ <div class="nhProf" onclick="nhRoom()"><div class="nhAv">${avatar(S.g,S.a,RA(),undefined,S.invites>=10)}</div><div class="nhWho"><img class="nhMon" src="${NHI("mark_t")}" alt="百万石クエストの家紋"><b>${TITLES[lv][1]}</b><span class="nhRmT">${HOME_ROOMS[hrTier()].n} ▶</span>${nx?`<small>次の「${nx[1]}」まで ${fmt(Math.max(0,nx[0]-Math.floor(t)))}石</small><div class="nhBar s"><i style="width:${Math.min(100,(t-TITLES[lv][0])/(nx[0]-TITLES[lv][0])*100)}%"></i></div>`:"<small>最高位</small>"}</div></div>
  <nav class="nhTabs" id="nhTabs">${[["札","kzfuda"],["町","jokamachi"],["出陣","katana"],["校下","kouka"],["学び","makimono"]].map((x,i)=>`<button data-i="${i}"><img src="${NHI("ic_"+x[1])}" alt="">${x[0]}${i===2&&(rec||(all&&!got))?'<i class="nhDot"></i>':""}</button>`).join("")}</nav></div>`;
  VIEW="home";const pg=$("#nhPager");const mark=i=>{if(!$("#nhTabs"))return;NH_TAB=i;[...$("#nhTabs").children].forEach((b,k)=>b.classList.toggle("on",k===i))};
  $("#nhTabs").onclick=e=>{const b=e.target.closest("button");if(b){pg.scrollTo({left:+b.dataset.i*pg.clientWidth,behavior:"smooth"});mark(+b.dataset.i)}};
@@ -2250,14 +2256,14 @@ function nhRoad(D,rec,all,got){const R=$("#nhRoad");if(!R)return;const F=$(".nhF
  const top=Math.min(70,H*.22),bot=Math.max(H-62,top+120);const P=[...PS,PR].map(p=>[p[0]*W,p[1]?bot:top]);let d=`M${P[0][0]} ${P[0][1]}`;for(let i=1;i<P.length;i++){const [a,b]=P[i-1],[c,e]=P[i];d+=b===e?` L ${c} ${e}`:` C ${a+60} ${b}, ${c+60} ${e}, ${c} ${e}`}
  R.innerHTML=`<svg width="${W}" height="${H}"><path d="${d}" stroke="rgba(0,0,0,.5)" stroke-width="14" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#f1cf72" stroke-width="5" stroke-dasharray="2 13" stroke-linecap="round" fill="none"/></svg>`+
  D.map((x,i)=>`<button class="nhN${x.done?" dn":""}${x===rec?" rc":""}" style="left:${P[i][0]}px;top:${P[i][1]}px" onclick="nhGo(&quot;${x.js}&quot;)"><span style="background-image:url(${NHI(x.img)})"></span><b>${x.n}</b>${x.done?'<i class="nhHan">済</i>':""}</button>`).join("")+
- `<button class="nhPz${all&&!got?" rd":""}" style="left:${P[5][0]}px;top:${P[5][1]}px" onclick="nhPrize()"><span></span><b>${got?"受け取りずみ":all?"押して受け取る！":`あと${D.filter(x=>!x.done).length}つで御褒美`}</b><small>どれからでも遊べます</small></button>`}
+ `<button class="nhPz${all&&!got?" rd":""}" style="left:${P[5][0]}px;top:${P[5][1]}px" onclick="nhPrize()"><span></span><b>${got?"受け取りずみ":all?"押して受け取る！":`あと${D.filter(x=>!x.done).length}つで御褒美`}</b></button>`}
 function nhRoom(){const i=hrTier(),R=HOME_ROOMS[i],lv=RL(),nx=TITLES[lv+1],t=S.total||0;document.getElementById("nhRoomOv")?.remove();const ov=document.createElement("div");ov.id="nhRoomOv";ov.className="nhRoomOv";
- ov.innerHTML=`<div class="nhRoomBox"><div class="nhRoomPic"><img src="${hrU(R.img)}" alt=""><i></i><div class="nhRoomAv">${avatar(S.g,S.a,RA(),undefined,S.invites>=10)}</div><div class="nhRoomPl"><small>いまの間</small><b>${R.n}</b></div></div>
+ ov.innerHTML=`<div class="nhRoomBox"><div class="nhRoomPic"><img src="${hrU(R.img)}" alt=""><i></i><img class="nhRoomMon" src="${NHI("mark_t")}" alt="百万石クエストの家紋"><div class="nhRoomAv">${avatar(S.g,S.a,RA(),undefined,S.invites>=10)}</div><div class="nhRoomPl"><small>いまの間</small><b>${R.n}</b></div></div>
   <div class="nhRoomTx"><div class="nhRow"><b class="gd">${S.name}</b><span class="tag rkTag">${TITLES[lv][1]}</span></div><small>${R.d}</small>${nx?`<small>次の「${nx[1]}」まで ${fmt(Math.max(0,nx[0]-Math.floor(t)))}石</small><div class="nhBar"><i style="width:${Math.min(100,(t-TITLES[lv][0])/(nx[0]-TITLES[lv][0])*100)}%"></i></div>`:""}</div>
-  <div class="nhRoomBt"><button onclick="nhRoomX();nhGo(&quot;secOpen('ab')&quot;)">能力</button><button onclick="nhRoomX();hrGallery()">部屋の一覧</button><button onclick="nhRoomX();nhGo(&quot;secOpen('ledger')&quot;)">石の出入り</button></div>
+  <div class="nhRoomBt"><button onclick="NH_RET='room';nhRoomX();nhGo(&quot;secOpen('ab')&quot;)">能力</button><button onclick="hrGallery()">部屋の一覧</button><button onclick="NH_RET='room';nhRoomX();nhGo(&quot;secOpen('ledger')&quot;)">石の出入り</button></div>
   <button class="nhRoomX" onclick="nhRoomX()">とじる</button></div>`;ov.onclick=e=>{if(e.target===ov)nhRoomX()};document.body.appendChild(ov)}
 function nhRoomX(){document.getElementById("nhRoomOv")?.remove()}
-function nhPrize(){const r=dayRec();if(r.nhPrize){toast("きょうの御褒美は受け取りずみ");return}if(!nhDaily().every(x=>x.done)){toast("5つ全部すむと開きます（どれからでもOK）");return}
+function nhPrize(){const r=dayRec();if(r.nhPrize){toast("きょうの御褒美は受け取りずみ");return}if(!nhDaily().every(x=>x.done)){toast(`あと${nhDaily().filter(x=>!x.done).length}つ`);return}
  r.nhPrize=1;const g=gain(50,"きょうの御褒美");save();hd();try{SE("win")}catch(e){}
  infoPop({title:"きょうの御褒美",body:`<div class="nhPzBig"></div><p style="text-align:center;font-size:22px;font-weight:900;color:#ffd76a">${g}</p><p class="mute" style="text-align:center">5つ全部 遊びました。またあした！</p>`});homeNew()}
 
