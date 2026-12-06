@@ -2010,11 +2010,13 @@ function hubBody(secs,r){const H=s=>HUBI.find(x=>x.s===s),ok=x=>x&&hubHas(x,secs
   // 毎日の遊び（めぐりあわせが起きている日・復習の間が開く土日は、ここにも出す）
   const main=HUB_MAIN.map(H).filter(ok);const mg=H("meguri"),fk=H("fuku");if(ok(mg)&&mg.dot(r))main.push(mg);if(ok(fk)&&fukuDay())main.push(fk);
   const grp=HUB_GRPS.map(g=>{const L=g.it.map(H).filter(ok),dot=L.some(x=>!(x.rk&&!(RL()>=x.rk))&&x.dot&&x.dot(r));if(!L.length)return "";
-    return `<button class="hubI zM" data-t="g_${g.k}" onclick="HUB_GPOS=VIEW_POS.home;HUB_GRP='${g.k}';HUB_KEEP=1;home();window.scrollTo(0,0)">${IC(g.ic,"38px")}<span data-noruby>${g.n}</span>${dot?'<i class="hubDot"></i>':""}</button>`}).join("");
+    return `<button class="hubI zM" data-t="g_${g.k}" onclick="HUB_GPOS=VIEW_POS.home;HUB_GRP='${g.k}';HUB_KEEP=1;home();toTop('.hubGrpH')">${IC(g.ic,"38px")}<span data-noruby>${g.n}</span>${dot?'<i class="hubDot"></i>':""}</button>`}).join("");
   return `<div class="hubGrid hubG2">${main.map((x,i)=>{const t=hubTile(x,r,"L");return main.length%2&&i===main.length-1?t.replace('class="hubI zL','style="grid-column:span 2" class="hubI zL'):t}).join("")}</div>
    <div class="hubGrid hubG3" style="margin-top:8px">${grp}</div>
    ${ok(H("inv"))?`<button class="hubBar" style="margin-top:10px;margin-bottom:0" onclick="secOpen('inv')"><span>${IC("engun")} 援軍をよぶ</span><span class="mute">${YA("r")}</span></button>`:""}`}
-function secOpen(s){HUB_SEC=s;HUB_KEEP=1;home();window.scrollTo(0,0)}
+function secOpen(s){HUB_SEC=s;HUB_KEEP=1;home();toTop('.secOn')}
+/* 押した先の中身を、ヘッダーのすぐ下に出す（自分でスクロールさせない）2026-12-06 */
+function toTop(sel){const go=()=>{const e=typeof sel==="string"?$(sel):sel,h=$("header");if(!e)return window.scrollTo(0,0);window.scrollTo(0,Math.max(0,e.getBoundingClientRect().top+window.scrollY-(h&&/sticky|fixed/.test(getComputedStyle(h).position)?h.offsetHeight:0)-6))};go();requestAnimationFrame(go);setTimeout(go,120);setTimeout(go,400)}
 /* ---------- 画面：ホーム ---------- */
 function home(){if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQuit==="function"&&document.getElementById("sohoW"))sohoQuit(true);if(typeof hsBonusGive==="function")setTimeout(hsBonusGive,400);if(typeof fbPendPop==="function")setTimeout(fbPendPop,900);if(typeof shobuResPop==="function")setTimeout(shobuResPop,700);abar.className="abar";seasonCheck();if(VIEW!=="home"&&!HUB_KEEP){HUB_SEC="";HUB_GRP=HUB_RET||""}HUB_RET="";HUB_KEEP=0;if(!S.lock)return (!S.name&&!S.trialDay)?trial():register();if(REG.fin||!S.name||!S.age){REG.fin=1;REG.step=1;return register()}trialPay();bgTick();msDay("login");
   dailyTick();kayoiStamp();
