@@ -987,7 +987,7 @@ img.hrPic{display:block;object-fit:cover;object-position:50% 50%}
 .nhTabs button.on img{width:40px;height:40px}
 .nhTabs .nhDot{top:4px;right:calc(50% - 26px)}
 .nhAdm .card{margin:0}
-.nhPzBig{width:140px;height:110px;margin:6px auto;background:url(hyakumangoku_img/ic_haku.webp) center/contain no-repeat;filter:drop-shadow(0 0 16px #ffd76a)}
+.nhPzBig{width:150px;height:150px;margin:6px auto;background:url(hyakumangoku_img/home/rbox_o.webp) center/contain no-repeat;filter:drop-shadow(0 0 16px #ffd76a)}.nhPz span{background-image:url(hyakumangoku_img/home/rbox_c.webp)!important}.nhPz.got span{background-image:url(hyakumangoku_img/home/rbox_o.webp)!important;filter:drop-shadow(0 0 6px rgba(255,215,106,.5))}.nhKoma{position:absolute;height:108px;width:auto;transform:translate(-50%,-62%);pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.7));animation:nhKm 1.4s ease-in-out infinite;z-index:3}.nhKoma.end{animation:nhKm .7s ease-in-out infinite}@keyframes nhKm{50%{transform:translate(-50%,-68%)}}
 
 /* 2026-12-06 第2回の直し */
 .nhProf{padding:6px 14px 6px 8px}
@@ -1030,7 +1030,7 @@ img.hrPic{display:block;object-fit:cover;object-position:50% 50%}
 .nhN span{width:74px!important;height:74px!important;aspect-ratio:auto!important;flex:0 0 74px}
 .nhN b{font-size:11px;padding:3px 1px 5px;min-height:20px}
 .nhHan{top:41px;margin:-30px 0 0 -30px;width:60px;height:60px;line-height:52px;font-size:30px}
-.nhPz span{width:78px;height:64px}.nhPz small{display:block;font-size:10px;color:#e7d6ae;text-shadow:0 1px 3px #000}
+.nhPz span{width:84px;height:84px}.nhPz small{display:block;font-size:10px;color:#e7d6ae;text-shadow:0 1px 3px #000}
 .nhSp button{padding:7px 4px}
 .nhN b{color:#fff4d6!important;text-shadow:0 1px 2px #000!important;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.55));border-radius:0 0 10px 10px;margin:0 -4px!important}
 .nhN.dn b{color:#b9a880!important}
@@ -2213,7 +2213,7 @@ function homeNew(){
  </div></section>
  <section class="nhPg nhTown" id="nhP1"><div class="nhIn">
   <div class="nhH"><span>${kName()}の町</span></div>
-  ${nhCard({n:"城下町",s:`空き地 ${S.lots}つ・建物から毎朝 石が入る`,img:"ms/ms_m46.webp",pos:"center 45%",fit:"cover",w:1,js:"town()"})}
+  ${nhCard({n:"城下町",s:`空き地 ${S.lots}つ・建物から毎朝 石が入る`,img:"home/jokamachi.webp",pos:"center 45%",fit:"cover",w:1,js:"town()"})}
   <div class="nhG2">
    ${nhCard({n:"内政",s:"みんなで投資",img:"naisei_kogei.webp",fit:"contain",js:"naisei()",lock:lock(2)})}
    ${nhCard({n:"陣地図",s:"金沢の陣取り",img:"sg_komap.webp",js:"mapView()"})}
@@ -2265,7 +2265,10 @@ function nhRoad(D,rec,all,got){const R=$("#nhRoad");if(!R)return;const F=$(".nhF
  const top=Math.min(70,H*.22),bot=Math.max(H-62,top+120);const P=[...PS,PR].map(p=>[p[0]*W,p[1]?bot:top]);let d=`M${P[0][0]} ${P[0][1]}`;for(let i=1;i<P.length;i++){const [a,b]=P[i-1],[c,e]=P[i];d+=b===e?` L ${c} ${e}`:` C ${a+60} ${b}, ${c+60} ${e}, ${c} ${e}`}
  R.innerHTML=`<svg width="${W}" height="${H}"><path d="${d}" stroke="rgba(0,0,0,.5)" stroke-width="14" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#f1cf72" stroke-width="5" stroke-dasharray="2 13" stroke-linecap="round" fill="none"/></svg>`+
  D.map((x,i)=>`<button class="nhN${x.done?" dn":""}${x===rec?" rc":""}" style="left:${P[i][0]}px;top:${P[i][1]}px" onclick="nhGo(&quot;${x.js}&quot;)"><span style="background-image:url(${NHI(x.img)})"></span><b>${x.n}</b>${x.done?'<i class="nhHan">済</i>':""}</button>`).join("")+
- `<button class="nhPz${all&&!got?" rd":""}" style="left:${P[5][0]}px;top:${P[5][1]}px" onclick="nhPrize()"><span></span><b>${got?"受け取りずみ":all?"押して受け取る！":`あと${D.filter(x=>!x.done).length}つで御褒美`}</b></button>`}
+ `<button class="nhPz${all&&!got?" rd":""}${got?" got":""}" style="left:${P[5][0]}px;top:${P[5][1]}px" onclick="nhPrize()"><span></span><b>${got?"受け取りずみ":all?"押して受け取る！":`あと${D.filter(x=>!x.done).length}つで御褒美`}</b></button>`+nhKoma(P[rec?D.indexOf(rec):5],!rec)}
+/* 道を歩く自分の駒（2026-12-06 MUSE第178回）：つぎにやる所の横に立つ。ぜんぶ済んだら御褒美の横。いまは若衆だけ絵がある（ほかの年代は絵が届いたら出る） */
+function nhKoma(p,end){const g=S.g==="f"?"f":"m",grp=typeof ageG==="function"&&S.age?ageG(S.age).id:"",src=`hyakumangoku_img/koma/k_${g}_${grp}_r${Math.max(0,Math.min(4,RA()))}.webp`;if(!p||!grp)return "";
+  return `<img class="nhKoma${end?" end":""}" src="${src}" alt="" style="left:${p[0]-(p[0]>innerWidth*.6?62:-62)}px;top:${p[1]}px" onerror="this.remove()">`}
 function nhRoom(){const i=hrTier(),R=HOME_ROOMS[i],lv=RL(),nx=TITLES[lv+1],t=S.total||0;document.getElementById("nhRoomOv")?.remove();const ov=document.createElement("div");ov.id="nhRoomOv";ov.className="nhRoomOv";
  ov.innerHTML=`<div class="nhRoomBox"><div class="nhRoomPic"><img src="${hrU(R.img)}" alt=""><i></i><img class="nhRoomMon" src="${NHI("mark_t")}" alt="百万石クエストの家紋"><div class="nhRoomAv">${avatar(S.g,S.a,RA(),undefined,S.invites>=10)}</div><div class="nhRoomPl"><small>いまの間</small><b>${R.n}</b></div></div>
   <div class="nhRoomTx"><div class="nhRow"><b class="gd">${S.name}</b><span class="tag rkTag">${TITLES[lv][1]}</span></div><small>${R.d}</small>${nx?`<small>次の「${nx[1]}」まで ${fmt(Math.max(0,nx[0]-Math.floor(t)))}石</small><div class="nhBar"><i style="width:${Math.min(100,(t-TITLES[lv][0])/(nx[0]-TITLES[lv][0])*100)}%"></i></div>`:""}</div>
