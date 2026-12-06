@@ -643,7 +643,7 @@ body.furi .tkC.sp .tkF b{height:auto;min-height:20px;line-height:1;padding:2px 0
 @keyframes tkKbRise{0%,100%{opacity:.4}50%{opacity:1}}
 .tkKb{color:#ffd76a;background:rgba(255,140,0,.35);padding:0 5px;border-radius:4px;animation:tkBl .7s infinite alternate}
 .tkSide.kbBurst{animation:tkKbBoom .6s}@keyframes tkKbBoom{0%{box-shadow:0 0 0 0 #fff}40%{box-shadow:0 0 0 6px #fff,0 0 60px 24px #ffb040}100%{box-shadow:none}}
-.tkPop.big{font-size:46px;color:#ffb020}
+.tkPop.big{font-size:46px;color:#ffb020} .tkShura{background:linear-gradient(180deg,#3a0808,#120404)!important;box-shadow:0 0 0 2px #a01010,0 0 30px rgba(200,20,20,.5)}.tkShura .musT{color:#ff6a4a;text-shadow:0 0 12px #f20}.tkShB{margin:6px 10px;padding:6px 8px;border:1px solid #c33;border-radius:8px;background:rgba(160,10,10,.3);font-size:13px;color:#ffd0c0;text-align:center}.tkShB b{color:#ffd76a}.tkGate{margin:8px 10px 0;padding:6px;border-radius:8px;background:rgba(255,215,106,.15);color:#ffd76a;text-align:center;font-weight:800;font-size:14px}.tkGate.ng{background:rgba(255,255,255,.08);color:#ccc}
 .tkSpd.on{color:#ffd76a;font-weight:900;animation:tkBl .4s 4}@keyframes tkBl{50%{opacity:.2}}.tkKb{color:#ffb040}
 .tkC.rev .tkF{box-shadow:0 0 0 3px #fff,0 0 16px #9cf}
 .tkFlow{margin-top:4px;text-align:left;padding:0 6px}.tkLn{font-size:13px;line-height:1.45;padding:3px 8px;margin:3px 0;border-radius:6px;background:rgba(0,0,0,.55);color:#e0d2b0;animation:tkShowC .3s both}.tkLn.o{color:#cdb98a;border-left:3px solid #cdb98a}.tkLn.p{border-left:3px solid #6fa8ff}.tkLn.e{border-left:3px solid #ff6f6f}.tkLn.hit{color:#fff;font-weight:700}.tkLn small{display:block;font-size:11px;color:#a99;font-weight:400}.tkLn .tkYk{font-size:15px}
@@ -2185,6 +2185,14 @@ function nhDaily(){const r=dayRec(),st=stToday();return [
  {k:"shobu",n:"きょうの勝負",img:"ic_gunbai",done:!!r.shobu,js:"shobuGo()"}]}
 function nhCard(o){/* 絵を大きく見せるカード */
  return `<button class="nhC${o.w?" w":""}${o.lock?" lk":""}" onclick="${o.lock?`toast('${o.lock}')`:`nhGo(&quot;${o.js}&quot;)`}"><span class="nhCi" style="background-image:url(${NHI(o.img)})${o.pos?`;background-position:${o.pos}`:""}${o.fit?`;background-size:${o.fit}`:""}"></span>${o.dot?'<i class="nhDot"></i>':""}<span class="nhCt"><b>${o.n}</b>${o.s?`<small>${o.s}</small>`:""}</span></button>`}
+/* 校下の中の個人の順位（2026-12-06 運営「個人のその校下での順位ってどこで見れる？」→ もろもろ入れて）。
+   いまは集計の仕組み（サーバー）が無いので、勝負の番付と同じく見本の仲間＋自分。TODO サーバーをつないだら本物の同じ校下の人に差しかえる。名前は呼び名だけ */
+const KG_NM=["じーま","まつ","ひでお","はるな","こうた","さち","りん","げん","みお","そう","ゆい","たく","かえで","しん","あおい","けい","なな","りく","ほのか","だい","もも","しょう","さくら","ゆう","あや","はやと","こはる","れん","まな","とし","ちひろ","かい","ひなた","じん","つむぎ"];
+/* 番付の数字とそろえる：人数＝その校下の参加人数（自分をふくむ）、仲間の石の合計＝校下の石高−自分の石 */
+function kgMates(){const k=kF(),x=ranking().find(y=>y.k===k)||{m:1,koku:0},mine=Math.round(S.koku||0),n=Math.max(0,(x.m||1)-1),rest=Math.max(0,x.koku-mine),r=rng(hash(k+SEASON_ID+"km")),o=hash(k+"kmo")%KG_NM.length;
+  const w=[...Array(n)].map(()=>.3+r()),sw=w.reduce((a,b)=>a+b,0)||1;const L=w.map((v,i)=>({nm:KG_NM[(o+i)%KG_NM.length],p:Math.round(rest*v/sw)}));L.push({nm:S.name||"あなた",p:mine,me:1});return L.sort((a,b)=>b.p-a.p)}
+function kgPop(){const L=kgMates(),i=L.findIndex(x=>x.me),row=(v,j)=>`<div class="ouR ${v.me?"me":""}"><span>${j+1}位　${escH(v.nm)}${v.me?"（あなた）":""}</span><b>${fmt(v.p)}石</b></div>`;
+  infoPop({title:`${kName()}の中の番付`,body:`<div class="mute" style="font-size:12px;margin-bottom:6px">このシーズンに集めた石の順（${L.length}人・デモ）</div>${L.slice(0,10).map(row).join("")}${i>=10?`<div class="mute center">…</div>${row(L[i],i)}`:""}`})}
 function homeNew(){
  const r=dayRec(),lv=RL(),nx=TITLES[lv+1],t=S.total||0,rk=ranking(),me=kF(),myI=rk.findIndex(x=>x.k===me),my=rk[myI]||{koku:0,m:0},up=myI>0?rk[myI-1]:null,dn=rk[myI+1],tt=totals();
  const D=nhDaily(),nDone=D.filter(x=>x.done).length,rec=D.find(x=>!x.done),all=!rec,got=!!r.nhPrize;
@@ -2199,7 +2207,7 @@ function homeNew(){
   <div class="nhH"><span>偉人札</span></div>
   ${nhCard({n:"偉人札",s:`札まわし・編成・道場・辻試合 ／ 集めた札 ${kzN}/369`,img:"kz/kz_toshiie.webp",pos:"center 22%",w:1,dot:kzFree,js:"secOpen('kz')",lock:lock(1)})}
   <div class="nhG2">
-   ${nhCard({n:"総力戦 荒山合戦",s:"前哨戦はいつでも",img:"kz/kz_nukui.webp",pos:"center 20%",js:"TK_FROM='kz';tkGo('own')",lock:lock(1)})}
+   ${nhCard({n:tkArSt().kill?"修羅の荒山（2周目）":"総力戦 荒山合戦",s:tkAct3().t,img:"kz/kz_nukui.webp",pos:"center 20%",js:"TK_FROM='kz';tkGo('own')",lock:lock(1)})}
    ${nhCard({n:"名所札",s:"勝負の連勝でもらえる",img:"ms/ms_m01.webp",pos:"center 40%",js:"secOpen('ms')"})}
   </div>
  </div></section>
@@ -2222,6 +2230,7 @@ function homeNew(){
   <button class="nhBox" onclick="nhGo(&quot;secOpen('rank')&quot;)"><small>わが${isMuni()?"市町":"校下"}</small><div class="nhRow"><b class="big">${kName()}</b><span class="nhBz">番付 <b>${BANZUKE(myI)}</b></span></div>
    ${up?`<small>${myI}位 ${tN(up)}まで あと <b class="gd">${fmt(up.koku-my.koku)}石</b></small><div class="nhBar"><i style="width:${Math.max(4,Math.min(100,my.koku/up.koku*100))}%"></i></div>`:(dn?`<small>2番手の${tN(dn)}と <b class="gd">${fmt(my.koku-dn.koku)}石</b> の差</small>`:"")}
    <div class="nhRks"><small class="nhMore">番付をぜんぶ見る ▶</small>${rowK(up,myI-1)}${rowK(my,myI,1)}${rowK(dn,myI+1)}</div><small>${fmt(my.m)}人が参加（デモ）</small></button>
+  ${(()=>{const L=kgMates(),i=L.findIndex(x=>x.me),me=L[i],up=L[i-1];return `<button class="nhBox" onclick="kgPop()"><small>わが${isMuni()?"市町":"校下"}の中で</small><div class="nhRow"><b class="big">${i+1}位</b><span class="nhBz">${L.length}人中</span></div>${up?`<small>${i}位まで あと <b class="gd">${fmt(up.p-me.p)}石</b></small><div class="nhBar"><i style="width:${Math.max(4,Math.min(100,me.p/Math.max(1,up.p)*100))}%"></i></div>`:`<small><b class="gd">わが${isMuni()?"市町":"校下"}の一番手</b>${L.length<2?"（仲間がふえると順位が動きます）":""}</small>`}<div class="nhRks"><small class="nhMore">上位10人を見る ▶</small></div><small>このシーズンの石で比べます（デモ）</small></button>`})()}
   ${nhCard({n:"援軍をよぶ",s:"LINEで誘う・3日続けたら +100石",img:"ic_engun",fit:"contain",w:1,js:"secOpen('inv')"})}
  </div></section>
  <section class="nhPg" id="nhP4"><div class="nhIn">
@@ -6615,7 +6624,7 @@ const TK_ACTS=[
  {id:"nukui",n:"温井本隊",who:"温井景隆",hand:5,hp:16300,atk:2210,spd:2020,img:"tk_en_nukui",d:"能登畠山氏の年寄衆。石動山の上に、ついに本人が姿を現した。"}];
 const TK_ACT_NO=["第一幕","第二幕","第三幕"],TK_HEAL=.3;  // 幕の間：最大体力の3割を回復（MUSE試作と同じ）
 /* 開き方（第129回）：第一幕・第二幕＝前哨戦でいつでも。第三幕＝シーズン最後の5日だけの決戦（第132回で10日→5日）・1日1回（道場と同じ扱い）。シーズン1は公開日から60日の最後の5日 */
-const TK_KESSEN_DAYS=5/* 2026-12-03 MUSE第132回：決戦は最後の5日間 */,TK_KESSEN_ON=false;  /* 2026-12-03 運営「公開してから決めてくれ」：期間しばりは公開まで止める（true にすると最後の TK_KESSEN_DAYS＝5日だけ開く） */
+const TK_KESSEN_DAYS=5/* 2026-12-03 MUSE第132回：決戦は最後の5日間 */,TK_KESSEN_ON=true,TK_OPEN_DAY=50/* 2026-12-06 運営「50日目からスタートして60日目で終了」：合戦ぜんぶ（三幕）が50〜60日目だけ開く・1日1回 */,TK_SHURA=[1.2,1.35,1.5]/* 2026-12-06 運営：温井討伐後の2周目「修羅の荒山」（はじめ1.5/1.75/2倍→「強すぎかな」で変更）。敵の体力・攻撃・速さが1幕1.2倍・2幕1.35倍・3幕1.5倍。制覇で金箔の温井 */;var TK_TRY_SHURA=0;  /* 2026-12-03 運営「公開してから決めてくれ」：期間しばりは公開まで止める（true にすると最後の TK_KESSEN_DAYS＝5日だけ開く） */
 /* ほうび：その季に初めて勝った幕だけ（2回目からは無し）。負けても石は減らない。額は2026-12-03 運営決定の200/400/800石・札券3/5/10枚（はじめの案の10倍）。シーズン後半の大一番として、ふだんの1日の稼ぎより大きくしてある。季の記録の外で入る石（raw）
    第三幕は加えて「温井景隆の札」（シーズン1だけ・再配布なし） */
 const TK_REW=[{koku:200,tix:3},{koku:400,tix:5},{koku:800,tix:10}]/* 2026-12-03 運営：シーズン後半に見合う額（石は10倍・札券3/5/10） */,TK_NUKUI_SEASON="S1";
@@ -6623,12 +6632,13 @@ let TKB=null;var TK_FROM="",TK_MV=null;
 function tkArSt(){let a=S.ara;if(!a||a.sid!==SEASON_ID)a=S.ara={sid:SEASON_ID,clr:0,kill:0,mv:a&&a.mv||0,card:a&&a.card||0};  /* clr＝その季に勝ちぬいた幕の数 */
   if(a.card){const z=kzSt();if(!z.own.nukui)z.own.nukui={n:1,w:0}}return a}
 const tkDayAdd=(d,n)=>new Date(new Date(d).getTime()+n*864e5).toISOString().slice(0,10),tkMD=d=>`${+d.slice(5,7)}月${+d.slice(8,10)}日`;
-function tkKessen(){const a=tkDayAdd(SEASON_START,SEASON_DAYS-TK_KESSEN_DAYS),b=tkDayAdd(SEASON_START,SEASON_DAYS-1),t=today();return {a,b,on:t>=a&&t<=b,left:dBetween(t,a)}}
+function tkKessen(){const a=tkDayAdd(SEASON_START,TK_OPEN_DAY-1),b=tkDayAdd(SEASON_START,SEASON_DAYS-1),t=today();return {a,b,on:t>=a&&t<=b,left:dBetween(t,a)}}
+/* 出陣できるか（2026-12-06）：合戦ぜんぶで1日1回（第一幕を始めた時点で数える）・50〜60日目だけ */
 function tkAct3(free){const a=tkArSt(),k=tkKessen();if(free)return {ok:1,t:"試作：期間・回数の制限なし"};
-  if(a.kill)return {ok:0,t:"温井景隆を討伐ずみ"};
-  if(TK_KESSEN_ON&&!k.on)return {ok:0,t:k.left>0?`決戦は ${tkMD(k.a)}から（あと${k.left}日）`:"決戦は終わりました"};
-  if(dayRec().ara3)return {ok:0,t:"きょうの決戦は挑戦ずみ（また明日）"};
-  return {ok:1,t:TK_KESSEN_ON?`決戦の日！ きょう1回挑める（${tkMD(k.b)}まで）`:"決戦はきょう1回挑める"}}
+  if(a.kill2)return {ok:0,t:"修羅の荒山も制覇ずみ"};
+  if(TK_KESSEN_ON&&!k.on)return {ok:0,t:k.left>0?`荒山合戦は ${tkMD(k.a)}から（あと${k.left}日）`:"荒山合戦は終わりました"};
+  if(dayRec().ara)return {ok:0,t:"きょうの合戦は挑戦ずみ（また明日）"};
+  return {ok:1,t:`きょう1回挑める（${tkMD(k.b)}まで）`}}
 /* 戦況「温井 討伐 ○人」（第129回）：TODO サーバーをつないだら、アカウントごとに1回だけ数える集計（重複なし）に差しかえる。
    いまはゲームに集計の仕組み（サーバー）が無いので、この端末の分（0か1）だけ。TK_KILL_SRV にサーバーの人数が入ればそれを出す */
 var TK_KILL_SRV=null;
@@ -6666,7 +6676,7 @@ function tkEHand(){const K=TKB,b=document.getElementById("tkEH");if(!K||!b||!K.e
 function tkPeek(){const K=TKB;if(!K||K.peek!==K.st.turn)return;document.getElementById("tkERow").innerHTML=K.ecards.filter(c=>c).map(c=>tkCardHtml(c,"peek")).join("");
   document.getElementById("tkMid").insertAdjacentHTML("beforeend",`<div class="tkPeekL">看破：敵の手札が見えている</div>`)}
 /* 偉人札の画面の入口 */
-function tkHomeBtn(){const k=tkAct3(),a=tkArSt();return `<button class="tkHomeB" onclick="TK_FROM='kz';tkGo('own')">${IC("katana")} 総力戦　荒山合戦<small>${a.kill?"温井景隆を討伐ずみ":k.ok?"決戦の日！ 温井本隊に挑める":`前哨戦は${a.clr>=2?"勝ちぬいた":"いつでも挑める"}・${k.t}`}</small></button>`}
+function tkHomeBtn(){const k=tkAct3(),a=tkArSt();return `<button class="tkHomeB" onclick="TK_FROM='kz';tkGo('own')">${IC("katana")} 総力戦　${a.kill?"修羅の荒山（2周目）":"荒山合戦"}<small>${k.t}</small></button>`}
 function tkDeck(){const d=[];for(let n=1;n<=9;n++)for(let k=0;k<4;k++)d.push({n});["hissatsu","kobu","kanpa","shingan","kiri","yaku"].forEach(s=>{d.push({sp:s});d.push({sp:s})});
   for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
 function tkDeal(n){return tkDeck().slice(0,n)}
@@ -6734,23 +6744,25 @@ function tkTotals(mode){const own=kzSt().own,ids=mode==="full"?KZ.map(c=>c.id):O
   ids.forEach(id=>{const s=kzStats(id,mode==="full"?1:kzStar(id),mode!=="full"&&own[id]&&own[id].gold);hp+=s.hp;atk+=s.atk;spd+=s.spd});return {n:ids.length,hp,atk,spd}}
 function tkGo(mode,hand,free){sohoClose();const ar=tkArSt();if(!ar.mv&&mode!=="full")return tkMovie(()=>tkGo(mode,hand,free));  /* 最初の1回は紹介動画 */
   const T=tkTotals(mode),el=document.createElement("div");el.className="mus";el.id="sohoW";document.body.appendChild(el);document.body.classList.add("musOn");
-  TKB={mode,el,free:!!free||mode==="full",hand:hand||TK_LAST_HAND,T,hero:tkHero(mode),php:T.hp};tkAct(0);
+  const SH=mode!=="full"&&(ar.kill||(!!free&&TK_TRY_SHURA))?1:0;
+  TKB={mode,el,free:!!free||mode==="full",hand:hand||TK_LAST_HAND,T,hero:tkHero(mode),php:T.hp,shura:SH};tkAct(0);
   const f=n=>n.toLocaleString(),k3=tkAct3(TKB.free);
-  el.innerHTML=`<div class="musCard"><div class="musT">荒山合戦</div><div class="musS">総力戦　天正10年（1582年）能登・石動山</div>
+  el.innerHTML=`<div class="musCard${SH?" tkShura":""}"><div class="musT">${SH?"修羅の荒山":"荒山合戦"}</div>${SH?`<div class="tkShB">二周目　敵は1幕1.2倍・2幕1.35倍・3幕1.5倍の強さ。制覇すると<b>金箔の温井景隆</b></div>`:""}<div class="musS">総力戦　天正10年（1582年）能登・石動山</div>
    <div class="tkSen">戦況　温井 討伐 <b>${f(tkKillN())}</b>人</div>
-   <div class="tkActs">${TK_ACTS.map((A,i)=>`<div class="tkActR${i===2?" k3"+(k3.ok?"":" lock"):""}${ar.clr>i?" done":""}"><img src="${tkEnImg(A)}" alt="" onerror="this.onerror=null;this.src=tkSil('${A.id}')"><div><small>${TK_ACT_NO[i]}・${i<2?"前哨戦":"決戦"}</small><b>${A.n}</b><span>${A.who}・手札${A.hand}枚・体力${f(A.hp)}</span><em>${i===2&&!(ar.clr>2)?k3.t:ar.clr>i?"勝ちぬいた ✓":mode==="full"?"試算用（ほうびなし）":`初勝利で${TK_REW[i].koku}石・札券${TK_REW[i].tix}枚${i===2&&SEASON_ID===TK_NUKUI_SEASON?"・温井景隆の札":""}`}</em></div></div>`).join("")}</div>
+   <div class="tkActs">${TK_ACTS.map((A0,i)=>{const A=tkActOf(i,SH);return `<div class="tkActR${i===2?" k3":""}${!SH&&ar.clr>i?" done":""}"><img src="${tkEnImg(A)}" alt="" onerror="this.onerror=null;this.src=tkSil('${A.id}')"><div><small>${TK_ACT_NO[i]}・${i<2?"前哨戦":"決戦"}</small><b>${A.n}</b><span>${A.who}・手札${A.hand}枚・体力${f(A.hp)}${SH?`（×${TK_SHURA[i]}）`:""}</span><em>${mode==="full"?"試算用（ほうびなし）":SH?(i===2?"制覇で金箔の温井景隆":"ほうびなし（2周目）"):ar.clr>i?"勝ちぬいた ✓":`初勝利で${TK_REW[i].koku}石・札券${TK_REW[i].tix}枚${i===2&&SEASON_ID===TK_NUKUI_SEASON?"・温井景隆の札":""}`}</em></div></div>`}).join("")}</div><div class="tkGate${k3.ok?"":" ng"}">${k3.t}</div>
    <div class="musVs"><div><div class="musL">殿の軍（札${T.n}枚の合計）</div><b>${f(T.hp)}</b><small>体力　攻撃${f(T.atk)}　速さ${f(T.spd)}</small></div></div>
    <div class="musHow"><b>あそびかた</b><br>・合戦は三幕。勝てば次の幕へ進み、体力が3割もどる。負けたらそこで終わり<br>・札が配られる。最初の1回だけ、いらない札を3枚まで捨てて引きなおせる<br>・勝負に出す札を選んで決定。数字は1〜3枚、特別な札は1枚で出す<br>・強いほうだけが攻撃する（役 ＞ 数字の合計）。同じ強さなら、速さが高いほうが攻撃する</div>
    <details class="musHow tkDet"><summary>役と札の一覧を見る</summary>${tkYakuHtml(TKB.hero)}</details>
    <div class="musL" style="margin-top:10px">位（配られる札の枚数）※試作用に選べます</div>
    <div class="tkPick">${[3,4,5,6].map(n=>`<button class="${n===TKB.hand?"on":""}" onclick="TK_LAST_HAND=${n};tkGo('${mode}',${n},${free?1:0})">${n}枚</button>`).join("")}</div>
-   <button class="musBtn" onclick="tkVs()">出陣する（第一幕から）</button><button class="musSub" onclick="tkMovie()">紹介動画をもう一度</button><button class="musSub" onclick="tkWords()">？ ことばの説明</button><button class="musSub" onclick="sohoQuit()">やめる</button></div>`}
+   ${free?`<div class="musL" style="margin-top:10px">試作用：周回</div><div class="tkPick"><button class="${SH?"":"on"}" onclick="TK_TRY_SHURA=0;tkGo('${mode}',${TKB.hand},1)">1周目</button><button class="${SH?"on":""}" onclick="TK_TRY_SHURA=1;tkGo('${mode}',${TKB.hand},1)">2周目（修羅）</button></div>`:""}<button class="musBtn" ${k3.ok?"":"disabled"} onclick="tkVs()">出陣する（第一幕から）</button><button class="musSub" onclick="tkMovie()">紹介動画をもう一度</button><button class="musSub" onclick="tkWords()">？ ことばの説明</button><button class="musSub" onclick="sohoQuit()">やめる</button></div>`}
 var TK_LAST_HAND=5;
+function tkActOf(i,sh){const A=TK_ACTS[i],m=sh?TK_SHURA[i]:1;return m===1?A:Object.assign({},A,{hp:Math.round(A.hp*m),atk:Math.round(A.atk*m),spd:Math.round(A.spd*m)})}
 /* 幕ごとの戦いの用意（体力 php は幕をまたいで持ちこす） */
-function tkAct(ai){const K=TKB,A=TK_ACTS[ai],T=K.T;Object.assign(K,{ai,A,turn:1,st:{turn:1,p:{hp:K.php,max:T.hp,atk:T.atk,spd:T.spd},e:{hp:A.hp,max:A.hp,atk:A.atk,spd:A.spd}},cards:[],ecards:[],D:{pile:[],disc:[]},ED:{pile:[],disc:[]},phase:"swap",sel:[],busy:false,log:[],peek:0,_gate:0,_done:0})}
+function tkAct(ai){const K=TKB,A=tkActOf(ai,K.shura),T=K.T;Object.assign(K,{ai,A,turn:1,st:{turn:1,p:{hp:K.php,max:T.hp,atk:T.atk,spd:T.spd},e:{hp:A.hp,max:A.hp,atk:A.atk,spd:A.spd}},cards:[],ecards:[],D:{pile:[],disc:[]},ED:{pile:[],disc:[]},phase:"swap",sel:[],busy:false,log:[],peek:0,_gate:0,_done:0})}
 /* 幕のはじめの対戦画面（VS）：敵将の絵・名前・強さ */
 function tkVs(){const K=TKB;if(!K)return;const A=K.A,i=K.ai,f=n=>Math.round(n).toLocaleString();
-  if(i===2){const k3=tkAct3(K.free);if(!k3.ok)return tkStop(k3.t)}
+  if(i===0){const k3=tkAct3(K.free);if(!k3.ok)return tkStop(k3.t)}
   K.el.innerHTML=`<div class="tkVsW a${i}"><div class="tkVsAct">${TK_ACT_NO[i]}</div>
    <div class="tkVsPic"><img src="${tkEnImg(A)}" alt="" onerror="this.onerror=null;this.src=tkSil('${A.id}')"></div>
    <div class="tkVsNm"><small>${A.n}（手札${A.hand}枚）</small><b>${A.who}</b></div><p class="tkVsD">${A.d}</p><p class="tkVsSrc">出典：Wikipedia「荒山合戦」ほか</p>
@@ -6758,11 +6770,11 @@ function tkVs(){const K=TKB;if(!K)return;const A=K.A,i=K.ai,f=n=>Math.round(n).t
    <button class="musBtn" onclick="tkStart()">合戦開始</button><button class="musSub" onclick="sohoQuit()">やめる</button></div>`;
   if(typeof SE==="function")SE(i===2?"rare":"bu")}
 /* 決戦が開いていないとき（前哨戦を勝ちぬいたあと） */
-function tkStop(t){const K=TKB;K.el.innerHTML=`<div class="musCard"><div class="musS">荒山合戦</div><div class="musT">前哨戦を勝ちぬいた</div>
+function tkStop(t){const K=TKB;K.el.innerHTML=`<div class="musCard"><div class="musS">荒山合戦</div><div class="musT">いまは出陣できない</div>
    <div class="tkVsPic sm"><img src="${tkEnImg(TK_ACTS[2])}" alt="" onerror="this.onerror=null;this.src=tkSil('nukui')"></div>
    <p class="musP" style="text-align:center">石動山の上で、温井景隆が待ちかまえている。<br><b style="color:#ffd76a;font-size:18px">${t}</b></p>
    <button class="musBtn" onclick="tkGo('${K.mode}',${K.hand},${K.free?1:0})">もどる</button><button class="musSub" onclick="sohoQuit()">やめる</button></div>`}
-function tkStart(){const K=TKB,A=K.A;if(K.ai===2&&!K.free){dayRec().ara3=1;save()}  /* 決戦は1日1回：合戦を始めた時点で数える */
+function tkStart(){const K=TKB,A=K.A;if(K.ai===0&&!K.free){dayRec().ara=1;save()}  /* 合戦は1日1回：第一幕を始めた時点で数える（2026-12-06） */
   K.el.innerHTML=`<div class="tkW a${K.ai}">
    <div class="tkSide e"><div class="tkNm">${TK_ACT_NO[K.ai]}　${A.n}<span class="tkEH" id="tkEH"></span></div><div class="tkHpB"><i id="tkEHp"></i></div><div class="tkSt" id="tkESt"></div></div>
    <div class="tkRow" id="tkERow"></div>
@@ -6859,26 +6871,28 @@ function tkShow(r,pc,ec){const K=TKB,mid=document.getElementById("tkMid"),f=n=>M
   T(end,()=>{K.spdFlash=null;tkBars(fin);if(fin[1]<=0||fin[0]<=0)return tkEnd();tkNewHand()})}
 function tkEnd(){const K=TKB;if(!K||K._gate)return;K._gate=1;endGate("勝負あり！",()=>{if(TKB===K)tkEnd0()})}
 /* 幕の勝ち負け（2026-12-02 MUSE第128・129回）：勝ち→ほうび（その季の初勝利だけ）→幕間（3割回復）→次の幕。負け→そこで終わり */
-function tkReward(i){const K=TKB,a=tkArSt(),out=[];if(K.mode==="full"||K.free||a.clr>i)return out;/* 試作の「制限なし」ではほうびを出さない（MUSE第131回） */a.clr=i+1;const R=TK_REW[i],z=kzSt();
+function tkReward(i){const K=TKB,a=tkArSt(),out=[];if(K.mode==="full"||K.free)return out;
+  if(K.shura){if(i===2&&!a.kill2){const z=kzSt();a.kill2=1;if(!z.own.nukui)z.own.nukui={n:1,w:0,nw:1};z.own.nukui.gold=1;out.push("金箔の温井景隆");save()}return out}/* 2周目：石・札券はなし。制覇で温井が金箔に */
+  if(a.clr>i)return out;/* 試作の「制限なし」ではほうびを出さない（MUSE第131回） */a.clr=i+1;const R=TK_REW[i],z=kzSt();
   out.push(`+${f1(addKoku(R.koku,"",0,1))}石`)/* 決めた数のまま（倍率なし・画面の「初勝利で○石」と同じ数）2026-12-03 監査 */;z.tix+=R.tix;out.push(`札券${R.tix}枚`);
   if(i===2){a.kill=1;tkKillSend();if(SEASON_ID===TK_NUKUI_SEASON&&!z.own.nukui){z.own.nukui={n:1,w:0,nw:1};a.card=1;out.push("温井景隆の札")}}
   save();return out}
 function tkEnd0(){const K=TKB;if(!K||K._done)return;K._done=1;const win=K.st.e.hp<=0,i=K.ai,A=K.A,f=n=>Math.round(n).toLocaleString(),n=K.st.turn-1;if(typeof SE==="function")SE(win?"win":"lose");
   const rew=win?tkReward(i):[],rw=rew.length?`<div class="tkRew"><b>ほうび</b>${rew.join("・")}</div>`:win&&K.mode!=="full"?`<p class="musP tkNote">ほうびは、その季に初めて勝ったときだけです。</p>`:"",again=`tkGo('${K.mode}',${K.hand},${K.free?1:0})`;
   if(win&&i<2){const h=Math.min(K.T.hp-K.st.p.hp,Math.round(K.T.hp*TK_HEAL));K.php=K.st.p.hp+h;
-    K.el.innerHTML=`<div class="musCard"><div class="musS">荒山合戦　${TK_ACT_NO[i]}</div><div class="musT" style="color:#ffd76a">勝利</div>
+    K.el.innerHTML=`<div class="musCard${K.shura?" tkShura":""}"><div class="musS">${K.shura?"修羅の荒山":"荒山合戦"}　${TK_ACT_NO[i]}</div><div class="musT" style="color:#ffd76a">勝利</div>
      <p class="musP" style="text-align:center">${n}手で${A.n}（${A.who}）を討ち破った。</p>${rw}
      <div class="tkHealB">殿の軍の体力が3割もどった<b>＋${f(h)}</b><small>体力 ${f(K.php)}／${f(K.T.hp)}</small></div>
      <button class="musBtn" onclick="if(TKB&&TKB.ai===${i}){TKB.ai++;tkAct(TKB.ai);tkVs()}">${TK_ACT_NO[i+1]}へ進む</button><button class="musSub" onclick="sohoQuit()">ここでやめる</button></div>`;return}
-  if(win){const card=rew.includes("温井景隆の札");
-    K.el.innerHTML=`<div class="musCard tkFin"><div class="musS">荒山合戦　三幕</div><div class="musT" style="color:#ffd76a">温井景隆を討ち取った</div>
-     <p class="musP" style="text-align:center">${n}手で温井本隊を討ち破り、能登を守りぬいた。</p>${card?`<div class="tkGet"><small>討伐の札を手に入れた</small>${kzCard("nukui",{size:"big"})}</div>`:""}${rw}
+  if(win){const card=rew.includes("温井景隆の札")||rew.includes("金箔の温井景隆")||(K.free&&K.shura);
+    K.el.innerHTML=`<div class="musCard tkFin${K.shura?" tkShura":""}"><div class="musS">${K.shura?"修羅の荒山":"荒山合戦"}　三幕</div><div class="musT" style="color:#ffd76a">${K.shura?"修羅の荒山を制した":"温井景隆を討ち取った"}</div>
+     <p class="musP" style="text-align:center">${n}手で温井本隊を討ち破り、能登を守りぬいた。</p>${card?`<div class="tkGet"><small>${K.shura?"温井景隆の札が金箔になった":"討伐の札を手に入れた"}</small>${kzCard("nukui",{size:"big",gold:K.shura?1:null})}</div>`:""}${rw}
      <div class="tkSen">戦況　温井 討伐 <b>${f(tkKillN())}</b>人</div>
      <button class="musBtn" onclick="sohoQuit()">もどる</button></div>`;return}
-  K.el.innerHTML=`<div class="musCard"><div class="musS">荒山合戦　${TK_ACT_NO[i]}</div><div class="musT" style="color:#f99">敗走</div>
+  K.el.innerHTML=`<div class="musCard${K.shura?" tkShura":""}"><div class="musS">${K.shura?"修羅の荒山":"荒山合戦"}　${TK_ACT_NO[i]}</div><div class="musT" style="color:#f99">敗走</div>
    <p class="musP" style="text-align:center">${n}手目、${A.who}の前に殿の軍が力尽きた。</p>
-   <p class="musP tkNote">${i===2&&!K.free?"決戦は1日1回。また明日、挑もう。":"前哨戦（第一幕・第二幕）は何度でも挑めます。"}札を集めて★を上げるほど、殿の軍は強くなる。</p>
-   <button class="musBtn" onclick="${again}">もう一度（第一幕から）</button><button class="musSub" onclick="sohoQuit()">もどる</button></div>`}
+   <p class="musP tkNote">${K.free?"試作：何度でも挑めます。":"合戦は1日1回。また明日、第一幕から挑もう。"}札を集めて★を上げるほど、殿の軍は強くなる。</p>
+   ${K.free?`<button class="musBtn" onclick="${again}">もう一度（第一幕から）</button>`:""}<button class="${K.free?"musSub":"musBtn"}" onclick="sohoQuit()">もどる</button></div>`}
 
 /* 共通：閉じる */
 function sohoClose(){const o=document.getElementById("sohoW");if(o)o.remove();TKB=null;document.body.classList.remove("musOn")}
