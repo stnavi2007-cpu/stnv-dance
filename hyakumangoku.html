@@ -1930,7 +1930,7 @@ function kenPick(z,pref){REG.mode="ken";const k=kenK(z||("pref:"+pref)),I=kInfo(
   ${typeof KZK!=="undefined"&&KZK[k]?`<button style="width:100%;margin-bottom:8px" onclick="kqPop('${k}')">${IC("kouka")} ${k}校下はこんなところ</button>`:""}${lockNote()}
   <button class="pri" onclick="doReg('${k}',false)">${k}校下で参戦する</button>`}
 function doReg(k,resident){S.muni="";S.kouka=k;S.zip=resident?REG.zip:"";if(S.kzTrial){delete S.kz;delete S.kzTrial}S.lock=SEASON_ID;S.tick=today();save();if(REG.fin&&(!S.name||!S.age)){REG.step=1;if(invK()){S.from=invRaw("from").slice(0,20);S.invBy=invRaw("i").slice(0,40)}return register()}
-  // 招待URLから来た人の石は0。呼んだ人は、来た人がどの校下に参戦しても+100石（本番はサーバーで「新規登録」のときだけ数える）
+  // 招待URLから来た人の石は0。呼んだ人は、来た人がどの校下に参戦しても、その人が合計3日遊んだら+100石（2026-12-06 運営「3日続けたら+100石に」。本番はサーバーで：新規登録のときに invBy を記録→遊んだ日をサーバーに送る→3日目で呼んだ人に inviteArrived。すでに参加している人・同じ人の2回目は数えない）
   if(invK()){S.from=invRaw("from").slice(0,20);S.invBy=invRaw("i").slice(0,40)}
   home()}
 
@@ -2115,7 +2115,7 @@ function home(){if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQui
 
   <div class="card" data-sec="inv">
     <h2>${IC("engun")} 援軍をよぶ</h2>
-    <div class="mute">あなたのURLから参戦すると、どの校下に参戦しても<b>1人につき +100石</b>${isMuni()?"":`（${S.kouka}校下の石高にも入ります）`}。呼んだ人数で、援軍を呼んだ人しか手に入らない品ももらえます。次は <b>+${fmt(inviteMul(inviteReward(S.invites+1)))}石</b></div>
+    <div class="mute">あなたのURLから参戦した人が<b>3日遊んだら、1人につき +100石</b>。合計3日でよく、休んだ日があってもOK。どの校下に参戦しても入ります${isMuni()?"":`（${S.kouka}校下の石高にも入ります）`}。呼んだ人数で、援軍を呼んだ人しか手に入らない品ももらえます。次は <b>+${fmt(inviteMul(inviteReward(S.invites+1)))}石</b></div>
     <div style="margin:8px 0;font-weight:800">呼んだ援軍：${S.invites}人</div>
     <div class="items">${INV_ITEMS.map(it=>`<div class="item ${S.invites>=it.need?"on":""}"><div class="ii">${it.kind==="bld"?pic(it.id):`<span class="iipair">${avatar("m",S.a,RA(),undefined,true)}${avatar("f",S.a,RA(),undefined,true)}</span>`}</div><b>${it.n}</b><small>${S.invites>=it.need?IC("sumi","1.1em")+" 入手":`援軍${it.need}人`}</small><small class="mute">${it.d}</small></div>`).join("")}</div>
     <button class="gold" style="width:100%;margin-top:8px" onclick="invite()">${IC("fumi")} 援軍を呼ぶURLを送る</button>
