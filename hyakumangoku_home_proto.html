@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>百万石クエスト ホーム試作（横にめくる）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0b0805;color:#f3e7c9;font-family:"Hiragino Sans","Noto Sans CJK JP",sans-serif;overflow:hidden;overscroll-behavior:none}
+.app{position:fixed;inset:0;display:flex;flex-direction:column}
+.hd{flex:0 0 auto;height:56px;padding:0 14px;padding-top:env(safe-area-inset-top);display:flex;align-items:center;justify-content:space-between;background:#0d0905;border-bottom:1px solid #3a2f1f;z-index:10}
+.hd img{height:28px}
+.koku{text-align:right;font-weight:800;color:#e9c46a;font-size:18px;line-height:1}.koku small{display:block;font-size:10px;color:#b9a97f;font-weight:400}
+.pager{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pager::-webkit-scrollbar{display:none}
+.pg{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow-y:auto;overflow-x:hidden}
+.bg{position:absolute;inset:0;background:center/cover;z-index:0}
+.in{position:relative;z-index:2;padding:12px 14px 120px}
+.glass{background:rgba(14,10,6,.66);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border:1px solid rgba(233,196,106,.45);border-radius:14px}
+.card{background:rgba(30,24,16,.94);border:1px solid #5a4626;border-radius:14px}
+.sm{font-size:11px;color:#b9a97f}
+.bar{height:9px;border-radius:6px;background:#3a2f1f;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#e9c46a,#f6e3a1);transition:width .6s}
+.btn{border:0;border-radius:14px;font-weight:900;display:flex;align-items:center;justify-content:center;width:100%;box-shadow:0 3px 0 rgba(0,0,0,.5);font-family:inherit;cursor:pointer}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.5)}
+.red{background:linear-gradient(180deg,#c94b3c,#8f2a1f);color:#fff}
+.gold{background:linear-gradient(180deg,#e6c46c,#b08a3a);color:#2a1d08}
+.fixbtn{position:absolute;left:14px;right:14px;bottom:18px;z-index:5}
+/* 道 */
+.road{position:absolute;inset:0;z-index:2}
+.node{position:absolute;transform:translate(-50%,-50%);width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:12px;font-weight:900;line-height:1.2;text-align:center;cursor:pointer;z-index:4;transition:transform .15s}
+.node:active{transform:translate(-50%,-50%) scale(.92)}
+.node.done{background:#c94b3c;color:#fff;border:3px solid #ffd9a0;box-shadow:0 3px 0 #6b1d14}
+.node.next{background:#ffd76a;color:#3a2405;border:4px solid #fff;width:82px;height:82px;font-size:13px;animation:pulse 1.6s infinite}
+.node.todo{background:#2a2116;color:#e7d6ae;border:3px solid #8a6a32}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,215,106,.6),0 4px 0 #8a6420}50%{box-shadow:0 0 0 14px rgba(255,215,106,0),0 4px 0 #8a6420}}
+.prize{position:absolute;transform:translate(-50%,-50%);text-align:center;z-index:4;font-size:11px;font-weight:900;color:#ffd76a;text-shadow:0 1px 3px #000}
+.prize div{width:80px;height:66px;background:url(hyakumangoku_img/ic_haku.webp) center/contain no-repeat;filter:drop-shadow(0 0 10px #ffd76a);margin:0 auto}
+.prize.open div{animation:shake .5s 3}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+/* タブ */
+.tabs{flex:0 0 auto;height:calc(74px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#0b0805;border-top:2px solid #6b5228;display:flex;z-index:10}
+.tabs button{flex:1;background:none;border:0;color:#9c8a62;font-size:11px;font-family:inherit;padding-top:6px;transition:flex .2s}
+.tabs button i{display:block;width:32px;height:32px;margin:0 auto 2px;border-radius:50%;background:#2a2116 center/cover;transition:all .2s}
+.tabs button.on{flex:1.5;color:#ffd76a;font-weight:900;background:linear-gradient(#3a2a12,#1a1208);border-radius:12px 12px 0 0;margin-top:-12px;padding-top:12px;border:1px solid #6b5228;border-bottom:0}
+.tabs button.on i{width:44px;height:44px}
+.dots{position:absolute;left:0;right:0;bottom:calc(80px + env(safe-area-inset-bottom));text-align:center;z-index:11;pointer-events:none}
+.dots b{display:inline-block;width:7px;height:7px;border-radius:4px;background:#6b5228;margin:0 3px;transition:all .2s}.dots b.on{background:#ffd76a;width:18px}
+.row{display:flex;justify-content:space-between;align-items:center}
+.item{display:flex;align-items:center;gap:12px;padding:12px;margin-top:10px}
+.item i{width:46px;height:46px;border-radius:50%;background:#2a2116 center/cover;flex:0 0 auto}
+.item b{font-size:15px}
+.toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.9);background:rgba(0,0,0,.85);border:1px solid #e9c46a;color:#ffd76a;padding:12px 18px;border-radius:12px;font-weight:800;opacity:0;pointer-events:none;transition:all .2s;z-index:99;text-align:center;font-size:14px}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.coin{position:absolute;z-index:6;background:#ffd76a;color:#3a2405;border-radius:12px;padding:4px 9px;font-size:13px;font-weight:900;box-shadow:0 2px 0 #8a6420;cursor:pointer;animation:bob 1.4s infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.coin.got{animation:fly .6s forwards}
+@keyframes fly{to{transform:translate(120px,-260px) scale(.4);opacity:0}}
+.bld{position:absolute;z-index:3}
+.note{font-size:10px;color:#9c8a62;text-align:center;margin-top:10px}
+</style></head><body>
+<div class="app">
+ <div class="hd"><img src="hyakumangoku_img/logo_text.webp" alt="百万石クエスト"><div class="koku"><span id="koku">1,240</span>石<small>蔵の石</small></div></div>
+ <div class="pager" id="pager">
+  <!-- 0 札 -->
+  <section class="pg" data-n="0"><div class="bg" style="background:#17130e url(hyakumangoku_img/home/asanoha.webp);background-size:120px"></div><div class="in">
+   <div class="card item" onclick="toast('札まわし（本番では札をひく画面へ）')"><i style="background-image:url(hyakumangoku_img/ic_fudamawashi.webp)"></i><div><b>札まわし</b><div class="sm">きょうの無料 1回</div></div></div>
+   <div class="card item" onclick="toast('編成（本番では編成へ）')"><i style="background-image:url(hyakumangoku_img/ic_hensei.webp)"></i><div><b>編成</b><div class="sm">先鋒・中堅・大将</div></div></div>
+   <div class="card item" onclick="toast('道場（本番では道場へ）')"><i style="background-image:url(hyakumangoku_img/ic_dojo.webp)"></i><div><b>道場・辻試合</b><div class="sm">札で戦う</div></div></div>
+   <div class="card item" onclick="toast('荒山合戦（本番では総力戦へ）')"><i style="background-image:url(hyakumangoku_img/ic_katana.webp)"></i><div><b>総力戦 荒山合戦</b><div class="sm">前哨戦はいつでも</div></div></div>
+   <div class="card item" onclick="toast('図鑑（本番では図鑑へ）')"><i style="background-image:url(hyakumangoku_img/ic_zukan.webp)"></i><div><b>図鑑</b><div class="sm">集めた偉人札</div></div></div>
+  </div></section>
+  <!-- 1 町 -->
+  <section class="pg" data-n="1"><div class="bg" style="background:#2f3a22 url(hyakumangoku_img/town2/gc00.webp) center top/200% no-repeat"></div>
+   <img class="bld" src="hyakumangoku_img/town2/b_s_shogakko.webp" style="top:6px;left:0%;width:40%">
+   <img class="bld" src="hyakumangoku_img/town2/b_s_koen.webp" style="top:288px;left:54%;width:40%">
+   <div class="coin" style="top:40px;left:24%" onclick="collect(this,12)">+12石</div>
+   <div class="coin" style="top:300px;left:74%" onclick="collect(this,8)">+8石</div>
+   <div class="in" style="position:absolute;left:0;right:0;bottom:66px;padding-bottom:12px"><div class="glass" style="padding:9px 12px;font-size:13px">建物から毎朝 石がわきます。押して受け取る</div></div>
+   <div class="fixbtn"><button class="btn gold" style="height:56px;font-size:17px" onclick="toast('建てる（本番では城下町へ）')">建てる（空き地 2）</button></div>
+  </section>
+  <!-- 2 出陣 -->
+  <section class="pg" data-n="2"><div class="bg" style="background-image:url(hyakumangoku_img/title_bg.jpg);filter:brightness(.55)"></div>
+   <div class="in" style="padding-bottom:0"><div class="glass" style="padding:9px 12px"><div class="row" style="font-size:13px"><b style="color:#ffd76a">御歩 → 与力</b><span>あと <b id="rest">960</b>石</span></div><div class="bar" style="margin-top:6px"><i id="rkbar" style="width:55%"></i></div></div></div>
+   <div class="road" id="road"><svg id="path" style="position:absolute;inset:0;width:100%;height:100%"></svg></div>
+   <div class="fixbtn"><button class="btn red" id="go" style="height:62px;font-size:20px" onclick="goNext()"></button></div>
+  </section>
+  <!-- 3 校下 -->
+  <section class="pg" data-n="3"><div class="bg" style="background:#17130e url(hyakumangoku_img/home/asanoha.webp);background-size:120px"></div><div class="in">
+   <div class="card" style="padding:14px"><div class="sm">わが校下</div><div class="row" style="align-items:flex-end"><b style="font-size:22px">長町校下</b><b style="font-size:30px;color:#e9c46a">12<small style="font-size:14px">位</small></b></div><div class="sm" style="margin-top:6px">11位 菊川校下まで あと <b style="color:#e9c46a">320石</b></div><div class="bar" style="margin-top:6px"><i style="width:82%"></i></div></div>
+   <div class="card" style="padding:4px 12px;margin-top:10px;font-size:14px">
+    <div class="row" style="padding:10px 0;border-bottom:1px solid #3a2f1f"><span>11　菊川校下</span><span class="sm">47,890石</span></div>
+    <div class="row" style="padding:10px 0;border-bottom:1px solid #3a2f1f;color:#e9c46a;font-weight:800"><span>12　長町校下</span><span>47,570石</span></div>
+    <div class="row" style="padding:10px 0"><span>13　材木校下</span><span class="sm">47,120石</span></div></div>
+   <div class="card" style="padding:12px;margin-top:10px"><b style="font-size:14px">きょうの長町校下</b><div class="sm" style="margin-top:4px">18人が参加・+2,340石</div><div id="faces" style="display:flex;gap:6px;margin-top:8px"></div></div>
+   <button class="btn gold" style="height:52px;font-size:16px;margin-top:12px" onclick="toast('援軍をよぶ（本番ではLINEで誘う）')">援軍をよぶ（LINEで誘う）</button>
+   <div class="note">※ 順位・人数は試作用の見本です</div>
+  </div></section>
+  <!-- 4 学び -->
+  <section class="pg" data-n="4"><div class="bg" style="background:#17130e url(hyakumangoku_img/home/asanoha.webp);background-size:120px"></div><div class="in">
+   <div class="card item" onclick="toast('すごろく（本番ではすごろくへ）')"><i style="background-image:url(hyakumangoku_img/ic_saikoro.webp)"></i><div><b>すごろく（金沢マラソン）</b></div></div>
+   <div class="card item" onclick="toast('校下紹介')"><i style="background-image:url(hyakumangoku_img/ic_kouka_ichiran.webp)"></i><div><b>校下紹介</b><div class="sm">見ると +1石</div></div></div>
+   <div class="card item" onclick="toast('かわら版')"><i style="background-image:url(hyakumangoku_img/ic_kawaraban.webp)"></i><div><b>金沢かわら版</b></div></div>
+   <div class="card item" onclick="toast('できごと')"><i style="background-image:url(hyakumangoku_img/ic_nenpyo.webp)"></i><div><b>できごと・年代別</b></div></div>
+   <div class="card item" onclick="toast('防災の日')"><i style="background-image:url(hyakumangoku_img/ic_bosai.webp)"></i><div><b>防災の日（毎週日曜）</b></div></div>
+  </div></section>
+ </div>
+ <div class="dots" id="dots"></div>
+ <nav class="tabs" id="tabs"></nav>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const TABS=[["札","kzfuda"],["町","jokamachi"],["出陣","katana"],["校下","kouka"],["学び","makimono"]];
+const pager=document.getElementById('pager'),tabs=document.getElementById('tabs'),dots=document.getElementById('dots');
+tabs.innerHTML=TABS.map((t,i)=>`<button data-i="${i}"><i style="background-image:url(hyakumangoku_img/ic_${t[1]}.webp)"></i>${t[0]}</button>`).join('');
+dots.innerHTML=TABS.map(()=>'<b></b>').join('');
+let cur=-1;
+function mark(i){if(i===cur)return;cur=i;[...tabs.children].forEach((b,k)=>b.classList.toggle('on',k===i));[...dots.children].forEach((b,k)=>b.classList.toggle('on',k===i))}
+function goPage(i,smooth){pager.scrollTo({left:i*pager.clientWidth,behavior:smooth?'smooth':'auto'});mark(i)}
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)goPage(+b.dataset.i,true)});
+pager.addEventListener('scroll',()=>mark(Math.round(pager.scrollLeft/pager.clientWidth)),{passive:true});
+window.addEventListener('resize',()=>goPage(cur,false));
+/* 道 */
+const STEPS=[{k:"十問",x:.20,y:.80},{k:"勝負",x:.70,y:.64},{k:"一問入魂",x:.32,y:.47},{k:"ミニゲーム",x:.66,y:.31}],PRIZE={x:.70,y:.13};
+const done=[true,true,false,false];
+function drawRoad(){const r=document.getElementById('road'),W=r.clientWidth,H=r.clientHeight;
+ const P=[...STEPS,PRIZE].map(p=>[p.x*W,p.y*H]);let d=`M${P[0][0]} ${P[0][1]}`;for(let i=1;i<P.length;i++){const [x0,y0]=P[i-1],[x1,y1]=P[i];d+=` C ${x0} ${(y0+y1)/2}, ${x1} ${(y0+y1)/2}, ${x1} ${y1}`}
+ document.getElementById('path').innerHTML=`<path d="${d}" stroke="#ffd76a" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round" fill="none" opacity=".9"/>`;
+ r.querySelectorAll('.node,.prize').forEach(e=>e.remove());const nx=done.indexOf(false);
+ STEPS.forEach((s,i)=>{const e=document.createElement('div');e.className='node '+(done[i]?'done':i===nx?'next':'todo');e.style.left=s.x*W+'px';e.style.top=s.y*H+'px';e.innerHTML=s.k.replace('一問入魂','一問<br>入魂').replace('ミニゲーム','ミニ<br>ゲーム')+(done[i]?'<br><small>済</small>':i===nx?' ▶':'');e.onclick=()=>play(i);r.appendChild(e)});
+ const p=document.createElement('div');p.className='prize'+(nx<0?' open':'');p.style.left=PRIZE.x*W+'px';p.style.top=PRIZE.y*H+'px';p.innerHTML=`<div></div>${nx<0?'御褒美を受け取る！':'4つで御褒美'}`;p.onclick=()=>{if(done.indexOf(false)<0){addKoku(50);toast('御褒美 +50石');p.onclick=null;p.lastChild.textContent='受け取りずみ'}else toast('4つ全部すむと開きます')};r.appendChild(p);
+ const left=done.filter(x=>!x).length;document.getElementById('go').textContent=nx<0?'きょうの道は全部すんだ！':`${STEPS[nx].k} ▶（あと${left}つ）`}
+function play(i){if(done[i]){toast(STEPS[i].k+'は きょう済み');return}toast(STEPS[i].k+'（本番ではゲームへ）<br>試作：済みにします');setTimeout(()=>{done[i]=true;addKoku(20);drawRoad()},700)}
+function goNext(){const nx=done.indexOf(false);if(nx<0){toast('あしたもまた来てね');return}play(nx)}
+/* 石 */
+let koku=1240,rest=960;function addKoku(n){koku+=n;rest=Math.max(0,rest-n);document.getElementById('koku').textContent=String(koku).replace(/\B(?=(\d{3})+(?!\d))/g,',');document.getElementById('rest').textContent=rest;document.getElementById('rkbar').style.width=Math.min(100,(1-rest/2150)*100)+'%'}
+function collect(el,n){if(el.classList.contains('got'))return;el.classList.add('got');addKoku(n);setTimeout(()=>el.remove(),600)}
+document.getElementById('faces').innerHTML=[0,1,2,3,4,0,2].map(k=>`<div style="width:38px;height:38px;border-radius:50%;background:#2a2116 url(hyakumangoku_img/av_m_wakashu_r${k}.webp) center 12%/170%"></div>`).join('');
+let tt;function toast(s){const t=document.getElementById('toast');t.innerHTML=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1300)}
+window.addEventListener('load',()=>{goPage(2,false);drawRoad()});window.addEventListener('resize',drawRoad);
+</script>
+</body></html>
