@@ -1066,7 +1066,7 @@ const AVGRP=["warabe","wakashu","sonen","toshiyori","inkyo"];
 function avatarSrc(g,a,rank=0,gold=false){
   const grp=(typeof S!=="undefined"&&S.age&&typeof ageG==="function")?ageG(S.age).id:(a==="kodomo"?"warabe":a==="nenpai"?"inkyo":"sonen");
   if(!AVGRP.includes(grp)||(g!=="m"&&g!=="f"))return null;
-  return `hyakumangoku_img/av_${g}_${grp}_${gold?"sp":"r"+Math.max(0,Math.min(rank,4))}.webp${gold?"?v=1207":""}`}/* 金の絵：2026-12-07 MUSE第186回で作り直し（男＝束帯・女＝十二単） */
+  return `hyakumangoku_img/av_${g}_${grp}_${gold?"sp":"r"+Math.max(0,Math.min(rank,4))}.webp?v=1207b`}/* 金の絵：2026-12-07 MUSE第186回で作り直し（男＝束帯・女＝十二単） */
 function avatar(g,a,rank=0,bg="#3a3020",gold=false){
   const src=avatarSrc(g,a,rank,gold);if(src)return `<img class="avimg" src="${src}" alt="">`;
   const kid=a==="kodomo",old=a==="nenpai",f=g==="f";
