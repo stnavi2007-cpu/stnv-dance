@@ -303,7 +303,7 @@ body.inGame,body.inGame *{-webkit-user-select:none;user-select:none;-webkit-touc
 .sgT.past{opacity:.45}.sgT.now{background:#4a3a20;box-shadow:0 0 0 2px #ffd76a,0 0 12px rgba(255,215,106,.5)}.sgT.goal{background:linear-gradient(160deg,#6a5420,#3a2a10)}.sgT.br{background:#2a2a40}
 .sgY{font-size:9px;color:var(--mute);line-height:1.2}.sgN{font-size:11px;font-weight:800;line-height:1.25;text-align:center}
 .sgF{position:absolute;top:2px;right:3px;font-style:normal;font-size:9px;color:#ff9a8f;font-weight:900}
-.sgK{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:#ffd76a;color:#2a1f14;font-size:11px;font-weight:900;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.5);animation:bob .8s infinite alternate}
+.sgKm{position:absolute;right:-4px;bottom:-4px;height:58px;width:auto;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.8));z-index:2}.sgK{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:#ffd76a;color:#2a1f14;font-size:11px;font-weight:900;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.5);animation:bob .8s infinite alternate}
 .sgDock{position:sticky;bottom:8px;z-index:5;display:flex;gap:10px;align-items:center;margin:8px 0;padding:10px;border-radius:14px;background:rgba(28,21,15,.95);border:1.5px solid #c9a227;box-shadow:0 6px 20px rgba(0,0,0,.5)}
 .sgDockR{flex:1;min-width:0}.sgMsg{font-size:14px;margin-bottom:6px;min-height:1.4em}
 .sgDie{flex:0 0 64px;height:64px}.sgDie.roll{animation:dieShake .14s infinite}
@@ -469,7 +469,7 @@ body.inGame,body.inGame *{-webkit-user-select:none;user-select:none;-webkit-touc
 .kmEra line{stroke:#2b1a0a;stroke-width:1.4}.kmEra rect{fill:#efe2bd;stroke:var(--ec);stroke-width:2.2}.kmEra text{font-size:10px;font-weight:700;fill:#2b1a0a;text-anchor:middle}.kmEra text.y{font-size:7.5px;font-weight:400}
 .kmEv line{stroke:#4a2a10;stroke-width:.8}.kmEv text{font-size:7px;fill:#3a200a;paint-order:stroke;stroke:#f1e6c8;stroke-width:2px;cursor:pointer}
 .kmEv.big text{font-size:9.5px;font-weight:700;fill:#5a1a0a}.kmz.z1 .kmEv:not(.big),.kmz.z2 .kmEv:not(.big){display:none}.kmz.z1 .kmEv.big text{font-size:12px}
-.kmTok{transition:transform .25s ease}.kmPin{fill:#e0281c;stroke:#fff;stroke-width:3;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}.kmPinT{font-size:15px;font-weight:900;fill:#fff;text-anchor:middle}
+.kmTok{transition:transform .25s ease}.kmShd{fill:rgba(0,0,0,.45)}.kmMe{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 2px 2px rgba(0,0,0,.7))}.kmPin{fill:#e0281c;stroke:#fff;stroke-width:3;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}.kmPinT{font-size:15px;font-weight:900;fill:#fff;text-anchor:middle}
 .kmPing{fill:none;stroke:#ff3b2f;stroke-width:4;transform-box:fill-box;transform-origin:center;animation:kmPing 1.6s ease-out infinite}.kmPing.k2{animation-delay:.8s}
 @keyframes kmPing{0%{transform:scale(.6);opacity:1}100%{transform:scale(3.2);opacity:0}}
 .kmHere rect{fill:#e0281c;stroke:#fff;stroke-width:2.5}.kmHere text{font-size:12px;font-weight:900;fill:#fff;text-anchor:middle}.kmHere{animation:kmBob 1.2s ease-in-out infinite alternate}
@@ -915,7 +915,7 @@ const AVGRP=["warabe","wakashu","sonen","toshiyori","inkyo"];
 function avatarSrc(g,a,rank=0,gold=false){
   const grp=(typeof S!=="undefined"&&S.age&&typeof ageG==="function")?ageG(S.age).id:(a==="kodomo"?"warabe":a==="nenpai"?"inkyo":"sonen");
   if(!AVGRP.includes(grp)||(g!=="m"&&g!=="f"))return null;
-  return `hyakumangoku_img/av_${g}_${grp}_${gold?"sp":"r"+Math.max(0,Math.min(rank,4))}.webp?v=1207b`}/* 金の絵：2026-12-07 MUSE第186回で作り直し（男＝束帯・女＝十二単） */
+  return `hyakumangoku_img/av_${g}_${grp}_${gold?"sp":"r"+Math.max(0,Math.min(rank,4))}.webp?v=1207c`}/* 金の絵：2026-12-07 MUSE第186回で作り直し（男＝束帯・女＝十二単） */
 function avatar(g,a,rank=0,bg="#3a3020",gold=false){
   const src=avatarSrc(g,a,rank,gold);if(src)return `<img class="avimg" src="${src}" alt="">`;
   const kid=a==="kodomo",old=a==="nenpai",f=g==="f";
@@ -4248,7 +4248,7 @@ function kmMap(){const R=S.sg;let h="";const sq=i=>sgSq(i,R.route);
   for(let i=1;i<SG_LEN;i++){const s=sq(i);if(/問い$/.test(s.t))continue;const[x,y]=kmSqXY(i),big=KM_BIG.includes(i),dx=(i%2?1:-1)*(big?16:12);
     h+=`<g class="kmEv${big?" big":""}" onclick="sgPeek(${i})"><line x1="${x}" y1="${y}" x2="${x+dx}" y2="${y-10}"/><text x="${x+dx+(dx>0?2:-2)}" y="${y-11}" text-anchor="${dx>0?"start":"end"}">${(s.y||"").replace(/時代/,"")} ${s.t}</text></g>`}
   // 自分のこま
-  const[tx,ty]=kmSqXY(R.pos);h+=`<g id="kmTok" class="kmTok" transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)})"><circle class="kmPing" r="14"/><circle class="kmPing k2" r="14"/><path class="kmPin" d="M0 0 C-4 -9 -15 -14 -15 -26 A15 15 0 1 1 15 -26 C15 -14 4 -9 0 0Z"/><text class="kmPinT" y="-21">旅</text><g class="kmHere" transform="translate(0 -50)"><rect x="-27" y="-11" width="54" height="20" rx="10"/><text y="4">いまここ</text></g></g>`;
+  const[tx,ty]=kmSqXY(R.pos);h+=`<g id="kmTok" class="kmTok" transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)})"><circle class="kmPing" r="14"/><circle class="kmPing k2" r="14"/>${sgMeSrc()?`<ellipse class="kmShd" cx="0" cy="0" rx="16" ry="5"/><image class="kmMe" href="${sgMeSrc()}" x="-27.5" y="-69" width="55" height="73"/>`:`<path class="kmPin" d="M0 0 C-4 -9 -15 -14 -15 -26 A15 15 0 1 1 15 -26 C15 -14 4 -9 0 0Z"/><text class="kmPinT" y="-21">旅</text>`}<g class="kmHere" transform="translate(0 -${sgMeSrc()?80:50})"><rect x="-27" y="-11" width="54" height="20" rx="10"/><text y="4">いまここ</text></g></g>`;
   return `<svg viewBox="0 0 ${KMW} ${KMH}" class="kmSvg"><image href="hyakumangoku_img/sg_komap.webp${typeof IMGQ!=="undefined"?IMGQ:""}" x="0" y="0" width="${KMW}" height="${KMH}" preserveAspectRatio="none"/>${h}</svg>`}
 function kmProf(){const R=S.sg,W=320,H=46,top=78;let d="M0 "+H;for(let k=0;k<=KM_FULL;k+=.25){const x=k/KM_FULL*W,y=H-kmElev(k)/top*H;d+=`L${x.toFixed(1)} ${y.toFixed(1)}`}d+=`L${W} ${H}Z`;
   const cx=kmSqKm(R.pos)/KM_FULL*W;
@@ -4388,8 +4388,13 @@ function sg(){abar.className="abar";const R=S.sg;if(!R)return home();sgMigrate(R
   <button class="backb" onclick="navBack()">${YA("l")} もどる（旅は保存されます）</button>`;
   kmPinch($("#kmz"));requestAnimationFrame(()=>kmFocus(false))}
 function sgBoard(){const R=S.sg,C=5;let h="";for(let i=0;i<SG_LEN;i++){const s=sgSq(i,R.route),row=Math.floor(i/C),col=row%2?C-1-i%C:i%C;
-  h+=`<button class="sgT${i===R.pos?" now":""}${i<R.pos?" past":""}${s.goal?" goal":""}${s.br?" br":""}${s.gate?" fate":""}" style="grid-row:${row+1};grid-column:${col+1};--ec:${SG_ERA[s.e]}" id="sgT${i}" onclick="sgPeek(${i})"><span class="sgY">${s.y||"&nbsp;"}</span><span class="sgN">${s.t}</span>${s.gate?`<i class="sgF">関</i>`:""}${i===R.pos?`<span class="sgK">旅</span>`:""}</button>`}
+  h+=`<button class="sgT${i===R.pos?" now":""}${i<R.pos?" past":""}${s.goal?" goal":""}${s.br?" br":""}${s.gate?" fate":""}" style="grid-row:${row+1};grid-column:${col+1};--ec:${SG_ERA[s.e]}" id="sgT${i}" onclick="sgPeek(${i})"><span class="sgY">${s.y||"&nbsp;"}</span><span class="sgN">${s.t}</span>${s.gate?`<i class="sgF">関</i>`:""}${i===R.pos?sgMe():""}</button>`}
   return h}
+/* すごろくの自分の駒（2026-12-07 運営「すごろくにも入れていいが、手や脚がちゃんとあって髪の毛がしっかり表現されてるやつな」）。
+   MUSE第186回の駒を、こちらで抜け（透けた穴）を土台つきの絵から埋め直して使う。跳ねない。絵が無ければ「旅」の印 */
+function sgMeSrc(){const g=S.g==="f"?"f":"m",grp=typeof ageG==="function"&&S.age?ageG(S.age).id:"";return grp?`hyakumangoku_img/koma/k_${g}_${grp}_${S.invites>=10?"gold":"r"+Math.max(0,Math.min(4,RA()))}.webp?v=1207c`:""}
+function sgMe(){const src=sgMeSrc();if(!src)return `<span class="sgK">旅</span>`;
+  return `<img class="sgKm" src="${src}" alt="自分の駒" onerror="this.outerHTML='<span class=&quot;sgK&quot;>旅</span>'">`}
 function sgPeek(i){const R=S.sg;if(!R)return;const s=sgSq(i,R.route);infoPop({title:`${s.y?s.y+"　":""}${s.t}`,body:`<p>${s.d}</p>${s.gate?`<div class="ipsec"><b>関所</b>${sgGateOn(R,i)?"通りかかると必ず止まる。サイコロを2つふって、出た目のかけ算の石（1〜36石）がもらえる":"この旅では、もう通った"}</div>`:""}`})}
 function sgScroll(){kmFocus(true)}
 /* 2026-12-03 MUSE第133回：サイコロの面は絵（象牙風・1〜11）。12以上だけ数字で出す */
