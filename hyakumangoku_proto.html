@@ -2708,12 +2708,12 @@ function kagaStart0(sb){const T=45+(!sb&&waza("kyoyo",1)?10:0);  /* 勝負（順
   <div class="stage" id="stage" style="z-index:0">${mgBgL("bg_shiwake",.6)}<div class="lane l" style="color:#f6f0e0;text-shadow:0 1px 3px #000,0 0 6px #000">${YA("l")} ちがう</div><div class="lane r" style="color:#f6f0e0;text-shadow:0 1px 3px #000,0 0 6px #000">加賀野菜 ${YA()}</div><div class="flash" id="flash"></div><div class="veg" id="veg"></div></div>
   <div class="row"><button style="flex:1" data-fast onclick="kagaJudge(false)">${YA("l")} ちがう</button><button class="gold" style="flex:1" data-fast onclick="kagaJudge(true)">加賀野菜 ${YA()}</button></div>
   <div class="mute center" style="margin-top:6px">正解 <b id="kok">0</b> ・ ミス <b id="kng">0</b></div></div>`;
-  kagaNext();swipe($("#veg"));
+  kagaNext();swipe($("#veg"));mgAfterGo(()=>{if(K&&!K.done)K.t0=sbNow()});
   if(!FUSHIN_TEST&&!TEST_RUN){const r=dayRec();if(sb){if(!r.shobu){r.shobu={k:"kaga",pts:0,tmp:1};save()}}else if(r.mini==null){r.mini=0;save()}}
   {const k=K;K.timer=wallTimer(T,left=>{if(K!==k||k.done)return k.timer();k.t=left;const tm=$("#tm");if(!tm)return k.timer();tm.textContent=left;if(left<=10)tm.classList.add("hot")},()=>{if(K===k)kagaFinish()})}}
 function kagaNext(){if(K.done||!$("#veg"))return;if(!K.deck.length)K.deck=deck();K.cur=K.deck.pop();K.t0=sbNow();K.lock=0;const v=$("#veg");const [n,ty,c1,c2]=K.cur.v;v.innerHTML=`<div class="vimg">${vegImg(n)||veg(ty,c1,c2)}</div>${n}`;v.style.transition="none";v.style.transform="translateX(-50%)"}
 /* 1枚に答えは1回だけ（連打で同じ野菜を何度も数えない）。まちがえたら0.8秒止まる（2026-11-29） */
-function kagaJudge(right){if(K.done||K.lock||sbNow()<(K.frz||0))return;K.lock=1;const ok=right===K.cur.ok,f=$("#flash");try{SE(ok?"ok":"ng")}catch(e){}f.className="flash "+(ok?"ok":"ng");setTimeout(()=>f.className="flash",300);
+function kagaJudge(right){if(K.done||K._gate||K.lock||sbNow()<(K.frz||0))return;K.lock=1;const ok=right===K.cur.ok,f=$("#flash");try{SE(ok?"ok":"ng")}catch(e){}f.className="flash "+(ok?"ok":"ng");setTimeout(()=>f.className="flash",300);
   ok?K.ok++:K.ng++;{const rt=sbNow()-(K.t0||sbNow());K.pts=(K.pts||0)+(ok?60+sbS(rt,.5,2,40):-150);if(!ok)K.frz=sbNow()+800}$("#kok").textContent=K.ok;$("#kng").textContent=K.ng;if(!ok)toast(`${K.cur.v[0]} は ${K.cur.ok?"加賀野菜です":"加賀野菜ではありません"}`);
   const v=$("#veg");v.style.transition="transform .18s";v.style.transform=`translateX(${right?"120%":"-320%"})`;setTimeout(kagaNext,ok?180:800)}
 function swipe(el){let sx=0,dx=0;el.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;dx=0},{passive:true});
@@ -2965,7 +2965,7 @@ function mgAfterGo(fn){if(MG_HOLD||document.querySelector(".mgGo"))MG_GOQ.push(f
 function wallTimer(sec,onTick,onEnd){const st={s:MG_HOLD?null:wallMark()};if(!st.s)MG_HQ.push(st);let last=sec,done=0;
   const stop=()=>{done=1;clearInterval(iv);document.removeEventListener("visibilitychange",f)};
   const f=()=>{if(done||!st.s)return;const left=Math.max(0,sec-Math.floor(wallEl(st.s)/1000));if(left!==last){last=left;onTick(left)}if(left<=0){stop();onEnd()}};
-  const iv=setInterval(f,200);document.addEventListener("visibilitychange",f);return stop}
+  const iv=setInterval(f,200);document.addEventListener("visibilitychange",f);stop.left=()=>st.s?Math.max(0,sec-wallEl(st.s)/1000):sec;return stop}
 /* おぼえる時間：ms たったら fn。とちゅうで画面が隠れたら、すぐ fn（見本を閉じる） */
 /* 見せる時間（ms）は「始め！」から数える（よーい中に見せ時間が過ぎないように） */
 function mgPeek(ms,fn){const m=MG;mgAfterGo(()=>mgPeek0(m,ms,fn))}
@@ -2985,7 +2985,7 @@ document.addEventListener("dragstart",e=>{if(e.target&&e.target.tagName==="IMG")
 function inGameSync(){const on=!!(document.getElementById("tm")||document.getElementById("kbBox")||/* 偉人バトル中も隠す（2026-12-03 運営） */(typeof MG!=="undefined"&&MG&&!MG._fin&&document.querySelector("#app .card")&&!document.querySelector("#app .master")));document.body.classList.toggle("inGame",on)}
 (function(){const go=()=>{const a=document.getElementById("app");if(!a)return setTimeout(go,50);new MutationObserver(inGameSync).observe(a,{childList:true,subtree:true})};go()})();
 function mgHead(title,sec){return `<div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${title}</h2><span class="tmW"><div class="timer" id="tm">${sec}</div><span class="tmU">秒</span></div>`}
-function mgTimer(sec,onEnd){MG.t=sec;const m=MG;const stop=wallTimer(sec,left=>{if(MG!==m){stop();return}MG.t=left;const tm=$("#tm");if(!tm){mgClear();return}tm.textContent=left;if(left<=5)tm.classList.add("hot")},()=>{if(MG!==m||m.ended)return;mgClear();onEnd()});MG.timers.push(stop)}
+function mgTimer(sec,onEnd){MG.t=sec;const m=MG;const stop=wallTimer(sec,left=>{if(MG!==m){stop();return}MG.t=left;const tm=$("#tm");if(!tm){mgClear();return}tm.textContent=left;if(left<=5)tm.classList.add("hot")},()=>{if(MG!==m||m.ended)return;mgClear();onEnd()});MG.timers.push(stop);m.tLeft=stop.left}
 const MG_FN={cut:mgYari,vname:mnName,kotoba:mnKotoba,haya:mnHaya,kouka:mnKouka,ysui:mnYosui,kokuin:mnKokuin,yuki:mnYukitsuri,hashigo:mnHashigo,haku:mnHaku,oden:mnOden,kutani:mnKutani,yuzen:mnYuzen,hayashi:mnHayashi,shogakko:mgSan,toshokan:mgNen,kageki:mgNinjadera,ichiba:mgAkinai,koen:mgAwase,shobo:mgHikeshi,bijutsukan:mgDaimyo,eki:mgGyoretsu,kinpaku:mgKinmyaku,yosui:mgShinden,chaya:mgChaki,kenroku:mgIshihakobi,shiro:mgFushinPz};
 /* 遊び方の画面の「もどる」：まだ始めていないので、回数も石も使わずに前の画面へ（普請は払った石と回数をもどす） 2026-11-23 */
 function mgBack(){const m=MG;MG={t:0,timers:[]};if(m&&m.i>=0&&m.paid){S.kura+=m.paid;const b=S.town[m.i];if(b)b.fp=Math.max(0,(b.fp||0)-m.paid);const r=dayRec();r.fushin=Math.max(0,(r.fushin||0)-1);save();hd()}navBack()}
@@ -3034,7 +3034,7 @@ function endGate(txt,fn){const o=document.createElement("div");o.className="endG
   ["click","touchstart","touchend","pointerdown","pointerup","mousedown"].forEach(t=>o.addEventListener(t,e=>{e.preventDefault();e.stopPropagation()},{capture:true,passive:false}));
   document.body.appendChild(o);if(typeof SE==="function")try{SE("ok")}catch(e){}
   setTimeout(()=>{o.remove();fn()},1000)}
-function mgEnd(ratio){const M=MG;if(!M||M._fin||M._gate)return;M._gate=1;mgClear();endGate("終了！",()=>{if(MG===M)mgEnd0(ratio)})}  /* 1秒の間に別のゲームへ移っていたら何もしない */
+function mgEnd(ratio){const M=MG;if(!M||M._fin||M._gate)return;M._gate=1;if(M.tLeft)M.t=Math.min(M.t,M.tLeft());mgClear();endGate("終了！",()=>{if(MG===M)mgEnd0(ratio)})}  /* 1秒の間に別のゲームへ移っていたら何もしない */
 function mgEnd0(ratio){const M0=MG;if(!M0||M0._fin)return;M0._fin=1;  /* 同じゲームの終わりは1回だけ（連打・タイマー重なりで二重に石や記録を入れない） */mgClear();if(MG&&MG.pts!=null){const k=MG.gk||MG.id;if((ratio>=1||MG.allDone)&&MG.t>0)MG.pts+=MG.t*(SB_LEFT[k]??5)/* 全部やり終えたら、ミスがあっても残り時間の点は入る（2026-12-02 運営：1回ミスで時間点が0になっていた） */;MG.pts=Math.max(0,MG.pts);if(MG.shobu&&!MG.test)return shobuEnd(ratio,MG.pts);if(SB_BASE[k])ratio=MG.pts/SB_BASE[k];window.__pts=Math.round(MG.pts)}else{window.__pts=null;if(MG&&MG.shobu&&!MG.test)return shobuEnd(ratio)}ratio=Math.max(0,Math.min(1,ratio));if(MG&&MG.test)return tstEnd(ratio);if(MG.home)return miniEnd(ratio);const b=S.town[MG.i],d=bdef(MG.id);
   const p=PRAISE.find(x=>ratio>=x[0]),eg=EXPG.find(x=>ratio>=x[0]);const gain=Math.round((eg[1]+Math.floor(Math.random()*(eg[2]-eg[1]+1)))*(waza("kyoyo",0)?1.2:1));const abu=abUp(ABB[MG.id],GR(ratio));
   b.exp=(b.exp||0)+gain;let up=false;if(b.exp>=EXP_NEED&&(b.lv||1)<bTop(d)){b.lv=(b.lv||1)+1;b.exp=0;up=true;setTimeout(()=>SE("rank"),200)}save();
@@ -3059,9 +3059,9 @@ function mgNen(){const lv=MG.lv,N=Math.min(3+lv,8),R=5;MG.r=0;MG.R=R;MG.miss=0;M
 function nenTap(id){if(!MG)return;let want=MG.next[MG.done.length];const el=$("#nb"+id);
   /* 同じ年のできごとは、どちらを先に押しても正解にする（順番が1つに決まらないため） */
   {const k=MG.next.findIndex((c,j)=>j>=MG.done.length&&c.id===id);if(k>MG.done.length&&parseInt(MG.next[k].y)===parseInt(want.y)){[MG.next[MG.done.length],MG.next[k]]=[MG.next[k],MG.next[MG.done.length]];want=MG.next[MG.done.length]}}
-  if(want.id===id){MG.done.push(id);MG.score++;sbOk(20,9,1,5);el.disabled=true;el.classList.add("ok");$("#nL").innerHTML+=`<span>${want.y} ${want.t}</span>`;
+  if(want.id===id){MG.done.push(id);MG.score++;sbOk(20,9,.3,5);el.disabled=true;el.classList.add("ok");$("#nL").innerHTML+=`<span>${want.y} ${want.t}</span>`;
     if(MG.done.length===MG.next.length){MG.r++;if(MG.r>=(MG.R||5)){MG.allDone=1;mgEnd(MG.score/MG.tot-MG.miss*.08);return}setTimeout(()=>{$("#nL").innerHTML="";MG.deal()},500)}}
-  else{MG.miss++;sbAdd(-6);el.classList.add("ng");setTimeout(()=>el.classList.remove("ng"),300)}}
+  else{MG.miss++;sbAdd(-25);el.classList.add("ng");setTimeout(()=>el.classList.remove("ng"),300)}}
 
 /* 普請ゲームの背景絵（2026-11-29）。カードの後ろに薄く敷く。札・ボタンの読みやすさが第一なので、うすめ＋暗い膜をかける */
 function fbBg(n,op,pos){const u=mgBgUrl(n);return `<div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(rgba(15,12,8,.35),rgba(15,12,8,.55)),${pos?pos.replace(/U/g,u):`url(${u}) center/cover`};opacity:${op||.45};pointer-events:none;border-radius:inherit;z-index:-1"></div>`}
@@ -3105,7 +3105,7 @@ function akDraw(ng){const t=$("#akT");if(!t||!MG)return;const a=ng?akSplit(MG.ch
 function akCoin(m){if(!MG||MG.busy||!MG.tray||MG.tray.length>=30)return;SE("flip");MG.tray.push(m);akDraw()}
 function akUndo(){if(!MG||MG.busy||!MG.tray||!MG.tray.length)return;MG.tray.pop();akDraw()}
 function akGive(){if(!MG||MG.busy||!MG.tray||!MG.tray.length)return;const tot=MG.tray.reduce((x,y)=>x+y,0);
-  if(tot===MG.ch){const k=MG.k,f=2+.45*MG.min+1.8*(k-1),best=MG.tray.length===MG.min,w=MG.w8||1;SE("coin");MG.ok++;sbOk(58*w,35*w,f,f+8);if(best)sbAdd(15*w);
+  if(tot===MG.ch){const k=MG.k,f=2+.45*MG.min+1.8*(k-1),best=MG.tray.length===MG.min,w=MG.w8||1;SE("coin");MG.ok++;sbOk(58*w,35*w,f*.4,f+8);if(best)sbAdd(15*w);
     $("#akN").textContent=MG.ok;toast(best?"毎度あり！ <b>最少枚数！</b>":"毎度あり！");
     if(MG.ok>=MG.goal){MG.busy=1;MG.allDone=1;return mgEnd(MG.ok/MG.goal-MG.miss*.08)}MG.round()}
   else{const m=MG;SE("bu");MG.miss++;sbAdd(-20);MG.busy=1;akDraw(1);toast(`ちがうよ。おつりは ${MG.ch.toLocaleString()}円`);
@@ -3122,7 +3122,7 @@ function awBoard(){const lv=MG.lv,P=Math.min(4+lv,9);const V=shuffle(KAGA).slice
 /* 押した瞬間にめくる（pointerdown）。まちがえた2枚が開いているあいだに次の札を押したら、すぐ裏返して次をめくれる */
 function awShut(){const m=MG;if(!m||!m.bad)return;clearTimeout(m.badT);m.bad.forEach(x=>$("#aw"+x)?.classList.remove("up"));m.bad=null;m.open=[]}
 function awTap(k){if(!MG||MG.lock)return;const el=$("#aw"+k);if(!el)return;if(MG.bad){if(MG.bad.includes(k))return;awShut()}if(el.classList.contains("up")||el.classList.contains("done"))return;el.classList.add("up");SE("flip");MG.open.push(k);
-  if(MG.open.length===2){const[a,b]=MG.open;if(MG.cards[a].v[0]===MG.cards[b].v[0]){MG.got++;MG.gotAll++;sbOk(18,14,2,7)/* 速さ点：2秒以内で満点・7秒で0点（めくって探す時間を考えて広げた 2026-12-02） */;SE("ok");[a,b].forEach(x=>$("#aw"+x).classList.add("done"));MG.open=[];$("#awG").textContent=MG.gotAll;if(MG.got===MG.P){MG.lock=true;const m=MG;setTimeout(()=>{if(MG!==m||m.ended)return;m.bd<AW_N?awBoard():(m.allDone=1,mgEnd(1-m.miss*.03))},500)}}
+  if(MG.open.length===2){const[a,b]=MG.open;if(MG.cards[a].v[0]===MG.cards[b].v[0]){MG.got++;MG.gotAll++;sbOk(18,14,.4,7)/* 速さ点：2秒以内で満点・7秒で0点（めくって探す時間を考えて広げた 2026-12-02） */;SE("ok");[a,b].forEach(x=>$("#aw"+x).classList.add("done"));MG.open=[];$("#awG").textContent=MG.gotAll;if(MG.got===MG.P){MG.lock=true;const m=MG;setTimeout(()=>{if(MG!==m||m.ended)return;m.bd<AW_N?awBoard():(m.allDone=1,mgEnd(1-m.miss*.03))},500)}}
     else{MG.miss++;sbAdd(-6);SE("ng");$("#awM").textContent=MG.miss;toast("ちがう！ 減点");const m=MG;m.bad=[a,b];m.badT=setTimeout(()=>{if(MG===m)awShut()},800)}}}
 
 /* --- 消防署の旧試作3つ（2026-11-19）。2026-11-29 運営「3つともダメ」でメニューから外した（コードは残す） ---
@@ -3459,7 +3459,7 @@ function dsTimer(sec,onEnd){const m=MG;m.t=sec;m.paused=0;m.ps=null;const st={s:
   const stop=()=>{done=1;clearInterval(iv)};
   const f=()=>{if(done)return;if(MG!==m){stop();return}if(!st.s)return;const el=wallEl(st.s)-m.paused-(m.ps?wallEl(m.ps):0),left=Math.max(0,sec-Math.floor(el/1000));
     if(left!==last){last=left;m.t=left;const tm=$("#tm");if(!tm){mgClear();return}tm.textContent=left;if(left<=5)tm.classList.add("hot")}if(left<=0){stop();if(!m.ended){mgClear();onEnd()}}};
-  const iv=setInterval(f,200);m.timers.push(stop)}
+  const iv=setInterval(f,200);m.tLeft=()=>st.s?Math.max(0,sec-(wallEl(st.s)-m.paused-(m.ps?wallEl(m.ps):0))/1000):sec;m.timers.push(stop)}
 function dsLoad(i){const m=MG,S0=m.list[i],w=fzNew(),lv=dsLv(),hp=DS_LV.hp[lv];m.st=i;m.w=w;m.st0=null;w.S0=S0;if(m.ps){m.paused+=wallEl(m.ps);m.ps=null}
   w.dr=(S0.dr||[]).map(([x0,x1])=>({x0,y0:FZ_G-14,x1,y1:FZ_H+60,lab:"川"}));
   (S0.h||[]).forEach(([x,ww,hh,f,y])=>fzHouse(w,x,y||FZ_G,ww,hh,f&&Math.round(f*hp),!f));
@@ -3492,11 +3492,11 @@ function dsTick(dt){const m=MG,w=m.w;if(!w)return;if(m.st0==null)m.st0=sbNow();
   fzRun(w,dt,h=>{dsMove(w);
     if(w.pour&&w.em<N&&!w.res&&w.P.length<FZ_MAX){const want=Math.floor((w.t-w.pt)*75)+1;while(w.em<Math.min(N,want)){const [sx,sy,sd]=sp[w.em%sp.length],col=(Math.floor(w.em/sp.length)%3)-1,p=fzP("w",sx+col*10.6+sd*10,sy+6);p.vx=sd*140;p.vy=300;p.ox=p.x-p.vx/120;p.oy=p.y-p.vy/120;w.P.push(p);w.em++}}
     for(const [x0,y0,x1,y1,a] of S0.wd||[])for(const p of w.P)if(p.x>x0&&p.x<x1&&p.y>y0&&p.y<y1)p.vx+=a*h});
-  if(w.res){w.rt+=dt;if(w.rt>(w.res==="ok"?1.1:1.5)){if(w.res==="ok"){m.st+1<m.list.length?dsLoad(m.st+1):dsEnd()}else dsLoad(m.st)}return}
+  if(w.res){w.rt+=dt;if(w.rt>(w.res==="ok"?1.1:1.5)){if(w.res==="ok"){m.st+1<m.list.length?dsLoad(m.st+1):dsEnd()}else{const s0=m.st0;m.ps=null;dsLoad(m.st);m.st0=s0}}return}
   for(const o of w.ok)if(!o.done){o.n=0;for(const p of w.P)if(p.x>o.x0&&p.x<o.x1&&p.y>o.y0-3&&p.y<o.y1)o.n++;if(o.n>=o.need){o.done=1;o.out=w.t;SE("ok")}}
   const left=w.hs.filter(h=>!h.safe&&h.hp>0),okl=w.ok.filter(o=>!o.done);
   /* 点：1幕 45点＋墨 最大20点（手本の長さ以内なら満点）＋速さ 最大15点（線を引きはじめて6秒以内に水を流せば満点→20秒で0）。失敗は −10。全10幕で上手な人 ≒ 1000点（残り時間 ×5点 をふくむ） */
-  if(!left.length&&!okl.length){w.res="ok";w.rt=0;m.clr++;const sc=w.ink0>w.par?Math.max(0,Math.min(1,w.ink/(w.ink0-w.par))):1;w.inkP=Math.round(20*sc);sbAdd(45);sbAdd(w.inkP);sbAdd(sbS(w.dtm||0,6,20,15));SE("win");return}
+  if(!left.length&&!okl.length){w.res="ok";w.rt=0;m.clr++;const sc=w.ink0>w.par?Math.max(0,Math.min(1,w.ink/(w.ink0-w.par))):1;w.inkP=Math.round(20*sc);sbAdd(45);sbAdd(w.inkP);sbAdd(sbS(w.dtm||0,2.5,15,15));SE("win");return}
   if(!w.pour)return;
   if(w.kr.some(k=>w.P.some(p=>p.x>k.x0-FZ_R-2&&p.x<k.x1+FZ_R+2&&p.y>k.y0-FZ_R-2&&p.y<k.y1)))return dsFail("米蔵がぬれた…");
   const water=w.P.length+(N-w.em),need=left.reduce((a,h)=>a+h.hp,0)+okl.reduce((a,o)=>a+o.need,0);if(water<need)return dsFail("水が足りない…");
@@ -3546,7 +3546,7 @@ function mgYari(){const lv=MG.lv,W=320,H=400;Object.assign(MG,{W,H,it:[],bits:[]
   <canvas id="yrC" class="mgCv" style="aspect-ratio:${W}/${H}"></canvas><div class="yrLog" id="yrLog">—</div></div>`;
   const c=$("#yrC"),x=mgCanvas("yrC",W,H);MG.x=x;
   const down=e=>{e.preventDefault();MG.drag=1;MG.trail=[[...mgPt(c,e,W,H),performance.now()]]};
-  const move=e=>{if(!MG||!MG.drag)return;e.preventDefault();const p=mgPt(c,e,W,H),q=MG.trail[MG.trail.length-1];MG.trail.push([...p,performance.now()]);if(MG.trail.length>10)MG.trail.shift();if(q)yrCut(q,p)};
+  const move=e=>{if(!MG||!MG.drag||MG.ended)return;e.preventDefault();const p=mgPt(c,e,W,H),q=MG.trail[MG.trail.length-1];MG.trail.push([...p,performance.now()]);if(MG.trail.length>10)MG.trail.shift();if(q)yrCut(q,p)};
   const up=()=>{if(MG)MG.drag=0};
   c.addEventListener("touchstart",down,{passive:false});c.addEventListener("touchmove",move,{passive:false});c.addEventListener("touchend",up);
   c.addEventListener("mousedown",down);c.addEventListener("mousemove",move);window.addEventListener("mouseup",up);
@@ -3576,7 +3576,7 @@ function yrCut(a,b){const m=MG;m.it.forEach(o=>{if(o.cut)return;const dx=b[0]-a[
   if(px*px+py*py>o.r*o.r)return;o.cut=1;const ang=Math.atan2(dy,dx);
   [-1,1].forEach(s=>m.bits.push({f:o.f,x:o.x,y:o.y,vx:o.vx+Math.cos(ang+Math.PI/2)*s*.08,vy:Math.min(o.vy,0)*.4+Math.sin(ang+Math.PI/2)*s*.08,a:o.a,va:s*.008,s,ang,r:o.r}));
   if(o.kaga){m.sp=m.sp||[];const nC=14+Math.min(m.combo,6)*3;for(let q=0;q<nC;q++){const th=Math.random()*Math.PI*2,sp=.12+Math.random()*.28;m.sp.push({x:o.x,y:o.y,vx:Math.cos(th)*sp,vy:Math.sin(th)*sp-.05,t:420+Math.random()*320,T:740,c:["#fff6c8","#ffd76a","#ffb02e","#ffffff"][q%4],w:1.5+Math.random()*2.2})}m.sp.push({ring:1,x:o.x,y:o.y,t:320,T:320,r:o.r});m.ok++;try{SE("cut")}catch(e){}sbOk(60,40,.6,2.5,o.b);m.combo++;m.best=Math.max(m.best,m.combo);m.fx.push({x:o.x,y:o.y,t:700,s:m.combo>=3?`${m.combo}れんぞく！`:"斬！",c:"#ffd76a"});$("#yrLog").innerHTML=`<b style="color:#9ee07a">加賀野菜</b>　${o.n}`}
-  else{m.bad++;sbAdd(-100);m.combo=0;try{SE("ng")}catch(e){}m.fx.push({x:o.x,y:o.y,t:900,s:"よその野菜！",c:"#ff7a6a"});m.flash=260;$("#yrLog").innerHTML=`<b style="color:#ff8a7a">よその野菜</b>　${o.n}（加賀野菜ではない）`}
+  else{m.bad++;sbAdd(-200);m.combo=0;try{SE("ng")}catch(e){}m.fx.push({x:o.x,y:o.y,t:900,s:"よその野菜！",c:"#ff7a6a"});m.flash=260;$("#yrLog").innerHTML=`<b style="color:#ff8a7a">よその野菜</b>　${o.n}（加賀野菜ではない）`}
   $("#yrOk").textContent=m.ok;$("#yrBad").textContent=m.bad});m.it=m.it.filter(o=>!o.cut)}
 function yrDraw(){const m=MG,x=m.x,W=m.W,H=m.H;yrBg(x,W,H);
   m.it.forEach(o=>{const im=mgImg(o.f);x.save();x.translate(o.x,o.y);x.rotate(o.a);if(im.complete&&im.naturalWidth)x.drawImage(im,-o.r*1.25,-o.r*1.25,o.r*2.5,o.r*2.5);x.restore();if(MG.lv<=2){x.font="700 11px sans-serif";x.textAlign="center";x.fillStyle="#000";x.fillText(o.n.split("（")[0],o.x+1,o.y+o.r+13);x.fillStyle="#f6f0e0";x.fillText(o.n.split("（")[0],o.x,o.y+o.r+12)}});
@@ -3681,7 +3681,7 @@ function ddDraw(){const m=MG,w=$("#ddW");if(!w)return;const sel=m.hand.filter(c=
   <div class="ddLog" id="ddLog">${m.log||""}</div>
   <details class="pkHelp"><summary>役の一覧</summary>${DDY.map(y=>`<div><b>${y[0]}</b> 兵力${y[1]}×${y[2]}　${y[3]}</div>`).join("")}</details>`}
 function ddTap(id){const m=MG;if(!m||m.ended||m.picking)return;const i=m.sel.indexOf(id);if(i>=0)m.sel.splice(i,1);else if(m.sel.length<5)m.sel.push(id);ddDraw()}
-function ddPlay(){const m=MG;if(!m||m.ended||!m.sel.length||m.hands<=0)return;const cs=m.hand.filter(c=>m.sel.includes(c.id)),ev=ddEval(cs);m.hands--;{const p0=Math.min(1,m.score/(m.target||1));m.score+=ev.total;sbAdd(DD_PT*(Math.min(1,m.score/(m.target||1))-p0))}
+function ddPlay(){const m=MG;if(!m||m.ended||m.picking||m.score>=m.target||!m.sel.length||m.hands<=0)return;const cs=m.hand.filter(c=>m.sel.includes(c.id)),ev=ddEval(cs);m.hands--;{const p0=Math.min(1,m.score/(m.target||1));m.score+=ev.total;sbAdd(DD_PT*(Math.min(1,m.score/(m.target||1))-p0))}
   const ord=[...cs].sort((a,b)=>a.r-b.r).map(c=>`${c.r===1?"初代":c.r+"代"}${HANSHU[c.r][0]}`).join("・");
   m.log=`<b>${ev.y[0]}</b> ${ev.total}の兵で攻めた！<div class="mute">${ord}</div>`;if(!m.best||ev.k>m.best.k)m.best=ev;
   m.hand=m.hand.filter(c=>!m.sel.includes(c.id));m.sel=[];ddFill();
@@ -3730,16 +3730,16 @@ function kmSeed(c){const n=MG.n,ban=new Set([c,...kmNb(c)]),cand=[...Array(n*n).
   for(let t=0;t<20000;t++){g=new Set(shuffle(cand).slice(0,MG.k));if(!kmOkN(n,g,c))continue;if(km3BV(n,g)===KM_B[MG.lv]){fb=null;break}fb=fb||g;g=null}
   MG.gold=g||fb||new Set(shuffle(cand).slice(0,MG.k));MG.B=km3BV(n,MG.gold)}
 function kmOpen(c){const st=[c];while(st.length){const p=st.pop();if(MG.open.has(p)||MG.flag.has(p))continue;MG.open.add(p);if(kmNum(p)===0)kmNb(p).forEach(d=>{if(!MG.open.has(d)&&!MG.gold.has(d))st.push(d)})}}
-function kmTap(c){const m=MG;if(!m||m.ended||m.open.has(c))return;
+function kmTap(c){const m=MG;if(!m||m.ended||m.done||m.lost>=3||m.open.has(c))return;
   if(m.mode==="flag"){if(m.flag.has(c))m.flag.delete(c);else m.flag.add(c);$("#kmF").textContent=m.flag.size;return kmDraw()}
   if(m.flag.has(c))return;if(!m.gold)kmSeed(c);
   if(m.gold.has(c)){m.lost++;m.open.add(c);$("#kmL").textContent=m.lost;toast("砂金を泥ごと流してしもうた！");kmDraw();if(m.lost>=3){const mm=m;return setTimeout(()=>MG===mm&&kmEnd(false),700)}return}
-  {const b0=m.open.size;kmOpen(c);sbAdd((m.open.size-b0)*6)}  /* 1回ごとの速さ点はやめた（1マスずつ掘ると回数がふえて得になるため）。速さは のこり秒×5点 で */kmDraw();const safe=m.n*m.n-m.k;if([...m.open].filter(p=>!m.gold.has(p)).length>=safe){const mm=m;setTimeout(()=>MG===mm&&kmEnd(true),500)}}
+  {const b0=m.open.size;kmOpen(c);sbAdd((m.open.size-b0)*6)}  /* 1回ごとの速さ点はやめた（1マスずつ掘ると回数がふえて得になるため）。速さは のこり秒×5点 で */kmDraw();const safe=m.n*m.n-m.k;if([...m.open].filter(p=>!m.gold.has(p)).length>=safe){m.done=1;const mm=m;setTimeout(()=>MG===mm&&kmEnd(true),500)}}
 function kmDraw(){const m=MG,n=m.n,C=["","#1d5cc0","#2c7a1c","#c42a1a","#6a2aa0","#9a4a10","#16756d","#222","#222"];if(!m.cells)return;
   m.cells.forEach((el,c)=>{let cls="kmC",tx="",col="";if(m.open.has(c)){if(m.gold&&m.gold.has(c))cls+=" lost";else{const v=kmNum(c);cls+=" op";tx=v?String(v):"";col=C[v]}}else if(m.flag.has(c))cls+=" fl";
     if(el.className!==cls)el.className=cls;if(el.textContent!==tx)el.textContent=tx;if(el.style.color!==col)el.style.color=col})}
 function kmEnd(ok){const m=MG;if(!m||m.ended)return;m.ended=1;const safe=m.n*m.n-m.k,dug=m.gold?[...m.open].filter(p=>!m.gold.has(p)).length:0;
-  const r=ok?1-m.lost*.2:dug/safe*.6-m.lost*.05;{const fc=[...m.flag].filter(c=>m.gold&&m.gold.has(c)).length;sbAdd((ok?300+15*KM_B[m.lv]:0)+fc*10-(m.flag.size-fc)*10-m.lost*80)}toast(ok?"金脈を掘りあてた！":`掘れたのは ${dug}/${safe} マス`);mgEnd(r)}
+  m.allDone=ok;const r=ok?1-m.lost*.2:dug/safe*.6-m.lost*.05;{const fc=[...m.flag].filter(c=>m.gold&&m.gold.has(c)).length;sbAdd((ok?300+15*KM_B[m.lv]:0)+fc*10-(m.flag.size-fc)*10-m.lost*80)}toast(ok?"金脈を掘りあてた！":`掘れたのは ${dug}/${safe} マス`);mgEnd(r)}
 
 /* --- 文化ホール：からくり忍者寺（からくりと曲者をかわし、最後は番人と対決） --- */
 const NDK={ana:"落とし穴！ 跳べ",hari:"隠し梁！ 伏せよ",dan:"隠し階段！ 跳べ",teki:"槍の曲者！ 手裏剣で倒せ",karasu:"からす！ 跳んだら宙で手裏剣"};
@@ -3764,7 +3764,7 @@ function mgNinjadera(){const lv=MG.lv,W=320,H=210;["nd_bg","nd_floor",...Object.
   MG.x=mgCanvas("ndC",W,H);mgBtn("ndJ",ndJump);mgBtn("ndD",ndDuck);mgBtn("ndS",ndShoot);
   const c=$("#ndC");let sx=null,sy=null;c.addEventListener("touchstart",e=>{e.preventDefault();sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:false});
   c.addEventListener("touchend",e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(sy!==null&&dy>25&&dy>Math.abs(dx))ndDuck();else if(sx!==null&&dx>25)ndShoot();else ndJump();sx=sy=null});c.addEventListener("mousedown",ndJump);
-  const m=MG;let last=performance.now();const loop=t=>{if(MG!==m||m.ended)return;const dt=Math.min(40,t-last);last=t;ndStep(dt);if(MG!==m||m.ended)return;ndDraw();m.raf=requestAnimationFrame(loop)};m.raf=requestAnimationFrame(loop);
+  const m=MG;let last=performance.now();const loop=t=>{if(MG!==m||m.ended)return;let dt=Math.min(200,t-last);last=t;while(dt>0&&MG===m&&!m.ended){const s1=Math.min(40,dt);ndStep(s1);dt-=s1}if(MG!==m||m.ended)return;ndDraw();m.raf=requestAnimationFrame(loop)};m.raf=requestAnimationFrame(loop);
   mgTimer(90,()=>ndEnd(false))}
 function ndJump(){const m=MG;if(!m||m.ended||m.y<0||m.fall)return;m.vy=-.6;m.duck=0}
 function ndDuck(){const m=MG;if(!m||m.ended||m.y<0||m.fall)return;m.duck=650}
@@ -4026,13 +4026,13 @@ function geoPinch(el){let d0=0,z0=1;const dist=t=>Math.hypot(t[0].clientX-t[1].c
     const fx=(el.scrollLeft+mx)/el.scrollWidth,fy=(el.scrollTop+my)/el.scrollHeight;MG.z=Math.min(6,Math.max(1,z0*dist(e.touches)/d0));$("#geoIn").style.width=MG.z*100+"%";$("#gzv").textContent=Math.round(MG.z*100)+"%";el.scrollLeft=fx*el.scrollWidth-mx;el.scrollTop=fy*el.scrollHeight-my},{passive:false});
   el.addEventListener("touchend",()=>{d0=0},{passive:true})}
 function geoAsk(){MG.lock=false;sbT0();const q=MG.qs[MG.r];$("#geoQ").innerHTML=`第${MG.r+1}問：「<b>${q.t==="k"?q.n+"校下":q.n}</b>は、どこにあるかの？」`}
-function geoTap(ev){if(!MG||MG.lock)return;const sv=$("#geoS"),r=sv.getBoundingClientRect(),b=MG.b,x=(ev.clientX-r.left)/r.width*b.W,y=(ev.clientY-r.top)/r.height*b.H;
+function geoTap(ev){if(!MG||MG.lock||MG._gate)return;const sv=$("#geoS"),r=sv.getBoundingClientRect(),b=MG.b,x=(ev.clientX-r.left)/r.width*b.W,y=(ev.clientY-r.top)/r.height*b.H;
   const lo=b.x0+x/b.W*(b.x1-b.x0),la=b.y1-y/b.H*(b.y1-b.y0),q=MG.qs[MG.r];MG.lock=true;const km=(a,c)=>Math.hypot((a-lo)*111*b.c,(c-la)*111);let pt,d,msg;
   if(q.t==="k"){const rings=RINGS(KAREA[q.n]),inside=rings.some(rg=>geoIn([lo,la],rg));d=inside?0:Math.min(...rings.flat().map(([a,c])=>km(a,c)));const tol=Math.max(1,2.6-MG.lv*.3);pt=inside?1:Math.max(0,1-d/tol);
     msg=inside?`${IC("maru")} 見事、そこが<b>${q.n}校下</b>じゃ！`:`${q.n}校下は金色の所。あと <b>${d.toFixed(1)}km</b> じゃった。`;geoDraw(q.n,1)}
   else{d=km(q.m[1],q.m[2]);const ok=Math.max(.15,.4-MG.lv*.05),tol=Math.max(.8,2-MG.lv*.25);pt=d<=ok?1:Math.max(0,1-(d-ok)/tol);
     msg=`${d<=ok?IC("maru")+" 見事！ ":""}<b>${q.n}</b>はここ（赤い印）。${d<=ok?"":`あと <b>${d.toFixed(1)}km</b>。`}<br><small>${q.m[3]}</small>`;geoDraw(null,1)}
-  MG.sc+=pt;try{SE(pt>=1?"ok":"ng")}catch(e){}sbOk(pt*100,50,3,20);$("#geoN").textContent=MG.sc.toFixed(1);$("#geoMk").innerHTML=`<circle cx="${x}" cy="${y}" r="2.6" fill="#4fa3e0" stroke="#fff" stroke-width=".8"/>`;$("#geoQ").innerHTML=msg;
+  MG.sc+=pt;try{SE(pt>=1?"ok":"ng")}catch(e){}sbOk(pt*100,80*pt,1,12);$("#geoN").textContent=MG.sc.toFixed(1);$("#geoMk").innerHTML=`<circle cx="${x}" cy="${y}" r="2.6" fill="#4fa3e0" stroke="#fff" stroke-width=".8"/>`;$("#geoQ").innerHTML=msg;
   MG.r++;const m=MG;if(MG.r>=MG.R)return setTimeout(()=>MG===m&&mgEnd(MG.sc/MG.R),2200);setTimeout(()=>{if(MG!==m)return;geoDraw();geoAsk()},2400)}
 
 /* --- 小学校：算術（太閤立志伝Vの算術にならう。数の札を□に入れて式を正しくする） --- */
@@ -4046,14 +4046,14 @@ function mgSan(){MG.ok=0;MG.goal=10;MG.nop=SN_PAT[MG.lv][0].length;MG.fast=1+MG.
   snNew();mgTimer(sec,()=>mgEnd(MG.ok/MG.goal))}
 function snNew(){const sub=MG.ok>=MG.goal-2,pats=sub?[Array(MG.nop).fill("-")]:SN_PAT[MG.lv];let o,d,v,t=0;
   do{o=pats[Math.floor(Math.random()*pats.length)];d=shuffle([1,2,3,4,5,6,7,8,9]).slice(0,o.length+1);v=snVal(d,o);t++}while((!Number.isInteger(v)||v<1||v>19)&&t<3000);
-  MG.o=o;MG.ans=v;MG.in=[];snDraw()}
+  MG.o=o;MG.ans=v;MG.in=[];MG.busy=0;snDraw()}
 function snDraw(){const n=MG.o.length+1;let h="";for(let i=0;i<n;i++){h+=`<span class="snBox ${MG.in[i]?"on":""}" style="background:rgba(255,255,255,.06);color:#fbfaf2;border:2px ${MG.in[i]?"solid":"dashed"} rgba(244,241,230,${MG.in[i]?.95:.6});text-shadow:0 0 1px #fff">${MG.in[i]||""}</span>`;if(i<n-1)h+=`<span class="snOp">${MG.o[i]==="-"?"−":MG.o[i]}</span>`}
   $("#snEq").innerHTML=h+`<span class="snOp">＝</span><span class="snAns" style="color:#ffe27a">${MG.ans}</span>`;{const nn=$("#snN");if(nn&&MG.ok>=MG.goal-2&&MG.ok<MG.goal)nn.parentNode.innerHTML=`解いた数 <b id="snN">${MG.ok}</b> / ${MG.goal}　<b style="color:#c0392b">引き算！</b>`}
   $("#snG").innerHTML=[7,8,9,4,5,6,1,2,3].map(k=>`<button class="snK" ${MG.in.includes(k)?"disabled":""} onclick="snTap(${k})">${k}</button>`).join("")}
-function snTap(k){if(!MG||MG.in.includes(k))return;MG.in.push(k);snDraw();if(MG.in.length<MG.o.length+1)return;
-  if(Math.abs(snVal(MG.in,MG.o)-MG.ans)<1e-9){MG.ok++;sbOk(25,55,MG.fast,MG.slow);$("#snN").textContent=MG.ok;toast("よし！");if(MG.ok>=MG.goal)return mgEnd(1);{const m=MG;setTimeout(()=>{if(MG!==m)return;snNew();sbT0()},250)}}
-  else{sbAdd(-20);$("#snEq").classList.add("ng");$("#snEq").style.background="#6a2a22";{const m=MG;setTimeout(()=>{if(MG!==m)return;$("#snEq").classList.remove("ng");$("#snEq").style.background="#1f3b2c";MG.in=[];snDraw()},450)}}}
-function snBack(){if(!MG||!MG.in.length)return;MG.in.pop();snDraw()}
+function snTap(k){if(!MG||MG.busy||MG.in.includes(k)||MG.in.length>MG.o.length)return;MG.in.push(k);snDraw();if(MG.in.length<MG.o.length+1)return;
+  if(Math.abs(snVal(MG.in,MG.o)-MG.ans)<1e-9){MG.ok++;MG.busy=1;sbOk(25,55,.5*MG.nop,MG.slow);$("#snN").textContent=MG.ok;toast("よし！");if(MG.ok>=MG.goal)return mgEnd(1);{const m=MG;setTimeout(()=>{if(MG!==m)return;snNew();sbT0()},250)}}
+  else{sbAdd(-20);MG.busy=1;$("#snEq").classList.add("ng");$("#snEq").style.background="#6a2a22";{const m=MG;setTimeout(()=>{if(MG!==m)return;$("#snEq").classList.remove("ng");$("#snEq").style.background="#1f3b2c";MG.in=[];MG.busy=0;snDraw()},450)}}}
+function snBack(){if(!MG||MG.busy||!MG.in.length)return;MG.in.pop();snDraw()}
 
 /* --- 辰巳用水：新田ひらき（太閤立志伝IVの新田開発にならう。一筆書きで田を開く） --- */
 /* 2026-12-02 運営：
@@ -4114,7 +4114,7 @@ function ckRound(){if(!MG||!$("#ckM"))return;MG.miss1=0;const pool=shuffle([...C
   $("#ckR").classList.add("hide");$("#ckR").innerHTML=MG.row.map(i=>`<button class="ckB" onclick="ckTap(${i})" disabled>${chawan(i,46)}${nameOnly?"":`<small>${CHAKI[i][0]}</small>`}</button>`).join("");
   mgPeek([3000,2500,2000,1500,1000][Math.min(4,MG.r)]/* 見せる時間：1席目3秒→5席目1秒（どの段も同じ。2026-12-02 運営） */,()=>{$("#ckS").innerHTML=MG.seq.map(()=>`<div class="ckSlot q">？</div>`).join("");$("#ckR").classList.remove("hide");document.querySelectorAll(".ckB").forEach(b=>b.disabled=false);MG.lock=false;sbT0();$("#ckM").textContent="さあ、同じ順に"})}
 function ckTap(i){if(!MG||MG.lock)return;const sl=document.querySelectorAll(".ckSlot");
-  if(MG.seq[MG.ci]===i){sl[MG.ci].classList.remove("q");sl[MG.ci].innerHTML=`${chawan(i,48)}<small>${CHAKI[i][0]}</small>`;MG.ci++;MG.hit++;/* 速さで大きく差をつける（1つ0.5秒以内で満点→2秒で速さ点0）。点は茶碗の数で割って段による差をならす 2026-11-29 運営「タイムをかなりシビアに」 */sbOk(Math.round(20/MG.L),Math.round(110/MG.L),.5,2);if(MG.ci>=MG.L&&!MG.miss1)sbAdd(10);$("#ckN").textContent=MG.hit}
+  if(MG.seq[MG.ci]===i){sl[MG.ci].classList.remove("q");sl[MG.ci].innerHTML=`${chawan(i,48)}<small>${CHAKI[i][0]}</small>`;MG.ci++;MG.hit++;/* 速さで大きく差をつける（1つ0.5秒以内で満点→2秒で速さ点0）。点は茶碗の数で割って段による差をならす 2026-11-29 運営「タイムをかなりシビアに」 */sbOk(Math.round(20/MG.L),Math.round(110/MG.L),.2,1.7);if(MG.ci>=MG.L&&!MG.miss1)sbAdd(10);$("#ckN").textContent=MG.hit}
   else{MG.lock=true;sbAdd(-Math.round(100/MG.L));MG.miss1=1;sl[MG.ci].classList.add("ng");sl[MG.ci].innerHTML=IC("batsu","26px");toast(`正しくは「${CHAKI[MG.seq[MG.ci]][0]}」`);MG.ci=MG.L}
   if(MG.ci>=MG.L){MG.lock=true;MG.r++;{const m=MG;if(MG.r>=MG.R)return setTimeout(()=>MG===m&&mgEnd(MG.hit/(MG.R*MG.L)),600);setTimeout(()=>MG===m&&ckRound(),900)}}}
 
@@ -4178,7 +4178,7 @@ function ihEnd(){if(!MG||MG.ended)return;MG.ended=1;const L=MG.L,R=MG.R,sum=L+R,
   /* 採点は左右の差（貫）で1貫ずつ（2026-11-25 運営「5の差なら490・6〜10の差は475・離れるほど減り方をふやす」）：
      差0貫＝500点＋ぴたり賞100点。1〜5貫は1貫2点ずつ、6〜10貫は3点、11〜15貫は4点、16〜20貫は5点、21〜30貫は6点。31貫からは0点に落とさず、なだらかに減る（ihPrec）。Lvが上がると差を重く数える */
   const d=Math.abs(L-R),pita=d<=pt,acc=pita?1:ihPrec(d*([0,1,1,1.25,1.5,1.75,2][MG.lv]||1))/500,half=sum<MG.T?.5:1;
-  let r=pita?1:.15+.8*acc;sbAdd((500*acc+(pita?100:0)+acc*(MG.t||0)*6)*half);  /* 削り残しの点はなくした（削らないと高い点になるため 2026-12-02 運営） */
+  let r=pita?1:.15+.8*acc;sbAdd((500*acc+(pita?100:0)+acc*(MG.tLeft?Math.min(MG.t||0,MG.tLeft()):(MG.t||0))*6)*half);  /* 削り残しの点はなくした（削らないと高い点になるため 2026-12-02 運営） */
   if(sum<MG.T){r*=.5;toast(`目方が足りぬ（${fmt(sum)} / ${fmt(MG.T)}貫）`)}else toast(pita?(d===0?`ぴたり！ 左右とも ${fmt(L)}貫`:`ぴたり！ 差 ${fmt(d)}貫（${pt}貫以内）`):`左 ${fmt(L)}貫・右 ${fmt(R)}貫（差 ${fmt(d)}貫）`);mgEnd(r)}
 
 /* --- 金沢城：石垣普請（太閤立志伝Vの普請にならう。石垣のすき間を石材でうめる） --- */
@@ -4216,7 +4216,7 @@ function pzRotSel(){if(!MG||MG.ended||MG._fin||MG._gate||MG.sel<0)return;const p
 function pzTap(k){if(!MG||MG.ended||MG._fin||MG._gate)return;const W=MG.W,x=k%W,y=Math.floor(k/W),v=MG.cell[k];
   if(v>=2){const id=v-2;MG.cell=MG.cell.map(c=>c===v?0:c);MG.pcs[id].at=null;MG.sel=id;MG.ghost=null;return pzDraw()}
   if(MG.sel<0)return toast("先に下の石材を選べ");const p=MG.pcs[MG.sel];
-  if(MG.ghost&&MG.ghost.cells.some(([a,b])=>a===x&&b===y)){if(!MG.ghost.ok)return toast("そこには はまらぬ");MG.ghost.cells.forEach(([a,b])=>MG.cell[b*W+a]=2+MG.sel);p.at=MG.ghost.o;MG.ghost=null;if(!p.sc){p.sc=1;sbOk(10,15,2,10)}else sbT0();  /* 外して置き直しても点は1個1回だけ（2026-12-02） */MG.sel=MG.pcs.findIndex(q=>!q.at);pzDraw();if(pzFill()>=MG.holes){const m=MG;m.ok3++;if(m.men>=2){toast("3面とも石垣が見事に組み上がった！");setTimeout(()=>MG===m&&pzEnd(),400)}else pzNext(m)}return}
+  if(MG.ghost&&MG.ghost.cells.some(([a,b])=>a===x&&b===y)){if(!MG.ghost.ok)return toast("そこには はまらぬ");MG.ghost.cells.forEach(([a,b])=>MG.cell[b*W+a]=2+MG.sel);p.at=MG.ghost.o;MG.ghost=null;if(!p.sc){p.sc=1;sbOk(10,15,1,8)}  /* 外して置き直しても点は1個1回だけ（2026-12-02） */MG.sel=MG.pcs.findIndex(q=>!q.at);pzDraw();if(pzFill()>=MG.holes){const m=MG;m.ok3++;if(m.men>=2){toast("3面とも石垣が見事に組み上がった！");setTimeout(()=>MG===m&&pzEnd(),400)}else pzNext(m)}return}
   // 押したマスに石材の最初の石が来るように仮置き
   const [fx,fy]=p.c[0],ox=x-fx,oy=y-fy;MG.ghost={o:[ox,oy],cells:p.c.map(([a,b])=>[a+ox,b+oy]),ok:pzFits(p.c,ox,oy)};pzDraw()}
 /* 面クリアの合図（2026-12-02 運営）：「第1面 完成！」を0.9秒出し（その間タップは受けない）、次の石垣に組みかえる。タイマーは止めない */
@@ -5989,7 +5989,7 @@ function mnName(){const lv=MG.lv;Object.assign(MG,{ok:0,ng:0,goal:[0,8,10,12,14,
   mnNameNext();mgTimer(40,()=>mnFin(MG.ok-MG.ng*.5,MG.goal))}
 function mnNameNext(){const m=MG,all=KAGA_N();let v;do{v=all[Math.floor(Math.random()*all.length)]}while(v===m.last&&all.length>1);m.last=v;const opts=shuffle([v,...shuffle(all.filter(x=>x!==v)).slice(0,3)]);m.cur=v;sbT0();
   $("#mnW").innerHTML=`<div class="mnPic" style="position:relative;z-index:0;border-radius:12px;overflow:hidden;padding:22px 0;align-items:center">${mgBgL("bg_vname",.85)}${vegImg(v)||"？"}</div><div class="mnGrid two">${opts.map(o=>`<button class="mnOpt" data-fast onclick="mnNameAns(this,'${o}')">${o}</button>`).join("")}</div>`}
-function mnNameAns(b,o){const m=MG;if(!m||m.ended||m.lock)return;m.lock=1;const ok=o===m.cur;b.classList.add(ok?"ok":"ng");try{SE(ok?"ok":"ng")}catch(e){}if(ok){m.ok++;sbOk(60,40,1,3)}else sbAdd(-40);if(ok);else{m.ng++;document.querySelectorAll("#mnW .mnOpt").forEach(x=>{if(x.textContent===m.cur)x.classList.add("ok")})}
+function mnNameAns(b,o){const m=MG;if(!m||m.ended||m.lock)return;m.lock=1;const ok=o===m.cur;b.classList.add(ok?"ok":"ng");try{SE(ok?"ok":"ng")}catch(e){}if(ok){m.ok++;sbOk(60,40,.4,3.5)}else sbAdd(-40);if(ok);else{m.ng++;document.querySelectorAll("#mnW .mnOpt").forEach(x=>{if(x.textContent===m.cur)x.classList.add("ok")})}
   $("#mnOk").textContent=m.ok;$("#mnNg").textContent=m.ng;const mm=m;setTimeout(()=>{if(MG===mm&&!mm.ended){mm.lock=0;mnNameNext()}},ok?380:900)}
 
 /* --- 金沢ことば合わせ：方言と意味を組み合わせる --- */
@@ -5997,12 +5997,12 @@ function mnKotoba(){const lv=MG.lv;Object.assign(MG,{ok:0,ng:0,goal:[0,8,9,10,11
   app.innerHTML=`<div class="card" style="position:relative;z-index:0;overflow:hidden">${mgBgL("bg_kotoba",.14)}${mgHead(IC("kotoba")+" 金沢ことば合わせ",50)}<div class="mute">左の<b>金沢ことば</b>と、右の<b>意味</b>を順にタップして組み合わせよう。まちがえると減点。</div>
   <div class="yrBar"><span>そろえた <b id="mnOk">0</b></span><span>まちがい <b id="mnNg">0</b></span></div><div id="mnW"></div></div>`;
   mnKotobaDeal();mgTimer(50,()=>mnFin(MG.ok-MG.ng*.5,MG.goal))}
-function mnKotobaDeal(){const m=MG,set=kzDeal5();m.set=set;m.left=set.length;m.pick=null;
+function mnKotobaDeal(){const m=MG,set=kzDeal5();m.set=set;m.left=set.length;m.pick=null;sbT0();
   $("#mnW").innerHTML=`<div class="mnPair"><div>${shuffle(set.map((p,i)=>i)).map(i=>`<button class="mnOpt kt" data-fast id="kl${i}" onclick="mnKL(${i})">${set[i][0]}</button>`).join("")}</div><div>${shuffle(set.map((p,i)=>i)).map(i=>`<button class="mnOpt" data-fast id="kr${i}" onclick="mnKR(${i})">${set[i][1]}</button>`).join("")}</div></div>`}
-function mnKL(i){const m=MG;if(!m||m.ended)return;document.querySelectorAll(".mnOpt.kt").forEach(b=>b.classList.remove("on"));m.pick=i;sbT0();$("#kl"+i).classList.add("on")}
-function mnKR(i){const m=MG;if(!m||m.ended||m.pick==null)return;const l=$("#kl"+m.pick),r=$("#kr"+i);
-  if(i===m.pick){m.ok++;sbOk(60,40,1,4);try{SE("ok")}catch(e){}l.disabled=r.disabled=true;l.classList.remove("on");l.classList.add("ok");r.classList.add("ok");m.left--;m.pick=null;if(m.left<=0){const mm=m;setTimeout(()=>MG===mm&&!mm.ended&&mnKotobaDeal(),500)}}
-  else{m.ng++;sbAdd(-30);try{SE("ng")}catch(e){}r.classList.add("ng");setTimeout(()=>r.classList.remove("ng"),400)}$("#mnOk").textContent=m.ok;$("#mnNg").textContent=m.ng}
+function mnKL(i){const m=MG;if(!m||m.ended||m.lock)return;document.querySelectorAll(".mnOpt.kt").forEach(b=>b.classList.remove("on"));m.pick=i;$("#kl"+i).classList.add("on")}
+function mnKR(i){const m=MG;if(!m||m.ended||m.lock||m.pick==null)return;const l=$("#kl"+m.pick),r=$("#kr"+i);
+  if(i===m.pick){m.ok++;sbOk(60,40,1.5,8);try{SE("ok")}catch(e){}l.disabled=r.disabled=true;l.classList.remove("on");l.classList.add("ok");r.classList.add("ok");m.left--;m.pick=null;if(m.left<=0){const mm=m;setTimeout(()=>MG===mm&&!mm.ended&&mnKotobaDeal(),500)}}
+  else{m.ng++;sbAdd(-60);try{SE("ng")}catch(e){}r.classList.add("ng");l.classList.remove("on");m.pick=null;m.lock=1;const mm=m;setTimeout(()=>{r.classList.remove("ng");mm.lock=0},700)}$("#mnOk").textContent=m.ok;$("#mnNg").textContent=m.ng}
 
 /* --- 金沢検定 早押し：問題文が少しずつ出る。早く押して当てるほど高得点。答えのあとに覚えどころ --- */
 let HAYA_POOL=null;
@@ -6059,8 +6059,8 @@ const mnI=(fn,ms)=>{const m=MG,t=setInterval(()=>{if(MG!==m||m.ended){clearInter
 // 指で押した直後に来る「まねのマウス操作」は無視する（1回の押しで2回動かないように）
 /* 速いタップ（2026-12-02 運営「タップの反応もっとはやく」）：data-fast のボタンは指が触れた瞬間に反応。指をはなした時の click は捨てる */
 let FT_T=0,FT_X=0,FT_Y=0;
-document.addEventListener("pointerdown",e=>{const b=e.target&&e.target.closest&&e.target.closest("[data-fast]");if(!b||b.disabled||e.button>0||!b.onclick)return;e.preventDefault();FT_T=Date.now();FT_X=e.clientX;FT_Y=e.clientY;b.onclick.call(b,e)},{capture:true,passive:false});
-document.addEventListener("click",e=>{if(Date.now()-FT_T<700&&Math.hypot(e.clientX-FT_X,e.clientY-FT_Y)<40){e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener("pointerdown",e=>{const b=e.target&&e.target.closest&&e.target.closest("[data-fast]");if(!b||b.disabled||e.button>0||!b.onclick)return;e.preventDefault();FT_T=Date.now();FT_X=e.clientX;FT_Y=e.clientY;b._ft=Date.now();b.onclick.call(b,e)},{capture:true,passive:false});
+document.addEventListener("click",e=>{const fb=e.target&&e.target.closest&&e.target.closest("[data-fast]");if((fb&&Date.now()-(fb._ft||0)<700)||(Date.now()-FT_T<700&&Math.hypot(e.clientX-FT_X,e.clientY-FT_Y)<40)){e.preventDefault();e.stopPropagation()}},true);
 let MN_TT=0;const mnHit=(el,fn)=>{if(!el)return;el.addEventListener("touchstart",e=>{e.preventDefault();MN_TT=Date.now();fn(e)},{passive:false});el.addEventListener("mousedown",e=>{e.preventDefault();if(Date.now()-MN_TT<800)return;fn(e)})};
 
 /* --- 校下さがし：校下の名前を地図でタップ（道案内の地図を使う） --- */
@@ -6071,7 +6071,7 @@ const YS_NM=["辰巳用水","鞍月用水","大野庄用水","長坂用水","寺
 function mnYosui(){const lv=MG.lv;Object.assign(MG,{n:[0,4,5,5,6,6][lv],ok:0,goal:[0,2,2,3,3,3][lv],k:0,blk:0});
   app.innerHTML=`<div class="card">${mgHead(IC("mizu")+" 用水つなぎ",60)}<div class="mute">板を<b>タップして回し</b>、左の用水から右の城下まで水路をつなげよう。</div>
   <div class="yrBar"><span>水を通した板 <b id="ysOk">0</b>枚</span><span id="ysNm"></span></div><div id="ysW" style="position:relative;z-index:0;border-radius:12px;padding:6px 0;margin:8px -12px"></div></div>`;
-  ysNew();mgTimer(60,()=>{const w=Math.min((MG.L||1)-1,ysWet());MG.blk+=w;sbAdd(w*40);mnFin(MG.blk,MG.goal*(MG.n+3))})}  /* 時間切れの途中の板は「その面の板数−1」まで */
+  ysNew();mgTimer(60,()=>{const w=MG.lock?0:Math.min((MG.L||1)-1,ysWet());MG.blk+=w;sbAdd(w*40);mnFin(MG.blk,MG.goal*(MG.n+3))})}  /* 時間切れの途中の板は「その面の板数−1」まで */
 /* 得点は「水を通した板の枚数」（つないだ面の数ではない）。つなぎ終えた面の板＋時間切れのときに水が届いていた板（2026-11-19 運営） */
 const YS_D=[[-1,0],[0,1],[1,0],[0,-1]]; // 0上 1右 2下 3左
 const ysCon=t=>t.k==="S"?(t.r%2===0?[0,2]:[1,3]):[t.r,(t.r+1)%4];
@@ -6116,7 +6116,7 @@ function ysDraw(){const m=MG,n=m.n,f=ysFlow(),cs=Math.floor(Math.min(290,window.
    <div class="ysG" style="grid-template-columns:repeat(${n},${cs}px)">${m.g.map((t,i)=>`<button class="ysT${f.wet.has(i)?" wet":""}" data-fast style="height:${cs}px" onclick="ysRot(${i})">${tile(t,f.wet.has(i))}</button>`).join("")}</div>
    <div class="ysSide">${[...Array(n)].map((_,i)=>`<div style="height:${cs}px">${i===m.e?mk("ys_jo","城下","出口","▶"):""}</div>`).join("")}</div></div>`;
   ysOk(f)}
-function ysOk(f){const m=MG;if(f.ok){m.lock=1;m.ok++;m.blk+=m.L;sbAdd(m.L*40);sbOk(0,80,10,40);m.k++;$("#ysOk").textContent=m.blk;try{SE("ok")}catch(e){}mnT(()=>{m.lock=0;ysNew()},700)}}
+function ysOk(f){const m=MG;if(f.ok){m.lock=1;m.ok++;m.blk+=m.L;sbAdd(m.L*40);sbOk(0,120,4,30);m.k++;$("#ysOk").textContent=m.blk;try{SE("ok")}catch(e){}mnT(()=>{m.lock=0;ysNew()},700)}}
 function ysRot(i){const m=MG;if(!m||m.ended||m.lock)return;m.g[i].r=(m.g[i].r+1)%4;ysUpd()}
 /* タップした瞬間に、板の絵（水あり／なし）と向きだけを差しかえる（盤を作りなおすと絵の読みなおしでもたつく） */
 function ysUpd(){const m=MG,G=document.querySelector("#ysW .ysG");if(!G||G.children.length!==m.g.length)return ysDraw();const f=ysFlow();
@@ -6166,8 +6166,8 @@ function ypTap(i){const m=MG;if(!m||m.ended||m.done)return;
   if(now===m.n){m.done=1;m.got+=m.n-m.base;$("#ypB").classList.add("clear");try{SE("rare")}catch(e){}
     mnT(()=>{if(MG!==m||m.ended)return;if(m.st<YP_G.length-1){m.st++;ypStage()}else ypFin(1)},1000)}}
 /* 点数：揃えた枚数（はじめから揃っていた札は数えない）の割合×0.85、3枚とも揃えたら残り時間の割合×0.15を足す */
-function ypFin(all){const m=MG;if(!m||m.ended)return;const cur=m.done?0:Math.max(0,ypCount()-m.base),left=Math.max(0,m.t||0);
-  const ratio=Math.min(1,.85*Math.min(1,(m.got+cur)/YP_ALL)+(all?.15*Math.min(1,left/m.sec):0));MG.pts=Math.round(ratio*1800);mnFin(ratio,1)}
+function ypFin(all){const m=MG;if(!m||m.ended)return;const cur=m.done?0:Math.max(0,ypCount()-m.base),left=all?Math.max(0,Math.min(m.t||0,m.sec-(sbNow()-(m.t0||sbNow()))/1000)):0;
+  const ratio=Math.min(1,.85*Math.min(1,(m.got+cur)/YP_ALL)+(all?.15*Math.min(1,left/m.sec):0));MG.pts=ratio*1800;mnFin(ratio,1)}
 
 /* --- 加賀鳶はしご乗り：前後左右にゆれるはしごの上で、技を決めながら踏んばる --- */
 const HG_WAZA=["遠見","腹亀","背亀","鯱"];
@@ -6230,9 +6230,9 @@ function odNew(){const m=MG,n=Math.min(m.mx,OD_SZ[(m.oi=(m.oi??-1)+1)%OD_SZ.leng
   m.ord.forEach((v,k)=>mnT(()=>{$("#odCus").innerHTML=`<span class="mute">お客さん：</span><b class="odSay" style="animation:none">${"①②③④⑤⑥"[k]}「${OD[v][0]}！」</b>`;const e=$("#odCus .odSay");void e.offsetWidth;e.style.animation=""},k*750));
   mnT(()=>{$("#odCus").innerHTML=`<span class="mute">お客さん：</span>「<b>${n}品</b>たのむよ」`;m.lock=0;sbT0();odShow()},n*750)}
 function odShow(){const m=MG;$("#odOrd").innerHTML=m.got.map(i=>`<b class="odC"><img src="${MGP(OD[i][2])}" alt="">${OD[i][0]}</b>`).join("")+`<span class="mute">（${m.got.length}/${m.ord.length}）</span>`}
-function odTap(i,b){const m=MG;if(!m||m.ended||m.lock)return;m.got.push(i);odShow();if(m.got.length<m.ord.length)return;m.lock=1;
+function odTap(i,b){const m=MG;if(!m||m.ended||m.lock||!m.got)return;m.got.push(i);odShow();if(m.got.length<m.ord.length)return;m.lock=1;
   const need=m.ord.slice().sort().join(),have=m.got.slice().sort().join(),okAll=need===have;
-  if(okAll){const inOrd=m.ord.length>1&&m.got.join()===m.ord.join();m.ok++;sbOk(40*m.ord.length+40,40,.6*m.ord.length,2.5*m.ord.length);if(inOrd)sbAdd(25*m.ord.length);try{SE(inOrd?"rank":"ok")}catch(e){}$("#odOk").textContent=m.ok;$("#odCus").innerHTML=inOrd?`<b style="color:#ffd76a">「順番もぴったり！ うまい！」</b>`:`<b style="color:#7fd06a">「うまい！」</b>`}
+  if(okAll){const inOrd=m.ord.length>1&&m.got.join()===m.ord.join();m.ok++;sbOk(40*m.ord.length+40,40,.25*m.ord.length,2.5*m.ord.length);if(inOrd)sbAdd(25*m.ord.length);try{SE(inOrd?"rank":"ok")}catch(e){}$("#odOk").textContent=m.ok;$("#odCus").innerHTML=inOrd?`<b style="color:#ffd76a">「順番もぴったり！ うまい！」</b>`:`<b style="color:#7fd06a">「うまい！」</b>`}
   else{m.ng++;sbAdd(-30);try{SE("ng")}catch(e){}$("#odNg").textContent=m.ng;$("#odCus").innerHTML=`<b style="color:#ff8f84">「ちがうよ」</b> 注文は ${m.ord.map(v=>OD[v][0]).join("・")}`}
   mnT(odNew,okAll?600:1500)}
 
@@ -6248,13 +6248,13 @@ function ktNew(){const m=MG,N=m.n*m.n;m.r++;{const p=shuffle([0,1,2,3,4]);m.ans=
 function ktDraw(){const m=MG,a=m.show?m.ans:m.cur;$("#ktG").style.gridTemplateColumns=`repeat(${m.n},1fr)`;$("#ktG").innerHTML=a.map((c,i)=>`<button class="ktC" data-fast style="background:${c<0?"#f3ecdc":KT_C[c][1]}" onclick="ktTap(${i})"></button>`).join("")}
 function ktPen(i){MG.pen=i;document.querySelectorAll(".ktP").forEach((b,k)=>b.classList.toggle("on",k===i))}
 function ktTap(i){const m=MG;if(!m||m.ended||m.lock)return;m.cur[i]=m.pen;const e=$("#ktG").children[i];if(e)e.style.background=KT_C[m.pen][1];else ktDraw()}
-function ktCheck(){const m=MG;if(!m||m.ended||m.lock)return;m.lock=1;let ok=0;m.ans.forEach((c,i)=>{if(m.cur[i]===c)ok++});m.sc+=ok;sbAdd(ok*20+sbS(sbNow()-m.t0,5,30,100)*ok/m.ans.length);$("#ktSc").textContent=m.sc;
+function ktCheck(){const m=MG;if(!m||m.ended||m.lock)return;m.lock=1;let ok=0;m.ans.forEach((c,i)=>{if(m.cur[i]===c)ok++});m.sc+=ok;sbAdd(ok*20+sbS(sbNow()-m.t0,1.5,30,100)*ok/m.ans.length);$("#ktSc").textContent=m.sc;
   $("#ktG").innerHTML=m.ans.map((c,i)=>`<div class="ktC${m.cur[i]===c?"":" ng"}" style="background:${KT_C[c][1]}"></div>`).join("");$("#ktMsg").textContent=`${m.ans.length}マス中 ${ok}マス合った`;try{SE(ok===m.ans.length?"ok":"flip")}catch(e){}
   mnT(ktNew,1300)}
 
 /* --- 友禅流し：上流で反物を持ち、流れにのせて洗う。きれいな流れの筋にのせ、流れてくる流木をよける --- */
 function mnYuzen(){const lv=MG.lv,W=320,H=400;Object.assign(MG,{W,H,x:W/2,tx:W/2,rk:[],hit:0,wash:0,sp:[0,120,140,160,180,200][lv],every:[0,1000,900,800,700,620][lv],next:900,last:0,el:0,lane:W/2,lv2:0,trail:[],done:0,hy:150});
-  app.innerHTML=`<div class="card">${mgHead(IC("mizu")+" 友禅流し",30)}<div class="mute">浅野川で加賀友禅の糊を洗い流す。上で反物を持ち、<b>指で左右に動かして</b>、<b>きれいな流れの筋（明るい帯）</b>にのせよう。上から流れてくる<b>流木</b>に当たると汚れる。<b>きれいな筋にのっている時間がそのまま得点</b>（流木に当たると−50点）。</div>
+  app.innerHTML=`<div class="card">${mgHead(IC("mizu")+" 友禅流し",30)}<div class="mute">浅野川で加賀友禅の糊を洗い流す。上で反物を持ち、<b>指で左右に動かして</b>、<b>きれいな流れの筋（明るい帯）</b>にのせよう。上から流れてくる<b>流木</b>に当たると汚れる。<b>きれいな筋のまん中に近いほど高い得点</b>（流木に当たると−50点）。</div>
   <div class="yrBar"><span>得点 <b id="yzP">0</b></span><span>洗い <b id="yzW">0</b>%</span><span>汚れ <b id="yzH">0</b></span></div><canvas id="yzC2" class="mgCv" style="width:100%;max-width:320px;aspect-ratio:${W}/${H};touch-action:none"></canvas></div>`;
   const c=$("#yzC2");MG.cx=mgCanvas("yzC2",W,H);
   /* 指を置いた場所へは飛ばさない。いまの反物の位置を基準に、指を動かした分だけ動かす（2026-11-19 運営） */
@@ -6267,7 +6267,7 @@ function mnYuzen(){const lv=MG.lv,W=320,H=400;Object.assign(MG,{W,H,x:W/2,tx:W/2
   const m=MG;m.last=performance.now();const loop=t=>{if(MG!==m||m.ended)return;const dt=Math.min(.05,(t-m.last)/1000);m.last=t;yzStep(dt);yzDraw();m.raf=requestAnimationFrame(loop)};m.raf=requestAnimationFrame(loop);
   mgTimer(30,()=>{const m=MG;mnFin(m.wash,100)})}
 function yzStep(dt){const m=MG;if(m.el>=30000)return;dt=Math.min(dt,(30000-m.el)/1000);/* 30秒ちょうどで止める（はしご乗りと同じ・端末で最高点がずれないように 2026-12-07） */m.el+=dt*1000;m.x+=(m.tx-m.x)*Math.min(1,dt*10);m.trail.unshift(m.x);m.trail.length=Math.min(m.trail.length,36);
-  m.lane=m.W/2+Math.sin(m.el/2300)*95+Math.sin(m.el/900)*25;const inL=Math.abs(m.x-m.lane)<34;m.inL=inL;if(inL){sbAdd(40*dt);if(m.wash<100){m.wash=Math.min(100,m.wash+dt*5.5);if(m.wash>=100&&!m.done){m.done=1;try{SE("rank")}catch(e){}}}}$("#yzW").textContent=Math.floor(m.wash);$("#yzP").textContent=Math.floor(Math.max(0,m.pts||0));
+  m.lane=m.W/2+Math.sin(m.el/2300)*95+Math.sin(m.el/900)*25;const inL=Math.abs(m.x-m.lane)<34;m.inL=inL;if(inL){sbAdd(40*dt*(1-Math.abs(m.x-m.lane)/34)**2);if(m.wash<100){m.wash=Math.min(100,m.wash+dt*5.5);if(m.wash>=100&&!m.done){m.done=1;try{SE("rank")}catch(e){}}}}$("#yzW").textContent=Math.floor(m.wash);$("#yzP").textContent=Math.floor(Math.max(0,m.pts||0));
   m.next-=dt*1000;if(m.next<=0){m.next=m.every*(.7+Math.random()*.6);const r=10+Math.random()*10,c=yzSafe(m,r);if(c.length)m.rk.push({x:c[Math.floor(Math.random()*c.length)],y:-40,r,a:Math.random()*3})}
   m.rk.forEach(r=>r.y+=m.sp*dt*(1+m.el/90000));m.rk=m.rk.filter(r=>r.y<m.H+30);
   m.rk.forEach(r=>{if(r.hitd)return;for(let k=0;k<m.trail.length;k+=3){const y=m.hy+k*7;if(Math.abs(r.y-y)<r.r&&Math.abs(r.x-m.trail[k])<r.r+12){r.hitd=1;m.hit++;m.wash=Math.max(0,m.wash-8);sbAdd(-50);m.flash=.3;try{SE("ng")}catch(e){}$("#yzH").textContent=m.hit;break}}});if(m.flash>0)m.flash-=dt}
@@ -6315,7 +6315,7 @@ function hyCount(at,rd,lab){const m=MG,b=m.bt;[[0,"1"],[b,"2"],[2*b,"3"],[2.5*b,
 function hyPi(){try{tone(1500,0,.05,"square",.05)}catch(e){}}
 function hyNew(){const m=MG;if(m.q>=HY_N)return mnFin(m.ok,m.goal);m.q++;const tm=$("#tm");if(tm)tm.textContent=m.q;
   const G=[1,1,.5,1.5,2];m.seq=[...Array(m.L)].map(()=>Math.floor(Math.random()*3));let s=0;m.at=m.seq.map((_,k)=>k?(s+=G[Math.floor(Math.random()*G.length)]*m.bt):0);m.p=0;m.tapI=[];m.lock=1;m.inT0=0;const rd=m.rd=(m.rd||0)+1;
-  const last=m.at[m.at.length-1],b=m.bt;
+  const last=m.at[m.at.length-1],b=m.bt,B0=sbNow();
   // 見本：ぴ・ぴ・ぴ・ぴぴ → 次の拍から見本の音
   $("#hyMsg").textContent="見本をよく聞いて…";hyTL(true,null);const e0=500,n0=e0+4*b;hyCount(e0,rd,"見本");
   mnT(()=>{if(MG===m&&m.rd===rd)$("#hyMsg").textContent="見本"},n0);
@@ -6328,7 +6328,7 @@ function hyNew(){const m=MG;if(m.q>=HY_N)return mnFin(m.ok,m.goal);m.q++;const t
   for(let t=i0;t<=i0+last+b;t+=b)mnT(()=>{if(MG===m&&!m.ended&&m.rd===rd)hyTick()},t);
   mnT(()=>{if(MG===m&&m.rd===rd)$("#hyMsg").textContent="打て！"},i0);
   // 少し早く押しても受けつけるよう、0.2秒前から入力を開く（ずれは1音目の拍から測る）
-  mnT(()=>{if(MG!==m||m.rd!==rd)return;m.lock=0;m.inT0=sbNow()+200;hyRun(m.inT0,last+b*2,()=>{if(MG===m&&!m.ended&&!m.lock&&m.rd===rd&&m.p<m.seq.length)hyFail("間に合わなかった")})},i0-200)}
+  mnT(()=>{if(MG!==m||m.rd!==rd)return;m.lock=0;m.inT0=B0+i0;hyRun(m.inT0,last+b*2,()=>{if(MG===m&&!m.ended&&!m.lock&&m.rd===rd&&m.p<m.seq.length)hyFail("間に合わなかった")})},i0-200)}
 function hyFail(msg){const m=MG;m.lock=1;$("#hyMsg").textContent=msg;try{SE("ng")}catch(e){}mnT(hyNew,1300)}  // まちがえても次の問へ（6問勝負）
 function hyTap(i){const m=MG;if(!m||m.ended||m.lock)return;hyFlash(i);const now=sbNow();if(i!==m.seq[m.p])return hyFail("順番がちがう！");
   const d=Math.abs(now-m.inT0-m.at[m.p]),gp=50+50*Math.max(0,1-d/250);sbAdd(gp);m.tapI[m.p]=i;m.p++;hyTL(false,now-m.inT0);$("#hyP").textContent=Math.floor(m.pts||0);
@@ -6342,7 +6342,7 @@ function sbT0(){if(MG)MG.t0=sbNow()}
 function sbOk(base,mx,fast,slow,since){if(!MG)return;const rt=sbNow()-(since!=null?since:(MG.t0||sbNow()));MG.pts=(MG.pts||0)+base+sbS(rt,fast,slow,mx);MG.t0=sbNow()}
 function sbAdd(p){if(MG)MG.pts=(MG.pts||0)+p}
 // 最高点＝「上手な大人が本気で遊んだときの点」（計算の理論値ではなく、人がやって届く上限の目安）。その95%以上で出来100%
-const SB_MAX={cut:3100,kouka:820,kaga:4500,vname:1900,kotoba:2200,kutani:950,yuki:1900,ysui:2000,haku:2400,hashigo:1300/* 2026-12-07 中心ほど高い採点＋技の揺れ1.5倍にしたので、上手な人の点（約1,240点）に合わせて引き直し */,kokuin:950,oden:1300,yuzen:900,hayashi:1600,toshokan:850,ichiba:850,koen:800,shobo:1000,bijutsukan:1100,kinpaku:900,kageki:1600,eki:900,shogakko:950,yosui:2150,chaya:880,kenroku:710,shiro:1130};  /* 石垣普請は3面（2026-12-02 運営）：上手な大人（一の段90秒）＝石材17個×約24点＋埋め500＋のこり約45秒×5 ≒1130 */
+const SB_MAX={cut:3100,kouka:820,kaga:4500,vname:1900,kotoba:2200,kutani:950,yuki:1700/* 2026-12-07 点検：完成すれば理論上1,800点未満なので、満点の石に届かなかった */,ysui:2000,haku:2400,hashigo:1300/* 2026-12-07 中心ほど高い採点＋技の揺れ1.5倍にしたので、上手な人の点（約1,240点）に合わせて引き直し */,kokuin:950,oden:1300,yuzen:950,hayashi:1600,toshokan:850,ichiba:850,koen:800,shobo:1000,bijutsukan:1100,kinpaku:900,kageki:1600,eki:900,shogakko:950,yosui:2150,chaya:880,kenroku:710,shiro:1130};  /* 石垣普請は3面（2026-12-02 運営）：上手な大人（一の段90秒）＝石材17個×約24点＋埋め500＋のこり約45秒×5 ≒1130 */
 /* 新田ひらきは3面（2026-12-02 運営）：上手な大人（一の段100秒）＝3面とも全部耕す（32マス×15点＋150点）×3＝1890点＋のこり約52秒×5 ≒2150 */
 const SB_BASE=Object.fromEntries(Object.entries(SB_MAX).map(([k,v])=>[k,Math.round(v*.95)]));
 // 目標を早く終えたときの「のこり1秒」の点
