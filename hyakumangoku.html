@@ -4392,7 +4392,7 @@ function sgBoard(){const R=S.sg,C=5;let h="";for(let i=0;i<SG_LEN;i++){const s=s
   return h}
 /* すごろくの自分の駒（2026-12-07 運営「すごろくにも入れていいが、手や脚がちゃんとあって髪の毛がしっかり表現されてるやつな」）。
    MUSE第186回の駒を、こちらで抜け（透けた穴）を土台つきの絵から埋め直して使う。跳ねない。絵が無ければ「旅」の印 */
-function sgMeSrc(){const g=S.g==="f"?"f":"m",grp=typeof ageG==="function"&&S.age?ageG(S.age).id:"";return grp?`hyakumangoku_img/koma/k_${g}_${grp}_${S.invites>=10?"gold":"r"+Math.max(0,Math.min(4,RA()))}.webp?v=1207c`:""}
+function sgMeSrc(){const g=S.g==="f"?"f":"m",grp=typeof ageG==="function"&&S.age?ageG(S.age).id:"";return grp?`hyakumangoku_img/koma/k_${g}_${grp}_${S.invites>=10?"gold":"r"+Math.max(0,Math.min(4,RA()))}.webp?v=1207d`:""}
 function sgMe(){const src=sgMeSrc();if(!src)return `<span class="sgK">旅</span>`;
   return `<img class="sgKm" src="${src}" alt="自分の駒" onerror="this.outerHTML='<span class=&quot;sgK&quot;>旅</span>'">`}
 function sgPeek(i){const R=S.sg;if(!R)return;const s=sgSq(i,R.route);infoPop({title:`${s.y?s.y+"　":""}${s.t}`,body:`<p>${s.d}</p>${s.gate?`<div class="ipsec"><b>関所</b>${sgGateOn(R,i)?"通りかかると必ず止まる。サイコロを2つふって、出た目のかけ算の石（1〜36石）がもらえる":"この旅では、もう通った"}</div>`:""}`})}
