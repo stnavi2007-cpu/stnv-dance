@@ -5911,7 +5911,7 @@ function ypFin(all){const m=MG;if(!m||m.ended)return;const cur=m.done?0:Math.max
 /* --- 加賀鳶はしご乗り：前後左右にゆれるはしごの上で、技を決めながら踏んばる --- */
 const HG_WAZA=["遠見","腹亀","背亀","鯱"];
 function mnHashigo(){const lv=MG.lv,W=320,H=300;Object.assign(MG,{W,H,ax:0,ay:0,wx:0,wy:0,px:0,py:0,up:0,fall:0,down:0,wob:[0,.8,1,1.2,1.4,1.6][lv],waza:0,wazaT:0,nextW:4,wOk:0,wN:0,shout:0,el:0,as:0,at:0,last:0});
-  app.innerHTML=`<div class="card">${mgHead(IC("hikeshi")+" 加賀鳶はしご乗り",30)}<div class="mute">はしごは<b>前後にも左右にも</b>ゆれる。下の丸を指で動かして、まん中の水準器の玉を円の中に保て。<b>技</b>のときはゆれが強くなるが、得点は2倍。<b>まっすぐ立っている時間がそのまま得点</b>になる。</div>
+  app.innerHTML=`<div class="card">${mgHead(IC("hikeshi")+" 加賀鳶はしご乗り",30)}<div class="mute">はしごは<b>前後にも左右にも</b>ゆれる。下の丸を指で動かして、まん中の水準器の玉を円の中に保て。<b>技</b>のときはゆれが強くなるが、得点は2倍。玉が<b>円のまん中に近いほど高得点</b>（ど真ん中で1秒40点、円のふちに近いほど少ない）。</div>
   <div class="yrBar"><span>得点 <b id="hgP">0</b></span><span>立っていた <b id="hgUp">0</b>秒</span><span>決めた技 <b id="hgW">0</b></span></div>
   <canvas id="hgC" class="mgCv" style="width:100%;max-width:320px;aspect-ratio:${W}/${H}"></canvas><div class="hgPad" id="hgPad"><i id="hgKnob"></i></div></div>`;
   const pad=$("#hgPad"),kn=$("#hgKnob"),m=MG;const setP=e=>{e.preventDefault();const r=pad.getBoundingClientRect(),p=e.touches?e.touches[0]:e;let dx=(p.clientX-r.left-r.width/2)/(r.width/2),dy=(p.clientY-r.top-r.height/2)/(r.height/2);const L=Math.hypot(dx,dy);if(L>1){dx/=L;dy/=L}m.px=dx;m.py=dy;kn.style.transform=`translate(${dx*42}px,${dy*42}px)`};
@@ -5920,10 +5920,10 @@ function mnHashigo(){const lv=MG.lv,W=320,H=300;Object.assign(MG,{W,H,ax:0,ay:0,
   MG.cx=mgCanvas("hgC",W,H);m.last=performance.now();const loop=t=>{if(MG!==m||m.ended)return;const dt=Math.min(.05,(t-m.last)/1000);m.last=t;hgStep(dt);hgDraw();m.raf=requestAnimationFrame(loop)};m.raf=requestAnimationFrame(loop);
   mgTimer(30,()=>{const m=MG;mnFin(m.up,24)})}
 function hgStep(dt){const m=MG;if(m.el>=30)return;/* 30秒ちょうどで数えるのを止める（2026-12-07 運営「これが最高得点か？」1,537点＝タイマーの遅れで30秒を少し越えて数えていた。どの端末でも最高は1,520点にそろえる） */dt=Math.min(dt,30-m.el);m.el+=dt;if(m.shout>0)m.shout-=dt;if(m.down>0){m.down-=dt;if(m.down<=0){m.ax=m.ay=m.wx=m.wy=0}return}
-  m.nextW-=dt;if(m.nextW<=0&&!m.waza){m.waza=HG_WAZA[m.wN%HG_WAZA.length];m.wN++;m.wazaT=2;m.wFail=0;m.shout=1.2;const a=Math.random()*6.28;m.wx+=Math.cos(a)*.45;m.wy+=Math.sin(a)*.45;try{tone(330,0,.12,"square",.08);tone(392,.14,.12,"square",.08)}catch(e){}}
+  m.nextW-=dt;if(m.nextW<=0&&!m.waza){m.waza=HG_WAZA[m.wN%HG_WAZA.length];m.wN++;m.wazaT=2;m.wFail=0;m.shout=1.2;const a=Math.random()*6.28;m.wx+=Math.cos(a)*.675;m.wy+=Math.sin(a)*.675;/* 技のひと揺れ 2026-12-07 運営「技の時、今の1.5倍くらい強く振ってくれ」（.45→.675） */try{tone(330,0,.12,"square",.08);tone(392,.14,.12,"square",.08)}catch(e){}}
   if(m.waza){m.wazaT-=dt;if(Math.hypot(m.ax,m.ay)>.4)m.wFail=1;if(m.wazaT<=0){if(!m.wFail){m.wOk++;try{SE("ok")}catch(e){}$("#hgW").textContent=m.wOk}m.waza=0;m.nextW=4.5}}  /* 技の間隔は固定（運で技の回数＝2倍の時間が変わらないように）（2026-12-02 運営「どの人がやっても最高得点は同じにしろ」） */
-  const amp=m.waza?1.4:1;["x","y"].forEach(k=>{const a=m["a"+k],p=m["p"+k];m["w"+k]+=(Math.sin(a)*1.5+(Math.random()-.5)*m.wob*1.5*amp+p*3.2)*dt;m["w"+k]*=.985;m["a"+k]+=m["w"+k]*dt});
-  const tilt=Math.hypot(m.ax,m.ay);m.as+=tilt*dt;m.at+=dt;if(tilt<.35){m.up+=dt;sbAdd(40*dt*(m.waza?2:1))}$("#hgP").textContent=Math.floor(m.pts||0);
+  const amp=m.waza?2.1:1;/* 技の間のぐらつきも1.5倍（1.4→2.1） 2026-12-07 */["x","y"].forEach(k=>{const a=m["a"+k],p=m["p"+k];m["w"+k]+=(Math.sin(a)*1.5+(Math.random()-.5)*m.wob*1.5*amp+p*3.2)*dt;m["w"+k]*=.985;m["a"+k]+=m["w"+k]*dt});
+  const tilt=Math.hypot(m.ax,m.ay);m.as+=tilt*dt;m.at+=dt;if(tilt<.35){m.up+=dt;const q=(1-tilt/.35)**2;m.q=q;sbAdd(40*dt*(m.waza?2:1)*q)}else m.q=0;/* 2026-12-07 運営「中心からの距離も入れてさらに細かく採点しろ。じゃないと全員同じ得点になる」：中心ほど高い（ど真ん中で1秒40点・円のふちで0点、2乗で効く） */$("#hgP").textContent=Math.floor(m.pts||0);
   if(tilt>1){m.fall++;m.down=1.2;m.waza=0;m.nextW=3;try{SE("ng")}catch(e){}}$("#hgUp").textContent=Math.floor(m.up)}
 function hgDraw(){const m=MG,x=m.cx,W=m.W,H=m.H,bx=W/2-30,by=H-22,L=165;x.clearRect(0,0,W,H);{const bg=mgI("bg_hashigo");if(mgOk(bg)){const iw=bg.naturalWidth,ih=bg.naturalHeight,s=Math.max(W/iw,H/ih),sw=W/s,sh=H/s;x.drawImage(bg,(iw-sw)/2,(ih-sh)/2,sw,sh,0,0,W,H);x.fillStyle="rgba(12,20,32,.28)";x.fillRect(0,0,W,H);const g=x.createLinearGradient(0,0,0,44);g.addColorStop(0,"rgba(10,16,26,.7)");g.addColorStop(1,"rgba(10,16,26,0)");x.fillStyle=g;x.fillRect(0,0,W,44)}else{x.fillStyle="#1b2a3a";x.fillRect(0,0,W,H);x.fillStyle="#3a3024";x.fillRect(0,by,W,22)}}
   const ok=Math.hypot(m.ax,m.ay)<.35,fell=m.down>0,dr=(n,X,Y,w,h)=>{const i=mgI(n);if(mgOk(i))x.drawImage(i,X,Y,w,h)};
@@ -5935,9 +5935,9 @@ function hgDraw(){const m=MG,x=m.cx,W=m.W,H=m.H,bx=W/2-30,by=H-22,L=165;x.clearR
   x.translate(0,-L);const lie=m.waza==="腹亀"||m.waza==="背亀";
   dr({"遠見":"hg_tobi_tomi","腹亀":"hg_tobi_harakame","背亀":"hg_tobi_sekame","鯱":"hg_tobi_shachi"}[m.waza]||"hg_tobi_tachi",-46,lie?-64:-86,92,92);x.restore();
   // 水準器（前後左右のかたむき）
-  const lx=W-56,ly=60,R=40;x.strokeStyle="#c8a46a";x.lineWidth=2;x.beginPath();x.arc(lx,ly,R,0,7);x.stroke();x.strokeStyle="#7fd06a";x.beginPath();x.arc(lx,ly,R*.35,0,7);x.stroke();
+  const lx=W-56,ly=60,R=40;x.strokeStyle="#c8a46a";x.lineWidth=2;x.beginPath();x.arc(lx,ly,R,0,7);x.stroke();x.strokeStyle="#7fd06a";x.beginPath();x.arc(lx,ly,R*.35,0,7);x.stroke();x.strokeStyle="rgba(255,215,106,.9)";x.beginPath();x.arc(lx,ly,R*.07,0,7);x.stroke();
   x.fillStyle=ok?"#7fd06a":"#ff8f84";x.beginPath();x.arc(lx+Math.max(-1,Math.min(1,m.ax))*R,ly+Math.max(-1,Math.min(1,m.ay))*R,6,0,7);x.fill();
-  x.fillStyle=fell?"#ff8f84":m.waza?"#ffd76a":ok?"#7fd06a":"#ff8f84";x.font="bold 15px sans-serif";x.textAlign="center";x.fillText(fell?"落ちた！":m.waza?`技「${m.waza}」踏んばれ！`:ok?"よし！":"傾いている",W/2-20,24)}
+  x.fillStyle=fell?"#ff8f84":m.waza?"#ffd76a":ok?"#7fd06a":"#ff8f84";x.font="bold 15px sans-serif";x.textAlign="center";x.fillText(fell?"落ちた！":m.waza?`技「${m.waza}」踏んばれ！`:ok?((m.q||0)>.64?"ど真ん中！":"よし！"):"傾いている",W/2-20,24)}
 
 /* --- 箔打ち：一定のリズムで打つ。輪はだんだん消えていき、最後は体で覚えたリズムだけ --- */
 function mnHaku(){const lv=MG.lv,bpm=[0,76,84,92,100,108][lv],iv=60000/bpm,N=Math.floor((30000-1900)/iv)+1;  /* 拍はぜんぶ30秒の中（最後の拍の受けつけが時間切れで切れない） */Object.assign(MG,{iv,N,pt:0,miss:0,k:0,t0:0,hit:new Set()});
@@ -6081,7 +6081,7 @@ function sbT0(){if(MG)MG.t0=sbNow()}
 function sbOk(base,mx,fast,slow,since){if(!MG)return;const rt=sbNow()-(since!=null?since:(MG.t0||sbNow()));MG.pts=(MG.pts||0)+base+sbS(rt,fast,slow,mx);MG.t0=sbNow()}
 function sbAdd(p){if(MG)MG.pts=(MG.pts||0)+p}
 // 最高点＝「上手な大人が本気で遊んだときの点」（計算の理論値ではなく、人がやって届く上限の目安）。その95%以上で出来100%
-const SB_MAX={cut:3100,kouka:820,kaga:4500,vname:1900,kotoba:2200,kutani:950,yuki:1900,ysui:2000,haku:2400,hashigo:1400,kokuin:950,oden:1300,yuzen:900,hayashi:1600,toshokan:850,ichiba:850,koen:800,shobo:1000,bijutsukan:1100,kinpaku:900,kageki:1600,eki:900,shogakko:950,yosui:2150,chaya:880,kenroku:710,shiro:1130};  /* 石垣普請は3面（2026-12-02 運営）：上手な大人（一の段90秒）＝石材17個×約24点＋埋め500＋のこり約45秒×5 ≒1130 */
+const SB_MAX={cut:3100,kouka:820,kaga:4500,vname:1900,kotoba:2200,kutani:950,yuki:1900,ysui:2000,haku:2400,hashigo:1300/* 2026-12-07 中心ほど高い採点＋技の揺れ1.5倍にしたので、上手な人の点（約1,240点）に合わせて引き直し */,kokuin:950,oden:1300,yuzen:900,hayashi:1600,toshokan:850,ichiba:850,koen:800,shobo:1000,bijutsukan:1100,kinpaku:900,kageki:1600,eki:900,shogakko:950,yosui:2150,chaya:880,kenroku:710,shiro:1130};  /* 石垣普請は3面（2026-12-02 運営）：上手な大人（一の段90秒）＝石材17個×約24点＋埋め500＋のこり約45秒×5 ≒1130 */
 /* 新田ひらきは3面（2026-12-02 運営）：上手な大人（一の段100秒）＝3面とも全部耕す（32マス×15点＋150点）×3＝1890点＋のこり約52秒×5 ≒2150 */
 const SB_BASE=Object.fromEntries(Object.entries(SB_MAX).map(([k,v])=>[k,Math.round(v*.95)]));
 // 目標を早く終えたときの「のこり1秒」の点
