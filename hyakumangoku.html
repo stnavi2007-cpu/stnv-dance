@@ -6005,7 +6005,7 @@ function mnYuzen(){const lv=MG.lv,W=320,H=400;Object.assign(MG,{W,H,x:W/2,tx:W/2
   c.addEventListener("mousedown",st);addEventListener("mousemove",mv);addEventListener("mouseup",en);
   const m=MG;m.last=performance.now();const loop=t=>{if(MG!==m||m.ended)return;const dt=Math.min(.05,(t-m.last)/1000);m.last=t;yzStep(dt);yzDraw();m.raf=requestAnimationFrame(loop)};m.raf=requestAnimationFrame(loop);
   mgTimer(30,()=>{const m=MG;mnFin(m.wash,100)})}
-function yzStep(dt){const m=MG;m.el+=dt*1000;m.x+=(m.tx-m.x)*Math.min(1,dt*10);m.trail.unshift(m.x);m.trail.length=Math.min(m.trail.length,36);
+function yzStep(dt){const m=MG;if(m.el>=30000)return;dt=Math.min(dt,(30000-m.el)/1000);/* 30秒ちょうどで止める（はしご乗りと同じ・端末で最高点がずれないように 2026-12-07） */m.el+=dt*1000;m.x+=(m.tx-m.x)*Math.min(1,dt*10);m.trail.unshift(m.x);m.trail.length=Math.min(m.trail.length,36);
   m.lane=m.W/2+Math.sin(m.el/2300)*95+Math.sin(m.el/900)*25;const inL=Math.abs(m.x-m.lane)<34;m.inL=inL;if(inL){sbAdd(40*dt);if(m.wash<100){m.wash=Math.min(100,m.wash+dt*5.5);if(m.wash>=100&&!m.done){m.done=1;try{SE("rank")}catch(e){}}}}$("#yzW").textContent=Math.floor(m.wash);$("#yzP").textContent=Math.floor(Math.max(0,m.pts||0));
   m.next-=dt*1000;if(m.next<=0){m.next=m.every*(.7+Math.random()*.6);const r=10+Math.random()*10,c=yzSafe(m,r);if(c.length)m.rk.push({x:c[Math.floor(Math.random()*c.length)],y:-40,r,a:Math.random()*3})}
   m.rk.forEach(r=>r.y+=m.sp*dt*(1+m.el/90000));m.rk=m.rk.filter(r=>r.y<m.H+30);
