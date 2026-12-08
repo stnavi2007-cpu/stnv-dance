@@ -2561,18 +2561,18 @@ const AB_K={chiryaku:.01,kyoyo:.01,sanyo:.005,tosotsu:.005};
 const abFx=id=>AB(id)*(AB_K[id]||.002);
 const waza=(id,i)=>AB(id)>=abDef(id).waza[i][0];
 // 伸び方：出来栄えで 0.5（見事）・0.4・0.3・0.2・0.1。十問は1問正解で0.15（全部正解で1.5）・すごろくは1問0.1（2026-12-09 運営：60日毎日やりきって平均50・7割で40）
-const AB_RATE=.9; // 伸びの全体倍率。能力が高いほど (100−能力)/90 倍にゆるやかになる
+const AB_RATE=.7; // 伸びの全体倍率。能力が高くなっても伸びはゆるやかにしない（2026-12-09 運営「変わるな」）
 const GR=r=>r>=.9?.5:r>=.7?.4:r>=.5?.3:r>=.3?.2:.1;
 const abv=id=>(Math.floor((((S.ab&&S.ab[id])||0)+1e-9)*10)/10).toFixed(1);
 const ad=x=>String(Math.round(x*1000)/1000);
-function abUp(id,n){if(!id||!n||!S.ab)return null;const v=S.ab[id]||0;const k=AB_RATE;const b0=AB(id);S.ab[id]=Math.min(100,Math.round((v+n*k*Math.max(.05,(100-v)/90))*1000)/1000);const b1=AB(id);
+function abUp(id,n){if(!id||!n||!S.ab)return null;const v=S.ab[id]||0;const k=AB_RATE;const b0=AB(id);S.ab[id]=Math.min(100,Math.round((v+n*k)*1000)/1000);const b1=AB(id);
   const a=abDef(id),w=a.waza.find(x=>b0<x[0]&&b1>=x[0]);save();const pr=S.rlv;checkRank();return {a,add:Math.round((S.ab[id]-v)*1000)/1000,w,promo:S.rlv>pr}}
 function abTxt(r){if(!r)return "";return `<div class="abup">${IC(r.a.ic)} ${r.a.n}が上がった（+${ad(r.add)}） いま <b>${abv(r.a.id)}</b>${r.w?`<div class="abw">技「${r.w[1]}」を覚えた！ ${r.w[2]}</div>`:""}</div>`}
 // 昇進の条件（手柄に加えて能力も要る）
 const RANKREQ=[null,null,null,{t:"どれか1つの能力が20以上",ok:()=>ABL.some(a=>AB(a.id)>=20)},null,{t:"2つの能力が35以上",ok:()=>ABL.filter(a=>AB(a.id)>=35).length>=2},{t:"4つの能力の合計が190以上",ok:()=>ABL.reduce((s,a)=>s+AB(a.id),0)>=190},{t:"3つの能力が60以上",ok:()=>ABL.filter(a=>AB(a.id)>=60).length>=3},{t:"4つの能力の合計が290以上",ok:()=>ABL.reduce((s,a)=>s+AB(a.id),0)>=290},{t:"4つの能力がすべて75以上",ok:()=>ABL.every(a=>AB(a.id)>=75)}];
 function gatedRank(){const lv=rankLv(S.total||0);let r=0;for(let l=1;l<=lv;l++){if(RANKREQ[l]&&!RANKREQ[l].ok())break;r=l}return r}
 function abCard(){const nb=nextBosai();
-  const head=`<p>学んだ分野で少しずつ育ちます。</p><ul><li>見事な出来の普請・ミニゲーム：<b>+0.45</b></li><li>出来栄えに応じて：<b>+0.36〜0.09</b></li><li>一問入魂に正解：<b>+0.45</b></li><li>十問で1問正解：<b>+0.135</b></li><li>すごろくの問題に正解：<b>+0.09</b></li></ul><p class="mute" style="font-size:12px">能力が高くなるほど、伸びはゆるやかになります。</p><p><b>役に立つこと</b></p><ol><li>その分野の得が増える（知略・教養は能力1につき1%、算用・統率は0.5%）</li><li>30・60・100で<b>技</b>を覚える</li><li><b>昇進の条件</b>になる</li></ol>`;
+  const head=`<p>学んだ分野で少しずつ育ちます。</p><ul><li>見事な出来の普請・ミニゲーム：<b>+0.35</b></li><li>出来栄えに応じて：<b>+0.28〜0.07</b></li><li>一問入魂に正解：<b>+0.35</b></li><li>十問で1問正解：<b>+0.105</b></li><li>すごろくの問題に正解：<b>+0.07</b></li></ul><p><b>役に立つこと</b></p><ol><li>その分野の得が増える（知略・教養は能力1につき1%、算用・統率は0.5%）</li><li>30・60・100で<b>技</b>を覚える</li><li><b>昇進の条件</b>になる</li></ol>`;
   return `<div class="card"><h2 class="row" style="align-items:center;gap:6px">${IC("noryoku")} 能力 ${infoBtn("能力とは",head)}</h2>
   <div class="mute" style="font-size:12px">能力をタップすると、育て方と技が見られます。</div>
   ${ABL.map(a=>{const v=AB(a.id),nx=a.waza.find(w=>v<w[0]);
