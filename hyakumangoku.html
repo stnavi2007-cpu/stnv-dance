@@ -1620,8 +1620,8 @@ const NOTKAGA=[["青首だいこん","daikon","#f4f0e6","#9ac46a"],["九条ね�
 const CATS={
  manabi:{n:"学び",eff:"十問の全問正解",max:1.0,base:"quizAll"},
  chie:{n:"知恵",eff:"十問の1問正解ごと",max:1.0,base:"quizOne"},
- bunka:{n:"文化",eff:"一問入魂",max:2.0,base:"nyukon"},
- sangyo:{n:"産業",eff:"ミニゲーム",max:1.0,base:"game"},
+ bunka:{n:"文化",eff:"一問入魂",max:3.0,base:"nyukon"},/* 2026-12-09 2.0→3.0：1段あたりの効き目が小さく普請の元が取れなかった */
+ sangyo:{n:"産業",eff:"ミニゲーム",max:2.0,base:"game"},/* 2026-12-09 1.0→2.0：同上 */
  midori:{n:"みどり",eff:"毎朝の収穫"},
  bousai:{n:"防災",eff:"大火・大雪の被害をへらす",max:.90,kmax:.95},
  kotsu:{n:"交通",eff:"すごろくのサイコロの目"},
@@ -1807,8 +1807,8 @@ function sgDieMax(){const b=(S.town||[]).find(x=>x&&x.id==="eki"&&!x.old);return
 function catBonus(cat,u){const c=CATS[cat];if(!c.max)return 0;const m=umax(cat);if(!m)return 0;if(u!=null)return Math.min(cMax(c),c.max*u/m);const u0=units(cat,1);if(!u0)return 0;return Math.min(cMax(c),c.max*u0/m)*(units(cat)/u0)}  // 奉行の上乗せは「最大」をこえて最大3割
 function harvest(){const L=[],seen={};built().forEach(b=>{const d=bdef(b.id);if(!d||!d.hv||seen[d.id])return;seen[d.id]=1;for(let k=0;k<(d.rep?Math.min(b.lv||1,bTop(d)):1);k++)L.push(d.hv*HVK*(b.old?.5:1)*(1+bgB(b)))});let sum=L.reduce((s,v)=>s+v,0);  // ★1つごとに同じだけ増える
   if(S.invites>=1)sum+=3;if(S.invites>=10)sum+=5;sum+=1.2*myLv("nogyo")+.5*myLv("chisui");return Math.round(sum*10)/10}
-function upkeep(){return Math.round(built().reduce((s,b)=>s+(b.old||!bdef(b.id)?0:bUp(b)),0)*(1-abFx("sanyo"))*100)/100}
-function mult(kind){let m=1;const map={nyukon:"bunka",game:"sangyo"};if(map[kind])m+=catBonus(map[kind]);m+=({quiz:.06*myLv("gakumon"),nyukon:.12*myLv("kogei"),game:.06*myLv("shogyo")}[kind]||0);m+=catBonus("meisho");if(S.invites>=5)m+=.05;if(kind==="quiz"||kind==="nyukon")m+=abFx("chiryaku");if(kind==="game")m+=abFx("kyoyo");if(typeof shobuBonus==="function")m+=shobuBonus();return m}
+function upkeep(){return Math.round(built().reduce((s,b)=>s+(b.old||!bdef(b.id)?0:bUp(b)),0)*(1-abFx("sanyo"))*(waza("sanyo",1)?.8:1)*100)/100}
+function mult(kind){let m=1;const map={nyukon:"bunka",game:"sangyo"};if(map[kind])m+=catBonus(map[kind]);m+=({quiz:.06*myLv("gakumon"),nyukon:.12*myLv("kogei"),game:.06*myLv("shogyo")}[kind]||0);m+=catBonus("meisho");if(S.invites>=5)m+=.05;if(kind==="quiz"||kind==="nyukon")m+=abFx("chiryaku");if(kind==="game")m+=abFx("kyoyo")+(waza("kyoyo",1)?.1:0);if(typeof shobuBonus==="function")m+=shobuBonus();return m}
 function checkRank(){const lv=gatedRank();if(S.rlv==null){S.rlv=lv;S.rlv10=1}if(lv>S.rlv){S.rlv=lv;lotSync();save();S.promo=lv;setTimeout(()=>SE("rank"),300)}}
 /* 画面に出す「もらえる石」は、実際にもらうときと同じ倍率（風雲・図鑑・内政・物語）をかけた数で出す 2026-11-22（作柄は2026-12-03に廃止） */
 function kokuPrev(n,kind){return Math.round(n*(wzOn()?WZ_BONUS:1)*zkMul()*(kind?mult(kind):1)*storyMul(kind||"all")*10)/10}
@@ -2338,7 +2338,7 @@ function lotTap(i){const b=S.town[i];if(!b)return buildMenu(i);
   ${b.old?`<button class="pri" style="margin-top:10px" onclick="repair(${i})">修繕する（${fmt(b.paid*REPAIR)}石）</button>`:""}
   ${inv?"":`<button style="width:100%;margin-top:8px" onclick="if(confirm('取り壊しますか？（石はもどりません）')){S.town[${i}]=null;save();town()}">取り壊す</button>`}
   <button class="backb" onclick="navBack()">${YA("l")} もどる</button></div>`}
-function repair(i){const b=S.town[i],c=Math.round(b.paid*REPAIR*(waza("tosotsu",1)?.5:1));if(S.kura<c)return toast("蔵の石が足りません");S.kura-=c;b.old=0;save();toast("修繕しました");town()}
+function repair(i){const b=S.town[i],c=Math.round(b.paid*REPAIR*(waza("tosotsu",2)?.5:1));if(S.kura<c)return toast("蔵の石が足りません");S.kura-=c;b.old=0;save();toast("修繕しました");town()}
 function buildMenu(i){
   app.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${IC("fushin")} 何を建てる？</h2><button onclick="town()">もどる</button></div>
   <div class="mute">蔵 <b style="color:var(--gold2)">${f1(S.kura)}石</b></div>
@@ -2380,7 +2380,7 @@ document.addEventListener("visibilitychange",()=>{
 window.addEventListener("blur",()=>{const c=document.querySelector(".qCard");if(c)c.classList.add("qHide")});
 window.addEventListener("focus",()=>{document.querySelectorAll(".qCard.qHide").forEach(c=>c.classList.remove("qHide"))});
 function qShow(re){abar.className="abar";const q=QB[Q.order[Q.i]],ord=shuffle([0,1,2,3]);Q.open=1;Q.ts=Date.now();if(!re)qSave();
-  app.innerHTML=`<div class="card qCard noCopy" oncopy="return false" oncontextmenu="return false"><div class="mute" style="font-size:11px">${LEAVE_MSG}。</div><div class="prog"><i style="width:${Q.i*10}%"></i></div><div class="mute">第${Q.i+1}問 / 10</div>${q.lv==="J"?`<div class="tag" style="display:inline-block;margin:4px 0">📰 きょうの金沢から（時事問題）</div>`:""}${kzHelpChip(kzHelper(Q.order[Q.i]))}<div class="q">${q.q}</div>${ord.map(j=>`<button class="opt" data-j="${j}" onclick="qAns(${j})">${q.o[j]}</button>`).join("")}${waza("chiryaku",1)&&!Q.swap?`<button style="width:100%;margin-top:8px" onclick="qSwap()">${IC("gunbai")} 技「問い替え」：この問題を替える（1日1回）</button>`:""}</div>`}
+  app.innerHTML=`<div class="card qCard noCopy" oncopy="return false" oncontextmenu="return false"><div class="mute" style="font-size:11px">${LEAVE_MSG}。</div><div class="prog"><i style="width:${Q.i*10}%"></i></div><div class="mute">第${Q.i+1}問 / 10</div>${q.lv==="J"?`<div class="tag" style="display:inline-block;margin:4px 0">📰 きょうの金沢から（時事問題）</div>`:""}${kzHelpChip(kzHelper(Q.order[Q.i]))}<div class="q">${q.q}</div>${ord.map(j=>`<button class="opt" data-j="${j}" onclick="qAns(${j})">${q.o[j]}</button>`).join("")}${waza("chiryaku",2)&&!Q.swap?`<button style="width:100%;margin-top:8px" onclick="qSwap()">${IC("gunbai")} 技「問い替え」：この問題を替える（1日1回）</button>`:""}</div>`}
 function qSwap(){if(Q.swap||!Q.open)return;const ts=todayQs(),others=Q.order.filter((_,k)=>k!==Q.i),pool=QB.map((_,i)=>i).filter(i=>!Q.order.includes(i)&&QB[i].lv!=="X"&&!QB[i].dup&&!ts.has(i)&&ansFree(i,others));Q.order[Q.i]=pool[Math.floor(Math.random()*pool.length)];Q.swap=1;qShow()}
 function qAns(j,left){if(!Q.open)return;Q.open=0;{const dt=Math.min(600000,Date.now()-(Q.ts||Date.now()));Q.tm=(Q.tm||0)+dt;(Q.tl=Q.tl||[])[Q.i]=dt}Q.a=Q.i+1;const q=QB[Q.order[Q.i]],ok=j===q.a;document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const k=+b.dataset.j;if(k===q.a)b.classList.add("ok");else if(k===j)b.classList.add("ng")});
   Q.ox+=ok?"🟡":"⚫";msQuiz(ok);{const h=ok&&kzHelper(Q.order[Q.i]);if(h){Q.hb=Math.round(((Q.hb||0)+h.v)*10)/10;Q.hn=(Q.hn||[]).concat(KZM[h.id].n)}}if(!ok){S.miss=S.miss||{};S.miss[Q.order[Q.i]]=today()}if(ok){Q.n++;const g=ABG[q.g];if(g)Q.ab[g]=(Q.ab[g]||0)+.15}
@@ -2422,8 +2422,8 @@ function hgEnd(ok,left){if(!HG)return;clearInterval(HG.timer);$("#hg")?.remove()
 
 /* ---------- 治部煮をつくれ ---------- */
 let J;
-function jibu(){abar.className="abar";app.innerHTML=`<div class="card"><div class="gimg"><img src="hyakumangoku_img/thumb_wan.webp" alt="空の治部椀"></div><h2>${IC("jibuni")} 治部煮をつくれ</h2><div class="mute">12の具材から、治部煮に入れる<b>6つ</b>を選んで鍋へ。にせ具材は減点。制限時間${60+(waza("kyoyo",1)?10:0)}秒。</div><div class="notice" style="margin-top:8px">ヒント：鴨肉に粉をまぶして、だしで煮る。仕上げにわさび。</div><button class="pri" style="margin-top:12px" onclick="jibuStart()">スタート</button><button style="width:100%;margin-top:8px" onclick="navBack()">もどる</button></div>`}
-function jibuStart(){const T=60+(waza("kyoyo",1)?10:0);J={t:T,sel:[],done:false,items:shuffle([...JIBU_OK.map(n=>({n,ok:true})),...JIBU_NG.map(n=>({n,ok:false}))])};
+function jibu(){abar.className="abar";app.innerHTML=`<div class="card"><div class="gimg"><img src="hyakumangoku_img/thumb_wan.webp" alt="空の治部椀"></div><h2>${IC("jibuni")} 治部煮をつくれ</h2><div class="mute">12の具材から、治部煮に入れる<b>6つ</b>を選んで鍋へ。にせ具材は減点。制限時間${60+(waza("kyoyo",2)?10:0)}秒。</div><div class="notice" style="margin-top:8px">ヒント：鴨肉に粉をまぶして、だしで煮る。仕上げにわさび。</div><button class="pri" style="margin-top:12px" onclick="jibuStart()">スタート</button><button style="width:100%;margin-top:8px" onclick="navBack()">もどる</button></div>`}
+function jibuStart(){const T=60+(waza("kyoyo",2)?10:0);J={t:T,sel:[],done:false,items:shuffle([...JIBU_OK.map(n=>({n,ok:true})),...JIBU_NG.map(n=>({n,ok:false}))])};
   app.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${IC("jibuni")} 治部煮</h2><div class="timer" id="tm">${T}</div></div>
   <div class="potw"><img id="potimg" src="hyakumangoku_img/thumb_wan.webp" alt="治部椀"><div class="pot" id="pot"></div></div>
   <div class="grid">${J.items.map((it,k)=>`<button class="ing" id="ing${k}" onclick="jibuPick(${k})">${ART.ing[it.n]}<span>${it.n}</span></button>`).join("")}</div>
@@ -2441,10 +2441,10 @@ function jibuFinish0(){if(J.done)return;J.done=true;J.timer&&J.timer();let good=
 /* ---------- 加賀野菜 仕分け ---------- */
 let K;
 const deck=()=>shuffle([...KAGA.map(v=>({v,ok:true})),...NOTKAGA.map(v=>({v,ok:false}))]);
-function kaga(){abar.className="abar";app.innerHTML=`<div class="card"><div class="gimg"><img src="hyakumangoku_img/thumb_yasai.webp" alt="加賀野菜"></div><h2>${IC("kaga")} 加賀野菜 仕分け</h2><div class="mute">出てきた野菜が<b>加賀野菜15品目</b>なら<b>右</b>へ、ちがえば<b>左</b>へスワイプ（ボタンでもOK）。${45+(waza("kyoyo",1)?10:0)}秒で何枚さばける？</div><button class="pri" style="margin-top:12px" onclick="kagaStart()">スタート</button><button style="width:100%;margin-top:8px" onclick="navBack()">もどる</button></div>`}
+function kaga(){abar.className="abar";app.innerHTML=`<div class="card"><div class="gimg"><img src="hyakumangoku_img/thumb_yasai.webp" alt="加賀野菜"></div><h2>${IC("kaga")} 加賀野菜 仕分け</h2><div class="mute">出てきた野菜が<b>加賀野菜15品目</b>なら<b>右</b>へ、ちがえば<b>左</b>へスワイプ（ボタンでもOK）。${45+(waza("kyoyo",2)?10:0)}秒で何枚さばける？</div><button class="pri" style="margin-top:12px" onclick="kagaStart()">スタート</button><button style="width:100%;margin-top:8px" onclick="navBack()">もどる</button></div>`}
 /* 「よーい…始め！」を入れてから始める（2026-11-29） */
 function kagaStart(sb){mgReady(()=>kagaStart0(sb))}
-function kagaStart0(sb){const T=45+(!sb&&waza("kyoyo",1)?10:0);  /* 勝負（順位）では全員45秒（2026-12-02 運営「どの人がやっても最高得点は同じにしろ」） */K={t:T,ok:0,ng:0,done:false,deck:deck(),shobu:!!sb};
+function kagaStart0(sb){const T=45+(!sb&&waza("kyoyo",2)?10:0);  /* 勝負（順位）では全員45秒（2026-12-02 運営「どの人がやっても最高得点は同じにしろ」） */K={t:T,ok:0,ng:0,done:false,deck:deck(),shobu:!!sb};
   app.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${IC("kaga")} 加賀野菜 仕分け</h2><div class="timer" id="tm">${T}</div></div>
   <div class="stage" id="stage" style="z-index:0">${mgBgL("bg_shiwake",.6)}<div class="lane l" style="color:#f6f0e0;text-shadow:0 1px 3px #000,0 0 6px #000">${YA("l")} ちがう</div><div class="lane r" style="color:#f6f0e0;text-shadow:0 1px 3px #000,0 0 6px #000">加賀野菜 ${YA()}</div><div class="flash" id="flash"></div><div class="veg" id="veg"></div></div>
   <div class="row"><button style="flex:1" data-fast onclick="kagaJudge(false)">${YA("l")} ちがう</button><button class="gold" style="flex:1" data-fast onclick="kagaJudge(true)">加賀野菜 ${YA()}</button></div>
@@ -2538,16 +2538,16 @@ function navBack(){let p;if(navDirty()&&NAV_CUR){p=NAV_CUR}else p=NAV.pop();NAV_
 const HINAN={"野町":["旧野町小学校"],"弥生":["泉小学校"],"中村町":["中村町小学校"],"十一屋":["十一屋小学校"],"泉野":["泉野小学校"],"長坂台":["長坂台小学校"],"新竪町":["旧新竪町小学校"],"菊川":["犀桜小学校"],"材木":["旧材木町小学校体育館","杜の里小学校"],"味噌蔵町":["兼六小学校"],"長町":["長町中学校"],"松ヶ枝":["中央小学校"],"長土塀":["長土塀公民館"],"芳斎":["女性センター"],"此花":["此花町公民館"],"瓢箪":["明成小学校"],"馬場":["馬場小学校"],"浅野町":["浅野町小学校"],"森山":["森山町小学校"],"小坂":["小坂小学校"],"千坂":["千坂小学校"],"夕日寺":["夕日寺小学校"],"諸江":["諸江町小学校"],"浅野川":["浅野川小学校"],"鞍月":["鞍月小学校"],"粟崎":["粟崎小学校"],"川北":["松寺公民館"],"大浦":["大浦小学校"],"米丸":["米丸小学校"],"新神田":["新神田小学校"],"押野":["押野小学校"],"西南部":["西南部小学校"],"三和":["三和小学校"],"三馬":["三馬小学校"],"米泉":["米泉小学校"],"富樫":["富樫小学校"],"伏見台":["伏見台小学校"],"額・四十万":["額小学校","四十万小学校"],"扇台":["扇台小学校"],"長田町":["長田町小学校"],"戸板":["戸板小学校"],"西":["西小学校"],"二塚":["二塚公民館"],"安原":["安原小学校","緑小学校"],"大徳":["大徳小学校","木曳野小学校"],"金石町":["金石町小学校"],"大野町":["大野町小学校"],"小立野":["小立野小学校"],"崎浦":["南小立野小学校"],"内川":["内川小学校"],"犀川":["駒帰資料保管所（旧駒帰小学校）","犀川小学校"],"湯涌":["湯涌小学校"],"田上":["田上小学校","杜の里小学校","朝霧台小学校"],"東浅川":["旧東浅川小学校"],"俵":["俵芸術交流スタジオ"],"医王山":["医王山小学校"],"森本":["森本小学校"],"花園":["花園小学校","旧上平小学校","旧朝日小学校"],"湖南":["湖南公民館"],"薬師谷":["不動寺小学校"],"三谷":["三谷小学校"]};
 
 /* ===================== 能力（太閤立志伝のように、学んだ分野で育つ） =====================
-   役に立つこと：①その分野の得が増える（知略・教養は能力1につき1%・100で2倍／算用・統率は0.5%・100で半分） ②技を覚える（30・60・100） ③昇進の条件になる */
+   役に立つこと：①その分野の得が増える（知略・教養は能力1につき1%・100で2倍／算用・統率は0.5%・100で半分） ②技を覚える（30・45・60・100） ④札バトルが強くなる（2026-12-09） ③昇進の条件になる */
 const ABL=[
  {id:"chiryaku",n:"知略",y:"ちりゃく",ic:"gunbai",grow:"歴史・偉人・文学の問題に正解／すごろく／ミニゲーム「校下さがし」「用水つなぎ」「石垣の刻印さがし」／図書館・美術館・兼六園の普請",eff:"十問と一問入魂の石",sg:"+",
-  waza:[[30,"見抜き","一問入魂で、まちがいの答えを1つ消せる（1日1回）"],[60,"問い替え","今日の十問で、1日1回だけ問題を別の問題に替えられる"],[100,"軍師","称号。知略をきわめた証"]]},
+  waza:[[30,"見抜き","一問入魂で、まちがいの答えを1つ消せる（1日1回）"],[45,"深謀","札バトルで会心の出やすさがさらに5%増える"],[60,"問い替え","今日の十問で、1日1回だけ問題を別の問題に替えられる"],[100,"軍師","称号。知略をきわめた証"]]},
  {id:"sanyo",n:"算用",y:"さんよう",ic:"soroban",grow:"市政・最近の話題・自然・産業の問題に正解／ミニゲーム「加賀野菜 仕分け」「加賀野菜 名前当て」「箔打ち」「金沢おでん屋」／小学校・市場・金箔工房の普請",eff:"毎朝の維持費",sg:"−",
-  waza:[[30,"値切り","建物の値段が10%安くなる"],[60,"そろばん勘定","普請代が15%安くなる"],[100,"算用場奉行","称号。加賀藩の財政をあずかった役所の長"]]},
+  waza:[[30,"値切り","建物の値段が10%安くなる"],[45,"倹約","毎朝の維持費が20%安くなる"],[60,"そろばん勘定","普請代が15%安くなる"],[100,"算用場奉行","称号。加賀藩の財政をあずかった役所の長"]]},
  {id:"kyoyo",n:"教養",y:"きょうよう",ic:"ougi",grow:"美術・工芸・芸能・食・行事・金沢ことばの問題に正解／ミニゲーム「金沢ことば合わせ」「九谷五彩ぬり」「友禅流し」「素囃子」／文化ホール・公園・茶屋街の普請",eff:"ミニゲームの石",sg:"+",
-  waza:[[30,"心得","普請の修練が1.2倍身につく（段が上がりやすい）"],[60,"手際","ミニゲーム「加賀野菜 仕分け」の制限時間が10秒のびる"],[100,"宗匠","称号。芸の道の師"]]},
+  waza:[[30,"心得","普請の修練が1.2倍身につく（段が上がりやすい）"],[45,"名人芸","ミニゲームの石が10%増える"],[60,"手際","ミニゲーム「加賀野菜 仕分け」の制限時間が10秒のびる"],[100,"宗匠","称号。芸の道の師"]]},
  {id:"tosotsu",n:"統率",y:"とうそつ",ic:"hikeshi",grow:"寺社・建造物・まちの問題に正解／毎週日曜の「防災の日」に正解／ミニゲーム「加賀野菜スワイプカット」「雪吊りパズル」「加賀鳶はしご乗り」／消防署・辰巳用水・金沢城・金沢駅の普請",eff:"災いの被害（悪いめぐりあわせ）",sg:"−",
-  waza:[[30,"備え","防災の日にもらえる石が2倍"],[60,"火消し頭","老朽化した建物の修繕代が半額"],[100,"加賀鳶頭","称号。加賀藩の火消し「加賀鳶」の頭"]]},
+  waza:[[30,"備え","防災の日にもらえる石が2倍"],[45,"采配","札バトルで戦いのはじめの気が1増える"],[60,"火消し頭","老朽化した建物の修繕代が半額"],[100,"加賀鳶頭","称号。加賀藩の火消し「加賀鳶」の頭"]]},
 ];
 const ABG={"歴史":"chiryaku","偉人・人物":"chiryaku","文学":"chiryaku","市政・最近の話題":"sanyo","自然・産業":"sanyo","美術・工芸・芸能":"kyoyo","食・行事":"kyoyo","金沢ことば":"kyoyo","寺社・建造物・まち":"tosotsu"};
 const ABB={shogakko:"sanyo",ichiba:"sanyo",eki:"tosotsu",toshokan:"chiryaku",kenroku:"chiryaku",kageki:"kyoyo",koen:"kyoyo",bijutsukan:"chiryaku",kinpaku:"sanyo",chaya:"kyoyo",shobo:"tosotsu",yosui:"tosotsu",shiro:"tosotsu"};
@@ -2560,6 +2560,13 @@ const AB=id=>Math.floor((S.ab&&S.ab[id])||0);
 const AB_K={chiryaku:.01,kyoyo:.01,sanyo:.005,tosotsu:.005};
 const abFx=id=>AB(id)*(AB_K[id]||.002);
 const waza=(id,i)=>AB(id)>=abDef(id).waza[i][0];
+/* 能力→札バトル（2026-12-09 運営「攻撃・会心・速さ・体力にも影響したほうが良くないか」）
+   統率＝攻撃・算用＝体力：能力1につき+0.2%（50で+10%）／知略＝会心：1につき+0.1%（50で+5%、技「深謀」でさらに+5%）／教養＝速さ：25ごとに+1／統率の技「采配」＝はじめの気+1
+   札と能力の相性：武＝統率・学＝知略・政＝算用・文と技＝教養。その札だけ攻撃と体力が能力1につき+0.2%（50で+10%） */
+const AB_EL={武:"tosotsu",学:"chiryaku",政:"sanyo",文:"kyoyo",技:"kyoyo"};
+const abSnap=()=>S.ab?{chiryaku:AB("chiryaku"),sanyo:AB("sanyo"),kyoyo:AB("kyoyo"),tosotsu:AB("tosotsu")}:null;
+function abBt(ab){if(!ab)return null;const v=k=>Math.max(0,Math.min(100,Math.floor(ab[k]||0)));return {atk:1+.002*v("tosotsu"),hp:1+.002*v("sanyo"),crit:.001*v("chiryaku")+(v("chiryaku")>=45?.05:0),spd:Math.floor(v("kyoyo")/25),ki:v("tosotsu")>=45?1:0,el:el=>1+.002*v(AB_EL[el]||"")}}
+const abBtTxt=id=>{const v=AB(id),el=Object.keys(AB_EL).filter(k=>AB_EL[k]===id).join("・");return ({tosotsu:`攻撃 +${(v*.2).toFixed(1)}%`,sanyo:`体力 +${(v*.2).toFixed(1)}%`,chiryaku:`会心 +${(v*.1+(v>=45?5:0)).toFixed(1)}%`,kyoyo:`速さ +${Math.floor(v/25)}`})[id]+`／${el}の札は攻撃と体力 +${(v*.2).toFixed(1)}%`};
 // 伸び方：出来栄えで 0.5（見事）・0.4・0.3・0.2・0.1。十問は1問正解で0.15（全部正解で1.5）・すごろくは1問0.1（2026-12-09 運営：60日毎日やりきって平均50・7割で40）
 const AB_RATE=.7; // 伸びの全体倍率。能力が高くなっても伸びはゆるやかにしない（2026-12-09 運営「変わるな」）
 const GR=r=>r>=.9?.5:r>=.7?.4:r>=.5?.3:r>=.3?.2:.1;
@@ -2572,19 +2579,20 @@ function abTxt(r){if(!r)return "";return `<div class="abup">${IC(r.a.ic)} ${r.a.
 const RANKREQ=[null,null,null,{t:"どれか1つの能力が20以上",ok:()=>ABL.some(a=>AB(a.id)>=20)},null,{t:"2つの能力が35以上",ok:()=>ABL.filter(a=>AB(a.id)>=35).length>=2},{t:"4つの能力の合計が190以上",ok:()=>ABL.reduce((s,a)=>s+AB(a.id),0)>=190},{t:"3つの能力が60以上",ok:()=>ABL.filter(a=>AB(a.id)>=60).length>=3},{t:"4つの能力の合計が290以上",ok:()=>ABL.reduce((s,a)=>s+AB(a.id),0)>=290},{t:"4つの能力がすべて75以上",ok:()=>ABL.every(a=>AB(a.id)>=75)}];
 function gatedRank(){const lv=rankLv(S.total||0);let r=0;for(let l=1;l<=lv;l++){if(RANKREQ[l]&&!RANKREQ[l].ok())break;r=l}return r}
 function abCard(){const nb=nextBosai();
-  const head=`<p>学んだ分野で少しずつ育ちます。</p><ul><li>見事な出来の普請・ミニゲーム：<b>+0.35</b></li><li>出来栄えに応じて：<b>+0.28〜0.07</b></li><li>一問入魂に正解：<b>+0.35</b></li><li>十問で1問正解：<b>+0.105</b></li><li>すごろくの問題に正解：<b>+0.07</b></li></ul><p><b>役に立つこと</b></p><ol><li>その分野の得が増える（知略・教養は能力1につき1%、算用・統率は0.5%）</li><li>30・60・100で<b>技</b>を覚える</li><li><b>昇進の条件</b>になる</li></ol>`;
+  const head=`<p>学んだ分野で少しずつ育ちます。</p><ul><li>見事な出来の普請・ミニゲーム：<b>+0.35</b></li><li>出来栄えに応じて：<b>+0.28〜0.07</b></li><li>一問入魂に正解：<b>+0.35</b></li><li>十問で1問正解：<b>+0.105</b></li><li>すごろくの問題に正解：<b>+0.07</b></li></ul><p><b>役に立つこと</b></p><ol><li>その分野の得が増える（知略・教養は能力1につき1%、算用・統率は0.5%）</li><li>30・45・60・100で<b>技</b>を覚える</li><li><b>札バトル</b>（道場・果たし状・荒山合戦）が強くなる</li><li><b>昇進の条件</b>になる</li></ol>`;
   return `<div class="card"><h2 class="row" style="align-items:center;gap:6px">${IC("noryoku")} 能力 ${infoBtn("能力とは",head)}</h2>
   <div class="mute" style="font-size:12px">能力をタップすると、育て方と技が見られます。</div>
   ${ABL.map(a=>{const v=AB(a.id),nx=a.waza.find(w=>v<w[0]);
     const body=`<div class="ipbig">${IC(a.ic)} ${a.n}<small>（${a.y}）</small><b>${abv(a.id)}<small>/100</small></b></div>
     <div class="prog" style="height:8px;margin:6px 0 10px"><i style="width:${S.ab[a.id]||0}%"></i></div>
     <div class="ipsec"><b>いまの効き目</b>${a.eff} <span class="gr">${a.sg}${(v*(AB_K[a.id]||.002)*100).toFixed(1)}%</span></div>
+    <div class="ipsec"><b>札バトル</b>${abBtTxt(a.id)}</div>
     <div class="ipsec"><b>技</b>${a.waza.map(w=>`<div class="ipwz ${v>=w[0]?"on":""}"><span>${v>=w[0]?"✓":w[0]}</span>「${w[1]}」<small>${w[2]}</small></div>`).join("")}</div>
     <div class="ipsec"><b>次の技</b>${nx?`「${nx[1]}」まで あと ${(nx[0]-(S.ab[a.id]||0)).toFixed(1)}`:"きわめた！"}</div>
     <div class="ipsec"><b>育て方</b>${a.grow}${a.id==="tosotsu"?`（次の防災の日：${nb}）`:""}</div>`;
     return `<button class="abrow abtap" onclick="infoPop(INFO['${(()=>{const k="ab_"+a.id;INFO[k]={title:a.n,body};return k})()}'])"><div class="abh">${IC(a.ic)} <b>${a.n}</b><small>（${a.y}）</small><span class="abv">${abv(a.id)}<small>/100</small></span></div>
     <div class="prog" style="height:6px;margin:3px 0"><i style="width:${S.ab[a.id]||0}%"></i></div>
-    <div class="abfx">いま：${a.eff} <b>${a.sg}${(v*(AB_K[a.id]||.002)*100).toFixed(1)}%</b><span class="abmore">くわしく ›</span></div></button>`}).join("")}</div>`}
+    <div class="abfx">いま：${a.eff} <b>${a.sg}${(v*(AB_K[a.id]||.002)*100).toFixed(1)}%</b><span class="abmore">くわしく ›</span></div><div class="abfx">札バトル：<b>${abBtTxt(a.id).split("／")[0]}</b></div></button>`}).join("")}</div>`}
 
 /* ---------- 説明の枠（タップで開く） ---------- */
 /* o.wait：ほかのお知らせが開いているあいだは待って、閉じてから出す（勝敗の画面を消さない 2026-11-22） */
@@ -2665,11 +2673,11 @@ function stepGain(b){const d=bdef(b.id),lv=b.lv||1;if(!d||lv>=bTop(d))return 0;
   if(d.c==="midori")return Math.max(0,hvPrev(z)-hvPrev(a));
   const base=CATS[d.c].base,day=base==="invite"?inviteReward(S.invites+1)*.1:DAYMAX[base]*(TYPDAY[base]||.6);
   return Math.max(0,(z-a)*day)}
-// 普請代：小学校は★1→2が10石・★4→5が30石、金沢城（兼六園）は★4→5が100石。そのあいだは建物の値段に合わせてなだらかに。
+// 普請代（2026-12-09 運営：高すぎて元が取れない→3分の1・最低4石）：小学校は★1→2が約3.3→4石・★4→5が10石、金沢城（兼六園）は★4→5が約33石。もとは小学校10石・30石、城100石（2026-11-18）。そのあいだは建物の値段に合わせてなだらかに。
 // 建物の土台＝10石×(値段/小学校の値段)^0.476（値段が12.5倍で3.33倍）、段の倍率＝1・1.4・2.04・3・4.2（4.2＝五の段→極。2026-11-30）。割引をしても最低10石（2026-11-18 運営決定）
 const FS_LVM=[0,1,1.4,2.04,3,4.2];
-const fushinCost=b=>{const d=bdef(b.id);if(!d)return 10;const base=10*Math.pow(d.cost/12,Math.log(100/30)/Math.log(150/12)),v=base*FS_LVM[Math.min(5,b.lv||1)];
-  return Math.max(10,Math.round(v*disc()*(S.invites>=10?.5:1)*(waza("sanyo",1)?.85:1)*10)/10)};
+const fushinCost=b=>{const d=bdef(b.id);if(!d)return 10;const base=10/3*Math.pow(d.cost/12,Math.log(100/30)/Math.log(150/12)),v=base*FS_LVM[Math.min(5,b.lv||1)];
+  return Math.max(4,Math.round(v*disc()*(S.invites>=10?.5:1)*(waza("sanyo",2)?.85:1)*10)/10)};
 const isRep=id=>{const d=bdef(id);return d&&d.rep};
 let MG=null;
 function fushin(i){const b=S.town[i],d=bdef(b.id),m=MASTER[b.id];if(!m)return;
@@ -4538,16 +4546,17 @@ const FD_LAB={hp:"体力",atk:"攻撃",spd:"速さ",crit:"会心",ki:"はじめ�
 const fdOf=fid=>{const c=typeof MSM!=="undefined"&&MSM[fid];if(!c)return null;const e={hp:0,atk:0,spd:0,crit:0,ki:0};
   if(c.r==="UR"){Object.values(FD_POW).forEach(([k,t])=>e[k]=t.SR)}else if(FD_POW[c.cat]){const [k,t]=FD_POW[c.cat];e[k]=t[c.r]||0}else return null;return e};
 const fdTxt=fid=>{const f=fdOf(fid);if(!f)return "";const L=Object.keys(FD_LAB).filter(k=>f[k]).map(k=>`${FD_LAB[k]}${k==="spd"||k==="ki"?"+"+f[k]:"+"+f[k]+"%"}`);return L.length?`全員の${L.join("・")}`:"効き目なし"};
-function kzSide(ids,x,starOf,goldOf,noen,fid){const FD=fid?fdOf(fid):null;const all=[...ids,...(x?[x]:[])],su=x?KZM[x]:null,M={};if(su)kzSuL(su,starOf?starOf(x):1).forEach(e=>M[e.k]=(M[e.k]||0)+e.v);const g=k=>M[k]||0;
+function kzSide(ids,x,starOf,goldOf,noen,fid,ab){const AB_=abBt(ab);const FD=fid?fdOf(fid):null;const all=[...ids,...(x?[x]:[])],su=x?KZM[x]:null,M={};if(su)kzSuL(su,starOf?starOf(x):1).forEach(e=>M[e.k]=(M[e.k]||0)+e.v);const g=k=>M[k]||0;
   const S={f:[],a:0,x,M,guts:g("guts")/100,gutsUsed:false,cure:g("cure"),def:g("def")/100,regen:g("regen")/100,relay:g("relay"),adv:M.adv||1.3,dis:M.disadv||.75,exp:g("exp"),gold:g("gold"),kidown:g("kidown")};
   ids.forEach(id=>{const c=KZM[id],st=starOf(id),s=kzStats(id,st,goldOf(id)),en=noen?[]:kzEnOf(id,all).slice(0,2);
     let hp=s.hp*(1+g("hp")/100),atk=s.atk*(1+g("atk")/100),spd=s.spd+g("spd"),ki=KZ_KI0(st)+g("kiup"),crit=KZ_CRB+spd/200+g("crit")/100,skp=1+g("skp")/100;
     en.forEach(e=>{if(e.t==="家族")hp*=1.1;if(e.t==="師弟")atk*=1.1;if(e.t==="主従")ki++;if(e.t==="仲間"){spd+=3;crit+=3/200}if(e.t==="宿敵")crit+=.05;if(e.t==="組"){hp*=1.08;atk*=1.08}});
     atk=Math.round(atk);// 戦場（名所札）の攻撃％は丸めずに持つ（小さい攻撃でも表示どおりに効くように。ダメージは最後に丸める）。戦場の速さは会心を上げない
     if(FD){hp*=1+FD.hp/100;atk*=1+FD.atk/100;spd+=FD.spd;crit+=FD.crit/100;ki+=FD.ki}
+    if(AB_){const e=AB_.el(c.el);hp*=AB_.hp*e;atk*=AB_.atk*e;spd+=AB_.spd;crit+=AB_.crit;ki+=AB_.ki}
     hp=Math.round(hp);S.f.push({id,c,star:st,max:hp,hp,atk,spd,ki:Math.min(5,ki),crit:Math.min(.5,crit),skp,en,buf:0,bufv:0,sh:0,shv:0,po:0,pov:0,stun:0,seal:0,dn:0,dnv:0,cnt:0})});
   S.spd=S.f.reduce((a,f)=>a+f.spd,0)+(su?kzStats(x,starOf?starOf(x):1,goldOf?goldOf(x):false).spd:0);return S}/* 補佐の速さも札に出ている数字（★・金箔こみ）で数える 2026-11-22 */
-function kzNewB(A,Bd,rnd){rnd=rnd||Math.random;const s0=kzSide(A.d,A.x,A.star,A.gold,A.noen,A.fd),s1=kzSide(Bd.d,Bd.x,Bd.star,Bd.gold,Bd.noen,Bd.fd);s0.fd=A.fd||"";s1.fd=Bd.fd||"";
+function kzNewB(A,Bd,rnd){rnd=rnd||Math.random;const s0=kzSide(A.d,A.x,A.star,A.gold,A.noen,A.fd,A.ab),s1=kzSide(Bd.d,Bd.x,Bd.star,Bd.gold,Bd.noen,Bd.fd,Bd.ab);s0.fd=A.fd||"";s1.fd=Bd.fd||"";
   if(s1.kidown)s0.f.forEach(f=>f.ki=Math.max(0,f.ki-s1.kidown));if(s0.kidown)s1.f.forEach(f=>f.ki=Math.max(0,f.ki-s0.kidown));
   const first=s0.spd>s1.spd?0:s1.spd>s0.spd?1:(rnd()<.5?0:1),g=[s0,s1][1-first].f[0];if(KZ_GOTE){g.sh=KZ_GOTEN;g.shv=KZ_GOTE}if(KZ_GOTEKI)[s0,s1][1-first].f.forEach(f=>f.ki=Math.min(5,f.ki+KZ_GOTEKI));return {s:[s0,s1],turn:first,first,over:false,win:-1,pick:-1,rnd,ev:[],n:0}}
 const kzCur=(B,i)=>B.s[i].f[B.s[i].a];
@@ -4737,7 +4746,7 @@ function kzQAns(id,qi,j){if(!kzQOpen)return;kzQOpen=0;const Q=QB[qi],ok=j===Q.a,
   $("#kzQR").innerHTML=`<div class="sgRes ${ok?"ok":"ng"}">${msg}</div><div class="mute">${Q.e}</div><div class="mute srcL" style="font-size:11px">出典：${Q.src}</div>`}
 /* ---------- 編成 ---------- */
 let KZD=null;
-function kzDeckInfo(d,x){const all=[...d,...(x?[x]:[])];if(d.length<3)return "";const z=kzSt(),gd=id=>!!(z.own[id]&&z.own[id].gold),Sd=kzSide(d,x,id=>kzStar(id),gd,false,fdMine()),spd=Sd.spd,card=all.reduce((a,id)=>a+kzStats(id,kzStar(id),gd(id)).spd,0),plus=spd-card;/* 2026-11-22 運営「速さの合計48？」：札に出ている速さの合計＋補佐・戦場の上乗せで、戦いで先手を決める数字と同じにする */
+function kzDeckInfo(d,x){const all=[...d,...(x?[x]:[])];if(d.length<3)return "";const z=kzSt(),gd=id=>!!(z.own[id]&&z.own[id].gold),Sd=kzSide(d,x,id=>kzStar(id),gd,false,fdMine(),abSnap()),spd=Sd.spd,card=all.reduce((a,id)=>a+kzStats(id,kzStar(id),gd(id)).spd,0),plus=spd-card;/* 2026-11-22 運営「速さの合計48？」：札に出ている速さの合計＋補佐・戦場の上乗せで、戦いで先手を決める数字と同じにする */
   const ens=d.map(id=>({id,e:kzEnOf(id,all).slice(0,2)})).filter(v=>v.e.length);
   return `<div class="kzDInfo"><div>速さの合計 <b>${spd}</b>${plus?`（札の速さ ${card}＋補佐・戦場 ${plus>0?"+":""}${plus}）`:""}${x?`・補佐：${kzSuT(KZM[x],kzStar(x))}`:""}</div>${ens.length?`<div class="kzDEn">${ens.map(v=>`<span><b>${KZM[v.id].n}</b>${v.e.map(e=>(e.t==="組"?"組「"+e.g+"」":e.t)+"："+KZ_ENB[e.t].t).join("、")}</span>`).join("")}</div>`:`<div class="mute">縁：なし（つながりのある人物を一緒に入れるとボーナス）</div>`}</div>`}
 const KZ_POS=["先鋒","中堅","大将"];
@@ -4780,7 +4789,7 @@ let KB=null;
 // 戦いのはじめ：自分は 先鋒→中堅→大将 の順（編成の順）／相手は誰から出すかわからない（毎回ちがう）
 function kzFight(i,first){const T=i==="t",F=i==="f";if(F&&!FB)return home();if(!F&&(T?tjLeft()<=0:kzTryLeft()<=0)){toast(T?"辻試合はきょう3回戦いました。またあした":"道場はきょう挑みました。またあした");return T?tjOpen():kzDojo()}if(!F){const r=dayRec();if(T)r.tjn=(r.tjn||0)+1;else r.kzt=(r.kzt||0)+1;save()}const z=kzSt(),s=T?tjOpp():F?FB.s:KZ_DOJO[i];
   const myD=first&&z.deck.includes(first)?[first,...z.deck.filter(x=>x!==first)]:z.deck,cpD=shuffle([...s.d]);
-  KB=kzNewB({d:myD,x:z.x,star:id=>kzStar(id),gold:id=>!!z.own[id].gold,fd:fdMine()},{d:cpD,x:s.x,star:id=>s.st?(s.st[id]||1):s.s,gold:id=>s.gd?!!s.gd[id]:!!s.g,fd:s.fd||""});KB.human=true;try{KB.auto=localStorage.getItem("hmq_kzauto")==="1"}catch(e){}KB.stage=i;if(T||F)KB.opp=s;KB.log=[];KB.busy=false;
+  KB=kzNewB({d:myD,x:z.x,star:id=>kzStar(id),gold:id=>!!z.own[id].gold,fd:fdMine(),ab:abSnap()},{d:cpD,x:s.x,star:id=>s.st?(s.st[id]||1):s.s,gold:id=>s.gd?!!s.gd[id]:!!s.g,fd:s.fd||"",ab:s.ab||null});KB.human=true;try{KB.auto=localStorage.getItem("hmq_kzauto")==="1"}catch(e){}KB.stage=i;if(T||F)KB.opp=s;KB.log=[];KB.busy=false;
   KB.s.forEach(S=>{S.f.forEach(f=>{f.dh=f.hp;const im=new Image();im.src=kzArt(f.c)});if(S.x){const im=new Image();im.src=kzArt(KZM[S.x])}});
   kzLog(`${s.n}との勝負！ 速さ ${KB.s[0].spd} 対 ${KB.s[1].spd}、${KB.first===0?"こちらが先手":"相手が先手"}`);if(KB.s[0].fd)kzLog(`戦場：${MSM[KB.s[0].fd].n}（${fdTxt(KB.s[0].fd)}）`);if(KB.s[1].fd)kzLog(`相手の戦場：${MSM[KB.s[1].fd].n}（${fdTxt(KB.s[1].fd)}）`);kzStart(KB);
   kzBattle();const go=()=>{const e=$(".kb"),h=$("header");if(e)window.scrollTo(0,e.getBoundingClientRect().top+window.scrollY-(h?h.offsetHeight:0)-6)};go();setTimeout(go,80);
@@ -4880,7 +4889,7 @@ const TJ_NAMES=["旅の剣客","諸国修行の一行","城下の腕自慢","流
    強さ＝札ごとの（体×攻×速）の3乗根（＝能力の大きさ）の合計。下限を満たす組がなければ、いちばん下限に近い組 */
 const TJ_FLOOR=.55;
 const kzSize=(id,st,g)=>{const t=kzStats(id,st,g);return Math.cbrt(t.hp*t.atk*t.spd)};
-function tjMake(W,floor){W=W||TJ_WIN;const z=kzSt(),me={d:z.deck,x:z.x,star:id=>kzStar(id),gold:id=>!!(z.own[id]&&z.own[id].gold),fd:fdMine(),skq:.7};
+function tjMake(W,floor){W=W||TJ_WIN;const z=kzSt(),me={d:z.deck,x:z.x,star:id=>kzStar(id),gold:id=>!!(z.own[id]&&z.own[id].gold),fd:fdMine(),ab:abSnap(),skq:.7};
   const myS=[...z.deck,...(z.x?[z.x]:[])].reduce((a,id)=>a+kzSize(id,kzStar(id),me.gold(id)),0),cS=c=>[...c.d,c.x].reduce((a,id)=>a+kzSize(id,c.s,!!c.g),0),ok=c=>!floor||cS(c)>=floor*myS;
   const RK=["N","R","SR","SSR","UR"],tier=L=>KZ.filter(c=>Math.abs(RK.indexOf(c.r)-L)<=(L===4?0:1)&&(L>0||c.r!=="SR"));
   const rate=(d,x,st,g,fd,N)=>{let w=0;for(let k=0;k<N;k++){if(kzSim(me,{d,x,star:()=>st,gold:()=>!!g,fd:fd||""}).win===0)w++}return w/N};
@@ -5364,7 +5373,7 @@ const hsQSum=L=>hash(L.map(i=>QB[i]?QB[i].q:"?").join("|")).toString(36);
 const HS_KEYS={3:["v","id","u","d","q","c","s","o","m","nm","k","w","pub"],1:["v","id","u","dt","d","x","s","g","fd","nm","k","w","pub"]};
 const hsId=(u,d)=>String(u||"").slice(0,6)+String(d||"").replace(/-/g,"").slice(2);
 function hsEnc(o){const K=HS_KEYS[o.v],a=K?K.map(k=>k==="id"&&o.v===3&&o.id===hsId(o.u,o.d)?"":o[k]):o;const b=hsB64e(JSON.stringify(a));return b+"."+hsSig(b)}
-function hsDec(c){c=String(c||"");if(c&&!c.includes(".")&&/^[HF]/.test(c))return hsDecS(c);try{const [b,g]=String(c||"").split(".");if(!b||g!==hsSig(b))return null;const a=JSON.parse(hsB64d(b));if(!Array.isArray(a))return a;const K=HS_KEYS[a[0]];if(!K)return null;const o={};K.forEach((k,i)=>o[k]=a[i]);if(o.v===3&&!o.id)o.id=hsId(o.u,o.d);return o}catch(e){return null}}
+function hsDec(c){c=String(c||"");if(c&&!c.includes(".")&&/^[HFG]/.test(c))return hsDecS(c);try{const [b,g]=String(c||"").split(".");if(!b||g!==hsSig(b))return null;const a=JSON.parse(hsB64d(b));if(!Array.isArray(a))return a;const K=HS_KEYS[a[0]];if(!K)return null;const o={};K.forEach((k,i)=>o[k]=a[i]);if(o.v===3&&!o.id)o.id=hsId(o.u,o.d);return o}catch(e){return null}}
 /* ===== 短いリンク（2026-11-27 MUSE第105回：インスタで「長すぎます」と弾かれた → URL全体150文字以内） =====
    形：H（10問クイズ）／F（札バトル）＋署名6文字＋中身。中身は64種の文字で、決まった幅に詰める（項目名もJSONも入れない）。
    中身は署名から決まる並びで文字をずらして、そのまま読めないようにする。名前はリンクの中では8文字まで。 */
@@ -5386,7 +5395,8 @@ function hsEncS(o){const T=HS_TEAMS(),ki=T.indexOf(o.k);
   return hsPack("H",String(o.u).slice(0,10).padEnd(10,"0")+c64e(dN(o.d),2)+o.q.map(i=>c64e(i===QB_J1?QB_J0:i,2)).join("")+String(o.c).slice(0,2).padEnd(2,"0")+c64e(Math.round(o.s*10),3)+c64e(parseInt(o.o||"0",2)||0,2)+c64e(o.m||0,1)+c64e(o.w||0,2)+(o.pub?"1":"0")+c64e(ki<0?4095:ki,2)+nmE(o.nm))}
 /* 札バトル：u10 d2 札3×2 補佐2 ★4 金1 場2 札の確かめ2 w2 pub1 k2 nm */
 function fbEncS(o){const T=HS_TEAMS(),ki=T.indexOf(o.k),I=KZ_IDS(),ids=[...o.d,...(o.x?[o.x]:[])],MI=Object.keys(MSM).sort(),fdn=o.fd?MI.indexOf(o.fd)+1:0;
-  return hsPack("F",String(o.u).slice(0,10).padEnd(10,"0")+c64e(dN(o.dt),2)+o.d.map(id=>c64e(I.indexOf(id),2)).join("")+(o.x?c64e(I.indexOf(o.x),2):"__")+[0,1,2,3].map(k=>c64e((o.s||[])[k]||1,1)).join("")+c64e([0,1,2,3].reduce((n,k)=>n|((o.g||[])[k]?1<<k:0),0),1)+c64e(fdn,2)+c64e(hash(ids.join("|")),2)+c64e(o.w||0,2)+(o.pub?"1":"0")+c64e(ki<0?4095:ki,2)+nmE(o.nm))}
+  const abS=o.ab?["chiryaku","sanyo","kyoyo","tosotsu"].map(k=>c64e(Math.max(0,Math.min(100,Math.floor(o.ab[k]||0))),2)).join(""):"";
+  return hsPack(abS?"G":"F",String(o.u).slice(0,10).padEnd(10,"0")+c64e(dN(o.dt),2)+o.d.map(id=>c64e(I.indexOf(id),2)).join("")+(o.x?c64e(I.indexOf(o.x),2):"__")+[0,1,2,3].map(k=>c64e((o.s||[])[k]||1,1)).join("")+c64e([0,1,2,3].reduce((n,k)=>n|((o.g||[])[k]?1<<k:0),0),1)+c64e(fdn,2)+c64e(hash(ids.join("|")),2)+c64e(o.w||0,2)+(o.pub?"1":"0")+c64e(ki<0?4095:ki,2)+abS+nmE(o.nm))}
 let HS_NEEDJ=0;
 function hsDecS(c){try{const x=hsUnpack(c);if(!x)return null;const b=x.body,T=HS_TEAMS();let i=0;const take=w=>{const s=b.slice(i,i+w);i+=w;if(s.length<w)throw 0;return s};
   const u=take(10).replace(/0+$/,"")||"0",d=nD(c64d(take(2)));
@@ -5395,9 +5405,9 @@ function hsDecS(c){try{const x=hsUnpack(c);if(!x)return null;const b=x.body,T=HS
     if(q.includes(QB_J0)){const slot=d===today()?QB_J0:QB_J1;if(!(QB[slot].jj===d||jjSet(slot,d))){HS_NEEDJ=1;return null}if(slot===QB_J1)q.forEach((v,k)=>{if(v===QB_J0)q[k]=QB_J1})}
     const c=hsQSum(q);if(c.slice(0,2)!==c2)return null;
     return {v:3,id:hsId(u,d),u,d,q,c,s,o:on.toString(2).padStart(10,"0"),m,nm,k:T[ki]||"",w,pub}}
-  if(x.kind==="F"){const I=KZ_IDS(),dk=[0,1,2].map(()=>I[c64d(take(2))]),xs=take(2),xx=xs==="__"?"":I[c64d(xs)],st=[0,1,2,3].map(()=>c64d(take(1))),gn=c64d(take(1)),fdn=c64d(take(2)),cc=take(2),w=c64d(take(2)),pub=+take(1),ki=c64d(take(2)),nm=nmD(b.slice(i));
+  if(x.kind==="F"||x.kind==="G"){const I=KZ_IDS(),dk=[0,1,2].map(()=>I[c64d(take(2))]),xs=take(2),xx=xs==="__"?"":I[c64d(xs)],st=[0,1,2,3].map(()=>c64d(take(1))),gn=c64d(take(1)),fdn=c64d(take(2)),cc=take(2),w=c64d(take(2)),pub=+take(1),ki=c64d(take(2)),ab=x.kind==="G"?(()=>{const o={};["chiryaku","sanyo","kyoyo","tosotsu"].forEach(k=>o[k]=Math.min(100,c64d(take(2))));return o})():null,nm=nmD(b.slice(i));
     const ids=[...dk,...(xx?[xx]:[])];if(ids.some(v=>!v)||c64e(hash(ids.join("|")),2)!==cc)return null;
-    return {v:1,id:"f"+u.slice(0,5)+d.replace(/-/g,"").slice(2),u,dt:d,d:dk,x:xx,s:st,g:[0,1,2,3].map(k=>gn>>k&1),fd:fdn?Object.keys(MSM).sort()[fdn-1]||"":"",nm,k:T[ki]||"",w,pub}}
+    return {v:1,id:"f"+u.slice(0,5)+d.replace(/-/g,"").slice(2),u,dt:d,d:dk,x:xx,s:st,g:[0,1,2,3].map(k=>gn>>k&1),fd:fdn?Object.keys(MSM).sort()[fdn-1]||"":"",ab,nm,k:T[ki]||"",w,pub}}
   return null}catch(e){return null}}
 const HS_SHORT="https://www.stnv-dance.com/h.html";
 function hsCheck(p){if(!p||p.v!==3||!Array.isArray(p.q)||p.q.length!==10||p.q.some(i=>!QB[i])||p.c!==hsQSum(p.q))return null;
@@ -5645,7 +5655,7 @@ function fbTrialGo(){const P=FB_TRY.pick,z=kzSt();if(!P.slice(0,3).every(v=>v))r
 function fbGoHome(){history.replaceState(null,"",location.pathname);home()}
 function fbJoin(){if(S.kzTrial){delete S.kz;delete S.kzTrial}delete S.fbPend;S.hsBonus=1;FB_TRY=null;save();fbGoHome()}
 function fbGo(code){const p=fbCheck(hsDec(code)),st=fbSt();if(!p||st.done[p.id]||st.vs[p.u]===today())return fbIntro(code);
-  st.vs[p.u]=today();delete S.fbPend;save();FB={code,p,s:{n:hsDono(p),d:p.d,x:p.x,s:1,st:p.st,gd:p.gd,fd:p.fd}};kzFight("f")}
+  st.vs[p.u]=today();delete S.fbPend;save();FB={code,p,s:{n:hsDono(p),d:p.d,x:p.x,s:1,st:p.st,gd:p.gd,fd:p.fd,ab:p.ab||null}};kzFight("f")}
 /* 勝ち負け・ほうび・本人へ知らせる */
 function fbFinish(win){const b=KB,F=FB;KB=null;if(!F)return home();const p=F.p,st=fbSt();st.rec[win?"w":"l"]++;
   const got=btlAdd(HS_PT.try+(win?HS_PT.win:0),win?"札バトルの果たし状に勝利":"札バトルの果たし状に挑戦");
@@ -5668,7 +5678,7 @@ function fbResult(code){abar.className="abar";const p=fbCheck(hsDec(code)),m=p&&
 function fbMake(){const z=kzSt(),st=fbSt();if(!z.starter||z.deck.length<3){toast("先に編成で3枚えらんでください");return kzDeck()}FB_BLOB=null;history.replaceState(null,"",location.pathname);
   const d=today();let id=Object.keys(st.mine).find(k=>st.mine[k].d===d);if(!id){id="f"+myUid().slice(0,5)+d.replace(/-/g,"").slice(2);st.mine[id]={d}}
   /* 1日1通：その日はじめて出したときの編成で固定（出し直しで別の編成の果たし状が出回らないように） */
-  const mi=st.mine[id];if(!mi.mk){const ids=[...z.deck,...(z.x?[z.x]:[])];mi.mk={d:z.deck.slice(),x:z.x||"",s:ids.map(i=>Math.max(1,kzStar(i))),g:ids.map(i=>z.own[i]&&z.own[i].gold?1:0),fd:fdMine(),m:Math.floor(Math.random()*FB_MSG.length)}}FB_MK={id,...mi.mk};fbLink();
+  const mi=st.mine[id];if(!mi.mk){const ids=[...z.deck,...(z.x?[z.x]:[])];mi.mk={d:z.deck.slice(),x:z.x||"",s:ids.map(i=>Math.max(1,kzStar(i))),g:ids.map(i=>z.own[i]&&z.own[i].gold?1:0),fd:fdMine(),ab:abSnap(),m:Math.floor(Math.random()*FB_MSG.length)}}FB_MK={id,...mi.mk};fbLink();
   abar.className="abar";app.innerHTML=`<div class="card center"><div class="hsT">${IC("katana")} 札バトル</div><div class="mute" style="margin-bottom:6px">${escH(S.name||"")}殿からの札バトル</div><div id="hsImg" class="mute">画像をつくっています…</div>
   <div class="hsWhy"><b>ストーリーに出すと</b><ul><li>挑戦されるたびに<b>＋${HS_PT.try}石</b>、返り討ちにすると<b>さらに＋${HS_PT.win}石</b>（10問クイズと合わせて1日${BTL_CAP}石まで）</li><li>返り討ちが続くと、連勝がのびる</li><li>札バトルの勝ち数で決まる「札バトル番付」。季の1位には名所札「剣 銘吉光」（UR）</li></ul></div>
   ${mi.sent?`<button style="width:100%;margin-top:10px;font-size:18px" id="fbStoryB" disabled>📷 きょうはストーリーに出しました（また明日）</button>`:`<button class="gold" style="width:100%;margin-top:10px;font-size:18px" id="fbStoryB" onclick="fbStory()">📷 ストーリーに出す</button>`}
@@ -5678,7 +5688,7 @@ function fbMake(){const z=kzSt(),st=fbSt();if(!z.starter||z.deck.length<3){toast
   <div class="mute" style="margin-top:8px">受けた挑戦 ${st.def.w}勝 ${st.def.l}敗${st.st?` ・ <b class="hsW">${st.st}連勝中！</b>`:""}</div></div><button class="backb" onclick="navBack()">${YA("l")} もどる</button>`;
   fbDraw()}
 function fbLink(){const st=fbSt(),k=FB_MK,mi=st.mine[k.id];
-  const code=fbEncS({u:myUid(),dt:mi.d,d:k.d,x:k.x,s:k.s,g:k.g,fd:k.fd,nm:S.name||"",k:kF(),w:st.st||0,pub:mi.pub?1:0});save();
+  const code=fbEncS({u:myUid(),dt:mi.d,d:k.d,x:k.x,s:k.s,g:k.g,fd:k.fd,ab:abSnap(),nm:S.name||"",k:kF(),w:st.st||0,pub:mi.pub?1:0});save();
   FB_LAST=HS_SHORT+"?f="+code}
 function fbPubSet(v){const mi=fbSt().mine[FB_MK.id];mi.pub=v?1:0;fbLink();toast(v?"公式インスタで紹介してもいい、の印をつけました":"印をはずしました")}
 function fbSent(){const mi=FB_MK&&fbSt().mine[FB_MK.id];if(mi&&!mi.sent){mi.sent=1;save()}storyDone("fbStoryB")}
@@ -6489,7 +6499,7 @@ function tkHelp(on){const o=document.getElementById("tkHelp");if(o)o.remove();if
 /* ---------- 画面 ---------- */
 function tkHero(mode){const own=kzSt().own,h={};TK_YAKU.forEach(y=>{if(y.hero&&KZM[y.hero]&&(mode==="full"||own[y.hero]))h[y.hero]=1});return h}
 function tkTotals(mode){const own=kzSt().own,ids=mode==="full"?KZ.map(c=>c.id):Object.keys(own).filter(id=>KZM[id]);let hp=0,atk=0,spd=0;
-  ids.forEach(id=>{const s=kzStats(id,mode==="full"?1:kzStar(id),mode!=="full"&&own[id]&&own[id].gold);hp+=s.hp;atk+=s.atk;spd+=s.spd});return {n:ids.length,hp,atk,spd}}
+  const B=mode==="full"?null:abBt(abSnap());ids.forEach(id=>{const s=kzStats(id,mode==="full"?1:kzStar(id),mode!=="full"&&own[id]&&own[id].gold),e=B?B.el(KZM[id].el):1;hp+=s.hp*(B?B.hp*e:1);atk+=s.atk*(B?B.atk*e:1);spd+=s.spd});return {n:ids.length,hp:Math.round(hp),atk:Math.round(atk),spd}}
 function tkGo(mode,hand,free){sohoClose();const ar=tkArSt();if(!ar.mv&&mode!=="full")return tkMovie(()=>tkGo(mode,hand,free));  /* 最初の1回は紹介動画 */
   const T=tkTotals(mode),el=document.createElement("div");el.className="mus";el.id="sohoW";document.body.appendChild(el);document.body.classList.add("musOn");
   const SH=mode!=="full"&&(ar.kill||(!!free&&TK_TRY_SHURA))?1:0;
