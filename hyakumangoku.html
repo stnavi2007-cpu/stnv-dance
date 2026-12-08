@@ -2383,7 +2383,7 @@ function qShow(re){abar.className="abar";const q=QB[Q.order[Q.i]],ord=shuffle([0
   app.innerHTML=`<div class="card qCard noCopy" oncopy="return false" oncontextmenu="return false"><div class="mute" style="font-size:11px">${LEAVE_MSG}。</div><div class="prog"><i style="width:${Q.i*10}%"></i></div><div class="mute">第${Q.i+1}問 / 10</div>${q.lv==="J"?`<div class="tag" style="display:inline-block;margin:4px 0">📰 きょうの金沢から（時事問題）</div>`:""}${kzHelpChip(kzHelper(Q.order[Q.i]))}<div class="q">${q.q}</div>${ord.map(j=>`<button class="opt" data-j="${j}" onclick="qAns(${j})">${q.o[j]}</button>`).join("")}${waza("chiryaku",1)&&!Q.swap?`<button style="width:100%;margin-top:8px" onclick="qSwap()">${IC("gunbai")} 技「問い替え」：この問題を替える（1日1回）</button>`:""}</div>`}
 function qSwap(){if(Q.swap||!Q.open)return;const ts=todayQs(),others=Q.order.filter((_,k)=>k!==Q.i),pool=QB.map((_,i)=>i).filter(i=>!Q.order.includes(i)&&QB[i].lv!=="X"&&!QB[i].dup&&!ts.has(i)&&ansFree(i,others));Q.order[Q.i]=pool[Math.floor(Math.random()*pool.length)];Q.swap=1;qShow()}
 function qAns(j,left){if(!Q.open)return;Q.open=0;{const dt=Math.min(600000,Date.now()-(Q.ts||Date.now()));Q.tm=(Q.tm||0)+dt;(Q.tl=Q.tl||[])[Q.i]=dt}Q.a=Q.i+1;const q=QB[Q.order[Q.i]],ok=j===q.a;document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const k=+b.dataset.j;if(k===q.a)b.classList.add("ok");else if(k===j)b.classList.add("ng")});
-  Q.ox+=ok?"🟡":"⚫";msQuiz(ok);{const h=ok&&kzHelper(Q.order[Q.i]);if(h){Q.hb=Math.round(((Q.hb||0)+h.v)*10)/10;Q.hn=(Q.hn||[]).concat(KZM[h.id].n)}}if(!ok){S.miss=S.miss||{};S.miss[Q.order[Q.i]]=today()}if(ok){Q.n++;const g=ABG[q.g];if(g)Q.ab[g]=(Q.ab[g]||0)+.05}
+  Q.ox+=ok?"🟡":"⚫";msQuiz(ok);{const h=ok&&kzHelper(Q.order[Q.i]);if(h){Q.hb=Math.round(((Q.hb||0)+h.v)*10)/10;Q.hn=(Q.hn||[]).concat(KZM[h.id].n)}}if(!ok){S.miss=S.miss||{};S.miss[Q.order[Q.i]]=today()}if(ok){Q.n++;const g=ABG[q.g];if(g)Q.ab[g]=(Q.ab[g]||0)+.15}
   qSave();SE(ok?"ok":"ng");abar.className="abar on";abar.innerHTML=`<div class="res">${ok?IC("maru")+" 正解！ +"+hsP(hsPts(true,Q.tl[Q.i])):IC("batsu")+(left?" 画面を離れたので不正解":" 不正解")} <span class="mute">正解「${q.o[q.a]}」</span></div><div class="mute" style="margin-bottom:2px">${q.e}</div>${srcLine(q)}<button class="pri" style="margin-top:6px" onclick="qNext()">${Q.i<9?"次の問題へ":"結果を見る"}</button>`}
 function qNext(){if(!Q||Q.open||(Q.a||0)<=Q.i)return;/* 2回押しで問題を飛ばす・石を2回入れない */Q.i++;if(Q.i<10)return qShow();
   const got=addKoku(Q.n*PT.quiz*(1+catBonus("chie"))+(Q.n===10?Q.n*PT.quiz*(PT.quizAll-1)*(1+catBonus("manabi")):0),Q.n===10?"今日の十問 全問正解で1.5倍！":"今日の十問","quiz");const hb=Q.hb?addKoku(Q.hb,"助っ人の札"):0;dayRec().quiz={ox:Q.ox,n:Q.n,koku:Math.round((got+hb)*10)/10,tm:Q.tm||0,tl:(Q.tl||[]).slice(),q:Q.order.slice()};delete S.qrun;const ups=Object.entries(Q.ab).map(([g,n])=>abUp(g,Math.round(n*100)/100)).filter(Boolean);
@@ -2560,8 +2560,8 @@ const AB=id=>Math.floor((S.ab&&S.ab[id])||0);
 const AB_K={chiryaku:.01,kyoyo:.01,sanyo:.005,tosotsu:.005};
 const abFx=id=>AB(id)*(AB_K[id]||.002);
 const waza=(id,i)=>AB(id)>=abDef(id).waza[i][0];
-// 伸び方：出来栄えで 0.5（見事）・0.4・0.3・0.2・0.1。問題は1問正解で0.05（十問ぜんぶ正解でも0.5）
-const AB_RATE=.7; // 伸びの全体倍率。能力が高いほど (100−能力)/90 倍にゆるやかになる
+// 伸び方：出来栄えで 0.5（見事）・0.4・0.3・0.2・0.1。十問は1問正解で0.15（全部正解で1.5）・すごろくは1問0.1（2026-12-09 運営：60日毎日やりきって平均50・7割で40）
+const AB_RATE=.9; // 伸びの全体倍率。能力が高いほど (100−能力)/90 倍にゆるやかになる
 const GR=r=>r>=.9?.5:r>=.7?.4:r>=.5?.3:r>=.3?.2:.1;
 const abv=id=>(Math.floor((((S.ab&&S.ab[id])||0)+1e-9)*10)/10).toFixed(1);
 const ad=x=>String(Math.round(x*1000)/1000);
@@ -2572,7 +2572,7 @@ function abTxt(r){if(!r)return "";return `<div class="abup">${IC(r.a.ic)} ${r.a.
 const RANKREQ=[null,null,null,{t:"どれか1つの能力が20以上",ok:()=>ABL.some(a=>AB(a.id)>=20)},null,{t:"2つの能力が35以上",ok:()=>ABL.filter(a=>AB(a.id)>=35).length>=2},{t:"4つの能力の合計が190以上",ok:()=>ABL.reduce((s,a)=>s+AB(a.id),0)>=190},{t:"3つの能力が60以上",ok:()=>ABL.filter(a=>AB(a.id)>=60).length>=3},{t:"4つの能力の合計が290以上",ok:()=>ABL.reduce((s,a)=>s+AB(a.id),0)>=290},{t:"4つの能力がすべて75以上",ok:()=>ABL.every(a=>AB(a.id)>=75)}];
 function gatedRank(){const lv=rankLv(S.total||0);let r=0;for(let l=1;l<=lv;l++){if(RANKREQ[l]&&!RANKREQ[l].ok())break;r=l}return r}
 function abCard(){const nb=nextBosai();
-  const head=`<p>学んだ分野で少しずつ育ちます。</p><ul><li>見事な出来の普請：<b>+0.35</b></li><li>出来栄えに応じて：<b>+0.28〜0.07</b></li><li>問題に1問正解：<b>+0.035</b></li></ul><p><b>役に立つこと</b></p><ol><li>その分野の得が増える（知略・教養は能力1につき1%、算用・統率は0.5%）</li><li>30・60・100で<b>技</b>を覚える</li><li><b>昇進の条件</b>になる</li></ol>`;
+  const head=`<p>学んだ分野で少しずつ育ちます。</p><ul><li>見事な出来の普請・ミニゲーム：<b>+0.45</b></li><li>出来栄えに応じて：<b>+0.36〜0.09</b></li><li>一問入魂に正解：<b>+0.45</b></li><li>十問で1問正解：<b>+0.135</b></li><li>すごろくの問題に正解：<b>+0.09</b></li></ul><p class="mute" style="font-size:12px">能力が高くなるほど、伸びはゆるやかになります。</p><p><b>役に立つこと</b></p><ol><li>その分野の得が増える（知略・教養は能力1につき1%、算用・統率は0.5%）</li><li>30・60・100で<b>技</b>を覚える</li><li><b>昇進の条件</b>になる</li></ol>`;
   return `<div class="card"><h2 class="row" style="align-items:center;gap:6px">${IC("noryoku")} 能力 ${infoBtn("能力とは",head)}</h2>
   <div class="mute" style="font-size:12px">能力をタップすると、育て方と技が見られます。</div>
   ${ABL.map(a=>{const v=AB(a.id),nx=a.waza.find(w=>v<w[0]);
@@ -4424,7 +4424,7 @@ function sgQuiz(){const Q=SGQ.q,R=S.sg;$("#sgMB").innerHTML=`<div class="sgEvY">
   ${R.mk>0?`<button class="gold" id="sgMk" style="width:100%;margin-top:6px" onclick="sgMikiri()">見抜く（教養・のこり${R.mk}）</button>`:""}`}
 function sgMikiri(){const R=S.sg,Q=SGQ.q;if(R.mk<=0)return;const bs=[...document.querySelectorAll("#sgMB .opt")].filter(b=>+b.dataset.j!==Q.a&&!b.disabled);if(!bs.length)return;const b=bs[Math.floor(Math.random()*bs.length)];b.disabled=true;b.style.opacity=.3;b.style.textDecoration="line-through";R.mk--;save();$("#sgMk")?.remove()}
 function sgAns(j){if(!SGQ||!SGQ.q||SGQ.phase!=="q")return;SGQ.phase="a";  /* 1問に答えは1回だけ */const R=S.sg,Q=SGQ.q,ok=j===Q.a;document.querySelectorAll("#sgMB .opt").forEach(b=>{b.disabled=true;const k=+b.dataset.j;if(k===Q.a)b.classList.add("ok");else if(k===j)b.classList.add("ng")});$("#sgMk")?.remove();
-  R.asked++;let up=null,g=0;if(ok){R.ok++;g=addKoku(SG_PT.ok,"","sugoroku");R.tally=Math.round((R.tally+g)*10)/10;up=abUp(ABG[Q.g],.05)}save();hd();
+  R.asked++;let up=null,g=0;if(ok){R.ok++;g=addKoku(SG_PT.ok,"","sugoroku");R.tally=Math.round((R.tally+g)*10)/10;up=abUp(ABG[Q.g],.1)}save();hd();
   $("#sgMB").insertAdjacentHTML("beforeend",`<div class="sgRes ${ok?"ok":"ng"}">${ok?IC("iwai")+` 正解！ +${f1(g)}石`:IC("batsu")+` 残念…　正解「${Q.o[Q.a]}」`}</div><div class="mute" style="margin:4px 0">${Q.e}</div>${up?abTxt(up):""}<div class="mute srcL" style="font-size:11px">出典：${Q.src}</div>
    <button class="pri" id="sgNextB" style="width:100%;margin-top:8px" onclick="${SGQ.gate?"sgGate()":"sgNext()"}">${SGQ.gate?"関所のサイコロへ":"つぎへ"}</button>`);requestAnimationFrame(()=>{const b=$("#sgNextB");if(b)b.scrollIntoView({block:"end",behavior:"smooth"})})}
 // 関所：その時の出来事を見せて、サイコロ2つ。ほうび＝目のかけ算（1〜36石）（2026-12-03 運営）
