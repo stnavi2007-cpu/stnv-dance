@@ -1885,7 +1885,7 @@ function loadSave(){let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){retu
 let S=Object.assign({},S0,loadSave());S.inv=S.inv||{};(S.town||[]).forEach(b=>{if(b&&b.lv>6)b.lv=6;if(b&&!b.fp&&!b.um&&typeof BLD!=="undefined"){const d=BLD.find(x=>x.id===b.id);if(d&&b.paid>d.cost){b.fp=b.paid-d.cost;b.paid=d.cost}}});/* 普請代は維持費の元に入れない（旧データを分ける） */(()=>{const keep={};(S.town||[]).forEach((b,i)=>{if(!b)return;if(keep[b.id]!=null){const k=S.town[keep[b.id]];k.lv=Math.min(6,(k.lv||1)+1);k.paid=(k.paid||0)+(b.paid||0);S.town[i]=null}else{keep[b.id]=i;b.lv=b.lv||1;b.exp=b.exp||0}})})();S.seen=S.seen||{};if(S.kouka==="額"||S.kouka==="四十万")S.kouka="額・四十万";S.total=S.total??S.koku;if(S.age)S.a=ageArt(S.age);
 function seasonRoll(){if(S.lock&&S.lock!==SEASON_ID&&(parseInt(String(S.lock).slice(1))||0)<SEASON_N+1){  /* 前のシーズンのときだけ（日付ずらしで先のシーズンにいるときは、home()のseasonCheckで追いつく） */S.past=(S.past||[]).concat([{season:S.lock,kouka:S.kouka,koku:S.koku}]);S.koku=0;S.kura=0;S.inv={};S.lock="";S.days={};REG={step:2,carry:1}}}  // 引き継ぐ＝自分の建物と星・位・能力。蔵の石と校下みんなの内政は0から
 seasonRoll();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{if(window.__RST)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s),app=$("#app"),abar=$("#abar");
 const Q_=new URLSearchParams(location.search);
 // 援軍URLの安全化：校下名は61校下にあるものだけ・名前は文字として表示（HTMLとして実行させない）
@@ -2456,7 +2456,7 @@ function irrCard(){const st=irrToday();const pct=Math.round(irrChance()*100);
 function irrDone(res){const r=dayRec();r.irr.done=true;r.irr.res=res;save();home()}
 function irrAct(){const r=dayRec(),e=r.irr&&IRR.find(x=>x.id===r.irr.id);if(r.irr&&r.irr.done)return home();if(!e){r.irr=null;save();return home()}irrDone(e.act())}
 const KZ_SELL={N:1,R:2,SR:3,SSR:4,UR:5};
-function kzSell(id){const z=kzSt(),c=KZM[id];if(!z.own[id]||kzTou(id))return;/* 討伐の札は売れない（売っても戻るので石が無限にふえた・2026-12-03 監査） */if((c.r==="SSR"||c.r==="UR")&&!confirm(`${c.r}の「${c.n}」を${KZ_SELL[c.r]}石で売りますか？（もどせません）`))return;
+function kzSell(id,ok){const z=kzSt(),c=KZM[id];if(!z.own[id]||kzTou(id))return;/* 討伐の札は売れない（売っても戻るので石が無限にふえた・2026-12-03 監査） */if((c.r==="SSR"||c.r==="UR")&&!ok)return gConfirm(`${c.r}の「${c.n}」を${KZ_SELL[c.r]}石で売りますか？（もどせません）`,"売る",()=>kzSell(id,1));
   delete z.own[id];kzSt();if(typeof kzAutoDeck==="function")kzAutoDeck();S.kura=Math.round((S.kura+KZ_SELL[c.r])*10)/10;save();SE("ok");toast(`${c.n}を${KZ_SELL[c.r]}石で売った`);home()}
 function irrQuiz(){const ts=todayQs(),pool=QB.filter((q,i)=>q.lv==="S"&&!q.dup&&!ts.has(i));const q=pool[Math.floor(rng(hash(today()+S.name+"iq"))()*pool.length)],ord=shuffle([0,1,2,3]);abar.className="abar";
   app.innerHTML=`<div class="card"><h2>${IC("meguri")} めぐりあわせの一問</h2><div class="q">${q.q}</div>${ord.map(j=>`<button class="opt" data-j="${j}" onclick="irrQA(${j},${QB.indexOf(q)})">${q.o[j]}</button>`).join("")}</div>`;{const qi=QB.indexOf(q);qtArm(()=>{const r=dayRec();return !!(r.irr&&!r.irr.done&&document.querySelector(".opt:not([disabled])"))},()=>irrQA(-1,qi))}}
@@ -2597,7 +2597,7 @@ function lotTap(i){const b=S.town[i];if(!b)return buildMenu(i);
   ${inv?"":bgSection(i)}
   ${inv?"":`<div class="mute" style="margin-top:6px">毎朝の維持費 ${b.old?0:f1(bUp(b))}石</div>`}
   ${b.old?`<button class="pri" style="margin-top:10px" onclick="repair(${i})">修繕する（${fmt(b.paid*REPAIR)}石）</button>`:""}
-  ${inv?"":`<button style="width:100%;margin-top:8px" onclick="if(confirm('取り壊しますか？（石はもどりません）')){S.town[${i}]=null;save();town()}">取り壊す</button>`}
+  ${inv?"":`<button style="width:100%;margin-top:8px" onclick="gConfirm('取り壊しますか？（石はもどりません）','取り壊す',()=>{S.town[${i}]=null;save();town()})">取り壊す</button>`}
   <button class="backb" onclick="navBack()">${YA("l")} もどる</button></div>`}
 function repair(i){const b=S.town[i],c=Math.round(b.paid*REPAIR*(waza("tosotsu",2)?.5:1));if(S.kura<c)return toast("蔵の石が足りません");S.kura-=c;b.old=0;save();toast("修繕しました");town()}
 function buildMenu(i){
@@ -2789,7 +2789,7 @@ function adminPanel(){return `<div class="card testp"><h2>テストプレイ用�
  <button onclick="S.bosaiForce=1;delete dayRec().bosai;save();home()">防災の日を出す</button>
  <button onclick="S.dayShift=(S.dayShift||0)+1;save();home()">1日すすめる</button></div><div class="mute" style="margin-top:8px">位の間を試し見（石高は変わりません）</div><div class="row hrTest" style="margin-top:4px">${HOME_ROOMS.map((R,i)=>`<button onclick="homeRoomPreview(${i})">${TITLES[i][1]}</button>`).join("")}<button onclick="homeRoomPreview(null)">もとにもどす</button><button onclick="hrReveal(Math.max(0,RL()-1),Math.max(1,RL()))">昇進の演出</button></div><div class="row">
  <button onclick="S.ktForce=1;delete dayRec().kentei;delete S.ktRun;save();home()">百万石検定を出す</button>
- <button onclick="if(confirm('全部消して最初から？'))localStorage.removeItem(KEY),location.reload()">リセット</button></div>${admLvRows()}${tstRows()}</div>`}
+ <button onclick="admReset()">リセット</button></div>${admLvRows()}${tstRows()}</div>`}
 // 試作：ミニゲーム・普請のゲームを直接、何度でも（石も回数も使わない）
 function tstRows(){return `<div class="mute" style="margin-top:12px">${IC("minigame")} ミニゲームを試す（何度でも・石や回数は使わない）</div><div class="tstG">${MINI.map(m=>`<button onclick="tstMini('${m.k}')">${m.n}</button>`).join("")}</div>
   <div class="mute" style="margin-top:12px">${IC("fushin")} 普請のゲームを試す（段をえらんでから押す）</div><div class="tstLv">${[1,2,3,4,5].map(n=>`<button class="${TST_LV===n?"on":""}" onclick="TST_LV=${n};document.querySelectorAll('.tstLv button').forEach((b,j)=>b.classList.toggle('on',j===${n-1}))">${DAN[n]}</button>`).join("")}</div>
@@ -2798,6 +2798,9 @@ function tstRows(){return `<div class="mute" style="margin-top:12px">${IC("minig
 // テスト用：建物の段を直接かえる
 function admLvRows(){const L=(S.town||[]).map((b,i)=>b&&bdef(b.id)?[b,i]:null).filter(Boolean);if(!L.length)return"";
   return `<div class="mute" style="margin-top:10px">${IC("fushin")} 建物の段をかえる（星の数を押す）</div>${L.map(([b,i])=>`<div class="admlv"><span>${bdef(b.id).n}</span><span>${[1,2,3,4,5,6].map(n=>`<button class="${(b.lv||1)===n?"on":""}" onclick="admLv(${i},${n})">${n>=KIWA?'<span class="stars kiwa">'+IC("hoshi","1em")+'極</span>':IC("hoshi","1em").repeat(n)}</button>`).join("")}</span></div>`).join("")}`}
+/* ブラウザの確認ダイアログは使わない（iPhoneで「このページのダイアログを表示しない」を選ぶと押しても何も起きなくなる・2026-12-09 運営「リセット効かない」） */
+function gConfirm(msg,okT,fn){infoPop({title:"確認",body:msg,btn:okT||"はい",onClose:fn,back:()=>{},backT:"やめる"})}
+function admReset(){gConfirm("全部消して最初からにしますか？<br>（石・札・町・能力・記録がすべて消えます）","消して最初から",()=>{window.__RST=1;try{[KEY,KEY+"_broken","hmq_kzauto"].forEach(k=>localStorage.removeItem(k))}catch(e){}try{sessionStorage.clear()}catch(e){}location.replace(location.pathname)})}
 function admLv(i,n){const b=S.town[i];b.lv=n;b.exp=0;save();home();toast(`${bdef(b.id).n}を${DAN[n]}にした`)}
 
 /* ---------- もどる＝ひとつ前の画面へ（2026-11-22 運営「ホームに戻るやめろ・1つ前のレイヤーに戻れ・全てそうしろ」） ----------
@@ -6506,8 +6509,8 @@ function bgPick(i){const b=S.town[i],d=bdef(b.id),z=kzSt(),used=bgSet();const id
   <div class="mute" style="margin:4px 0 8px">効き目はレア度×適性×格で決まり、名奉行（30日）で最大。交代すると日数は0に。編成中の札は編成からはずれます。</div>
   ${ids.length?ids.map(id=>{const c=KZM[id],ap=bgApt(b.id,id),inDeck=z.deck.includes(id)||z.x===id;return `<div class="sellR"><span><b style="color:${KZ_RAR[c.r].c}">${c.r}</b> ${c.n}<br><small class="${ap.m===2?"bgYk":"mute"}">${ap.k}・見習い +${Math.round(bgPow(b.id,id,0)*100)}% → 名奉行 +${Math.round(bgPow(b.id,id,4)*100)}%${inDeck?"・編成中":""}</small></span><button onclick="bgSetTo(${i},'${id}')">${id===b.bg?"いまの奉行":"任命する"}</button></div>`}).join(""):`<div class="mute">偉人札がまだありません</div>`}
   </div>`}
-function bgSetTo(i,id){const b=S.town[i];if(!b)return;if(id===b.bg)return lotTap(i);const z=kzSt();
-  if(b.bg&&S.kz.own[b.bg]&&!confirm(`${id?"交代する":"はずす"}と、${KZM[b.bg].n}が勤めた${bgDays(b)}日（${BG_TIER[bgTier(b)].n}）は0にもどります。よろしいですか？`))return;
+function bgSetTo(i,id,ok){const b=S.town[i];if(!b)return;if(id===b.bg)return lotTap(i);const z=kzSt();
+  if(b.bg&&S.kz.own[b.bg]&&!ok)return gConfirm(`${id?"交代する":"はずす"}と、${KZM[b.bg].n}が勤めた${bgDays(b)}日（${BG_TIER[bgTier(b)].n}）は0にもどります。よろしいですか？`,id?"交代する":"はずす",()=>bgSetTo(i,id,1));
   if(id){(S.town||[]).forEach(x=>{if(x&&x!==b&&x.bg===id){x.bg=null;x.bgDay=null;x.bgW=null}});z.deck=z.deck.filter(x=>x!==id);if(z.x===id)z.x="";b.bg=id;b.bgDay=today();b.bgW=today();toast(`${KZM[id].n} を${bdef(b.id).n}の奉行に任命した`)}
   else{b.bg=null;b.bgDay=null;b.bgW=null}
   save();lotTap(i)}
@@ -7145,7 +7148,7 @@ function hrReveal(from,to){document.getElementById("hrRev")?.remove();const v=do
   <div class="hrRvT"><small>昇進！「${TITLES[to][1]}」</small><b><span>${HOME_ROOMS[to].n}</span></b><span>${HOME_ROOMS[to].d}</span><button class="gold">新しい間に入る</button></div>`;
  v.onclick=()=>{v.classList.add("out");setTimeout(()=>v.remove(),350)};document.body.appendChild(v)}
 // 試作パネル：部屋だけを試し見（S は変えない）
-function homeRoomPreview(i){HR_PREV=i==null?null:Math.max(0,Math.min(9,i));home();window.scrollTo(0,0)}
+function homeRoomPreview(i){HR_PREV=i==null?null:Math.max(0,Math.min(9,i));home();window.scrollTo(0,0);if(typeof nhRoom==="function"){if(i!=null)nhRoom();else nhRoomX()}}/* 試作ホームは部屋が別窓なので、試し見はその窓で開く（2026-12-09） */
 function hrAfterHome(enter){hrApply();const lv=RL();if(S.hrSeen==null){S.hrSeen=lv;save()}if(lv>S.hrSeen&&HR_PREV==null){const f=S.hrSeen;S.hrSeen=lv;save();if(HOME_ROOMS[f].img!==HOME_ROOMS[lv].img)setTimeout(()=>hrReveal(f,lv),250)}/* 絵が変わる昇進（2位ごと）のときだけ演出 */
  const pk=app.querySelector(".prof .pkoku");if(pk&&HR_K!=null&&S.koku>HR_K+.05){pk.classList.add("kUp")}HR_K=S.koku;
  if(enter&&!HUB_SEC){app.classList.add("hEnter");clearTimeout(hrAfterHome.t);hrAfterHome.t=setTimeout(()=>app.classList.remove("hEnter"),1200)}}
