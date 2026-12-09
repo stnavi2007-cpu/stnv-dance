@@ -3691,14 +3691,14 @@ function ndEnd(ok){const m=MG;if(!m||m.ended)return;m.ended=1;const pg=Math.min(
    ・岩はちょうど n 個（一・二の段0／三3・四6・五9）。
    ・お供と千両箱は1つずつ順に出す。出たときの頭から「ちょうど D マス」（まわり道なしの最短＝縦横の差の和＝D、岩・列でふさがれていない）の所に置く。向きは毎回ちがう。
    ・3つ目ごと（3・6・9…番目）は千両箱（3人分）。千両箱は D＋のこり2.5秒ぶんの歩数で消え、次のお供が出る。
-   ・めざす人数に届いたら終わり（のこり秒×5点）。最短で拾えば、だれでも同じ歩数＝同じ点。差がつくのはむだな動きだけ */
+   ・40秒ずっと集める（2026-12-09 運営：めざす人数で終わらせない）。最短で拾えば、だれでも同じ歩数＝同じ点。差がつくのはむだな動きだけ */
 const GY_D=[0,10,11,12,12,13];
 function mgGyoretsu(){["gy_michi","gy_kago","gy_tomo1","gy_tomo2","gy_senryo","gy_iwa"].forEach(mgI);const lv=MG.lv,G=[0,12,12,13,13,14][lv],W=320,y0=Math.floor(G/2);Object.assign(MG,{G,W,cs:W/G,tick:[0,240,215,190,170,150][lv],goal:[0,10,12,14,16,18][lv],D:GY_D[lv],
   body:[[3,y0],[2,y0],[1,y0]],dir:[1,0],nd:[1,0],got:0,acc:0,rocks:[],tg:null,k:0,stp:0});
   const n=lv>=3?(lv-2)*3:0;while(MG.rocks.length<n){const r=[2+Math.floor(Math.random()*(G-4)),1+Math.floor(Math.random()*(G-2))];if(r[1]!==y0&&!MG.rocks.some(q=>q[0]===r[0]&&q[1]===r[1]))MG.rocks.push(r)}
   gySpawn();
-  app.innerHTML=`<div class="card">${mgHead(IC("gyoretsu")+" 大名行列",60)}<div class="mute">加賀藩の大名行列は、最盛期には<b>4000人</b>にもなったと言われる。<br>道に立つ<b>お供</b>を拾って行列をのばせ。3つ目ごとに<b>千両箱</b>（3人分・早く取らぬと消える）。めざす人数で終わり、早いほど高い点。<br>画面をなぞるか、矢印で向きを変える。<b>壁・岩・自分の列</b>にぶつかったら終わり。</div>
-  <div class="yrBar"><span>お供 <b id="gyN">0</b>人</span><span>めざせ ${MG.goal}人</span></div>
+  app.innerHTML=`<div class="card">${mgHead(IC("gyoretsu")+" 大名行列",40)}<div class="mute">加賀藩の大名行列は、最盛期には<b>4000人</b>にもなったと言われる。<br>道に立つ<b>お供</b>を拾って行列をのばせ。3つ目ごとに<b>千両箱</b>（3人分・早く取らぬと消える）。40秒でたくさん集めるほど高い点。<br>画面をなぞるか、矢印で向きを変える。<b>壁・岩・自分の列</b>にぶつかったら終わり。</div>
+  <div class="yrBar"><span>お供 <b id="gyN">0</b>人</span><span>目安 ${MG.goal}人</span></div>
   <canvas id="gyC" class="mgCv" style="aspect-ratio:1/1"></canvas>
   <div class="gyPad"><button id="gyU">↑</button><button id="gyL">←</button><button id="gyR">→</button><button id="gyD">↓</button></div></div>`;
   MG.x=mgCanvas("gyC",W,W);[["gyU",[0,-1]],["gyD",[0,1]],["gyL",[-1,0]],["gyR",[1,0]]].forEach(([id,d])=>mgBtn(id,()=>gyTurn(d)));
@@ -3706,7 +3706,7 @@ function mgGyoretsu(){["gy_michi","gy_kago","gy_tomo1","gy_tomo2","gy_senryo","g
   const c=$("#gyC").closest(".card");c.style.touchAction="none";let s=null;c.addEventListener("touchstart",e=>{if(e.target.closest("button"))return;e.preventDefault();s=[e.touches[0].clientX,e.touches[0].clientY]},{passive:false});
   c.addEventListener("touchmove",e=>{e.preventDefault();if(!s)return;e.preventDefault();const t=e.touches[0],dx=t.clientX-s[0],dy=t.clientY-s[1];if(Math.abs(dx)+Math.abs(dy)<22)return;gyTurn(Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)]);s=[t.clientX,t.clientY]},{passive:false});
   const m=MG;let last=performance.now();const loop=t=>{if(MG!==m||m.ended)return;m.acc+=Math.min(60,t-last);last=t;while(m.acc>=m.tick&&!m.ended){m.acc-=m.tick;gyStep()}if(MG!==m||m.ended)return;gyDraw();m.raf=requestAnimationFrame(loop)};m.raf=requestAnimationFrame(loop);
-  mgTimer(60,()=>gyEnd(false))}
+  mgTimer(40,()=>gyEnd(false))}
 function gyTurn(d){const m=MG;if(!m||m.ended)return;if(d[0]===-m.dir[0]&&d[1]===-m.dir[1])return;m.nd=d}
 /* 頭から何歩で行けるか。fix=1：列はぜんぶふさがり（この道は必ず通れる＝最短の上限）。fix=0：列は「しっぽから順にあく」として数える（これより早くは着けない＝下限）。岩はずっとふさがり */
 function gyBfs(fix){const m=MG,G=m.G,L=m.body.length,pend=m.pend||0,dist=new Int16Array(G*G).fill(-1),par=new Int16Array(G*G).fill(-1),bi=new Int16Array(G*G).fill(-1),rk=new Uint8Array(G*G);
@@ -3725,7 +3725,7 @@ function gyStep(){const m=MG;m.dir=m.nd;m.stp++;const h=m.body[0],nh=[h[0]+m.dir
   if(T&&nh[0]===T.p[0]&&nh[1]===T.p[1]){nx=1;if(T.g){m.got+=3;grow=3;sbAdd(150);toast("千両箱！ お供が3人ふえた")}else{m.got++;grow=1;sbOk(70,40,m.fast,m.fast+6)}}
   else if(T&&T.g&&m.stp-T.s>=T.life)nx=1;  /* 千両箱が消えた */
   m.pend=(m.pend||0)+grow;if(m.pend>0)m.pend--;else m.body.pop();$("#gyN").textContent=m.got;
-  if(m.got>=m.goal){toast(`めざす ${m.goal}人 にとどいた！`);return gyEnd(false)}
+  /* 2026-12-09 運営「40秒つづけさせろ」：めざす人数に届いても終わらない。40秒（またはぶつかるまで）集め続ける */
   if(nx||!T)gySpawn()}
 /* 大名行列の絵（MUSE 第54回）。上向きに描いた絵を、進む向きに回して置く。読みこめていなければ前の図形で描く */
 function gyImg(x,n,cx,cy,s,d){const i=mgI(n);if(!mgOk(i))return false;x.save();x.translate(cx,cy);if(d)x.rotate(Math.atan2(d[0],-d[1]));x.drawImage(i,-s/2,-s/2,s,s);x.restore();return true}
@@ -3740,7 +3740,7 @@ function gyDraw(){const m=MG,x=m.x,c=m.cs,W=m.W,mi=mgI("gy_michi");
     if(i===0){x.fillStyle="#1c1a18";x.fillRect(bx+c*.08,by+c*.08,c*.84,c*.84);x.fillStyle="#c9a227";x.fillRect(bx+c*.18,by+c*.18,c*.64,c*.64);x.fillStyle="#1c1a18";x.fillRect(bx+c*.42,by+c*.3,c*.16,c*.4)}
     else{x.fillStyle=i%2?"#3a3a6a":"#5a2a2a";x.fillRect(bx+c*.25,by+c*.4,c*.5,c*.5);x.fillStyle="#e8c8a0";x.beginPath();x.arc(bx+c/2,by+c*.3,c*.17,0,7);x.fill();
       if(i%3===0){x.strokeStyle="#1c1a18";x.lineWidth=2;x.beginPath();x.moveTo(bx+c*.8,by+c*.9);x.lineTo(bx+c*.8,by-c*.1);x.stroke();x.fillStyle="#1c1a18";x.beginPath();x.arc(bx+c*.8,by-c*.1,c*.12,0,7);x.fill();x.lineWidth=1}}}}
-function gyEnd(crash){const m=MG;if(!m||m.ended)return;m.ended=1;toast(`お供 ${m.got}人の行列`);if(crash)m.pts*=.9;mgEnd(m.got/m.goal*(crash?.9:1))}
+function gyEnd(crash){const m=MG;if(!m||m.ended)return;m.ended=1;toast(`お供 ${m.got}人の行列`);if(crash)m.pts*=.9;mgEnd(Math.min(1,m.got/m.goal)*(crash?.9:1))}
 
 /* --- 金沢駅：道案内（地図当てゲームを下じきに。校下や名所の場所を地図でタップ。ピンチで拡大できる） --- */
 // 名所の位置：国土地理院「地名検索」の座標（経度,緯度）
@@ -6119,7 +6119,7 @@ function sbT0(){if(MG)MG.t0=sbNow()}
 function sbOk(base,mx,fast,slow,since){if(!MG)return;const rt=sbNow()-(since!=null?since:(MG.t0||sbNow()));MG.pts=(MG.pts||0)+base+sbS(rt,fast,slow,mx);MG.t0=sbNow()}
 function sbAdd(p){if(MG)MG.pts=(MG.pts||0)+p}
 // 最高点＝「上手な大人が本気で遊んだときの点」（計算の理論値ではなく、人がやって届く上限の目安）。その95%以上で出来100%
-const SB_MAX={cut:3100,kouka:820,kaga:4500,vname:1900,kotoba:2200,kutani:950,yuki:1700/* 2026-12-07 点検：完成すれば理論上1,800点未満なので、満点の石に届かなかった */,ysui:2000,haku:2400,hashigo:1300/* 2026-12-07 中心ほど高い採点＋技の揺れ1.5倍にしたので、上手な人の点（約1,240点）に合わせて引き直し */,kokuin:950,oden:1300,yuzen:950,hayashi:1600,toshokan:850,ichiba:850,koen:800,shobo:1000,bijutsukan:1100,kinpaku:900,kageki:1600,eki:900,shogakko:950,yosui:2150,chaya:880,kenroku:710,shiro:1130};  /* 石垣普請は3面（2026-12-02 運営）：上手な大人（一の段90秒）＝石材17個×約24点＋埋め500＋のこり約45秒×5 ≒1130 */
+const SB_MAX={cut:3100,kouka:820,kaga:4500,vname:1900,kotoba:2200,kutani:950,yuki:1700/* 2026-12-07 点検：完成すれば理論上1,800点未満なので、満点の石に届かなかった */,ysui:2000,haku:2400,hashigo:1300/* 2026-12-07 中心ほど高い採点＋技の揺れ1.5倍にしたので、上手な人の点（約1,240点）に合わせて引き直し */,kokuin:950,oden:1300,yuzen:950,hayashi:1600,toshokan:850,ichiba:850,koen:800,shobo:1000,bijutsukan:1100,kinpaku:900,kageki:1600,eki:2070/* 2026-12-09 40秒ずっと集める形に。最短で拾う完璧な人：一の段1960・三の段2070・五の段2440点 */,shogakko:950,yosui:2150,chaya:880,kenroku:710,shiro:1130};  /* 石垣普請は3面（2026-12-02 運営）：上手な大人（一の段90秒）＝石材17個×約24点＋埋め500＋のこり約45秒×5 ≒1130 */
 /* 新田ひらきは3面（2026-12-02 運営）：上手な大人（一の段100秒）＝3面とも全部耕す（32マス×15点＋150点）×3＝1890点＋のこり約52秒×5 ≒2150 */
 const SB_BASE=Object.fromEntries(Object.entries(SB_MAX).map(([k,v])=>[k,Math.round(v*.95)]));
 // 目標を早く終えたときの「のこり1秒」の点
