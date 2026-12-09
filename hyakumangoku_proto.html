@@ -1874,7 +1874,7 @@ const PHOTO={shiro:"hyakumangoku_img/shiro.webp",kenroku:"hyakumangoku_img/kenro
 const pic=id=>PHOTO[id]?`<img class="paint" src="${PHOTO[id]}" alt="" onerror="this.outerHTML=ART['${id}']">`:ART[id];
 
 /* ---------- 状態 ---------- */
-const KEY="hmg_proto_v1";try{if(!localStorage.getItem("hmg_proto_v1")&&localStorage.getItem("hmg_v5"))localStorage.setItem("hmg_proto_v1",localStorage.getItem("hmg_v5"))}catch(e){};
+const KEY="hmg_proto_v1";try{if(!localStorage.getItem("hmg_proto_v1")&&!localStorage.getItem("hmg_proto_cp")&&localStorage.getItem("hmg_v5"))localStorage.setItem("hmg_proto_v1",localStorage.getItem("hmg_v5"));localStorage.setItem("hmg_proto_cp","1")}catch(e){};/* 本番のデータを写すのは最初の1回だけ（リセット後に本番のデータが戻ってきた・2026-12-09） */
 const S0={name:"",g:"m",a:"seijin",age:0,seen:{},kouka:"",zip:"",lock:"",koku:0,kura:0,lots:1,town:[null],days:{},streak:0,last:"",tick:"",invites:0,from:"",report:null,inv:{},kouken:0,mapSel:""};
 /* セーブの読みこみ：壊れていたら控えに逃がして、はじめから起動できるようにする（2026-11-22 MUSE第90回） */
 function loadSave(){let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){return {}}if(!raw)return {};
