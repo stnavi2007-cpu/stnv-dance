@@ -1539,7 +1539,7 @@ const FURI_OBS=new MutationObserver(ms=>{if(!FURI||FURI_BUSY)return;FURI_BUSY=tr
   try{for(const m of ms){if(m.type==="characterData")rubyNode(m.target);else m.addedNodes.forEach(rubyNode)}}finally{FURI_OBS.takeRecords();FURI_BUSY=false}});
 function furiSet(on){FURI=on;document.body.classList.toggle("furi",on);const b=document.getElementById("furiBtn");
   if(b){b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
-  FURI_BUSY=true;if(on)rubyNode(document.body);else rubyStrip();FURI_OBS.takeRecords();FURI_BUSY=false}
+  FURI_BUSY=true;try{if(on)rubyNode(document.body);else rubyStrip();FURI_OBS.takeRecords()}finally{FURI_BUSY=false}}
 function furiToggle(){const on=!FURI;try{localStorage.setItem(FURI_KEY,on?"1":"0")}catch(e){}furiSet(on);toast(on?"ふりがな ON":"ふりがな OFF")}
 FURI_OBS.observe(document.body,{childList:true,subtree:true,characterData:true});
 furiSet(furiPref());
@@ -2435,11 +2435,11 @@ let HG=null,HGP=false,HGL=false;
 const hgFree=()=>VIEW==="home"&&!abar.classList.contains("on")&&!document.querySelector(".qCard,.kzRev")&&!document.body.classList.contains("ipon");
 function maybeHagure(){const r=dayRec();if(r.hagure!=null||HG||HGP)return;/* はじめた日は出さない（2026-11-30 運営「初手から出すな」） */if(!S.start||S.start===today()||!S.lock)return;if(document.getElementById('sohoW'))return;/* 試作の合戦中は出さない */if(!HGL){const rate=S.invites>=3?.6:.35;if(Math.random()>rate){r.hagure=false;save();return}}
   HGP=true;HGL=true;setTimeout(()=>{HGP=false;if(HG||dayRec().hagure!=null)return;if(!hgFree())return;HGL=false;showHagure()},1500)}
-function showHagure(){if(HG)return;if(document.getElementById('sohoW'))return;const ts=todayQs(),XP=QB.filter((q,i)=>!q.dup&&!ts.has(i)),q=XP[Math.floor(Math.random()*XP.length)],ord=shuffle([0,1,2,3]);HG={q,t:10000,start:Date.now()};dayRec().hagure=0;{const qi=QB.indexOf(q);if(qi>=0){S.miss=S.miss||{};HG.pm=S.miss[qi];S.miss[qi]=today()}}save();  /* 出た時点で「見た」記録（閉じて出し直しはできない）。途中で閉じても復習帳に入るよう、先に入れておき、正解したら元にもどす */
+function showHagure(){if(HG)return;if(document.getElementById('sohoW'))return;const ts=todayQs(),XP=QB.filter((q,i)=>!q.dup&&!ts.has(i)),q=XP[Math.floor(Math.random()*XP.length)],ord=shuffle([0,1,2,3]);HG={q,t:10000,start:qNow()};dayRec().hagure=0;{const qi=QB.indexOf(q);if(qi>=0){S.miss=S.miss||{};HG.pm=S.miss[qi];S.miss[qi]=today()}}save();  /* 出た時点で「見た」記録（閉じて出し直しはできない）。途中で閉じても復習帳に入るよう、先に入れておき、正解したら元にもどす */
   const ov=document.createElement("div");ov.className="hg";ov.id="hg";
   ov.innerHTML=`<div class="hgbox qCard noCopy" oncopy="return false" oncontextmenu="return false"><div class="hgm"><img src="hyakumangoku_img/tsuchinoko.webp${IMGQ}" alt="はぐれツチノコ" style="width:100%;display:block"></div><div class="hgt">はぐれツチノコが あらわれた！</div><div class="mute">10秒で逃げる・正解で🎫札券1枚・画面を離れると逃げる</div><div class="prog" style="height:8px;margin:8px 0"><i id="hgbar" style="width:100%;background:#ff6a5c"></i></div><div class="q">${q.q}</div>${ord.map(j=>`<button class="opt" onclick="hgAns(${j})">${q.o[j]}</button>`).join("")}</div>`;
   document.body.appendChild(ov);
-  HG.timer=setInterval(()=>{const left=HG.t-(Date.now()-HG.start),b=$("#hgbar");if(b)b.style.width=Math.max(0,left/HG.t*100)+"%";if(left<=0)hgEnd(null)},50)}
+  HG.timer=setInterval(()=>{const left=HG.t-(qNow()-HG.start),b=$("#hgbar");if(b)b.style.width=Math.max(0,left/HG.t*100)+"%";if(left<=0)hgEnd(null)},50)}
 function hgAns(j){hgEnd(j===HG.q.a)}
 function hgEnd(ok,left){if(!HG)return;clearInterval(HG.timer);$("#hg")?.remove();const r=dayRec();
   const q=HG.q;if(ok){r.hagure=1;kzSt().tix+=1;const qi=QB.indexOf(q);if(qi>=0&&S.miss){if(HG.pm==null)delete S.miss[qi];else S.miss[qi]=HG.pm}}else{r.hagure=0;const qi=QB.indexOf(q);if(qi>=0){S.miss=S.miss||{};S.miss[qi]=today()}}save();HG=null;home();
@@ -2472,7 +2472,7 @@ function kaga(){K=null;mgPreload("kaga");abar.className="abar";app.innerHTML=`<d
 /* 「よーい…始め！」を入れてから始める（2026-11-29） */
 function kagaStart(sb){if(K&&K.loading)return;K={loading:1};const b=document.querySelector('button[onclick^="kagaStart"]');if(b){b.disabled=true;b.textContent="絵を読みこみ中…"}
   /* 野菜の絵がぜんぶ読みこまれてから「よーい…始め！」（2026-12-10 運営「画像が読み込まれてなくて何も表示されないのに問題が出る」）。20秒待っても読めない絵は、絵の代わりの図で出す */
-  Promise.race([mgPreload("kaga"),new Promise(r=>setTimeout(r,20000))]).then(()=>{K=null;mgReady(()=>kagaStart0(sb))})}
+  const tk=K,scr=app.firstElementChild;Promise.race([mgPreload("kaga"),new Promise(r=>setTimeout(r,20000))]).then(()=>{if(K!==tk)return;/* 待っている間に「もどる」などで離れたら始めない（MUSE第195回A1） */if(app.firstElementChild!==scr||!scr||!scr.isConnected){K=null;return}K=null;mgReady(()=>kagaStart0(sb))})}
 function kagaStart0(sb){const T=45+(!sb&&waza("kyoyo",2)?10:0);  /* 勝負（順位）では全員45秒（2026-12-02 運営「どの人がやっても最高得点は同じにしろ」） */K={t:T,ok:0,ng:0,done:false,deck:deck(),shobu:!!sb};
   app.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${IC("kaga")} 加賀野菜 仕分け</h2><div class="timer" id="tm">${T}</div></div>
   <div class="stage" id="stage" style="z-index:0">${mgBgL("bg_shiwake",.6)}<div class="lane l" style="color:#f6f0e0;text-shadow:0 1px 3px #000,0 0 6px #000">${YA("l")} ちがう</div><div class="lane r" style="color:#f6f0e0;text-shadow:0 1px 3px #000,0 0 6px #000">加賀野菜 ${YA()}</div><div class="flash" id="flash"></div><div class="veg" id="veg"></div></div>
@@ -2632,7 +2632,7 @@ function infoPop(o){if(o.wait){const cur=$("#ipop");if((cur&&!cur.classList.cont
   ov.innerHTML=`<div class="ipbox" role="dialog"><i class="ipc tl"></i><i class="ipc tr"></i><i class="ipc bl"></i><i class="ipc br"></i>
   <div class="iph"><span>${o.title||""}</span>${o.btn?"":`<button class="ipx" aria-label="閉じる">×</button>`}</div><div class="ipb">${o.body||""}</div>
   <button class="pri ipok">${o.btn||"閉じる"}</button>${o.back?`<button class="ipback" style="width:100%;margin-top:8px">${YA("l")} ${o.backT||"もどる"}</button>`:""}</div>`;
-  const close=()=>{if(!ov.parentNode)return;ov.classList.add("out");setTimeout(()=>ov.remove(),160);document.body.classList.remove("ipon");o.onClose&&o.onClose();if(HGL&&!HG)setTimeout(maybeHagure,300)};
+  const close=()=>{if(!ov.parentNode||ov._cl)return;ov._cl=1;/* 連打で2回閉じない（MUSE第195回A4） */ov.classList.add("out");setTimeout(()=>ov.remove(),160);document.body.classList.remove("ipon");o.onClose&&o.onClose();if(HGL&&!HG)setTimeout(maybeHagure,300)};
   ov.querySelector(".ipok").onclick=close;{const bk=ov.querySelector(".ipback");if(bk)bk.onclick=()=>{ov.classList.add("out");setTimeout(()=>ov.remove(),160);document.body.classList.remove("ipon");o.back()}}const x=ov.querySelector(".ipx");if(x)x.onclick=close;
   if(!o.btn)ov.addEventListener("click",e=>{if(e.target===ov)close()});document.body.appendChild(ov);document.body.classList.add("ipon")}
 const INFO={};let INFO_N=0;
