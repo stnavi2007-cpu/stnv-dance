@@ -510,6 +510,9 @@ body.inGame,body.inGame *{-webkit-user-select:none;user-select:none;-webkit-touc
 .srGap{text-align:center;color:#887}.srMy{margin-top:8px;text-align:center}
 .srG{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.srS{background:rgba(255,255,255,.05);border-radius:10px;padding:8px 10px}.srS small{display:block;color:#bba;font-size:12px}.srS b{font-size:20px}.srS i{font-style:normal;font-size:12px;color:#bba;margin-left:4px}
 .srAb{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;text-align:center}.srAb div{background:rgba(255,255,255,.05);border-radius:10px;padding:6px 0}.srAb small{display:block;color:#bba;font-size:12px}.srAb b{font-size:20px}
+.srT{display:flex;gap:10px;padding:10px 0;border-top:1px dashed #3a3226}.srT.me{background:rgba(226,181,58,.14);border-radius:10px;padding:10px 6px}
+.srTi{flex:none;position:relative;width:92px;height:92px;padding:0;border:2px solid var(--rc);border-radius:10px;overflow:hidden;background:#000}.srTi img{width:100%;height:100%;object-fit:cover;display:block}.srTi span{position:absolute;left:4px;top:4px;background:var(--rc);color:#2a1a00;font-size:11px;font-weight:900;border-radius:5px;padding:0 5px}
+.srTb{flex:1;min-width:0}.srTl{font-size:12px;color:#ffd76a;font-weight:800}.srTw{font-size:19px;font-weight:900;line-height:1.3}.srTw small{font-size:12px;font-weight:600;color:#ccb;margin-left:2px}.srTv{font-size:16px;font-weight:800}.srTc{font-size:12px;color:#ddc;margin-top:2px}.srTd{font-size:11.5px;color:#998;margin-top:3px;line-height:1.45}.srTm{font-size:12px;color:#ddc;margin-top:3px}
 .srNext{text-align:center}.srKeep{margin-top:8px;font-size:13px;color:#ddc}.srKeep b{display:block;color:#ffd76a}
 .qCard.qHide .q,.qCard.qHide .opt{filter:blur(14px);pointer-events:none;user-select:none}.qCard.qHide::after{content:"画面にもどると問題が出ます";display:block;text-align:center;margin-top:8px;color:var(--gold2);font-weight:800}.ktC{aspect-ratio:1;border-radius:6px;border:2px solid #5a4a30;padding:0}.ktC.ng{outline:3px solid #ff6a5a;outline-offset:-3px}
 .ktPal{display:flex;gap:4px;margin-top:6px}.ktP{flex:1;color:#fff;font-weight:900;padding:10px 0;border:3px solid transparent;text-shadow:0 1px 2px #000}.ktP.on{border-color:#fff}
@@ -1942,6 +1945,15 @@ function demo(){
   return list;
 }
 function ranking(){return demo().slice().sort((a,b)=>b.koku-a.koku)}
+/* 季の優勝者（いまは見本の参加者と比べる。サーバーにつないだら本物の1位に替わる）
+   石高番付＝この季に集めた石（一人ずつ）／クイズ番付＝10問クイズの果たし状で勝った数／札バトル番付＝札バトルの果たし状で勝った数
+   勝った数＝自分から挑んで勝った数＋挑まれて返り討ちにした数 */
+function srTrophy(){const nm=k=>SB_NM[hash(SEASON_ID+k+"srn")%SB_NM.length],kk=k=>{const L=kzOnly();return tN(L[hash(SEASON_ID+k+"srk")%L.length])},dv=(k,a,b)=>a+hash(SEASON_ID+k+"srv")%(b-a+1);
+  const h=hsSt(),fb=fbSt(),qW=(h.rec.w||0)+(h.def.w||0),bW=(fb.rec.w||0)+(fb.def.w||0),me=kName();
+  const T=[["koku","石高番付","m03",dv("koku",3800,5200),Math.round(S.koku*10)/10,v=>f1(v)+"石","この季に集めた石の多さを、一人ずつ比べます"],
+    ["quiz","クイズ番付","m01",dv("quiz",40,90),qW,v=>v+"勝","10問クイズの果たし状で勝った数です（自分から挑んで勝った数＋挑まれて返り討ちにした数）"],
+    ["battle","札バトル番付","m02",dv("battle",60,150),bW,v=>v+"勝","札バトルの果たし状で勝った数です（自分から挑んで勝った数＋挑まれて返り討ちにした数）"]];
+  return T.map(([k,lab,id,dem,my,fm,d])=>{const mine=my>dem;return {id,lab,c:MSM[id],me:mine,nm:mine?S.name:nm(k),kk:mine?me:kk(k),v:fm(mine?my:dem),my:fm(my),d}})}
 /* ===== 季の結果発表（2026-12-12 運営「季の結果発表の画面 作れ」）=====
    校下の順位はいまは見本（デモ）。サーバーにつないだら本物の結果に替わる */
 function seasonResult(){VIEW="home";abar.className="abar";window.scrollTo(0,0);
@@ -1963,8 +1975,8 @@ function seasonResult(){VIEW="home";abar.className="abar";window.scrollTo(0,0);
   <div class="card"><h2>${IC("noryoku")} ${escH(S.name)}の第${SEASON_N+1}季</h2>
     <div class="srG">${st("この季の石",f1(S.koku),"石")}${st("位",TITLES[RL()][1])}${st("遊んだ日",days,"日")}${st("偉人札",kzN,"/"+KZ.length)}${st("名所札",msN,"枚")}${st("荒山合戦",a?`${a.clr}/3幕`:"―",a&&a.kill?"温井討伐":"")}${st("百万石検定",kt.length?fmt(ktBest)+"点":"―",kt.length?`最高・${kt.length}回`:"")}</div>
     <div class="srAb">${ABL.map(x=>`<div><small>${x.n}</small><b>${AB(x.id)}</b></div>`).join("")}</div></div>
-  <div class="card"><h2>${IC("iwai")} 季の優勝の札</h2><div class="mute" style="margin-bottom:6px">各番付の1位だけが持てる札です。1位はサーバーにつないだら決まります。</div>
-    <div class="msG">${MS_TROPHY.map(([k,lab,id])=>{const c=MSM[id];return `<button class="msC on" style="--rc:${MS_RC[c.r]}" onclick="msOpen('${id}',1)"><span class="msR">${c.r}</span><img class="msTh" src="${MS_IMG(id)}" alt="" loading="lazy"><span class="msN">${lab.replace("番付","")}1位<br>${c.n}</span></button>`}).join("")}</div></div>
+  <div class="card"><h2>${IC("iwai")} 季の優勝の札 <span class="tag">デモ</span></h2><div class="mute" style="margin-bottom:6px">3つの番付の1位に、それぞれUR（国宝・特別名勝）の札が贈られます。</div>
+    ${srTrophy().map(t=>`<div class="srT${t.me?" me":""}"><button class="srTi" style="--rc:${MS_RC[t.c.r]}" onclick="msOpen('${t.id}',1)"><img src="${MS_IMG(t.id)}" alt="" loading="lazy"><span>UR</span></button><div class="srTb"><div class="srTl">${t.lab} 1位</div><div class="srTw">${t.me?"🎉 ":""}${escH(t.nm)}<small>（${escH(t.kk)}）</small></div><div class="srTv">${t.v}</div><div class="srTc">贈られる札：<b>${t.c.n}</b></div><div class="srTd">${t.d}</div><div class="srTm">${escH(S.name)}の記録：${t.my}</div></div></div>`).join("")}</div>
   <div class="card srNext"><h2>第${SEASON_N+1}季は、これで終わりです</h2><div>おつかれさまでした。第${SEASON_N+2}季の準備ができたら、ここからはじまります。</div>
     <div class="srKeep"><b>次の季に引き継ぐもの</b>建物と★・位・能力・偉人札・札券</div><div class="srKeep"><b>0から始まるもの</b>石・蔵の石・持ち物（校下も選び直し）</div></div>
   ${ADMIN_ON?adminPanel():""}</div>`}
