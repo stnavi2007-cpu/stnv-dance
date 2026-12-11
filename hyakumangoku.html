@@ -2182,7 +2182,10 @@ function toTop(sel){const go=()=>{const e=typeof sel==="string"?$(sel):sel,h=$("
 /* ---------- 画面：ホーム ---------- */
 /* ===== 新しいホーム（試作：横にめくる5画面）2026-12-06 ===== */
 var NH_TAB=2;
-function nhHook(){try{if(!HUB_SEC&&!HUB_GRP&&S.lock&&S.name&&S.age&&!(typeof REG!=="undefined"&&REG.fin)&&app.querySelector(".card.prof")){homeNew();if(NH_RET==="room"){NH_RET="";setTimeout(nhRoom,30)}}}catch(e){console.error(e)}}var NH_RET="";
+function nhHook(){try{if(!HUB_SEC&&!HUB_GRP&&S.lock&&S.name&&S.age&&!(typeof REG!=="undefined"&&REG.fin)&&app.querySelector(".card.prof")){homeNew();nhPromo();if(NH_RET==="room"){NH_RET="";setTimeout(nhRoom,30)}}}catch(e){console.error(e)}}var NH_RET="";
+/* 昇進のお知らせ：新しいホームでは前のホームの「昇進！」の札が隠れて見えないので、昇進したら毎回ポップで出す（部屋の絵が変わるときは、部屋の演出が閉じてから）2026-12-11 */
+function nhPromo(){if(S.promo==null||nhPromo.on)return;if(document.getElementById("hrRev")||HG||HGP){clearTimeout(nhPromo.t);nhPromo.t=setTimeout(nhPromo,500);return}const p=S.promo;if(!TITLES[p])return;nhPromo.on=1;
+ infoPop({wait:1,title:`${IC("iwai")} 昇進！「${TITLES[p][1]}」`,btn:"ありがたく頂戴する",body:`<div>空き地が <b>${S.lots}つ</b> になりました。${rkNew(p).length?`<b>${rkNew(p).join("・")}</b>が建てられるようになりました。`:""}${RKFX[p]?`<b>${RKFX[p]}</b>が開きました。`:""}これから毎朝 <b>${PERK[p].st}石</b> の俸禄が入ります。</div>`,onClose:()=>{nhPromo.on=0;S.promo=null;save()}})}
 const NHI=p=>`hyakumangoku_img/${p}${p.includes(".")?"":".webp"}${typeof IMGQ==="string"?IMGQ:""}`;
 function nhGo(js){NH_POS[NH_TAB]=($("#nhP"+NH_TAB)||{}).scrollTop||0;try{(new Function(js))()}catch(e){console.error(e);toast("この画面はまだ開けません")}}
 var NH_POS={};
