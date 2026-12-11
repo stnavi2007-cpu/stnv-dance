@@ -1818,11 +1818,13 @@ const BLD=[
  {id:"shiro",rk:9,n:"金沢城",c:"meisho",cost:150,uniq:1,rep:1,lim:5,d:"石垣の博物館"},
 ];
 // 援軍を呼んだ人だけの品（建物は維持費なし）
+/* 援軍のほうびの人数（2026-12-12 運営：インスタの果たし状から来た人も援軍に数えるので、1・3・5・10人→1・5・10・20人に） */
+const INV_NISHIKI=20;
 const INV_ITEMS=[
  {need:1,id:"banjo",n:"番所",kind:"bld",d:"毎朝 +3石（維持費なし）"},
- {need:3,id:"yagura",n:"物見櫓",kind:"bld",d:"はぐれ問題の出現率 35%→60%"},
- {need:5,id:"honjin",n:"本陣",kind:"bld",d:"十問・入魂・ミニゲームなどの石 +5%（頭打ちなし・維持費なし）"},
- {need:10,id:"nishiki",n:"錦の装束",kind:"look",d:"金糸の錦でできた宮廷の晴れ姿（男は束帯、女は十二単）。普請代が半額・毎朝 +5石"},
+ {need:5,id:"yagura",n:"物見櫓",kind:"bld",d:"はぐれ問題の出現率 35%→60%"},
+ {need:10,id:"honjin",n:"本陣",kind:"bld",d:"十問・入魂・ミニゲームなどの石 +5%（頭打ちなし・維持費なし）"},
+ {need:20,id:"nishiki",n:"錦の装束",kind:"look",d:"金糸の錦でできた宮廷の晴れ姿（男は束帯、女は十二単）。普請代が半額・毎朝 +5石"},
 ];
 const DAYMAX={quizAll:7.5,quizOne:1.5,quiz:22.5,nyukon:8,game:11,invite:15,all:22.5+8+11};  // 建物の説明に出す「ふだんの石」：十問は全問正解で22.5（1問1.5石×10＋1.5倍の上乗せ7.5）・入魂8・ミニゲーム11。はぐれツチノコは札券なので入れない（2026-11-20 実際の石に合わせて直した）。上限ではない
 const HVK=.555;  // 収穫：★1つあたり hv×0.555石（全部★5で前と同じくらいの最大）
@@ -2018,9 +2020,9 @@ function umax(cat){return BLD.filter(d=>d.c===cat).reduce((s,d)=>s+(d.uniq?UW:(d
 function sgDieMax(){const b=(S.town||[]).find(x=>x&&x.id==="eki"&&!x.old);return 6+(b?Math.min(b.lv||1,KIWA):0)}
 function catBonus(cat,u){const c=CATS[cat];if(!c.max)return 0;const m=umax(cat);if(!m)return 0;if(u!=null)return Math.min(cMax(c),c.max*u/m);const u0=units(cat,1);if(!u0)return 0;return Math.min(cMax(c),c.max*u0/m*(units(cat)/u0))}/* 奉行の分もふくめて画面の「最大」で止める（2026-12-09 点検A2） */  // 奉行の上乗せは「最大」をこえて最大3割
 function harvest(){const L=[],seen={};built().forEach(b=>{const d=bdef(b.id);if(!d||!d.hv||seen[d.id])return;seen[d.id]=1;for(let k=0;k<(d.rep?Math.min(b.lv||1,bTop(d)):1);k++)L.push(d.hv*HVK*(b.old?.5:1)*(1+bgB(b)))});let sum=L.reduce((s,v)=>s+v,0);  // ★1つごとに同じだけ増える
-  if(S.invites>=1)sum+=3;if(S.invites>=10)sum+=5;sum+=1.2*myLv("nogyo")+.5*myLv("chisui");return Math.round(sum*10)/10}
+  if(S.invites>=1)sum+=3;if(S.invites>=INV_NISHIKI)sum+=5;sum+=1.2*myLv("nogyo")+.5*myLv("chisui");return Math.round(sum*10)/10}
 function upkeep(){return Math.round(built().reduce((s,b)=>s+(b.old||!bdef(b.id)?0:bUp(b)),0)*(1-abFx("sanyo"))*(waza("sanyo",1)?.8:1)*100)/100}
-function mult(kind){let m=1;const map={nyukon:"bunka",game:"sangyo"};if(map[kind])m+=catBonus(map[kind]);m+=({quiz:.06*myLv("gakumon"),nyukon:.12*myLv("kogei"),game:.06*myLv("shogyo")}[kind]||0);m+=catBonus("meisho");if(S.invites>=5)m+=.05;if(kind==="quiz"||kind==="nyukon")m+=abFx("chiryaku");if(kind==="game")m+=abFx("kyoyo")+(waza("kyoyo",1)?.1:0);if(typeof shobuBonus==="function")m+=shobuBonus();return m}
+function mult(kind){let m=1;const map={nyukon:"bunka",game:"sangyo"};if(map[kind])m+=catBonus(map[kind]);m+=({quiz:.06*myLv("gakumon"),nyukon:.12*myLv("kogei"),game:.06*myLv("shogyo")}[kind]||0);m+=catBonus("meisho");if(S.invites>=10)m+=.05;if(kind==="quiz"||kind==="nyukon")m+=abFx("chiryaku");if(kind==="game")m+=abFx("kyoyo")+(waza("kyoyo",1)?.1:0);if(typeof shobuBonus==="function")m+=shobuBonus();return m}
 function checkRank(){const lv=gatedRank();if(S.rlv==null){S.rlv=lv;S.rlv10=1}if(lv>S.rlv){S.rlv=lv;lotSync();save();S.promo=lv;setTimeout(()=>SE("rank"),300)}}
 /* 画面に出す「もらえる石」は、実際にもらうときと同じ倍率（風雲・図鑑・内政・物語）をかけた数で出す 2026-11-22（作柄は2026-12-03に廃止） */
 function kokuPrev(n,kind){return Math.round(n*(wzOn()?WZ_BONUS:1)*zkMul()*(kind?mult(kind):1)*storyMul(kind||"all")*10)/10}
@@ -2141,10 +2143,13 @@ function kenPick(z,pref){REG.mode="ken";const k=kenK(z||("pref:"+pref)),I=kInfo(
   <div class="notice" style="margin:8px 0">県外の方は、金沢の校下のうち、いま参加している人が少ない校下に配属されます。${k}校下の一員として、陣取りに加わります。</div>
   ${typeof KZK!=="undefined"&&KZK[k]?`<button style="width:100%;margin-bottom:8px" onclick="kqPop('${k}')">${IC("kouka")} ${k}校下はこんなところ</button>`:""}${lockNote()}
   <button class="pri" onclick="doReg('${k}',false)">${k}校下で参戦する</button>`}
-function doReg(k,resident){S.muni="";S.kouka=k;S.zip=resident?REG.zip:"";if(S.kzTrial){delete S.kz;delete S.kzTrial}S.lock=SEASON_ID;S.tick=today();save();if(REG.fin&&(!S.name||!S.age)){REG.step=1;if(invK()){S.from=invRaw("from").slice(0,20);S.invBy=invRaw("i").slice(0,40)}return register()}
+function doReg(k,resident){S.muni="";S.kouka=k;S.zip=resident?REG.zip:"";if(S.kzTrial){delete S.kz;delete S.kzTrial}S.lock=SEASON_ID;S.tick=today();save();if(REG.fin&&(!S.name||!S.age)){REG.step=1;invRec();return register()}
   // 招待URLから来た人の石は0。呼んだ人は、来た人がどの校下に参戦しても、その人が合計3日遊んだら+100石（2026-12-06 運営「3日続けたら+100石に」。本番はサーバーで：新規登録のときに invBy を記録→遊んだ日をサーバーに送る→3日目で呼んだ人に inviteArrived。すでに参加している人・同じ人の2回目は数えない）
-  if(invK()){S.from=invRaw("from").slice(0,20);S.invBy=invRaw("i").slice(0,40)}
+  invRec();
   home()}
+/* 誘った人の記録：援軍のリンク・10問クイズの果たし状・札バトルの果たし状、どれから来ても援軍に数える（2026-12-12 運営「そうした方が広がる」）。
+   来た人が合計3日遊んだら、誘った人に+100石と援軍+1名（本番はサーバーで数える） */
+function invRec(){const i=invRaw("i").slice(0,40);if(!i||S.invBy||i===myUid())return;S.invBy=i;S.from=invRaw("from").slice(0,20);S.invSrc=Q_.get("h")?"quiz":Q_.get("f")?"fuda":"link"}
 
 
 
@@ -2319,7 +2324,7 @@ function homeNew(){
   ${typeof ADMIN_ON!=="undefined"&&ADMIN_ON?`<div class="nhH"><span>テストプレイ用</span></div><div class="nhAdm">${adminPanel()}</div>`:""}
  </div></section>
  </div>
- <div class="nhProf" onclick="nhRoom()"><div class="nhAv">${avatar(S.g,S.a,RA(),undefined,S.invites>=10)}</div><div class="nhWho"><img class="nhMon" src="${NHI("mark_t")}" alt="百万石クエストの家紋"><b>${TITLES[lv][1]}</b><span class="nhRmT">${HOME_ROOMS[hrTier()].n} ▶</span>${nx?`<small>次の「${nx[1]}」まで ${fmt(Math.max(0,nx[0]-Math.floor(t)))}石</small><div class="nhBar s"><i style="width:${Math.min(100,(t-TITLES[lv][0])/(nx[0]-TITLES[lv][0])*100)}%"></i></div>`:"<small>最高位</small>"}</div></div>
+ <div class="nhProf" onclick="nhRoom()"><div class="nhAv">${avatar(S.g,S.a,RA(),undefined,S.invites>=INV_NISHIKI)}</div><div class="nhWho"><img class="nhMon" src="${NHI("mark_t")}" alt="百万石クエストの家紋"><b>${TITLES[lv][1]}</b><span class="nhRmT">${HOME_ROOMS[hrTier()].n} ▶</span>${nx?`<small>次の「${nx[1]}」まで ${fmt(Math.max(0,nx[0]-Math.floor(t)))}石</small><div class="nhBar s"><i style="width:${Math.min(100,(t-TITLES[lv][0])/(nx[0]-TITLES[lv][0])*100)}%"></i></div>`:"<small>最高位</small>"}</div></div>
  <nav class="nhTabs" id="nhTabs">${[["札","kzfuda"],["町","jokamachi"],["出陣","katana"],["校下","kouka"],["学び","makimono"]].map((x,i)=>`<button data-i="${i}"><img src="${NHI("ic_"+x[1])}" alt="">${x[0]}${i===2&&(rec||(all&&!got))?'<i class="nhDot"></i>':""}</button>`).join("")}</nav></div>`;
  VIEW="home";const pg=$("#nhPager");const mark=i=>{if(!$("#nhTabs"))return;NH_TAB=i;[...$("#nhTabs").children].forEach((b,k)=>b.classList.toggle("on",k===i))};
  $("#nhTabs").onclick=e=>{const b=e.target.closest("button");if(b){pg.scrollTo({left:+b.dataset.i*pg.clientWidth,behavior:"smooth"});mark(+b.dataset.i)}};
@@ -2335,10 +2340,10 @@ function nhRoad(D,rec,all,got){const R=$("#nhRoad");if(!R)return;const F=$(".nhF
  D.map((x,i)=>`<button class="nhN${x.done?" dn":""}${x===rec?" rc":""}" style="left:${P[i][0]}px;top:${P[i][1]}px" onclick="nhGo(&quot;${x.js}&quot;)"><span style="background-image:url(${NHI(x.img)})"></span><b>${x.n}</b>${x.done?'<i class="nhHan">済</i>':""}</button>`).join("")+
  `<button class="nhPz${all&&!got?" rd":""}${got?" got":""}" style="left:${P[5][0]}px;top:${P[5][1]}px" onclick="nhPrize()"><span></span><b>${got?"受け取りずみ":all?"押して受け取る！":`あと${D.filter(x=>!x.done).length}つで御褒美`}</b></button>`}/* 2026-12-07 運営「キャラがフワフワしてるの要らん。自由に順番選べるのに、なんでおるの？」→ 道の駒は外した（nhKomaは すごろく用に残す） */
 /* 道を歩く自分の駒（2026-12-06 MUSE第178回）：つぎにやる所の横に立つ。ぜんぶ済んだら御褒美の横。いまは若衆だけ絵がある（ほかの年代は絵が届いたら出る） */
-function nhKoma(p,end){const g=S.g==="f"?"f":"m",grp=typeof ageG==="function"&&S.age?ageG(S.age).id:"",src=`hyakumangoku_img/koma/k_${g}_${grp}_${S.invites>=10?"gold":"r"+Math.max(0,Math.min(4,RA()))}.webp?v=1207`/* 2026-12-07 MUSE第186回：駒61枚の正本。錦の装束（援軍10人）の人は金の駒 */;if(!p||!grp)return "";
+function nhKoma(p,end){const g=S.g==="f"?"f":"m",grp=typeof ageG==="function"&&S.age?ageG(S.age).id:"",src=`hyakumangoku_img/koma/k_${g}_${grp}_${S.invites>=INV_NISHIKI?"gold":"r"+Math.max(0,Math.min(4,RA()))}.webp?v=1207`/* 2026-12-07 MUSE第186回：駒61枚の正本。錦の装束（援軍20人）の人は金の駒 */;if(!p||!grp)return "";
   return `<img class="nhKoma${end?" end":""}" src="${src}" alt="" style="left:${p[0]-(p[0]>innerWidth*.6?62:-62)}px;top:${p[1]}px" onerror="this.remove()">`}
 function nhRoom(){const i=hrTier(),R=HOME_ROOMS[i],lv=RL(),nx=TITLES[lv+1],t=S.total||0;document.getElementById("nhRoomOv")?.remove();const ov=document.createElement("div");ov.id="nhRoomOv";ov.className="nhRoomOv";
- ov.innerHTML=`<div class="nhRoomBox"><div class="nhRoomPic"><img src="${hrU(R.img)}" alt=""><i></i><img class="nhRoomMon" src="${NHI("mark_t")}" alt="百万石クエストの家紋"><div class="nhRoomAv">${avatar(S.g,S.a,RA(),undefined,S.invites>=10)}</div><div class="nhRoomPl"><small>いまの間</small><b>${R.n}</b></div></div>
+ ov.innerHTML=`<div class="nhRoomBox"><div class="nhRoomPic"><img src="${hrU(R.img)}" alt=""><i></i><img class="nhRoomMon" src="${NHI("mark_t")}" alt="百万石クエストの家紋"><div class="nhRoomAv">${avatar(S.g,S.a,RA(),undefined,S.invites>=INV_NISHIKI)}</div><div class="nhRoomPl"><small>いまの間</small><b>${R.n}</b></div></div>
   <div class="nhRoomTx"><div class="nhRow"><b class="gd">${S.name}</b><span class="tag rkTag">${TITLES[lv][1]}</span></div><small>${R.d}</small>${nx?`<small>次の「${nx[1]}」まで ${fmt(Math.max(0,nx[0]-Math.floor(t)))}石</small><div class="nhBar"><i style="width:${Math.min(100,(t-TITLES[lv][0])/(nx[0]-TITLES[lv][0])*100)}%"></i></div>`:""}</div>
   <div class="nhRoomBt"><button onclick="NH_RET='room';nhRoomX();nhGo(&quot;secOpen('ab')&quot;)">能力</button><button onclick="hrGallery()">部屋の一覧</button><button onclick="NH_RET='room';nhRoomX();nhGo(&quot;secOpen('ledger')&quot;)">石の出入り</button></div>
   <button class="nhRoomX" onclick="nhRoomX()">とじる</button></div>`;ov.onclick=e=>{if(e.target===ov)nhRoomX()};document.body.appendChild(ov)}
@@ -2355,7 +2360,7 @@ function home(){if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQui
   const rep=S.report;const hrEnt=VIEW!=="home";
   app.innerHTML=`
   ${hrStage()}<div class="card prof">
-    <div class="av"><img class="avMon" src="hyakumangoku_img/mark_t.webp${IMGQ}" alt="百万石クエストの家紋" draggable="false">${avatar(S.g,S.a,RA(),undefined,S.invites>=10)}<button class="avAbB" onclick="secOpen('ab')">${IC("noryoku","18px")} 能力 ▶</button></div>
+    <div class="av"><img class="avMon" src="hyakumangoku_img/mark_t.webp${IMGQ}" alt="百万石クエストの家紋" draggable="false">${avatar(S.g,S.a,RA(),undefined,S.invites>=INV_NISHIKI)}<button class="avAbB" onclick="secOpen('ab')">${IC("noryoku","18px")} 能力 ▶</button></div>
     <div style="flex:1;min-width:0">
       <div class="pname">${S.name}<span class="tag rkTag">${title(S.total||0)}</span>${S.kaiden?`<span class="tag ktTag">百万石検定 皆伝</span>`:""}</div>
       <div class="pk"><span class="kf sm">${flagSvg(kF(),color(kF()))}</span>${kName()}</div>
@@ -2756,7 +2761,7 @@ let HG=null,HGP=false,HGL=false;
 /* 問題の最中（十問・検定・一問入魂・果たし状など）には出さない。出る日なら、ホームにもどったときに出す（HGL） */
 /* お知らせ（勝負の結果など）が開いているあいだも出さない。閉じたら出す（2026-11-25 運営「結果とかぶってツチノコ逃げた」） */
 const hgFree=()=>VIEW==="home"&&!abar.classList.contains("on")&&!document.querySelector(".qCard,.kzRev")&&!document.body.classList.contains("ipon");
-function maybeHagure(){const r=dayRec();if(r.hagure!=null||HG||HGP)return;/* はじめた日は出さない（2026-11-30 運営「初手から出すな」） */if(!S.start||S.start===today()||!S.lock)return;if(document.getElementById('sohoW'))return;/* 試作の合戦中は出さない */if(!HGL){const rate=S.invites>=3?.6:.35;if(Math.random()>rate){r.hagure=false;save();return}}
+function maybeHagure(){const r=dayRec();if(r.hagure!=null||HG||HGP)return;/* はじめた日は出さない（2026-11-30 運営「初手から出すな」） */if(!S.start||S.start===today()||!S.lock)return;if(document.getElementById('sohoW'))return;/* 試作の合戦中は出さない */if(!HGL){const rate=S.invites>=5?.6:.35;if(Math.random()>rate){r.hagure=false;save();return}}
   HGP=true;HGL=true;setTimeout(()=>{HGP=false;if(HG||dayRec().hagure!=null)return;if(!hgFree())return;HGL=false;showHagure()},1500)}
 function showHagure(){if(HG)return;if(document.getElementById('sohoW'))return;const ts=todayQs(),XP=QB.filter((q,i)=>!q.dup&&!ts.has(i)),q=XP[Math.floor(Math.random()*XP.length)],ord=shuffle([0,1,2,3]);HG={q,t:10000,start:qNow()};dayRec().hagure=0;{const qi=QB.indexOf(q);if(qi>=0){S.miss=S.miss||{};HG.pm=S.miss[qi];S.miss[qi]=today()}}save();  /* 出た時点で「見た」記録（閉じて出し直しはできない）。途中で閉じても復習帳に入るよう、先に入れておき、正解したら元にもどす */
   const ov=document.createElement("div");ov.className="hg";ov.id="hg";
@@ -2821,7 +2826,7 @@ function svgImg(svg){return new Promise(r=>{const im=new Image();im.onload=()=>r
 
 async function share(){const r=dayRec().quiz;if(!r)return;const c=$("#cv"),x=c.getContext("2d");
   x.fillStyle="#0f0d0a";x.fillRect(0,0,1080,1080);x.fillStyle=color(kF());x.fillRect(0,0,1080,230);
-  const asrc=avatarSrc(S.g,S.a,RA(),S.invites>=10);const av=asrc?await new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=asrc}):await svgImg(avatar(S.g,S.a,RA(),undefined,S.invites>=10));if(av){if(asrc){const h=300*av.height/av.width;x.drawImage(av,60,270+(350-h)/2,300,h)}else x.drawImage(av,60,270,300,350)}
+  const asrc=avatarSrc(S.g,S.a,RA(),S.invites>=INV_NISHIKI);const av=asrc?await new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=asrc}):await svgImg(avatar(S.g,S.a,RA(),undefined,S.invites>=INV_NISHIKI));if(av){if(asrc){const h=300*av.height/av.width;x.drawImage(av,60,270+(350-h)/2,300,h)}else x.drawImage(av,60,270,300,350)}
   x.fillStyle="#fff";x.font="900 110px sans-serif";x.textAlign="center";x.fillText(kName(),540,160);
   x.textAlign="left";x.fillStyle="#f3dc9a";x.font="900 60px sans-serif";x.fillText("今日の十問",400,340);
   x.fillStyle="#f3ede0";x.font="900 190px sans-serif";x.fillText(`${r.n}/10`,400,540);
@@ -3032,7 +3037,7 @@ function stepGain(b){const d=bdef(b.id),lv=b.lv||1;if(!d||lv>=bTop(d))return 0;
 // 建物の土台＝10石×(値段/小学校の値段)^0.476（値段が12.5倍で3.33倍）、段の倍率＝1・1.4・2.04・3・4.2（4.2＝五の段→極。2026-11-30）。割引をしても最低4石（2026-12-09 運営：3分の1に。もとは最低10石・2026-11-18）
 const FS_LVM=[0,1,1.4,2.04,3,4.2];
 const fushinCost=b=>{const d=bdef(b.id);if(!d)return 10;const base=10/3*Math.pow(d.cost/12,Math.log(100/30)/Math.log(150/12)),v=base*FS_LVM[Math.min(5,b.lv||1)];
-  return Math.max(4,Math.round(v*disc()*(S.invites>=10?.5:1)*(waza("sanyo",2)?.85:1)*10)/10)};
+  return Math.max(4,Math.round(v*disc()*(S.invites>=INV_NISHIKI?.5:1)*(waza("sanyo",2)?.85:1)*10)/10)};
 const isRep=id=>{const d=bdef(id);return d&&d.rep};
 let MG=null;
 function fushin(i){const b=S.town[i],d=bdef(b.id),m=MASTER[b.id];if(!m)return;
@@ -4755,7 +4760,7 @@ function sgBoard(){const R=S.sg,C=5;let h="";for(let i=0;i<SG_LEN;i++){const s=s
   return h}
 /* すごろくの自分の駒（2026-12-07 運営「すごろくにも入れていいが、手や脚がちゃんとあって髪の毛がしっかり表現されてるやつな」）。
    MUSE第186回の駒を、こちらで抜け（透けた穴）を土台つきの絵から埋め直して使う。跳ねない。絵が無ければ「旅」の印 */
-function sgMeSrc(){const g=S.g==="f"?"f":"m",grp=typeof ageG==="function"&&S.age?ageG(S.age).id:"";return grp?`hyakumangoku_img/koma/k_${g}_${grp}_${S.invites>=10?"gold":"r"+Math.max(0,Math.min(4,RA()))}.webp?v=1207d`:""}
+function sgMeSrc(){const g=S.g==="f"?"f":"m",grp=typeof ageG==="function"&&S.age?ageG(S.age).id:"";return grp?`hyakumangoku_img/koma/k_${g}_${grp}_${S.invites>=INV_NISHIKI?"gold":"r"+Math.max(0,Math.min(4,RA()))}.webp?v=1207d`:""}
 function sgMe(){const src=sgMeSrc();if(!src)return `<span class="sgK">旅</span>`;
   return `<img class="sgKm" src="${src}" alt="自分の駒" onerror="this.outerHTML='<span class=&quot;sgK&quot;>旅</span>'">`}
 function sgPeek(i){const R=S.sg;if(!R)return;const s=sgSq(i,R.route);infoPop({title:`${s.y?s.y+"　":""}${s.t}`,body:`<p>${s.d}</p>${s.gate?`<div class="ipsec"><b>関所</b>${sgGateOn(R,i)?"通りかかると必ず止まる。サイコロを2つふって、出た目のかけ算の石（1〜36石）がもらえる":"この旅では、もう通った"}</div>`:""}`})}
