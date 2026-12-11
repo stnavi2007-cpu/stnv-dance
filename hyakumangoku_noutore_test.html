@@ -79,6 +79,10 @@ button{font-family:inherit;cursor:pointer;border:none;touch-action:manipulation}
 .sc5{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;text-align:center}
 .sc5 div{background:#261c10;border-radius:10px;padding:8px 0}.sc5 small{display:block;font-size:11px}.sc5 b{font-size:16px}
 .leg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin-top:6px;justify-content:center}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px;vertical-align:-1px}
+.sp{height:16px;border-radius:4px;background:#8fa6c4;overflow:hidden;margin-top:3px}.sp i{display:block;height:100%;background:#ffd76a}
+.rnd{display:grid;grid-template-columns:62px 1fr 62px;gap:8px;align-items:end;margin-top:8px}.rnd b{font-size:17px;text-align:center}.rnd small{font-size:11px;color:#bba}.rnd.tot b{font-size:22px}.rnd.tot .sp{height:26px}
+.dan{display:flex;gap:10px;align-items:center;margin-bottom:6px}.dbd{flex:none;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#c9962a);color:#2a1a00;font-weight:900;font-size:15px;display:grid;place-items:center}
+.stb{background:#261c10;border-radius:10px;padding:8px 10px}.stb small{display:block;font-size:11px;color:#bba}.stb b{font-size:22px}
 .bk2{background:none;color:#bba;font-size:14px;padding:6px 0}
 </style></head><body>
 <div id="app"></div>
@@ -89,7 +93,7 @@ button{font-family:inherit;cursor:pointer;border:none;touch-action:manipulation}
    問題の並びは「種」で決まる。相手（ゴースト）と自分は同じ種。 */
 const IMG="hyakumangoku_img/ms/ms_m",KEY="hmg_noutore_v2";
 var ST={};try{ST=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
-ST.best=ST.best||{};ST.days=ST.days||{};ST.seen=ST.seen||{};ST.sec=ST.sec||30;ST.rec=ST.rec||{w:0,l:0,d:0};
+ST.best=ST.best||{};ST.days=ST.days||{};ST.seen=ST.seen||{};ST.sec=ST.sec||30;ST.rec=ST.rec||{w:0,l:0,d:0};ST.ab=ST.ab||{};ST.acc=ST.acc||{h:0,m:0};ST.gs=ST.gs||{};ST.kun=ST.kun||0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
 const $=s=>document.querySelector(s),app=$("#app"),now=()=>performance.now();
 const today=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
@@ -111,6 +115,13 @@ const KZI=n=>`hyakumangoku_img/kz/kz_${n}.webp`;
 const GHOSTS=[{id:"g1",nm:"珠姫",lv:"やさしい",im:"tamahime",sp:.6,er:.12},{id:"g2",nm:"前田綱紀",lv:"ふつう",im:"tsunanori",sp:.85,er:.07},{id:"g3",nm:"前田利家",lv:"つよい",im:"toshiie",sp:1.12,er:.03}];
 const SEN=["先鋒戦","中堅戦","大将戦"];
 var G=null,MATCH=null,OPP="g2";
+/* 段（勝つと勲功+30・引き分け+10・負け−10）。呼び名は百万石クエストの普請の段と同じ */
+const DAN=[["一の段",0],["二の段",60],["三の段",150],["四の段",300],["五の段",500],["極",800]];
+const danOf=k=>{let i=0;DAN.forEach((d,j)=>{if(k>=d[1])i=j});return i};
+const donut=(p,lab,val)=>`<svg viewBox="0 0 120 120" width="150" style="display:block;margin:0 auto"><circle cx="60" cy="60" r="48" fill="none" stroke="#8fa6c4" stroke-width="14"/><circle cx="60" cy="60" r="48" fill="none" stroke="#ffd76a" stroke-width="14" stroke-dasharray="${p*301.6} 301.6" transform="rotate(-90 60 60)"/><text x="60" y="52" text-anchor="middle" fill="#bba" font-size="10">${lab}</text><text x="60" y="74" text-anchor="middle" fill="#f3ead8" font-size="20" font-weight="900">${val}</text></svg>`;
+const split=(a,b)=>`<div class="sp"><i style="width:${a+b?a/(a+b)*100:50}%"></i></div>`;
+function radar(){const AX=[...Object.keys(ABS).map(k=>[ABS[k][0],Math.min(1,(ST.ab[k]||0)/3000)]),["正確さ",ST.acc.h+ST.acc.m?ST.acc.h/(ST.acc.h+ST.acc.m):0]],n=AX.length,C=130,Rr=84,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [C+Math.cos(a)*r,C+Math.sin(a)*r]};
+ return `<svg viewBox="0 0 260 250" width="100%" style="max-width:290px;display:block;margin:0 auto">${[.33,.66,1].map(f=>`<polygon points="${AX.map((_,i)=>pt(i,Rr*f).join(",")).join(" ")}" fill="none" stroke="#4a3a22"/>`).join("")}${AX.map((_,i)=>{const p=pt(i,Rr);return `<line x1="${C}" y1="${C}" x2="${p[0]}" y2="${p[1]}" stroke="#4a3a22"/>`}).join("")}<polygon points="${AX.map((x,i)=>pt(i,Rr*Math.max(.05,x[1])).join(",")).join(" ")}" fill="rgba(255,215,106,.45)" stroke="#ffd76a" stroke-width="2"/>${AX.map((x,i)=>{const p=pt(i,Rr+24);return `<text x="${p[0]}" y="${p[1]+4}" text-anchor="middle" fill="#ffd76a" font-size="13" font-weight="700">${x[0]}</text>`}).join("")}</svg>`}
 /* ---------- ゴースト：同じ種の並びを、決まった速さとまちがいの率で進む見本 ---------- */
 const lanLen=r=>r<3?3+r:Math.min(9,r),touchN=r=>Math.min(9,4+Math.floor(r/2));
 const PLAN={
@@ -126,12 +137,13 @@ function ghostTL(k,seed,sec,g){const R=rngOf(seed^hash(g.id+k)),tl=[[0,0]];let t
   else if(u.p){s+=u.p;tl.push([+t.toFixed(1),s])}}
  return tl}
 /* ---------- 画面：トップ ---------- */
-function ntHome(){document.body.classList.remove("playing");G=null;const sec=ST.sec;
+function ntHome(){document.body.classList.remove("playing");G=null;const sec=ST.sec,di=danOf(ST.kun),nx=DAN[di+1],r=ST.rec;
  app.innerHTML=`<h1>脳トレ合戦</h1><div class="sub">先鋒・中堅・大将の3本勝負（テスト版）</div>
+ <div class="card"><div class="dan"><div class="dbd">${DAN[di][0]}</div><div style="flex:1"><div class="rw" style="border:none;padding:0 0 4px"><span>勲功 <b>${ST.kun}</b></span><span>${r.w}勝 ${r.l}敗${r.d?" "+r.d+"分":""}</span></div><div class="db"><i style="width:${nx?(ST.kun-DAN[di][1])/(nx[1]-DAN[di][1])*100:100}%;background:#ffd76a"></i></div><div class="sub" style="text-align:left;margin:3px 0 0">${nx?nx[0]+"まで あと"+(nx[1]-ST.kun):"最高の段です"}</div></div></div>${radar()}</div>
  <div class="card"><h2>だれに挑む？</h2>${GHOSTS.map(g=>`<button class="gh${OPP===g.id?" on":""}" onclick="OPP='${g.id}';ntHome()"><img class="gi" src="${KZI(g.im)}" alt=""><div><b>${g.nm}</b><small>${g.lv}</small></div></button>`).join("")}
   <button class="gh${OPP==="me"?" on":""}" onclick="OPP='me';ntHome()"><span class="ic">🏯</span><div><b>自分の最高</b><small>記録があるゲームだけ、その時の自分と勝負</small></div></button>
   <button class="big" onclick="startMatch()">合戦をはじめる ▶</button></div>
- <button class="sec" onclick="graph()">📈 今週の脳力グラフ</button>
+ <div class="g2"><button class="sec" onclick="stats()">📊 戦績</button><button class="sec" onclick="graph()">📈 今週の脳力グラフ</button></div>
  <div class="card" style="margin-top:10px"><h2>1本だけ</h2><div class="g2">${GK.map(k=>`<button class="sec" onclick="practice('${k}')">${GAMES[k].n}</button>`).join("")}</div></div>
  <div class="card testp"><h2>試作パネル</h2><div class="sub" style="text-align:left;margin-bottom:6px">1本の秒数</div><div class="g4c">${[20,30,45,60].map(s=>`<button class="sec${sec===s?" on":""}" onclick="ST.sec=${s};save();ntHome()">${s}秒</button>`).join("")}</div>
   <div class="g2" style="margin-top:6px"><button class="sec" onclick="ST.seen={};save();ntHome()">お手本をもう一度出す</button><button class="sec" onclick="localStorage.removeItem(KEY);location.reload()">記録を消す</button></div></div>`}
@@ -180,19 +192,26 @@ function finish(){const g=G;if(!g||g.end)return;g.end=1;g.off.forEach(f=>f());co
  while(g.oi+1<g.otl.length&&g.otl[g.oi+1][0]<=g.sec)g.oi++;const op=g.otl[g.oi][1];
  const b=ST.best[key];if(!b||pt>b.pt)ST.best[key]={pt,seed:g.seed,tl:g.tl.filter(x=>x[0]<=g.sec)};
  const d=ST.days[today()]=ST.days[today()]||{},ab=GAMES[k].ab;d[ab]=Math.max(d[ab]||0,Math.round(pt*30/g.sec));save();
- MATCH.sc.push({k,pt,op,hit:g.hit,miss:g.miss});
+ const nm=Math.round(pt*30/g.sec);ST.ab[ab]=Math.max(ST.ab[ab]||0,nm);ST.acc.h+=g.hit;ST.acc.m+=g.miss;const gs=ST.gs[k]=ST.gs[k]||{n:0,sum:0,hi:0};gs.n++;gs.sum+=nm;gs.hi=Math.max(gs.hi,nm);save();
+ MATCH.sc.push({k,pt,op,hit:g.hit,miss:g.miss,sec:g.sec});
  const o=document.createElement("div");o.className="ov";o.innerHTML=`<h3 style="font-size:40px">そこまで！</h3>`;document.body.appendChild(o);setTimeout(()=>{o.remove();afterGame()},800)}
-function afterGame(){document.body.classList.remove("playing");const r=MATCH.sc[MATCH.sc.length-1],last=MATCH.i>=MATCH.list.length-1,w=r.pt>r.op?"勝ち":r.pt<r.op?"負け":"引き分け";
+function afterGame(){document.body.classList.remove("playing");const r=MATCH.sc[MATCH.sc.length-1],last=MATCH.i>=MATCH.list.length-1,w=r.pt>r.op?"勝ち":r.pt<r.op?"負け":"引き分け",tot=r.hit+r.miss;
  app.innerHTML=`<h1>${MATCH.prac?"1本だけ":SEN[MATCH.i]}　${GAMES[r.k].n}</h1>
- <div class="card"><div class="res ${r.pt>=r.op?"win":"lose"}">${w}</div><div class="vs"><div><small>あなた</small><b class="${r.pt>=r.op?"win":""}">${fmt(r.pt)}</b></div><div>VS</div><div><small>${G.onm}</small><b class="${r.op>r.pt?"win":""}">${fmt(r.op)}</b></div></div></div>
- <div class="card"><div class="rw"><span>正解</span><b>${r.hit}</b></div><div class="rw"><span>まちがい</span><b>${r.miss}</b></div></div>
+ <div class="card"><div class="res ${r.pt>=r.op?"win":"lose"}">${w}</div><div class="vs"><div><small>あなた</small><b class="${r.pt>=r.op?"win":""}">${fmt(r.pt)}</b></div><div>VS</div><div><small>${G.onm}</small><b class="${r.op>r.pt?"win":""}">${fmt(r.op)}</b></div></div>${split(r.pt,r.op)}</div>
+ <div class="card"><div class="vs"><div><small>正解</small><b>${r.hit}</b></div>${donut(tot?r.hit/tot:0,"正答率",tot?(r.hit/tot*100).toFixed(1)+"%":"―")}<div><small>まちがい</small><b class="lose">${r.miss}</b></div></div>
+  <div class="rw" style="border:none;justify-content:center;gap:10px;margin-top:6px"><span>⏱ 平均の回答時間</span><b>${r.hit?(r.sec/r.hit).toFixed(2)+"秒":"―"}</b></div></div>
  <button class="big" onclick="${last?"matchEnd()":"MATCH.i++;nextGame()"}">${last?(MATCH.prac?"おわる":"結果を見る ▶"):"次の1本へ ▶"}</button>`}
-function matchEnd(){if(MATCH.prac)return ntHome();const my=MATCH.sc.reduce((s,r)=>s+r.pt,0),op=MATCH.sc.reduce((s,r)=>s+r.op,0),w=my>op?"w":my<op?"l":"d";ST.rec[w]++;save();
- app.innerHTML=`<h1>合戦の結果</h1><div class="card"><div class="res ${w==="l"?"lose":"win"}">${w==="w"?"勝利！":w==="l"?"敗北…":"引き分け"}</div>
- <div class="vs"><div><small>あなた</small><b>${fmt(my)}</b></div><div>VS</div><div><small>${G.onm}</small><b>${fmt(op)}</b></div></div></div>
- <div class="card">${MATCH.sc.map((r,i)=>`<div class="rw"><span>${SEN[i]} ${GAMES[r.k].n}</span><span>${r.pt>r.op?"○":r.pt<r.op?"●":"△"} <b>${fmt(r.pt)}</b> 対 ${fmt(r.op)}</span></div>`).join("")}
- <div class="rw"><span>これまでの合戦</span><b>${ST.rec.w}勝 ${ST.rec.l}敗${ST.rec.d?" "+ST.rec.d+"分":""}</b></div></div>
+function matchEnd(){if(MATCH.prac)return ntHome();const my=MATCH.sc.reduce((s,r)=>s+r.pt,0),op=MATCH.sc.reduce((s,r)=>s+r.op,0),w=my>op?"w":my<op?"l":"d",d0=danOf(ST.kun),dk=w==="w"?30:w==="d"?10:-10;ST.rec[w]++;ST.kun=Math.max(0,ST.kun+dk);save();const d1=danOf(ST.kun);
+ app.innerHTML=`<div class="res ${w==="l"?"lose":"win"}" style="font-size:40px;margin-top:14px">${w==="w"?"勝利！":w==="l"?"敗北…":"引き分け"}</div>
+ <div class="card"><div class="vs" style="margin-bottom:8px"><div><small>あなた</small></div><div>VS</div><div>${G.oim?`<img class="gi" src="${G.oim}" alt="" style="display:block;margin:0 auto 2px">`:""}<small>${G.onm}</small></div></div>
+ ${MATCH.sc.map((r,i)=>`<div class="rnd"><b class="${r.pt>=r.op?"win":""}">${fmt(r.pt)}</b><div><small>${SEN[i]}　${GAMES[r.k].n}</small>${split(r.pt,r.op)}</div><b class="${r.op>r.pt?"win":""}">${fmt(r.op)}</b></div>`).join("")}
+ <div class="rnd tot"><b>${fmt(my)}</b><div><small>合計</small>${split(my,op)}</div><b>${fmt(op)}</b></div></div>
+ <div class="card"><div class="rw"><span>勲功</span><b>${dk>0?"+":""}${dk}　（${ST.kun}）</b></div>${d1>d0?`<div class="res win" style="font-size:22px">${DAN[d1][0]}に上がりました！</div>`:""}<div class="rw"><span>これまでの合戦</span><b>${ST.rec.w}勝 ${ST.rec.l}敗${ST.rec.d?" "+ST.rec.d+"分":""}</b></div></div>
  <button class="big" onclick="startMatch()">もう一度 ▶</button><button class="sec" onclick="ntHome()">もどる</button>`}
+function stats(){const r=ST.rec,n=r.w+r.l+r.d;
+ app.innerHTML=`<button class="bk2" onclick="ntHome()">◀ もどる</button><h1>戦績</h1>
+ <div class="card">${donut(n?r.w/n:0,"勝率",n?(r.w/n*100).toFixed(1)+"%":"―")}<div class="g3c" style="margin-top:8px;text-align:center"><div class="stb"><small>勝ち</small><b class="win">${r.w}</b></div><div class="stb"><small>負け</small><b class="lose">${r.l}</b></div><div class="stb"><small>引き分け</small><b>${r.d}</b></div></div></div>
+ <div class="card"><h2>ゲームごと（30秒あたりの点）</h2><div class="g2">${GK.map(k=>{const g=ST.gs[k];return `<div class="stb" style="text-align:left"><small>${GAMES[k].n}</small><b>${g?fmt(g.hi):"―"}</b><small>平均 ${g?fmt(g.sum/g.n):"―"}・${g?g.n:0}回</small></div>`}).join("")}</div></div>`}
 /* ---------- 6本のゲーム（R＝種から出る数。同じ種なら同じ並び） ---------- */
 const AC=["#3b82f6","#ef4444","#22c55e"],INK=["#ff5a4d","#5aa2ff","#ffd23c","#5fd068","#c58bff"],WORD=["あか","あお","きいろ","みどり","むらさき"];
 const MAKE={
