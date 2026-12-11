@@ -6,181 +6,255 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:#120d07;color:#f3ead8;font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{max-width:480px;margin:0 auto;min-height:100vh;padding:10px 12px 30px}
+body.playing{overflow:hidden;touch-action:none;position:fixed;left:0;right:0;top:0;bottom:0;padding-bottom:0}
 h1{font-size:22px;text-align:center;color:#ffd76a;letter-spacing:.08em;margin:6px 0 2px}
 .sub{text-align:center;font-size:12px;color:#bba;margin-bottom:10px}
 .card{background:#1d150c;border:1px solid #4a3a22;border-radius:14px;padding:12px;margin-bottom:10px}
 .card h2{font-size:16px;color:#ffd76a;margin-bottom:8px}
-button{font-family:inherit;cursor:pointer;border:none}
+button{font-family:inherit;cursor:pointer;border:none;touch-action:manipulation}
 .big{display:block;width:100%;padding:14px;font-size:18px;font-weight:900;border-radius:14px;background:linear-gradient(#d9452f,#9b2a1a);color:#fff;margin-top:8px;box-shadow:0 3px 0 #5a160c}
 .sec{display:block;width:100%;padding:11px;font-size:15px;font-weight:800;border-radius:12px;background:#2c2215;color:#f3ead8;border:1px solid #5a4728;margin-top:8px}
-.gh{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:#261c10;border:2px solid transparent;margin-top:6px;width:100%;text-align:left;color:#f3ead8}
-.gh.on{border-color:#e2b53a;background:#33260f}
-.gh b{font-size:16px}.gh small{display:block;color:#bba;font-size:12px}.gh .ic{font-size:26px}
-.tops{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:6px}
-.tbar{height:10px;border-radius:5px;background:#3a2d18;overflow:hidden;margin-bottom:8px}.tbar i{display:block;height:100%;background:linear-gradient(90deg,#ffe9a8,#d9b25a);width:100%}
+.sec.on{border-color:#e2b53a;background:#3a2a0f;color:#ffd76a}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px}.g3c{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.g4c{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.g2 .sec,.g3c .sec,.g4c .sec{margin:0;padding:10px 2px;font-size:14px}
+.testp{border-color:#2f5d8a;background:#101a26}.testp h2{color:#8fc1f0}
+/* 対戦中 */
+.tops{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin-bottom:4px}
+.tbar{height:8px;border-radius:5px;background:#3a2d18;overflow:hidden;margin-bottom:6px}.tbar i{display:block;height:100%;background:linear-gradient(90deg,#ffe9a8,#d9b25a);width:100%}
 .tbar.low i{background:linear-gradient(90deg,#ff8a6a,#d9452f)}
-.pt{font-size:22px;font-weight:900;color:#ffd76a}
-.qbox{background:#261c10;border-radius:14px;padding:16px 10px;text-align:center;min-height:120px;display:flex;flex-direction:column;justify-content:center}
-.qn{font-size:12px;color:#bba}.qt{font-size:30px;font-weight:900;margin:4px 0}.qh{font-size:12px;color:#bba}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.opt{padding:16px 6px;font-size:22px;font-weight:900;border-radius:12px;background:#f3ead8;color:#2a1a00}
-.opt:active{transform:scale(.97)}
-.lock .opt,.lock .tile,.lock .oxb{opacity:.45;pointer-events:none}
-.flash{animation:fl .35s}@keyframes fl{0%{background:#c0392b}100%{}}
-.ok{animation:ok .35s}@keyframes ok{0%{background:#2e7d4a}100%{}}
-.grid{display:grid;gap:6px;margin-top:8px}
-.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
-.mc{aspect-ratio:3/4;border-radius:10px;overflow:hidden;position:relative;background:#3a2a14;border:2px solid #6b5128;padding:0}
-.mc .bk{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;color:#e2b53a;background:repeating-linear-gradient(45deg,#3a2a14 0 8px,#34250f 8px 16px)}
-.mc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
-.mc.up img{display:block}.mc.up .bk{display:none}
-.mc.done{border-color:#e2b53a;opacity:.55}
-.mc small{position:absolute;left:0;right:0;bottom:0;font-size:9px;background:rgba(0,0,0,.7);color:#fff;padding:1px 2px;display:none;line-height:1.25}
-.mc.done small{display:block}
-.tgt{display:flex;align-items:center;gap:10px;background:#261c10;border-radius:12px;padding:8px}
-.tgt img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:2px solid #e2b53a}
-.tgt b{font-size:20px}.tgt small{display:block;color:#bba;font-size:12px}
-.tile{aspect-ratio:1;border-radius:12px;overflow:hidden;padding:0;border:2px solid #5a4728;background:#000}
-.tile img{width:100%;height:100%;object-fit:cover;display:block}
-.word{font-size:40px;font-weight:900;letter-spacing:.06em}.yomi{font-size:22px;color:#ffd76a;font-weight:800;margin-top:6px}
+.dr{display:grid;grid-template-columns:104px 1fr 54px;align-items:center;gap:6px;font-size:12px;margin-bottom:3px}
+.dr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dr b{text-align:right;font-size:15px}
+.db{height:12px;border-radius:6px;background:#2a2012;overflow:hidden}.db i{display:block;height:100%;width:0;background:#8fa6c4;border-radius:6px;transition:width .15s}
+.dr.me .db i{background:#ffd76a}.dr.me b{color:#ffd76a}
+#stage{position:relative;margin-top:8px;touch-action:none}
+#stage.lock{opacity:.45}
+#stage.ng{animation:ng .5s}@keyframes ng{0%,60%{background:rgba(192,57,43,.45)}100%{background:transparent}}
+.pop{animation:pop .16s ease-out}@keyframes pop{0%{transform:scale(.7);opacity:.3}100%{transform:scale(1);opacity:1}}
+.lab{text-align:center;font-size:17px;font-weight:900;padding:6px 0;border-radius:10px;background:#261c10}
+.lab.alt{background:#7a1f14;color:#fff}
+.lab small{display:block;font-size:11px;font-weight:600;color:#bba}
+/* 1 矢印 */
+.aw{display:grid;place-items:center;height:300px}.aw svg{width:190px;height:190px}
+.lg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:13px;font-weight:800}.lg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+/* 2 色 */
+.wd{display:grid;place-items:center;height:190px;background:#000;border-radius:16px;margin-top:8px;border:6px solid #261c10;font-size:64px;font-weight:900;letter-spacing:.04em}
 .ox{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.oxb{padding:18px 0;font-size:40px;font-weight:900;border-radius:14px;background:#f3ead8;color:#2a1a00}
-.oxb.o{color:#c0392b}.oxb.x{color:#1f5fae}
-.cnt{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,7,3,.86);z-index:50;font-size:90px;font-weight:900;color:#ffd76a}
-.cnt small{display:block;font-size:20px;color:#f3ead8;text-align:center}
+.oxb{padding:22px 0;font-size:44px;font-weight:900;border-radius:14px;background:#f3ead8;color:#2a1a00;line-height:1}
+.oxb.o{color:#c0392b}.oxb.x{color:#1f5fae}.oxb:active{transform:scale(.97)}
+/* 3 前と同じ */
+.nb{display:grid;place-items:center;height:250px;margin-top:8px}.nb img{width:230px;height:230px;object-fit:cover;border-radius:16px;border:4px solid #e2b53a}
+.nbn{position:absolute;right:8px;top:50px;font-size:12px;color:#bba}
+/* 4 小さい順 */
+.ta{position:relative;height:380px;margin-top:8px;background:#1a130a;border-radius:14px}
+.tn{position:absolute;width:62px;height:62px;border-radius:50%;background:#f3ead8;color:#2a1a00;font-size:22px;font-weight:900;padding:0}
+.tn.done{visibility:hidden}.tn small{font-size:11px;margin-left:1px}.cmb small{display:block;font-size:13px;color:#7a5a20}
+.gi{width:44px;height:44px;border-radius:8px;object-fit:cover;object-position:50% 20%;border:1px solid #e2b53a}.di{width:18px;height:18px;border-radius:50%;object-fit:cover;object-position:50% 15%;vertical-align:-4px;margin-right:4px}
+/* 5 どっち */
+.cm{display:grid;grid-template-columns:1fr 62px 1fr;gap:8px;margin-top:14px;align-items:stretch}
+.cmb{min-height:170px;border-radius:14px;background:#f3ead8;color:#2a1a00;font-size:27px;font-weight:900;padding:0 2px}
+.cmb.s{font-size:21px}.cmb.eq{background:#2c2215;color:#ffd76a;border:2px solid #5a4728;font-size:30px}
+.cmb:active{transform:scale(.97)}
+/* 6 灯籠 */
+.lz{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.lan{aspect-ratio:1;border-radius:14px;background:#2a2118;border:3px solid #4a3a22;position:relative}
+.lan::before{content:"";position:absolute;left:22%;right:22%;top:10%;height:12%;background:#5a4a34;border-radius:4px 4px 0 0}
+.lan::after{content:"";position:absolute;left:30%;right:30%;top:26%;bottom:16%;background:#3a2f20;border-radius:4px}
+.lan.lit{background:#5a4210;border-color:#ffd76a;box-shadow:0 0 22px #ffcf4a}.lan.lit::after{background:#ffe9a8;box-shadow:0 0 18px #ffd23c}
+/* 導入・結果 */
+.ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,7,3,.93);z-index:50;text-align:center;padding:16px}
+.ov h3{font-size:24px;color:#ffd76a}.ov p{font-size:17px;font-weight:800;margin:8px 0 12px}.ov .num{font-size:80px;font-weight:900;color:#ffd76a;height:100px}
+.dm{display:flex;justify-content:center;align-items:center;gap:10px;min-height:110px;font-weight:900}
+.dt{position:relative;width:62px;height:62px;border-radius:12px;background:#261c10;display:grid;place-items:center;font-size:26px}
+.dt.w{background:#f3ead8;color:#2a1a00}.dt.k{background:#000;width:110px;font-size:30px}
+.hl{animation:hl .45s both}@keyframes hl{0%{box-shadow:0 0 0 0 #ffd23c}60%{transform:scale(1.18)}100%{box-shadow:0 0 0 5px #ffd23c;transform:scale(1)}}
+.lt{animation:lt .4s both}@keyframes lt{0%,100%{background:#261c10}50%{background:#ffd23c}}
+.fg{position:absolute;font-size:26px;left:18px;top:20px;opacity:0;animation:sw .8s both}@keyframes sw{0%{opacity:0;transform:translate(0,0)}25%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
 .vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:6px}
-.vs b{font-size:26px;display:block}.vs small{color:#bba;font-size:12px}
+.vs b{font-size:28px;display:block}.vs small{color:#bba;font-size:12px}
 .win{color:#ffd76a}.lose{color:#8fa6c4}
 .rw{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px dashed #3a3226;font-size:14px}
-.rw.me b{color:#ffd76a}
 .res{text-align:center;font-size:30px;font-weight:900;margin:6px 0}
-.sc4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
-.sc4 div{background:#261c10;border-radius:10px;padding:8px 0}.sc4 small{display:block;font-size:12px;color:#bba}.sc4 b{font-size:18px}
+.gh{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:#261c10;border:2px solid transparent;margin-top:6px;width:100%;text-align:left;color:#f3ead8}
+.gh.on{border-color:#e2b53a;background:#33260f}.gh b{font-size:15px}.gh small{display:block;color:#bba;font-size:12px}.gh .ic{font-size:22px}
+.sc5{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;text-align:center}
+.sc5 div{background:#261c10;border-radius:10px;padding:8px 0}.sc5 small{display:block;font-size:11px}.sc5 b{font-size:16px}
 .leg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin-top:6px;justify-content:center}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px;vertical-align:-1px}
-.load{text-align:center;color:#bba;padding:40px 0}
-.hd{display:flex;justify-content:space-between;align-items:center}
 .bk2{background:none;color:#bba;font-size:14px;padding:6px 0}
-.mode{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 </style></head><body>
 <div id="app"></div>
 <script>
-const DATA={"kz": [{"n": "前田利家", "i": "kz_toshiie"}, {"n": "前田利常", "i": "kz_toshitsune"}, {"n": "芳春院（まつ）", "i": "kz_matsu"}, {"n": "前田綱紀", "i": "kz_tsunanori"}, {"n": "泉鏡花", "i": "kz_kyoka"}, {"n": "室生犀星", "i": "kz_saisei"}, {"n": "前田利長", "i": "kz_toshinaga"}, {"n": "徳田秋声", "i": "kz_shusei"}, {"n": "鈴木大拙", "i": "kz_daisetsu"}, {"n": "木村栄", "i": "kz_kimura"}, {"n": "高峰譲吉", "i": "kz_takamine"}, {"n": "八田與一", "i": "kz_hatta"}, {"n": "長谷川準也", "i": "kz_junya"}, {"n": "珠姫", "i": "kz_tamahime"}, {"n": "津田米次郎", "i": "kz_yonejiro"}, {"n": "板屋兵四郎", "i": "kz_heishiro"}, {"n": "高山右近", "i": "kz_ukon"}, {"n": "大野弁吉", "i": "kz_benkichi"}, {"n": "芋掘り藤五郎", "i": "kz_j205"}, {"n": "蓮如", "i": "kz_rennyo"}, {"n": "谷口吉郎", "i": "kz_yoshiro"}, {"n": "西田幾多郎", "i": "kz_j078"}, {"n": "富樫政親", "i": "kz_masachika"}, {"n": "銭屋五兵衛", "i": "kz_zeniya"}, {"n": "竹久夢二", "i": "kz_j124"}, {"n": "前田慶寧", "i": "kz_yoshiyasu"}, {"n": "高多久兵衛", "i": "kz_kyubee"}, {"n": "黒川良安", "i": "kz_ryoan"}, {"n": "寺島蔵人", "i": "kz_kurando"}, {"n": "藤岡作太郎", "i": "kz_j091"}, {"n": "佐々成政", "i": "kz_narimasa"}, {"n": "三宅雪嶺", "i": "kz_j129"}, {"n": "仙叟宗室", "i": "kz_senso"}, {"n": "玉泉院（永姫）", "i": "kz_j036"}, {"n": "中西悟堂", "i": "kz_godo"}, {"n": "木下順庵", "i": "kz_junan"}, {"n": "稲垣義方", "i": "kz_yoshikata"}, {"n": "前田斉広", "i": "kz_narinaga"}, {"n": "平沢嘉太郎", "i": "kz_j198"}, {"n": "後藤太兵衛", "i": "kz_tahee"}, {"n": "小杉一笑", "i": "kz_issho"}, {"n": "宮崎友禅斎", "i": "kz_yuzensai"}, {"n": "佐久間盛政", "i": "kz_morimasa"}, {"n": "赤羽萬次郎", "i": "kz_j127"}, {"n": "木谷藤右衛門", "i": "kz_j199"}, {"n": "土屋又三郎", "i": "kz_matasaburo"}, {"n": "中橋徳五郎", "i": "kz_j176"}, {"n": "横山隆興", "i": "kz_j183"}, {"n": "桜井錠二", "i": "kz_j077"}, {"n": "高光一也", "i": "kz_j143"}, {"n": "前田斉泰", "i": "kz_nariyasu"}, {"n": "五十嵐道甫", "i": "kz_doho"}, {"n": "立花北枝", "i": "kz_j114"}, {"n": "津田吉之助", "i": "kz_kichinosuke"}, {"n": "吉田三郎", "i": "kz_j242"}, {"n": "前田治脩", "i": "kz_harunaga"}, {"n": "前田光高", "i": "kz_j001"}, {"n": "奥村永福", "i": "kz_j038"}, {"n": "横山長知", "i": "kz_j045"}, {"n": "松田権六", "i": "kz_j141"}, {"n": "蓮田修吾郎", "i": "kz_j147"}, {"n": "稲生若水", "i": "kz_jakusui"}, {"n": "中野重治", "i": "kz_j098"}, {"n": "井上靖", "i": "kz_j099"}, {"n": "尾山篤二郎", "i": "kz_j101"}, {"n": "久隅守景", "i": "kz_j133"}, {"n": "清水九兵衛", "i": "kz_j167"}, {"n": "岡良一", "i": "kz_j177"}, {"n": "大石藤五郎", "i": "kz_j243"}, {"n": "島田一良", "i": "kz_j278"}, {"n": "篠原一孝", "i": "kz_j047"}, {"n": "青木木米", "i": "kz_j135"}, {"n": "北方心泉", "i": "kz_j160"}, {"n": "片岡安", "i": "kz_j169"}, {"n": "寿福院", "i": "kz_j023"}, {"n": "室鳩巣", "i": "kz_j068"}, {"n": "上田作之丞", "i": "kz_j070"}, {"n": "島田清次郎", "i": "kz_j097"}, {"n": "杉森久英", "i": "kz_j100"}, {"n": "井上友一", "i": "kz_j180"}, {"n": "永井柳太郎", "i": "kz_ryutaro"}, {"n": "藤井健次郎", "i": "kz_j079"}, {"n": "飯盛里安", "i": "kz_j080"}, {"n": "関口開", "i": "kz_j085"}, {"n": "日置謙", "i": "kz_j092"}, {"n": "森山啓", "i": "kz_j102"}, {"n": "板谷波山", "i": "kz_j140"}, {"n": "宮本三郎", "i": "kz_j144"}, {"n": "清水誠", "i": "kz_j186"}, {"n": "長谷川八十", "i": "kz_j241"}], "ms": [{"n": "色絵雉香炉", "i": "m01"}, {"n": "剣 銘吉光", "i": "m02"}, {"n": "兼六園", "i": "m03"}, {"n": "金沢城 石川門", "i": "m04"}, {"n": "尾山神社 神門", "i": "m05"}, {"n": "尾崎神社", "i": "m06"}, {"n": "成巽閣", "i": "m07"}, {"n": "金沢城 三十間長屋", "i": "m08"}, {"n": "色絵雌雉香炉", "i": "m09"}, {"n": "四季耕作図屏風", "i": "m10"}, {"n": "旧第四高等中学校本館", "i": "m11"}, {"n": "旧鯖波本陣石倉家住宅", "i": "m12"}, {"n": "大乗寺仏殿", "i": "m13"}, {"n": "旧金澤陸軍兵器支廠", "i": "m14"}, {"n": "茶屋「志摩」", "i": "m15"}, {"n": "金沢城 鶴丸倉庫", "i": "m16"}, {"n": "金沢城跡", "i": "m17"}, {"n": "加賀藩主前田家墓所", "i": "m18"}, {"n": "辰巳用水", "i": "m19"}, {"n": "末浄水場園地", "i": "m20"}, {"n": "切山城跡", "i": "m21"}, {"n": "西氏庭園", "i": "m22"}, {"n": "チカモリ遺跡", "i": "m23"}, {"n": "松月寺のサクラ", "i": "m24"}, {"n": "堂形のシイノキ", "i": "m25"}, {"n": "東山ひがし", "i": "m26"}, {"n": "主計町", "i": "m27"}, {"n": "卯辰山麓", "i": "m28"}, {"n": "寺町台", "i": "m29"}, {"n": "紫紺威獅子牡丹仏胴具足", "i": "m30"}, {"n": "天徳院山門", "i": "m31"}, {"n": "寺島蔵人邸跡", "i": "m32"}, {"n": "国立工芸館の建物", "i": "m33"}, {"n": "旧石川県庁舎本館", "i": "m34"}, {"n": "妙立寺（忍者寺）", "i": "m35"}, {"n": "明治紀念之標", "i": "m36"}, {"n": "徽軫灯籠", "i": "m37"}, {"n": "金沢21世紀美術館", "i": "m38"}, {"n": "鼓門・もてなしドーム", "i": "m39"}, {"n": "鈴木大拙館", "i": "m40"}, {"n": "旧松下家住宅", "i": "m41"}, {"n": "旧石川県第二中学校本館", "i": "m42"}, {"n": "東大寺領横江荘遺跡", "i": "m43"}, {"n": "成巽閣庭園", "i": "m44"}, {"n": "山科の大桑層化石産地と甌穴", "i": "m45"}, {"n": "金沢の文化的景観", "i": "m46"}, {"n": "紙本墨画西湖図 弘治九年閏三月十三日の年記", "i": "m47"}, {"n": "銅造阿弥陀如来坐像", "i": "m48"}, {"n": "蒔絵朱鞘大小 伝前田利家所用", "i": "m49"}, {"n": "色絵梅花図平水指 仁清作", "i": "m50"}, {"n": "能装束 緑地桐鳳凰文唐織", "i": "m51"}, {"n": "和歌浦蒔絵見台", "i": "m52"}, {"n": "手鑑 後鳥羽天皇宸記以下二百一葉", "i": "m53"}, {"n": "三代嗣法書", "i": "m54"}, {"n": "六祖壇経 紙背仮名消息", "i": "m55"}, {"n": "碧巌録（仏果碧巌破関撃節）", "i": "m56"}, {"n": "五山十刹図（紙本支那禅刹図式）", "i": "m57"}, {"n": "恵慶集", "i": "m58"}, {"n": "後深草天皇宸翰", "i": "m59"}, {"n": "夢窓疎石墨蹟 偈語", "i": "m60"}, {"n": "羅漢供養講式断簡 道元筆", "i": "m61"}, {"n": "平家重筆懐紙", "i": "m62"}, {"n": "藤原重輔筆懐紙", "i": "m63"}, {"n": "春日懐紙", "i": "m64"}, {"n": "加賀郡牓示札", "i": "m65"}, {"n": "中屋サワ遺跡出土品", "i": "m66"}, {"n": "金沢の金箔製作用具", "i": "m67"}, {"n": "北陸地方の木地製作用具", "i": "m68"}, {"n": "加賀の手漉和紙の製作用具及び民家", "i": "m69"}, {"n": "加賀象嵌製作用具", "i": "m70"}, {"n": "真成寺奉納産育信仰資料", "i": "m71"}, {"n": "石浦神社", "i": "s01"}, {"n": "本多の森公園", "i": "s02"}, {"n": "金沢ふるさと偉人館", "i": "s03"}, {"n": "武家屋敷跡野村家", "i": "s04"}, {"n": "金沢城惣構跡", "i": "s05"}, {"n": "金沢城二ノ丸御殿景観図", "i": "s06"}, {"n": "加賀八家墓所（参道及び墓道ほか）", "i": "s07"}, {"n": "前田利家画像（開禅寺）", "i": "s08"}, {"n": "近江町市場", "i": "s09"}, {"n": "犀川", "i": "s10"}, {"n": "犀川大橋", "i": "s11"}, {"n": "浅野川大橋", "i": "s12"}, {"n": "天神橋", "i": "s13"}, {"n": "泉鏡花記念館", "i": "s14"}, {"n": "徳田秋聲記念館", "i": "s15"}, {"n": "室生犀星記念館", "i": "s16"}, {"n": "金沢市立玉川図書館別館（旧専売公社C-1号工場）", "i": "s17"}, {"n": "古府縄文遺跡", "i": "s18"}, {"n": "高尾城跡", "i": "s19"}, {"n": "金沢城下図（犀川口町図）六曲屏風", "i": "s20"}, {"n": "金沢市足軽資料館", "i": "s21"}, {"n": "長町武家屋敷跡", "i": "s22"}, {"n": "浅野川大橋詰火の見櫓", "i": "s23"}, {"n": "刀 銘兼若", "i": "s24"}, {"n": "安江金箔工芸館", "i": "s25"}, {"n": "加賀友禅会館", "i": "s26"}, {"n": "大野からくり記念館", "i": "s27"}, {"n": "唐物肩衝茶入 利休小肩衝", "i": "s28"}, {"n": "古九谷色絵鳳凰図平鉢", "i": "s29"}, {"n": "金沢蓄音器館", "i": "s30"}, {"n": "金沢市老舗記念館", "i": "s31"}, {"n": "大樋美術館", "i": "s32"}, {"n": "石川県立能楽堂能舞台", "i": "s33"}, {"n": "金沢市民芸術村事務所棟", "i": "s34"}, {"n": "夕顔亭", "i": "s35"}, {"n": "浅野川", "i": "s36"}, {"n": "にし茶屋街", "i": "s37"}, {"n": "卯辰山公園", "i": "s38"}, {"n": "金沢港クルーズターミナル", "i": "s39"}, {"n": "旧村松商店（村松商事ビル）", "i": "s40"}, {"n": "長坂用水（法師の隧道）", "i": "s41"}, {"n": "西田家庭園 玉泉園及び灑雪亭露路並びに庭園", "i": "s42"}, {"n": "湯涌温泉", "i": "s43"}, {"n": "金沢湯涌夢二館", "i": "s44"}, {"n": "石川県立美術館", "i": "s45"}, {"n": "松風閣庭園", "i": "s46"}, {"n": "尾山神社神門原図", "i": "s47"}], "tw": [["千木町", "せぎまち"], ["疋田町", "ひきだまち"], ["高柳町", "たかやなぎまち"], ["宮保町", "みやぼまち"], ["田中町", "たなかまち"], ["今昭町", "いましょうまち"], ["松寺町", "まつでらまち"], ["磯部町", "いそべまち"], ["諸江町", "もろえまち"], ["三口町", "みつくちまち"], ["北安江町", "きたやすえちょう"], ["駅西本町", "えきにしほんまち"], ["西念町", "さいねんまち"], ["駅西新町", "えきにししんまち"], ["広岡町", "ひろおかまち"], ["日吉町", "ひよしまち"], ["中橋町", "なかばしまち"], ["元菊町", "もとぎくちょう"], ["長田本町", "ながたほんまち"], ["長田町", "ながたまち"], ["南広岡町", "みなみひろおかまち"], ["向中町", "むこうなかまち"], ["大和町", "だいわまち"], ["大豆田本町", "まめだほんまち"], ["二口町", "ふたくちまち"], ["薬師堂町", "やくしどうまち"], ["若宮町", "わかみやまち"], ["出雲町", "いずもまち"], ["桜田町", "さくらだまち"], ["示野中町", "しめのなかまち"], ["示野町", "しめのまち"], ["問屋町", "といやまち"], ["割出町", "わりだしまち"], ["三浦町", "みうらまち"], ["南新保町", "みなみしんぼまち"], ["二宮町", "にのみやまち"], ["利屋町", "とぎやまち"], ["岸川町", "きしがわまち"], ["花園八幡町", "はなぞのやわたまち"], ["四坊高坂町", "しぼうたかさかまち"], ["月影町", "つきかげまち"], ["二日市町", "ふつかいちまち"], ["浅丘町", "あさおかまち"], ["榎尾町", "えのきおまち"], ["俵原町", "たらわらまち"], ["加賀朝日町", "かがあさひまち"], ["千杉町", "せんのすぎまち"], ["地代町", "じだいまち"], ["上平町", "うわだいらまち"], ["滝下町", "たきしたまち"], ["中尾町", "なかおまち"], ["今泉町", "いまいずみまち"], ["朝日牧町", "あさひまきまち"], ["南千谷町", "みなみせんごくまち"], ["北千石町", "きたせんごくまち"], ["琴坂町", "ことさかまち"], ["東原町", "ひがしはらまち"], ["清水谷町", "しみずだにまち"], ["堀切町", "ほりきりまち"], ["曲子原町", "まげしはらまち"], ["土子原町", "つちこはらまち"], ["松根町", "まつねまち"], ["竹又町", "たけまたまち"], ["直江野町", "なおえのまち"], ["納年町", "のうねんまち"], ["北方町", "きたがたまち"], ["小嶺町", "こみねまち"], ["市瀬町", "いちのせまち"], ["柚木町", "ゆのきまち"], ["不室町", "ふむろまち"], ["牧山町", "まきやままち"], ["梨木町", "なしのきまち"], ["鳴瀬元町", "ならせもとまち"], ["宮野町", "みやのまち"], ["正部町", "しょうぶまち"], ["高坂町", "たかさかまち"], ["古屋谷町", "ふるやだにまち"], ["鞁筒町", "つづみどうまち"], ["小池町", "おいけまち"], ["桐山町", "きりやままち"], ["堅田町", "かたたまち"], ["深谷町", "ふかたにまち"], ["四王寺町", "しおうじまち"], ["福畠町", "ふくばたけまち"], ["小野町", "このまち"], ["岩出町", "いわでまち"], ["河原市町", "かわらいちまち"], ["不動寺町", "ふどうじまち"], ["薬師町", "やくしまち"], ["上涌波町", "かみわくなみまち"], ["下涌波町", "しもわくなみまち"], ["月浦町", "つきうらまち"], ["木越町", "きごしまち"], ["千田町", "せんだまち"], ["大浦町", "おおうらまち"], ["北寺町", "きたでらまち"], ["須崎町", "すざきまち"], ["蚊爪町", "かがつめまち"], ["東蚊爪町", "ひがしかがつめまち"], ["北間町", "きたままち"], ["大河端町", "おこばたまち"], ["弓取町", "ゆみとりまち"], ["戸水町", "とみずまち"], ["五郎島町", "ごろじままち"], ["大野町新町", "おおのまちしんまち"], ["粟崎町", "あわがさきまち"], ["粟崎浜町", "あわがさきはままち"], ["大野町", "おおのまち"], ["金石相生町", "かないわあいおいちょう"], ["金石上浜町", "かないわかみはままち"], ["金石松前町", "かないわまつまえまち"], ["金石浜町", "かないわはままち"], ["金石御船町", "かないわおふねまち"], ["金石下寺町", "かないわしもでらまち"], ["金石通町", "かないわとおりまち"], ["金石下本町", "かないわしもほんまち"], ["金石味噌屋町", "かないわみそやちょう"], ["金石上越前町", "かないわかみえちぜんまち"], ["金石海禅寺町", "かないわかいぜんじまち"], ["金石今町", "かないわいままち"], ["金石新町", "かないわしんちょう"], ["無量寺町", "むりょうじまち"], ["金石本町", "かないわほんまち"], ["寺中町", "じちゅうまち"], ["畝田町", "うねだまち"], ["松村町", "まつむらまち"], ["普正寺町", "ふしょうじまち"], ["観音堂町", "かんのんどうまち"], ["赤土町", "あかつちまち"], ["稚日野町", "わかひのまち"], ["専光寺町", "せんこうじまち"], ["佐奇森町", "さきもりまち"], ["袋畠町", "ふくろばたけまち"], ["古府町", "こぶまち"], ["神野町", "かみのまち"], ["南塚町", "みなみづかまち"], ["北塚町", "きたづかまち"], ["下安原町", "しもやすはらまち"], ["豊穂町", "とよほまち"], ["上安原町", "かみやすはらまち"], ["中屋町", "なかやまち"], ["福増町", "ふくますまち"], ["打木町", "うつぎまち"], ["神谷内町", "かみやちまち"], ["三池町", "みいけまち"], ["神宮寺町", "じんぐうじまち"], ["小金町", "こがねまち"], ["乙丸町", "おとまるまち"], ["三池新町", "みいけしんまち"], ["三池栄町", "みいけさかえまち"], ["小坂町", "こさかまち"], ["南御所町", "みなみごしょまち"], ["御所町", "ごしょまち"], ["鳴和町", "なるわまち"], ["春日町", "かすがまち"], ["大樋町", "おおひまち"], ["山王町", "さんのうまち"], ["東長江町", "ひがしながえまち"], ["夕日寺町", "ゆうひでらまち"], ["伝燈寺町", "でんどうじまち"], ["釣部町", "つるべまち"], ["小二又町", "こふたまたまち"], ["卯辰町", "うたつまち"], ["末広町", "すえひろまち"], ["常盤町", "ときわまち"], ["東御影町", "ひがしみかげまち"], ["子来町", "こらいまち"], ["観音町", "かんのんまち"], ["浅野本町", "あさのほんまち"], ["小橋町", "こばしまち"], ["瓢箪町", "ひょうたんまち"], ["昌永町", "しょうえいまち"], ["堀川町", "ほりかわまち"], ["堀川新町", "ほりかわしんまち"], ["笠市町", "かさいちまち"], ["此花町", "このはなまち"], ["安江町", "やすえちょう"], ["武蔵町", "むさしまち"], ["昭和町", "しょうわまち"], ["折違町", "すじかいまち"], ["三社町", "さんじゃまち"], ["玉川町", "たまがわちょう"], ["高岡町", "たかおかまち"], ["中央通町", "ちゅうおうどおりまち"], ["六枚町", "ろくまいまち"], ["上堤町", "かみつつみちょう"], ["彦三町", "ひこそまち"], ["尾張町", "おわりちょう"], ["博労町", "ばくろまち"], ["下近江町", "しもおうみちょう"], ["上近江町", "かみおうみちょう"], ["青草町", "あおくさまち"], ["主計町", "かずえまち"], ["下新町", "しもしんちょう"], ["橋場町", "はしばちょう"], ["大手町", "おおてまち"], ["下松原町", "しもまつばらちょう"], ["下堤町", "しもつつみちょう"], ["尾山町", "おやままち"], ["材木町", "ざいもくちょう"], ["横山町", "よこやままち"], ["田井町", "たいまち"], ["天神町", "てんじんまち"], ["並木町", "なみきまち"], ["兼六元町", "けんろくもとまち"], ["小将町", "こしょうまち"], ["東兼六町", "ひがしけんろくまち"], ["兼六町", "けんろくまち"], ["飛梅町", "とびうめちょう"], ["下石引町", "しもいしびきまち"], ["上野本町", "うえのほんまち"], ["三口新町", "みつくちしんまち"], ["大桑新町", "おおくわしんまち"], ["大桑町", "おおくわまち"], ["笠舞本町", "かさまいほんまち"], ["花里町", "はなざとまち"], ["涌波町", "わくなみまち"], ["舘山町", "たちやままち"], ["出羽町", "でわまち"], ["本多町", "ほんだまち"], ["杉浦町", "すぎうらまち"], ["川岸町", "かわぎしまち"], ["中川除町", "なかかわよけまち"], ["十三間町", "じゅうさんげんまち"], ["水溜町", "みずためまち"], ["大工町", "だいくまち"], ["木倉町", "きぐらまち"], ["下本多町", "しもほんだまち"], ["茨木町", "いばらぎちょう"], ["新竪町", "しんたてまち"], ["里見町", "さとみちょう"], ["荒山町", "あらやままち"], ["二俣町", "ふたまたまち"], ["田島町", "たのしままち"], ["清水町", "しみずまち"], ["小豆沢町", "あずきざわまち"], ["中山町", "なかやままち"], ["魚帰町", "うおがえりまち"], ["折谷町", "おりたにまち"], ["上山町", "うえやままち"], ["古郷町", "こきょうまち"], ["石黒町", "いしぐろまち"], ["横谷町", "よこたにまち"], ["湯涌河内町", "ゆわくかわちまち"], ["湯涌曲町", "ゆわくまがりまち"], ["湯涌荒屋町", "ゆわくあらやまち"], ["湯涌町", "ゆわくまち"], ["湯涌田子島町", "ゆわくたごじままち"], ["上原町", "かんばらまち"], ["白見町", "しろみまち"], ["下谷町", "しもだにまち"], ["羽場町", "はばまち"], ["芝原町", "しばはらまち"], ["東荒屋町", "ひがしあらやまち"], ["朝加屋町", "あさかやまち"], ["藤六町", "とうろくまち"], ["東市瀬町", "ひがしいちのせまち"], ["北袋町", "きたぶくろまち"], ["西市瀬町", "にしいちのせまち"], ["七曲町", "ななまがりまち"], ["茅原町", "ちはらまち"], ["平等本町", "だいらほんまち"], ["蓮如町", "れんにょまち"], ["高池町", "たかいけまち"], ["袋板屋町", "ふくろいたやまち"], ["浅川町", "あさかわまち"], ["上中町", "かみなかまち"], ["銚子町", "ちょうしまち"], ["金川町", "かながわまち"], ["打尾町", "うちおまち"], ["田上町", "たがみまち"], ["田上新町", "たがみしんまち"], ["田上本町", "たがみほんまち"], ["鈴見町", "すずみまち"], ["角間新町", "かくましんまち"], ["角間町", "かくままち"], ["若松町", "わかまつまち"], ["上若松町", "かみわかまつまち"], ["永安町", "えいあんちょう"], ["辰巳町", "たつみまち"], ["上辰巳町", "かみたつみまち"], ["菅池町", "すがいけまち"], ["瀬領町", "せりょうまち"], ["駒帰町", "こまがえりまち"], ["娚杉町", "めおとすぎまち"], ["寺津町", "てらづまち"], ["二又新町", "ふたまたしんまち"], ["水淵町", "みずぶちまち"], ["相合谷町", "あおだにまち"], ["下鴛原町", "しもおしはらまち"], ["鴛原町", "おしはらまち"], ["城力町", "じょうりきまち"], ["熊走町", "くまばしりまち"], ["天池町", "あまいけまち"], ["樫見町", "かしみまち"], ["国見町", "くにみちょう"], ["大平沢町", "おおひらそうまち"], ["中戸町", "なかとまち"], ["山川町", "やまごまち"], ["別所町", "べっしょまち"], ["蓮花町", "れんげまち"], ["小原町", "おはらまち"], ["住吉町", "すみよしまち"], ["新保町", "しんぼまち"], ["三小牛町", "みつこうじまち"], ["才田町", "さいだまち"], ["忠縄町", "ただなわまち"], ["八田町", "はったまち"], ["湖南町", "こなんまち"], ["梅田町", "うめだまち"], ["観法寺町", "かんぽうじまち"], ["塚崎町", "つかざきまち"], ["吉原町", "よしわらまち"], ["弥勒町", "みろくまち"], ["南森本町", "みなみもりもとまち"], ["北森本町", "きたもりもとまち"], ["大場町", "おおばまち"], ["福久町", "ふくひさまち"], ["荒屋町", "あらやまち"], ["百坂町", "ももさかまち"], ["法光寺町", "ほうこうじまち"], ["柳橋町", "やなぎばしまち"], ["金市町", "かないちまち"], ["横枕町", "よこまくらまち"], ["直江町", "なおえまち"], ["近岡町", "ちかおかまち"], ["御供田町", "ごくでんまち"], ["大友町", "おおともまち"], ["玉鉾町", "たまぼこまち"], ["米丸町", "よねまるまち"], ["間明町", "まぎらまち"], ["進和町", "しんわまち"], ["本江町", "もとえちょう"], ["東力町", "とうりきまち"], ["御影町", "みかげまち"], ["中村町", "なかむらまち"], ["千日町", "せんにちまち"], ["白菊町", "しらぎくちょう"], ["糸田新町", "いとだしんまち"], ["清川町", "きよかわまち"], ["泉野町", "いずみのまち"], ["泉本町", "いずみほんまち"], ["米泉町", "よないずみまち"], ["保古町", "ほごまち"], ["西金沢新町", "にしかなざわしんまち"], ["八日市出町", "ようかいちでまち"], ["法島町", "ほうしままち"], ["西大桑町", "にしおおくわまち"], ["野田町", "のだまち"], ["平和町", "へいわまち"], ["十一屋町", "じゅういちやまち"], ["若草町", "わかくさまち"], ["長坂町", "ながさかまち"], ["泉野出町", "いずみのでまち"], ["清瀬町", "きよせまち"], ["坪野町", "つぼのまち"], ["三十苅町", "さんじゅうがりまち"], ["四十万町", "しじままち"], ["大額町", "おおぬかまち"], ["額谷町", "ぬかだにまち"], ["額乙丸町", "ぬかおとまるまち"], ["額新町", "ぬかしんまち"], ["高尾町", "たかおまち"], ["伏見新町", "ふしみしんまち"], ["山科町", "やましなまち"], ["円光寺本町", "えんこうじほんまち"]]};
-const IMG="hyakumangoku_img/";
-const KEY="hmg_noutore_v1";
-let ST={};try{ST=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
-ST.best=ST.best||{};ST.days=ST.days||{};
+/* ===== 脳トレ合戦（テスト版・作り直し 2026-12-12）=====
+   答えに金沢の知識は使わない。金沢は絵（名所札）・灯籠など見た目だけ。
+   正解＋100点（小さい順・光った順は1タップ＋50点、1回やりきり＋50／＋100点）。まちがい−100点＋0.5秒とまる。
+   問題の並びは「種」で決まる。相手（ゴースト）と自分は同じ種。 */
+const IMG="hyakumangoku_img/ms/ms_m",KEY="hmg_noutore_v2";
+var ST={};try{ST=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+ST.best=ST.best||{};ST.days=ST.days||{};ST.seen=ST.seen||{};ST.sec=ST.sec||30;ST.rec=ST.rec||{w:0,l:0,d:0};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
-const $=s=>document.querySelector(s),app=$("#app");
-const now=()=>performance.now();
+const $=s=>document.querySelector(s),app=$("#app"),now=()=>performance.now();
 const today=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
 const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;return h};
-const rnd=()=>Math.random();const pick=a=>a[Math.floor(rnd()*a.length)];
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rngOf=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const shuf=(a,R)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const fmt=n=>Math.round(n).toLocaleString();
-/* ===== お題（4系統）=====
-   どれも1本60秒・出る数は固定（計算20問・記憶8組・判断20問・反射20回）。
-   正解＋100点（記憶は1組＋250点）、まちがい−100点＋1秒お手つき（記憶は外れ−40点）。
-   全部やりきったら、残り時間0.1秒につき＋2点。→ 同じ段なら最高点は誰でも同じで、差は速さとまちがいでつく */
-const SEC=60;
+const ABS={kirikae:["切りかえ","#5aa2ff"],gaman:["がまん","#ff7a6a"],kioku:["記憶","#5fd068"],hayasa:["速さ","#ffd23c"],keisan:["計算","#c58bff"]};
 const GAMES={
- keisan:{n:"計算",k:"石高そろばん",c:"#e2b53a",ic:"🧮"},
- kioku:{n:"記憶",k:"名所札めくり",c:"#5fb36a",ic:"🃏"},
- handan:{n:"判断",k:"町名よみ ○×",c:"#5a9be0",ic:"⭕"},
- hansha:{n:"反射",k:"偉人さがし",c:"#e0675a",ic:"⚡"}};
+ arrow:{n:"あべこべ下知",ab:"kirikae",rule:"青は味方の下知：その向きへフリック。赤は敵のニセ下知：逆へ"},
+ stroop:{n:"五彩にだまされるな",ab:"gaman",rule:"文字の意味と、文字の色が合っていたら○"},
+ nback:{n:"名所札 ひとつ前とおなじ？",ab:"kioku",rule:"ひとつ前の名所札と同じ絵なら○、ちがえば×"},
+ touch:{n:"石高 小さい順",ab:"hayasa",rule:"石高の小さい順に、ぜんぶタップ"},
+ compare:{n:"どっちの石高が多い？",ab:"keisan",rule:"石高の多いほうをタップ（同じなら＝）"},
+ lantern:{n:"灯籠 光った順に",ab:"kioku",rule:"灯籠が光った順にタップ"}};
 const GK=Object.keys(GAMES);
-/* きょうの3本：4つのうち1つを日替わりで休み */
-const todayGames=()=>{const off=hash(today()+"off")%4;return GK.filter((k,i)=>i!==off)};
-/* 見本の家族ゴースト（サーバーにつないだら、本物の家族・校下の人の記録に替わる） */
-const GHOSTS=[{id:"g1",nm:"おじいちゃん",ic:"👴",lv:.45},{id:"g2",nm:"お母さん",ic:"👩",lv:.7},{id:"g3",nm:"お兄ちゃん",ic:"👦",lv:.9}];
-const ghostScore=(g,k)=>{const base={keisan:2600,kioku:2300,handan:2600,hansha:2800}[k];return Math.round(base*g.lv*(.92+(hash(today()+g.id+k)%17)/100)/10)*10};
-var G=null,MATCH=null,OPP=null;
+/* 相手は偉人札の人物（見本の強さ）。サーバーにつないだら、家族・校下の人の記録に差しかえる */
+const KZI=n=>`hyakumangoku_img/kz/kz_${n}.webp`;
+const GHOSTS=[{id:"g1",nm:"珠姫",lv:"やさしい",im:"tamahime",sp:.6,er:.12},{id:"g2",nm:"前田綱紀",lv:"ふつう",im:"tsunanori",sp:.85,er:.07},{id:"g3",nm:"前田利家",lv:"つよい",im:"toshiie",sp:1.12,er:.03}];
+const SEN=["先鋒戦","中堅戦","大将戦"];
+var G=null,MATCH=null,OPP="g2";
+/* ---------- ゴースト：同じ種の並びを、決まった速さとまちがいの率で進む見本 ---------- */
+const lanLen=r=>r<3?3+r:Math.min(9,r),touchN=r=>Math.min(9,4+Math.floor(r/2));
+const PLAN={
+ arrow:i=>({c:i<8?.9:1.15,p:100}),
+ stroop:i=>({c:i<12?1:1.1,p:100,adv:1}),
+ nback:i=>i===0||i===15?{c:1.25,p:0}:{c:i<15?.95:1.3,p:100,adv:1},
+ touch:r=>{const n=touchN(r);return {c:.5+n*.6+(r>=3?.3:0)+(r>=5&&r%2?.4:0),p:n*50+50}},
+ compare:i=>({c:i<6?1.4:i<14?1.9:2.5,p:100,adv:1}),
+ lantern:r=>{const n=lanLen(r);return {c:n*.58+.6+n*.6+(r>=3?n*.25:0),p:n*50+100}}};
+function ghostTL(k,seed,sec,g){const R=rngOf(seed^hash(g.id+k)),tl=[[0,0]];let t=.5,s=0;
+ for(let i=0;i<400;i++){const u=PLAN[k](i);t+=u.c/g.sp*(.8+R()*.4);if(t>=sec)break;
+  if(u.p&&R()<g.er){s=Math.max(0,s-100);tl.push([+t.toFixed(1),s]);t+=.5;if(!u.adv){t+=u.c*.5/g.sp;if(t>=sec)break;s+=u.p;tl.push([+t.toFixed(1),s])}}
+  else if(u.p){s+=u.p;tl.push([+t.toFixed(1),s])}}
+ return tl}
 /* ---------- 画面：トップ ---------- */
-function ntHome(){const tg=todayGames(),d=ST.days[today()]||{};
- app.innerHTML=`<h1>脳トレ合戦</h1><div class="sub">1本60秒の3本勝負（テスト版）</div>
- <div class="card"><h2>きょうの3本</h2><div class="mode">${tg.map((k,i)=>`<div class="gh" style="margin:0"><span class="ic">${GAMES[k].ic}</span><div><b>${i+1}本目　${GAMES[k].n}</b><small>${GAMES[k].k}</small></div></div>`).join("")}</div></div>
- <div class="card"><h2>相手をえらぶ</h2>${GHOSTS.map(g=>`<button class="gh${OPP===g.id?" on":""}" onclick="OPP='${g.id}';ntHome()"><span class="ic">${g.ic}</span><div><b>${g.nm}</b><small>見本の記録・合計 ${fmt(tg.reduce((s,k)=>s+ghostScore(g,k),0))}点</small></div></button>`).join("")}
-  <button class="gh${OPP==="me"?" on":""}" onclick="OPP='me';ntHome()"><span class="ic">🏯</span><div><b>自分の最高</b><small>${tg.every(k=>ST.best[k])?"合計 "+fmt(tg.reduce((s,k)=>s+ST.best[k],0))+"点":"まだ記録がありません（はじめてなら記録づくり）"}</small></div></button>
-  <button class="big" onclick="startMatch()" ${OPP?"":"disabled style='opacity:.5'"}>${OPP?"合戦をはじめる ▶":"相手をえらんでください"}</button></div>
+function ntHome(){document.body.classList.remove("playing");G=null;const sec=ST.sec;
+ app.innerHTML=`<h1>脳トレ合戦</h1><div class="sub">先鋒・中堅・大将の3本勝負（テスト版）</div>
+ <div class="card"><h2>だれに挑む？</h2>${GHOSTS.map(g=>`<button class="gh${OPP===g.id?" on":""}" onclick="OPP='${g.id}';ntHome()"><img class="gi" src="${KZI(g.im)}" alt=""><div><b>${g.nm}</b><small>${g.lv}</small></div></button>`).join("")}
+  <button class="gh${OPP==="me"?" on":""}" onclick="OPP='me';ntHome()"><span class="ic">🏯</span><div><b>自分の最高</b><small>記録があるゲームだけ、その時の自分と勝負</small></div></button>
+  <button class="big" onclick="startMatch()">合戦をはじめる ▶</button></div>
  <button class="sec" onclick="graph()">📈 今週の脳力グラフ</button>
- <div class="card" style="margin-top:10px"><h2>1本だけ練習</h2><div class="mode">${GK.map(k=>`<button class="sec" style="margin:0" onclick="practice('${k}')">${GAMES[k].ic} ${GAMES[k].n}</button>`).join("")}</div></div>`}
-/* ---------- 絵を先に読みこむ ---------- */
-function preload(urls){return Promise.all(urls.map(u=>new Promise(r=>{const im=new Image();im.onload=im.onerror=()=>r();im.src=u})))}
+ <div class="card" style="margin-top:10px"><h2>1本だけ</h2><div class="g2">${GK.map(k=>`<button class="sec" onclick="practice('${k}')">${GAMES[k].n}</button>`).join("")}</div></div>
+ <div class="card testp"><h2>試作パネル</h2><div class="sub" style="text-align:left;margin-bottom:6px">1本の秒数</div><div class="g4c">${[20,30,45,60].map(s=>`<button class="sec${sec===s?" on":""}" onclick="ST.sec=${s};save();ntHome()">${s}秒</button>`).join("")}</div>
+  <div class="g2" style="margin-top:6px"><button class="sec" onclick="ST.seen={};save();ntHome()">お手本をもう一度出す</button><button class="sec" onclick="localStorage.removeItem(KEY);location.reload()">記録を消す</button></div></div>`}
 /* ---------- 合戦の流れ ---------- */
-function startMatch(){if(!OPP)return;MATCH={list:todayGames(),i:0,sc:[],opp:OPP};nextGame()}
-function practice(k){MATCH={list:[k],i:0,sc:[],opp:null,prac:1};nextGame()}
-function nextGame(){const k=MATCH.list[MATCH.i];const set=SETUP[k]();app.innerHTML=`<div class="load">絵を読みこんでいます…</div>`;
- preload(set.img||[]).then(()=>countdown(k,()=>run(k,set)))}
-function countdown(k,go){let n=3;const o=document.createElement("div");o.className="cnt";const t=()=>{o.innerHTML=`<div>${n||"始め！"}<small>${MATCH.prac?"練習":(MATCH.i+1)+"本目"}　${GAMES[k].n}・${GAMES[k].k}</small></div>`};t();document.body.appendChild(o);
- const iv=setInterval(()=>{n--;if(n<0){clearInterval(iv);o.remove();go()}else t()},800)}
-/* 共通の進行：時間・点・お手つき */
-function run(k,set){G={k,set,pt:0,t0:now(),end:0,lock:0,miss:0,hit:0,n:0};set.start();tick()}
-function left(){return Math.max(0,SEC-(now()-G.t0)/1000)}
-function tick(){if(!G||G.end)return;const l=left(),b=$("#tbar");if(b){b.querySelector("i").style.width=(l/SEC*100)+"%";b.classList.toggle("low",l<10)}const tl=$("#tleft");if(tl)tl.textContent=Math.ceil(l)+"秒";if(l<=0)return finish(false);requestAnimationFrame(tick)}
-function frame(inner){return `<div class="tops"><span>${GAMES[G.k].ic} ${GAMES[G.k].n}・${GAMES[G.k].k}</span><span id="tleft">60秒</span></div><div class="tbar" id="tbar"><i></i></div><div class="tops"><span class="pt" id="pt">${fmt(G.pt)}点</span><span style="font-size:12px;color:#bba" id="prog"></span></div>${inner}`}
-function addPt(v){G.pt+=v;const p=$("#pt");if(p)p.textContent=fmt(G.pt)+"点"}
-function good(el,v){G.hit++;addPt(v);if(el){el.classList.remove("ok");void el.offsetWidth;el.classList.add("ok")}}
-function bad(el,v,ms){G.miss++;addPt(-v);if(el){el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash")}if(ms){G.lock=1;app.classList.add("lock");setTimeout(()=>{G.lock=0;app.classList.remove("lock")},ms)}}
-function prog(t){const p=$("#prog");if(p)p.textContent=t}
-function finish(all){if(G.end)return;G.end=1;const l=left(),bonus=all?Math.floor(l*10)*2:0;G.pt=Math.max(0,G.pt+bonus);G.bonus=bonus;
- const k=G.k,pt=G.pt;ST.best[k]=Math.max(ST.best[k]||0,pt);const d=ST.days[today()]=ST.days[today()]||{};d[k]=Math.max(d[k]||0,pt);save();
- MATCH.sc.push({k,pt,hit:G.hit,miss:G.miss,bonus});app.classList.remove("lock");setTimeout(()=>afterGame(),350)}
-function afterGame(){const r=MATCH.sc[MATCH.sc.length-1],k=r.k,g=GHOSTS.find(x=>x.id===MATCH.opp),op=MATCH.opp==="me"?(MATCH.myb[k]||0):g?ghostScore(g,k):null;r.op=op;
- const last=MATCH.i>=MATCH.list.length-1;
- app.innerHTML=`<h1>${MATCH.prac?"練習":(MATCH.i+1)+"本目"}　${GAMES[k].n}</h1>
- <div class="card"><div class="res">${fmt(r.pt)}点</div><div class="rw"><span>正解</span><b>${r.hit}</b></div><div class="rw"><span>まちがい</span><b>${r.miss}</b></div><div class="rw"><span>やりきった速さ</span><b>${r.bonus?"+"+fmt(r.bonus)+"点":"時間切れ"}</b></div></div>
- ${op!=null?`<div class="card"><div class="vs"><div><small>あなた</small><b class="${r.pt>=op?"win":"lose"}">${fmt(r.pt)}</b></div><div>VS</div><div><small>${oppName()}</small><b class="${op>r.pt?"win":"lose"}">${fmt(op)}</b></div></div></div>`:""}
+function startMatch(){const seed=Math.floor(Math.random()*1e9);MATCH={list:shuf(GK,rngOf(seed)).slice(0,3),i:0,sc:[],opp:OPP,seed};nextGame()}
+function practice(k){MATCH={list:[k],i:0,sc:[],opp:OPP,seed:Math.floor(Math.random()*1e9),prac:1};nextGame()}
+function preload(urls){return Promise.all(urls.map(u=>new Promise(r=>{const im=new Image();im.onload=im.onerror=()=>r();im.src=u})))}
+function nextGame(){const k=MATCH.list[MATCH.i],sec=ST.sec;let seed=hash(MATCH.seed+k),otl=[[0,0]],onm,oim="";
+ if(MATCH.opp==="me"){onm="自分の最高";const b=ST.best[k+"_"+sec];if(b){seed=b.seed;otl=b.tl}}
+ else{const g=GHOSTS.find(x=>x.id===MATCH.opp);onm=g.nm;oim=KZI(g.im);otl=ghostTL(k,seed,sec,g)}
+ const inst=MAKE[k](rngOf(seed));app.innerHTML=`<div class="sub" style="padding:60px 0">読みこんでいます…</div>`;
+ preload((inst.img||[]).concat(oim?[oim]:[])).then(()=>intro(k,()=>run(k,inst,seed,sec,otl,onm,oim)))}
+/* 遊び方は1行＋お手本1回だけ（お手本は初めてのときだけ） */
+const T=(c,d,x)=>`<div class="dt ${c||""}" style="animation-delay:${d||0}s">${x}</div>`;
+const AR=(col,rot)=>`<svg viewBox="0 0 100 100" width="40" style="transform:rotate(${rot}deg)"><path d="M50 8 88 50H64V92H36V50H12Z" fill="${col}"/></svg>`;
+const DEMO={
+ arrow:`<div class="dt">${AR("#3b82f6",0)}<span class="fg" style="--dx:0px;--dy:-44px;animation-delay:.3s">👆</span></div><div class="dt">${AR("#ef4444",0)}<span class="fg" style="--dx:0px;--dy:44px;animation-delay:1.6s">👆</span></div>`,
+ stroop:`${T("k",0,`<span style="color:#5aa2ff">あか</span>`)}${T("w",0,"○")}${T("w hl",1,"×")}`,
+ nback:`${T("w",0,"松")}→${T("w",0,"松")}${T("w hl",1,`<span style="color:#c0392b">○</span>`)}`,
+ touch:`${T("w hl",1.5,"3")}${T("w hl",.3,"1")}${T("w hl",.9,"2")}`,
+ compare:`${T("w",0,`<span style="font-size:18px">2＋3</span>`)}${T("",0,"＝")}${T("w hl",1,`<span style="font-size:18px">2×4</span>`)}`,
+ lantern:`${T("lt",.2,"")}${T("lt",1,"")}${T("lt",.6,"")}<span style="width:8px"></span>`};
+function intro(k,go){const first=!ST.seen[k];ST.seen[k]=1;save();const o=document.createElement("div");o.className="ov";
+ o.innerHTML=`<div><div class="sub">${MATCH.prac?"1本だけ":SEN[MATCH.i]}・${ST.sec}秒</div><h3>${GAMES[k].n}</h3><p>${GAMES[k].rule}</p>${first?`<div class="dm">${DEMO[k]}</div>`:""}<div class="num" id="inum"></div></div>`;
+ document.body.appendChild(o);let n=3;const cd=()=>{const e=$("#inum");if(!e)return;if(n===0){o.remove();return go()}e.textContent=n--;setTimeout(cd,550)};setTimeout(cd,first?2800:700)}
+/* ---------- 共通の進行 ---------- */
+function run(k,inst,seed,sec,otl,onm,oim){document.body.classList.add("playing");window.scrollTo(0,0);
+ app.innerHTML=`<div class="tops"><b>${GAMES[k].n}</b><span id="tleft">${sec}秒</span></div><div class="tbar" id="tbar"><i></i></div>
+ <div class="dr me"><span>あなた</span><div class="db"><i id="bme"></i></div><b id="pme">0</b></div>
+ <div class="dr"><span>${oim?`<img class="di" src="${oim}" alt="">`:""}${onm}</span><div class="db"><i id="bop"></i></div><b id="pop">0</b></div><div id="stage"></div>`;
+ G={k,seed,sec,pt:0,t0:now(),end:0,lock:0,tl:[[0,0]],hit:0,miss:0,otl,oi:0,op:0,onm,oim,off:[],cur:null};
+ on(document,"touchmove",e=>e.preventDefault());inst.start($("#stage"));tick()}
+function on(t,ev,fn){t.addEventListener(ev,fn,{passive:false});G.off.push(()=>t.removeEventListener(ev,fn))}
+function later(fn,ms){const g=G;setTimeout(()=>{if(G===g&&!g.end)fn()},ms)}
+const el=()=>(now()-G.t0)/1000;
+function tick(){const g=G;if(!g||g.end)return;const t=el(),l=Math.max(0,g.sec-t);
+ while(g.oi+1<g.otl.length&&g.otl[g.oi+1][0]<=t)g.oi++;g.op=g.otl[g.oi][1];
+ const mx=Math.max(1500,g.pt,g.op)*1.05;$("#bme").style.width=(g.pt/mx*100)+"%";$("#bop").style.width=(g.op/mx*100)+"%";$("#pme").textContent=fmt(g.pt);$("#pop").textContent=fmt(g.op);
+ $("#tbar").querySelector("i").style.width=(l/g.sec*100)+"%";$("#tbar").classList.toggle("low",l<8);$("#tleft").textContent=Math.ceil(l)+"秒";
+ if(l<=0)return finish();requestAnimationFrame(()=>{if(G===g)tick()})}
+function setPt(v){G.pt=Math.max(0,v);G.tl.push([+el().toFixed(1),G.pt])}
+function good(v){G.hit++;setPt(G.pt+v)}
+function bad(){G.miss++;setPt(G.pt-100);G.lock=1;const s=$("#stage");s.classList.remove("ng");void s.offsetWidth;s.classList.add("ng","lock");later(()=>{G.lock=0;s.classList.remove("lock")},500)}
+const busy=()=>!G||G.end||G.lock;
+function finish(){const g=G;if(!g||g.end)return;g.end=1;g.off.forEach(f=>f());const k=g.k,key=k+"_"+g.sec,pt=g.pt;
+ while(g.oi+1<g.otl.length&&g.otl[g.oi+1][0]<=g.sec)g.oi++;const op=g.otl[g.oi][1];
+ const b=ST.best[key];if(!b||pt>b.pt)ST.best[key]={pt,seed:g.seed,tl:g.tl.filter(x=>x[0]<=g.sec)};
+ const d=ST.days[today()]=ST.days[today()]||{},ab=GAMES[k].ab;d[ab]=Math.max(d[ab]||0,Math.round(pt*30/g.sec));save();
+ MATCH.sc.push({k,pt,op,hit:g.hit,miss:g.miss});
+ const o=document.createElement("div");o.className="ov";o.innerHTML=`<h3 style="font-size:40px">そこまで！</h3>`;document.body.appendChild(o);setTimeout(()=>{o.remove();afterGame()},800)}
+function afterGame(){document.body.classList.remove("playing");const r=MATCH.sc[MATCH.sc.length-1],last=MATCH.i>=MATCH.list.length-1,w=r.pt>r.op?"勝ち":r.pt<r.op?"負け":"引き分け";
+ app.innerHTML=`<h1>${MATCH.prac?"1本だけ":SEN[MATCH.i]}　${GAMES[r.k].n}</h1>
+ <div class="card"><div class="res ${r.pt>=r.op?"win":"lose"}">${w}</div><div class="vs"><div><small>あなた</small><b class="${r.pt>=r.op?"win":""}">${fmt(r.pt)}</b></div><div>VS</div><div><small>${G.onm}</small><b class="${r.op>r.pt?"win":""}">${fmt(r.op)}</b></div></div></div>
+ <div class="card"><div class="rw"><span>正解</span><b>${r.hit}</b></div><div class="rw"><span>まちがい</span><b>${r.miss}</b></div></div>
  <button class="big" onclick="${last?"matchEnd()":"MATCH.i++;nextGame()"}">${last?(MATCH.prac?"おわる":"結果を見る ▶"):"次の1本へ ▶"}</button>`}
-function oppName(){if(MATCH.opp==="me")return "自分の最高";const g=GHOSTS.find(x=>x.id===MATCH.opp);return g?g.nm:""}
-function matchEnd(){if(MATCH.prac)return ntHome();const my=MATCH.sc.reduce((s,r)=>s+r.pt,0),op=MATCH.sc.reduce((s,r)=>s+(r.op||0),0),w=my>op?"win":my<op?"lose":"draw";
- const rec=ST.rec=ST.rec||{w:0,l:0,d:0};rec[w==="win"?"w":w==="lose"?"l":"d"]++;save();
- app.innerHTML=`<h1>合戦の結果</h1><div class="card"><div class="res ${w==="win"?"win":"lose"}">${w==="win"?"勝利！":w==="lose"?"敗北…":"引き分け"}</div>
- <div class="vs"><div><small>あなた</small><b>${fmt(my)}</b></div><div>VS</div><div><small>${oppName()}</small><b>${fmt(op)}</b></div></div></div>
- <div class="card">${MATCH.sc.map((r,i)=>`<div class="rw"><span>${i+1}本目 ${GAMES[r.k].n}</span><span><b>${fmt(r.pt)}</b> 対 ${fmt(r.op||0)}</span></div>`).join("")}</div>
- <div class="card"><div class="rw"><span>これまでの合戦</span><b>${rec.w}勝 ${rec.l}敗${rec.d?" "+rec.d+"分":""}</b></div></div>
- <button class="big" onclick="ntHome()">もどる</button><button class="sec" onclick="graph()">📈 今週の脳力グラフ</button>`}
-/* ---------- 1. 計算：石高そろばん（20問：足し算14・両替6） ---------- */
-const RYO=[["両","分",4],["分","朱",4],["両","朱",16]];
-function mkCalc(){const Q=[];for(let i=0;i<20;i++){let q,a;if(i%10>=7){const [u,v,m]=pick(RYO),x=2+Math.floor(rnd()*(u==="両"&&v==="朱"?4:8));q=`${x}${u}は何${v}？`;a=x*m}else{const x=12+Math.floor(rnd()*78),y=12+Math.floor(rnd()*78);q=`${x}石＋${y}石`;a=x+y}
-  const s=new Set([a]);const d=[1,2,10,-1,-2,-10,4,-4,11,-11,9];while(s.size<4){const c=a+pick(d);if(c>0)s.add(c)}Q.push({q,a,o:shuffle([...s]),ryo:i%10>=7})}return Q}
-/* ---------- 2. 記憶：名所札めくり（8組16枚） ---------- */
-/* ---------- 3. 判断：町名よみ ○×（20問：正しい読み10・まちがい10） ---------- */
-function mkJudge(){const ch=shuffle(DATA.tw.filter(x=>x[1].endsWith("ちょう"))).slice(0,10),ma=shuffle(DATA.tw.filter(x=>x[1].endsWith("まち"))).slice(0,10);
- const flags=shuffle([...Array(10).fill(1),...Array(10).fill(0)]);return shuffle([...ch,...ma]).map(([w,y],i)=>{const t=flags[i];const sw=y.endsWith("ちょう")?y.slice(0,-3)+"まち":y.slice(0,-2)+"ちょう";return {w,y:t?y:sw,ok:!!t,real:y}})}
-/* ---------- 4. 反射：偉人さがし（20回） ---------- */
-function mkRef(){const L=[];for(let i=0;i<20;i++){const pool=shuffle(DATA.kz).slice(0,9),t=pool[Math.floor(rnd()*9)];L.push({t,pool})}return L}
-const kzU=x=>IMG+"kz/"+x.i+".webp";const msU=x=>IMG+"ms/ms_"+x.i+".webp";
-const SETUP={
- keisan:()=>{const Q=mkCalc();let i=0;const show=()=>{const q=Q[i];G.cur=q;app.innerHTML=frame(`<div class="qbox"><div class="qn">${i+1} / 20</div><div class="qt">${q.q}</div>${q.ryo?`<div class="qh">1両＝4分　1分＝4朱</div>`:""}</div><div class="opts">${q.o.map(v=>`<button class="opt" data-v="${v}">${v}</button>`).join("")}</div>`);prog(`のこり ${20-i}問`);
-   app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(G.lock||G.end)return;if(+b.dataset.v===q.a){good(b,100);i++;if(i>=20)return finish(true);show()}else bad(b,100,1000)})};
-  return {start:show}},
- kioku:()=>{const P=shuffle(DATA.ms).slice(0,8),C=shuffle([...P,...P]);window.__C=C;let a=null,busy=0,done=0;
-  const show=()=>{app.innerHTML=frame(`<div class="grid g4" id="mg">${C.map((c,i)=>`<button class="mc" data-i="${i}"><span class="bk">梅</span><img src="${msU(c)}" alt=""><small>${c.n}</small></button>`).join("")}</div>`);prog("のこり 8組");
-   app.querySelectorAll(".mc").forEach(b=>b.onclick=()=>{if(busy||G.end||b.classList.contains("up"))return;b.classList.add("up");if(a===null){a=b;return}
-    const x=C[+a.dataset.i],y=C[+b.dataset.i];if(x.i===y.i){a.classList.add("done");b.classList.add("done");good(null,250);done++;a=null;prog(`のこり ${8-done}組`);if(done>=8)finish(true)}
-    else{busy=1;bad(null,40,0);const p=a;a=null;setTimeout(()=>{p.classList.remove("up");b.classList.remove("up");busy=0},650)}})};
-  return {img:P.map(msU),start:show}},
- handan:()=>{const Q=mkJudge();let i=0;const show=()=>{const q=Q[i];G.cur=q;app.innerHTML=frame(`<div class="qbox"><div class="qn">${i+1} / 20　この読みは正しい？</div><div class="word">${q.w}</div><div class="yomi">${q.y}</div></div><div class="ox"><button class="oxb o" data-a="1">○</button><button class="oxb x" data-a="0">×</button></div>`);prog(`のこり ${20-i}問`);
-   app.querySelectorAll(".oxb").forEach(b=>b.onclick=()=>{if(G.lock||G.end)return;if((b.dataset.a==="1")===q.ok){good(b,100);i++;if(i>=20)return finish(true);show()}else{bad(b,100,1000)}})};
-  return {start:show}},
- hansha:()=>{const L=mkRef();let i=0;const imgs=[...new Set(L.flatMap(r=>r.pool.map(kzU)))];
-  const show=()=>{const r=L[i];G.cur=r;app.innerHTML=frame(`<div class="tgt"><img src="${kzU(r.t)}" alt=""><div><small>この人をさがしてタップ</small><b>${r.t.n}</b></div></div><div class="grid g3">${r.pool.map((c,k)=>`<button class="tile" data-k="${k}"><img src="${kzU(c)}" alt=""></button>`).join("")}</div>`);prog(`${i+1} / 20`);
-   app.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{if(G.lock||G.end)return;if(r.pool[+b.dataset.k]===r.t){good(b,100);i++;if(i>=20)return finish(true);show()}else bad(b,100,1000)})};
-  return {img:imgs,start:show}}};
-/* 合戦のはじめに「自分の最高」をとっておく（合戦中に更新された最高と比べないため） */
-const _sm=startMatch;startMatch=function(){_sm();MATCH.myb=Object.assign({},ST.best)};
-/* ---------- 今週の脳力グラフ（4つの伸びを日ごとに） ---------- */
-function graph(){const days=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()+9*3600e3-(6-i)*864e5);return d.toISOString().slice(0,10)});
- const W=360,H=200,P=28,mx=Math.max(1000,...days.flatMap(d=>GK.map(k=>(ST.days[d]||{})[k]||0)))*1.1;
- const X=i=>P+10+i*(W-P-34)/6,Y=v=>H-22-(v/mx)*(H-40);
- const lines=GK.map(k=>{const pts=days.map((d,i)=>[(ST.days[d]||{})[k],i]).filter(p=>p[0]!=null);return `<polyline fill="none" stroke="${GAMES[k].c}" stroke-width="3" stroke-linejoin="round" points="${pts.map(([v,i])=>X(i)+","+Y(v)).join(" ")}"/>${pts.map(([v,i])=>`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${GAMES[k].c}"/>`).join("")}`}).join("");
+function matchEnd(){if(MATCH.prac)return ntHome();const my=MATCH.sc.reduce((s,r)=>s+r.pt,0),op=MATCH.sc.reduce((s,r)=>s+r.op,0),w=my>op?"w":my<op?"l":"d";ST.rec[w]++;save();
+ app.innerHTML=`<h1>合戦の結果</h1><div class="card"><div class="res ${w==="l"?"lose":"win"}">${w==="w"?"勝利！":w==="l"?"敗北…":"引き分け"}</div>
+ <div class="vs"><div><small>あなた</small><b>${fmt(my)}</b></div><div>VS</div><div><small>${G.onm}</small><b>${fmt(op)}</b></div></div></div>
+ <div class="card">${MATCH.sc.map((r,i)=>`<div class="rw"><span>${SEN[i]} ${GAMES[r.k].n}</span><span>${r.pt>r.op?"○":r.pt<r.op?"●":"△"} <b>${fmt(r.pt)}</b> 対 ${fmt(r.op)}</span></div>`).join("")}
+ <div class="rw"><span>これまでの合戦</span><b>${ST.rec.w}勝 ${ST.rec.l}敗${ST.rec.d?" "+ST.rec.d+"分":""}</b></div></div>
+ <button class="big" onclick="startMatch()">もう一度 ▶</button><button class="sec" onclick="ntHome()">もどる</button>`}
+/* ---------- 6本のゲーム（R＝種から出る数。同じ種なら同じ並び） ---------- */
+const AC=["#3b82f6","#ef4444","#22c55e"],INK=["#ff5a4d","#5aa2ff","#ffd23c","#5fd068","#c58bff"],WORD=["あか","あお","きいろ","みどり","むらさき"];
+const MAKE={
+ /* 1 あべこべ矢印：青＝その向き／赤＝逆／（9問目から）緑＝時計回りにとなり */
+ arrow:R=>({start(S){let i=0,o=null;
+  const next=()=>{const d=Math.floor(R()*4),x=R(),c=i<8?(x<.5?0:1):(x<.36?0:x<.72?1:2);G.cur={ans:c===0?d:c===1?(d+2)%4:(d+1)%4};
+   S.innerHTML=`<div class="lg"><span><i style="background:${AC[0]}"></i>味方：その向き</span><span><i style="background:${AC[1]}"></i>敵：逆</span>${i>=8?`<span><i style="background:${AC[2]}"></i>時計回りにとなり</span>`:""}</div>
+   <div class="aw"><svg class="pop" viewBox="0 0 100 100" style="transform:rotate(${d*90}deg)"><path d="M50 8 88 50H64V92H36V50H12Z" fill="${AC[c]}"/></svg></div>`};
+  const ans=a=>{if(busy())return;if(a===G.cur.ans){good(100);i++;next()}else bad()};
+  on(document,"pointerdown",e=>{o={x:e.clientX,y:e.clientY,f:0}});
+  on(document,"pointermove",e=>{if(!o||o.f)return;const dx=e.clientX-o.x,dy=e.clientY-o.y;if(Math.max(Math.abs(dx),Math.abs(dy))<26)return;o.f=1;ans(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0))});
+  on(document,"pointerup",()=>{o=null});on(document,"pointercancel",()=>{o=null});
+  on(document,"keydown",e=>{const a=["ArrowUp","ArrowRight","ArrowDown","ArrowLeft"].indexOf(e.key);if(a>=0)ans(a)});next()}}),
+ /* 2 色にだまされるな：文字の意味と文字の色が合っているか（13問目から、枠にも別の色） */
+ stroop:R=>({start(S){let i=0;
+  const next=()=>{const w=Math.floor(R()*5),m=R()<.5,of=1+Math.floor(R()*4),fr=Math.floor(R()*5),ink=m?w:(w+of)%5;G.cur={ans:m};
+   S.innerHTML=`<div class="lab">文字の意味と、文字の色は同じ？</div><div class="wd" style="${i>=12?`border-color:${INK[fr]}`:""}"><span class="pop" style="color:${INK[ink]}">${WORD[w]}</span></div><div class="ox"><button class="oxb o" data-a="1">○</button><button class="oxb x" data-a="0">×</button></div>`;
+   S.querySelectorAll(".oxb").forEach(b=>b.onclick=()=>{if(busy())return;(b.dataset.a==="1")===m?good(100):bad();i++;next()})};next()}}),
+ /* 3 ひとつ前とおなじ？：16枚目から「ふたつ前と同じ？」 */
+ nback:R=>{const pool=shuf([...Array(40)].map((_,i)=>String(i+1).padStart(2,"0")),R).slice(0,5),seq=[];return {img:pool.map(p=>IMG+p+".webp"),start(S){let i=0;
+  const show=()=>{const same=R()<.45,pk=R(),n=i<15?1:2;let c;if(i<n)c=pool[Math.floor(pk*5)];else if(same)c=seq[i-n];else{const o=pool.filter(p=>p!==seq[i-n]);c=o[Math.floor(pk*4)]}seq[i]=c;
+   const q=i>=1;G.cur=q?{ans:c===seq[i-n]}:null;
+   S.innerHTML=`<div class="lab${n===2?" alt":""}">${q?(n===1?"ひとつ前":"ふたつ前")+"と同じ？":"おぼえて"}</div><div class="nbn">${i+1}枚目</div><div class="nb"><img class="pop" src="${IMG+c}.webp" alt="" draggable="false"></div>${q?`<div class="ox"><button class="oxb o" data-a="1">○</button><button class="oxb x" data-a="0">×</button></div>`:""}`;
+   if(!q)return later(()=>{i++;show()},1200);
+   S.querySelectorAll(".oxb").forEach(b=>b.onclick=()=>{if(busy()||!G.cur)return;(b.dataset.a==="1")===G.cur.ans?good(100):bad();i++;G.cur=null;
+    if(i===15){S.innerHTML=`<div class="lab alt" style="margin-top:90px;padding:26px 0;font-size:22px">ここから<br>「ふたつ前と同じ？」</div>`;later(show,1300)}else show()})};show()}}},
+ /* 4 小さい順タッチ：数がふえる→マイナスがまざる→「大きい順」がまざる */
+ touch:R=>({start(S){let r=0;
+  const round=()=>{const n=touchN(r),neg=r>=3,desc=r>=5&&r%2===1,set=new Set();while(set.size<n)set.add(neg?Math.floor(R()*30)-9:1+Math.floor(R()*30));
+   const nums=[...set],ord=nums.slice().sort((a,b)=>desc?b-a:a-b),cells=shuf([...Array(16)].map((_,i)=>i),R).slice(0,n);let p=0;G.cur={next:ord[0]};
+   S.innerHTML=`<div class="lab${desc?" alt":""}">石高の${desc?"大きい順":"小さい順"}にタップ</div><div class="ta">${nums.map((v,j)=>{const c=cells[j],x=(c%4)*25+2+R()*6,y=Math.floor(c/4)*25+2+R()*6;return `<button class="tn pop" data-v="${v}" style="left:${x}%;top:${y}%">${v}<small>石</small></button>`}).join("")}</div>`;
+   S.querySelectorAll(".tn").forEach(b=>b.onclick=()=>{if(busy())return;if(+b.dataset.v!==ord[p])return bad();b.classList.add("done");p++;good(50);if(p>=n){good(50);G.hit--;r++;round()}else G.cur={next:ord[p]}})};round()}}),
+ /* 5 どっちが大きい？：足し算→かけ算がまざる→3つの数の式 */
+ compare:R=>({start(S){let i=0;const ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+  const mk=l=>{if(l===0){const a=ri(1,9),b=ri(1,9);return [`${a}＋${b}`,a+b]}
+   if(l===1){if(R()<.5){const a=ri(2,9),b=ri(2,6);return [`${a}×${b}`,a*b]}const a=ri(8,20),b=ri(3,9);return R()<.5?[`${a}＋${b}`,a+b]:[`${a}－${b}`,a-b]}
+   const a=ri(2,7),b=ri(2,6),c=ri(1,9),x=R();return x<.4?[`${a}×${b}＋${c}`,a*b+c]:x<.7&&a*b>c?[`${a}×${b}－${c}`,a*b-c]:[`${a+3}＋${b+4}＋${c}`,a+b+c+7]};
+  const to=(l,t)=>{if(l>=1&&R()<.6){const a=ri(2,6),b=ri(2,6),p=a*b;if(l===2||p===t){if(p<t)return `${a}×${b}＋${t-p}`;if(p>t)return `${a}×${b}－${p-t}`;return `${a}×${b}`}}
+   if(t>=4&&R()<.6){const c=ri(1,Math.min(t-1,l?20:9));return `${c}＋${t-c}`}const k=ri(1,9);return `${t+k}－${k}`};
+  const next=()=>{const l=i<6?0:i<14?1:2,[ls,lv]=mk(l),x=R(),dl=x<.22?0:(1+Math.floor(R()*3))*(R()<.5?-1:1),rv=lv+dl<1?lv+Math.abs(dl):lv+dl,rs=to(l,rv),a=lv>rv?0:lv===rv?1:2;G.cur={ans:a};
+   const cl=s=>s.length>5?" s":"";S.innerHTML=`<div class="lab">石高の多いほうをタップ<small>同じなら ＝</small></div><div class="cm"><button class="cmb pop${cl(ls)}" data-a="0">${ls}<small>石</small></button><button class="cmb eq" data-a="1">＝</button><button class="cmb pop${cl(rs)}" data-a="2">${rs}<small>石</small></button></div>`;
+   S.querySelectorAll(".cmb").forEach(b=>b.onclick=()=>{if(busy())return;+b.dataset.a===a?good(100):bad();i++;next()})};next()}}),
+ /* 6 光った順に：3→4→5、そのあとは「逆の順番で」3→4→5… */
+ lantern:R=>({start(S){let r=0;
+  const round=()=>{const n=lanLen(r),rev=r>=3,sq=[];while(sq.length<n){const c=Math.floor(R()*9);if(c!==sq[sq.length-1])sq.push(c)}const want=rev?sq.slice().reverse():sq;let p=0;G.cur={phase:"show",want,pos:0};
+   S.innerHTML=`<div class="lab" id="ll">見て</div><div class="lz">${[...Array(9)].map((_,c)=>`<button class="lan" data-c="${c}"></button>`).join("")}</div>`;
+   const L=[...S.querySelectorAll(".lan")],on1=Math.max(300,460-n*20),gap=150;
+   sq.forEach((c,j)=>{later(()=>L[c]&&L[c].classList.add("lit"),350+j*(on1+gap));later(()=>L[c]&&L[c].classList.remove("lit"),350+j*(on1+gap)+on1)});
+   later(()=>{const l=$("#ll");if(!l)return;l.textContent=rev?"逆の順番でタップ":"同じ順番でタップ";l.classList.toggle("alt",rev);G.cur.phase="in"},350+n*(on1+gap));
+   L.forEach(b=>b.onclick=()=>{if(busy()||G.cur.phase!=="in")return;const c=+b.dataset.c;if(c!==want[p]){G.cur.phase="x";bad();return later(round,520)}
+    b.classList.add("lit");setTimeout(()=>b.classList.remove("lit"),160);p++;G.cur.pos=p;good(50);if(p>=n){good(100);G.hit--;G.cur.phase="x";r++;later(round,380)}})};round()}})};
+/* ---------- 今週の脳力グラフ（切りかえ・がまん・記憶・速さ・計算） ---------- */
+function graph(){const AK=Object.keys(ABS),days=[...Array(7)].map((_,i)=>new Date(Date.now()+9*3600e3-(6-i)*864e5).toISOString().slice(0,10));
+ const W=360,H=200,P=28,mx=Math.max(1000,...days.flatMap(d=>AK.map(k=>(ST.days[d]||{})[k]||0)))*1.1,X=i=>P+10+i*(W-P-34)/6,Y=v=>H-22-(v/mx)*(H-40);
+ const lines=AK.map(k=>{const pts=days.map((d,i)=>[(ST.days[d]||{})[k],i]).filter(p=>p[0]!=null);return `<polyline fill="none" stroke="${ABS[k][1]}" stroke-width="3" stroke-linejoin="round" points="${pts.map(([v,i])=>X(i)+","+Y(v)).join(" ")}"/>${pts.map(([v,i])=>`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${ABS[k][1]}"/>`).join("")}`}).join("");
  const td=ST.days[today()]||{};
- app.innerHTML=`<div class="hd"><button class="bk2" onclick="ntHome()">◀ もどる</button></div><h1>今週の脳力グラフ</h1><div class="sub">その日のいちばん良い点（脳力スコア）</div>
- <div class="card"><h2>きょうの脳力スコア</h2><div class="sc4">${GK.map(k=>`<div><small style="color:${GAMES[k].c}">${GAMES[k].n}</small><b>${td[k]!=null?fmt(td[k]):"―"}</b></div>`).join("")}</div></div>
+ app.innerHTML=`<button class="bk2" onclick="ntHome()">◀ もどる</button><h1>今週の脳力グラフ</h1><div class="sub">その日のいちばん良い点（30秒あたりの脳力スコア）</div>
+ <div class="card"><h2>きょう</h2><div class="sc5">${AK.map(k=>`<div><small style="color:${ABS[k][1]}">${ABS[k][0]}</small><b>${td[k]!=null?fmt(td[k]):"―"}</b></div>`).join("")}</div></div>
  <div class="card"><svg viewBox="0 0 ${W} ${H}" width="100%">${[0,.5,1].map(f=>`<line x1="${P}" x2="${W-8}" y1="${Y(mx/1.1*f)}" y2="${Y(mx/1.1*f)}" stroke="#3a3226"/><text x="2" y="${Y(mx/1.1*f)+4}" fill="#887" font-size="10">${fmt(mx/1.1*f)}</text>`).join("")}
  ${days.map((d,i)=>`<text x="${X(i)}" y="${H-6}" fill="#bba" font-size="11" text-anchor="middle">${+d.slice(5,7)}/${+d.slice(8,10)}</text>`).join("")}${lines}</svg>
- <div class="leg">${GK.map(k=>`<span><i style="background:${GAMES[k].c}"></i>${GAMES[k].n}</span>`).join("")}</div></div>
- <div class="card"><h2>これまでの最高</h2><div class="sc4">${GK.map(k=>`<div><small style="color:${GAMES[k].c}">${GAMES[k].n}</small><b>${ST.best[k]?fmt(ST.best[k]):"―"}</b></div>`).join("")}</div></div>`}
+ <div class="leg">${AK.map(k=>`<span><i style="background:${ABS[k][1]}"></i>${ABS[k][0]}</span>`).join("")}</div></div>`}
 document.addEventListener("contextmenu",e=>e.preventDefault());
-document.addEventListener("visibilitychange",()=>{if(document.hidden&&G&&!G.end){G.pt=Math.max(0,G.pt);finish(false)}});/* 画面を離れたらその1本は終わり */
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&G&&!G.end)finish()});/* 画面を離れたらその1本は終わり */
 ntHome();
 </script></body></html>
