@@ -80,9 +80,16 @@ button{font-family:inherit;cursor:pointer;border:none;touch-action:manipulation}
 .sc5 div{background:#261c10;border-radius:10px;padding:8px 0}.sc5 small{display:block;font-size:11px}.sc5 b{font-size:16px}
 .leg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin-top:6px;justify-content:center}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px;vertical-align:-1px}
 .sp{height:16px;border-radius:4px;background:#8fa6c4;overflow:hidden;margin-top:3px}.sp i{display:block;height:100%;background:#ffd76a}
-.rnd{display:grid;grid-template-columns:62px 1fr 62px;gap:8px;align-items:end;margin-top:8px}.rnd b{font-size:17px;text-align:center}.rnd small{font-size:11px;color:#bba}.rnd.tot b{font-size:22px}.rnd.tot .sp{height:26px}
+.rnd{display:grid;grid-template-columns:62px 1fr 62px;gap:8px;align-items:center;margin-top:4px}.rnd b{font-size:17px;text-align:center}.rnd small{font-size:11px;color:#bba}.rnd.tot b{font-size:22px}.rnd.tot .sp{height:26px}
 .dan{display:flex;gap:10px;align-items:center;margin-bottom:6px}.dbd{flex:none;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#c9962a);color:#2a1a00;font-weight:900;font-size:15px;display:grid;place-items:center}
 .stb{background:#261c10;border-radius:10px;padding:8px 10px}.stb small{display:block;font-size:11px;color:#bba}.stb b{font-size:22px}
+.elb{display:inline-block;padding:0 7px;border-radius:9px;font-weight:900;font-size:12px;color:#fff;line-height:1.5}
+.jr{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.jc{background:#261c10;border-radius:12px;padding:6px 4px;text-align:center;border:2px solid #4a3a22;color:#f3ead8;min-height:0;font-size:12px}.jc img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 12%;border-radius:8px;margin:3px 0}.jc.sil{min-height:0}.jq{height:46px;border-radius:8px;background:#0c0905;color:#5a4a34;font-size:30px;font-weight:900;display:grid;place-items:center;margin:3px 0}.jc img{max-height:62px}.jc.emp{min-height:112px}.jhc img{max-height:58px}.jc b{display:block;font-size:13px}.jc small{color:#bba;font-size:10.5px}.jc.emp{border-style:dashed;display:grid;place-items:center}
+.jb{background:none;padding:0;color:inherit;text-align:inherit}.jb .jc{border-color:#e2b53a}
+.jh{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px}.jhc{background:#2c2215;border:1px solid #5a4728;border-radius:10px;padding:4px 2px;color:#f3ead8}.jhc img{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 12%;border-radius:7px;display:block;margin-bottom:3px}.jhc small{display:block;font-size:10px;line-height:1.25;margin-top:2px}.jhc.used{opacity:.3}
+.ivs{display:flex;justify-content:center;align-items:center;gap:14px;margin:8px 0}.ivs img{width:74px;height:74px;object-fit:cover;object-position:50% 12%;border-radius:12px;border:2px solid #e2b53a;display:block}.ivs small{font-size:12px}.ivs b{font-size:20px;color:#ffd76a}
+#kobu{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;padding:10px 16px;border-radius:22px;background:#7a1f14;color:#fff;font-weight:900;font-size:14px;border:2px solid #ffd76a;z-index:5;white-space:nowrap}#kobu.on{background:#ffd76a;color:#2a1a00;pointer-events:none;animation:pop .3s}
+.rnd2{margin-top:10px}.rnd2>small{font-size:11px;color:#bba}.rc{text-align:center}.rc .gi{display:block;margin:0 auto 2px}
 .bk2{background:none;color:#bba;font-size:14px;padding:6px 0}
 </style></head><body>
 <div id="app"></div>
@@ -101,18 +108,21 @@ const hash=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCod
 const rngOf=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const shuf=(a,R)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const fmt=n=>Math.round(n).toLocaleString();
-const ABS={kirikae:["切りかえ","#5aa2ff"],gaman:["がまん","#ff7a6a"],kioku:["記憶","#5fd068"],hayasa:["速さ","#ffd23c"],keisan:["計算","#c58bff"]};
+/* 札の型で種目が決まる：武＝切りかえ／政＝計算／学＝記憶／文＝がまん／技＝速さ（型は本体の偉人札のデータどおり） */
+const ABS={kirikae:["武 切りかえ","#e0675a"],keisan:["政 計算","#ffd23c"],kioku:["学 記憶","#5aa2ff"],gaman:["文 がまん","#c58bff"],hayasa:["技 速さ","#5fd068"]};
+const EL={武:{g:"arrow",c:"#c0392b"},政:{g:"compare",c:"#a8780a"},学:{g:"nback",c:"#2f6db0"},文:{g:"stroop",c:"#7b3fa0"},技:{g:"touch",c:"#2e7d4a"}};
+const CARDS=[["前田利家","武","toshiie"],["高山右近","武","ukon"],["佐々成政","武","narimasa"],["富樫政親","武","masachika"],["前田綱紀","政","tsunanori"],["銭屋五兵衛","政","zeniya"],["珠姫","政","tamahime"],["前田利常","政","toshitsune"],["高峰譲吉","学","takamine"],["木村栄","学","kimura"],["鈴木大拙","学","daisetsu"],["泉鏡花","文","kyoka"],["室生犀星","文","saisei"],["徳田秋声","文","shusei"],["大野弁吉","技","benkichi"],["八田與一","技","hatta"],["板屋兵四郎","技","heishiro"]];
+const elb=e=>`<span class="elb" style="background:${EL[e].c}">${e}</span>`;
 const GAMES={
  arrow:{n:"あべこべ下知",ab:"kirikae",rule:"青は味方の下知：その向きへフリック。赤は敵のニセ下知：逆へ"},
  stroop:{n:"五彩にだまされるな",ab:"gaman",rule:"文字の意味と、文字の色が合っていたら○"},
  nback:{n:"名所札 ひとつ前とおなじ？",ab:"kioku",rule:"ひとつ前の名所札と同じ絵なら○、ちがえば×"},
  touch:{n:"石高 小さい順",ab:"hayasa",rule:"石高の小さい順に、ぜんぶタップ"},
- compare:{n:"どっちの石高が多い？",ab:"keisan",rule:"石高の多いほうをタップ（同じなら＝）"},
- lantern:{n:"灯籠 光った順に",ab:"kioku",rule:"灯籠が光った順にタップ"}};
+ compare:{n:"どっちの石高が多い？",ab:"keisan",rule:"石高の多いほうをタップ（同じなら＝）"}};
 const GK=Object.keys(GAMES);
 /* 相手は偉人札の人物（見本の強さ）。サーバーにつないだら、家族・校下の人の記録に差しかえる */
 const KZI=n=>`hyakumangoku_img/kz/kz_${n}.webp`;
-const GHOSTS=[{id:"g1",nm:"珠姫",lv:"やさしい",im:"tamahime",sp:.6,er:.12},{id:"g2",nm:"前田綱紀",lv:"ふつう",im:"tsunanori",sp:.85,er:.07},{id:"g3",nm:"前田利家",lv:"つよい",im:"toshiie",sp:1.12,er:.03}];
+const GHOSTS=[{id:"g1",lv:"やさしい",sp:.6,er:.12},{id:"g2",lv:"ふつう",sp:.85,er:.07},{id:"g3",lv:"つよい",sp:1.1,er:.035}];
 const SEN=["先鋒戦","中堅戦","大将戦"];
 var G=null,MATCH=null,OPP="g2";
 /* 段（勝つと勲功+30・引き分け+10・負け−10）。呼び名は百万石クエストの普請の段と同じ */
@@ -140,22 +150,32 @@ function ghostTL(k,seed,sec,g){const R=rngOf(seed^hash(g.id+k)),tl=[[0,0]];let t
 function ntHome(){document.body.classList.remove("playing");G=null;const sec=ST.sec,di=danOf(ST.kun),nx=DAN[di+1],r=ST.rec;
  app.innerHTML=`<h1>脳トレ合戦</h1><div class="sub">先鋒・中堅・大将の3本勝負（テスト版）</div>
  <div class="card"><div class="dan"><div class="dbd">${DAN[di][0]}</div><div style="flex:1"><div class="rw" style="border:none;padding:0 0 4px"><span>勲功 <b>${ST.kun}</b></span><span>${r.w}勝 ${r.l}敗${r.d?" "+r.d+"分":""}</span></div><div class="db"><i style="width:${nx?(ST.kun-DAN[di][1])/(nx[1]-DAN[di][1])*100:100}%;background:#ffd76a"></i></div><div class="sub" style="text-align:left;margin:3px 0 0">${nx?nx[0]+"まで あと"+(nx[1]-ST.kun):"最高の段です"}</div></div></div>${radar()}</div>
- <div class="card"><h2>だれに挑む？</h2>${GHOSTS.map(g=>`<button class="gh${OPP===g.id?" on":""}" onclick="OPP='${g.id}';ntHome()"><img class="gi" src="${KZI(g.im)}" alt=""><div><b>${g.nm}</b><small>${g.lv}</small></div></button>`).join("")}
-  <button class="gh${OPP==="me"?" on":""}" onclick="OPP='me';ntHome()"><span class="ic">🏯</span><div><b>自分の最高</b><small>記録があるゲームだけ、その時の自分と勝負</small></div></button>
-  <button class="big" onclick="startMatch()">合戦をはじめる ▶</button></div>
+ <div class="card"><h2>相手の強さ</h2><div class="g3c">${GHOSTS.map(g=>`<button class="sec${OPP===g.id?" on":""}" onclick="OPP='${g.id}';ntHome()">${g.lv}</button>`).join("")}</div>
+  <button class="big" onclick="startMatch()">陣立てへ ▶</button></div>
  <div class="g2"><button class="sec" onclick="stats()">📊 戦績</button><button class="sec" onclick="graph()">📈 今週の脳力グラフ</button></div>
- <div class="card" style="margin-top:10px"><h2>1本だけ</h2><div class="g2">${GK.map(k=>`<button class="sec" onclick="practice('${k}')">${GAMES[k].n}</button>`).join("")}</div></div>
+ <div class="card" style="margin-top:10px"><h2>1本だけ（自分の最高と勝負）</h2><div class="g2">${GK.map(k=>`<button class="sec" onclick="practice('${k}')">${GAMES[k].n}</button>`).join("")}</div></div>
  <div class="card testp"><h2>試作パネル</h2><div class="sub" style="text-align:left;margin-bottom:6px">1本の秒数</div><div class="g4c">${[20,30,45,60].map(s=>`<button class="sec${sec===s?" on":""}" onclick="ST.sec=${s};save();ntHome()">${s}秒</button>`).join("")}</div>
   <div class="g2" style="margin-top:6px"><button class="sec" onclick="ST.seen={};save();ntHome()">お手本をもう一度出す</button><button class="sec" onclick="localStorage.removeItem(KEY);location.reload()">記録を消す</button></div></div>`}
 /* ---------- 合戦の流れ ---------- */
-function startMatch(){const seed=Math.floor(Math.random()*1e9);MATCH={list:shuf(GK,rngOf(seed)).slice(0,3),i:0,sc:[],opp:OPP,seed};nextGame()}
+/* 合戦：手札は型ごとに1枚ずつの5枚。相手の3人は型だけ見える。札の型で種目が決まり、相手と同じ型をぶつけると相手は「得意」で強い。
+   先鋒1点・中堅1点・大将2点。鼓舞は1合戦に1回（5秒 点2倍） */
+function startMatch(){const seed=Math.floor(Math.random()*1e9),R=rngOf(seed),by=e=>shuf(CARDS.filter(c=>c[1]===e),R);
+ const hand=Object.keys(EL).map(e=>by(e)[0]),op=shuf(Object.keys(EL),R).slice(0,3).map(e=>{const L=by(e).filter(c=>!hand.includes(c));return L[0]||by(e)[0]});
+ MATCH={seed,hand,op,my:[],i:0,sc:[],opp:OPP,list:[]};jindate()}
+function jindate(){const M=MATCH,card=(c,sil,cap)=>`<div class="jc${sil?" sil":""}"><small>${cap}</small>${sil?`<div class="jq">？</div>`:`<img src="${KZI(c[2])}" alt="" draggable="false"><b>${c[0]}</b>`}<div>${elb(c[1])} <small>${GAMES[EL[c[1]].g].n}</small></div></div>`;
+ app.innerHTML=`<button class="bk2" onclick="ntHome()">◀ もどる</button><h1>陣立て</h1><div class="sub">札の型で種目が決まる。相手と同じ型をぶつけると、相手は得意で強い</div>
+ <div class="card"><h2>相手の陣</h2><div class="jr">${M.op.map((c,i)=>card(c,1,SEN[i]+(i===2?"（2点）":"（1点）"))).join("")}</div></div>
+ <div class="card"><h2>あなたの陣</h2><div class="jr">${[0,1,2].map(i=>M.my[i]?`<button class="jb" onclick="MATCH.my.splice(${i},1);jindate()">${card(M.my[i],0,SEN[i])}</button>`:`<div class="jc emp"><small>${SEN[i]}</small></div>`).join("")}</div>
+ <div class="jh">${M.hand.map((c,i)=>{const used=M.my.includes(c);return `<button class="jhc${used?" used":""}" onclick="if(MATCH.my.length<3&&!MATCH.my.includes(MATCH.hand[${i}])){MATCH.my.push(MATCH.hand[${i}]);jindate()}"><img src="${KZI(c[2])}" alt="" draggable="false">${elb(c[1])}<small>${c[0]}</small></button>`}).join("")}</div>
+ <button class="big" ${M.my.length===3?"":"disabled style='opacity:.45'"} onclick="if(MATCH.my.length===3){MATCH.list=MATCH.my.map(c=>EL[c[1]].g);nextGame()}">出陣 ▶</button></div>`}
 function practice(k){MATCH={list:[k],i:0,sc:[],opp:OPP,seed:Math.floor(Math.random()*1e9),prac:1};nextGame()}
 function preload(urls){return Promise.all(urls.map(u=>new Promise(r=>{const im=new Image();im.onload=im.onerror=()=>r();im.src=u})))}
-function nextGame(){const k=MATCH.list[MATCH.i],sec=ST.sec;let seed=hash(MATCH.seed+k),otl=[[0,0]],onm,oim="";
- if(MATCH.opp==="me"){onm="自分の最高";const b=ST.best[k+"_"+sec];if(b){seed=b.seed;otl=b.tl}}
- else{const g=GHOSTS.find(x=>x.id===MATCH.opp);onm=g.nm;oim=KZI(g.im);otl=ghostTL(k,seed,sec,g)}
+function nextGame(){const sec=ST.sec,k=MATCH.list[MATCH.i];let seed=hash(MATCH.seed+k+MATCH.i),otl=[[0,0]],onm,oim="";
+ if(MATCH.prac){onm="自分の最高";const b=ST.best[k+"_"+sec];if(b){seed=b.seed;otl=b.tl}}
+ else{const my=MATCH.my[MATCH.i],oc=MATCH.op[MATCH.i],g=GHOSTS.find(x=>x.id===MATCH.opp),tok=oc[1]===my[1];onm=oc[0]+(tok?"（得意）":"");oim=KZI(oc[2]);
+  otl=ghostTL(k,seed,sec,{id:g.id+oc[2],sp:g.sp*(tok?1.3:.9),er:g.er*(tok?.6:1.1)})}
  const inst=MAKE[k](rngOf(seed));app.innerHTML=`<div class="sub" style="padding:60px 0">読みこんでいます…</div>`;
- preload((inst.img||[]).concat(oim?[oim]:[])).then(()=>intro(k,()=>run(k,inst,seed,sec,otl,onm,oim)))}
+ preload((inst.img||[]).concat(oim?[oim]:[],MATCH.prac?[]:[KZI(MATCH.my[MATCH.i][2])])).then(()=>intro(k,()=>run(k,inst,seed,sec,otl,onm,oim)))}
 /* 遊び方は1行＋お手本1回だけ（お手本は初めてのときだけ） */
 const T=(c,d,x)=>`<div class="dt ${c||""}" style="animation-delay:${d||0}s">${x}</div>`;
 const AR=(col,rot)=>`<svg viewBox="0 0 100 100" width="40" style="transform:rotate(${rot}deg)"><path d="M50 8 88 50H64V92H36V50H12Z" fill="${col}"/></svg>`;
@@ -167,13 +187,13 @@ const DEMO={
  compare:`${T("w",0,`<span style="font-size:18px">2＋3</span>`)}${T("",0,"＝")}${T("w hl",1,`<span style="font-size:18px">2×4</span>`)}`,
  lantern:`${T("lt",.2,"")}${T("lt",1,"")}${T("lt",.6,"")}<span style="width:8px"></span>`};
 function intro(k,go){const first=!ST.seen[k];ST.seen[k]=1;save();const o=document.createElement("div");o.className="ov";
- o.innerHTML=`<div><div class="sub">${MATCH.prac?"1本だけ":SEN[MATCH.i]}・${ST.sec}秒</div><h3>${GAMES[k].n}</h3><p>${GAMES[k].rule}</p>${first?`<div class="dm">${DEMO[k]}</div>`:""}<div class="num" id="inum"></div></div>`;
+ o.innerHTML=`<div><div class="sub">${MATCH.prac?"1本だけ":SEN[MATCH.i]}・${ST.sec}秒</div>${MATCH.prac?"":`<div class="ivs"><div><img src="${KZI(MATCH.my[MATCH.i][2])}" alt=""><small>${MATCH.my[MATCH.i][0]}</small></div><b>対</b><div><img src="${KZI(MATCH.op[MATCH.i][2])}" alt=""><small>${MATCH.op[MATCH.i][0]}</small></div></div>`}<h3>${GAMES[k].n}</h3><p>${GAMES[k].rule}</p>${first?`<div class="dm">${DEMO[k]}</div>`:""}<div class="num" id="inum"></div></div>`;
  document.body.appendChild(o);let n=3;const cd=()=>{const e=$("#inum");if(!e)return;if(n===0){o.remove();return go()}e.textContent=n--;setTimeout(cd,550)};setTimeout(cd,first?2800:700)}
 /* ---------- 共通の進行 ---------- */
 function run(k,inst,seed,sec,otl,onm,oim){document.body.classList.add("playing");window.scrollTo(0,0);
  app.innerHTML=`<div class="tops"><b>${GAMES[k].n}</b><span id="tleft">${sec}秒</span></div><div class="tbar" id="tbar"><i></i></div>
  <div class="dr me"><span>あなた</span><div class="db"><i id="bme"></i></div><b id="pme">0</b></div>
- <div class="dr"><span>${oim?`<img class="di" src="${oim}" alt="">`:""}${onm}</span><div class="db"><i id="bop"></i></div><b id="pop">0</b></div><div id="stage"></div>`;
+ <div class="dr"><span>${oim?`<img class="di" src="${oim}" alt="">`:""}${onm}</span><div class="db"><i id="bop"></i></div><b id="pop">0</b></div><div id="stage"></div>${MATCH.prac||MATCH.kobu?"":`<button id="kobu" onclick="kobu()">鼓舞（5秒 点2倍・1合戦に1回）</button>`}`;
  G={k,seed,sec,pt:0,t0:now(),end:0,lock:0,tl:[[0,0]],hit:0,miss:0,otl,oi:0,op:0,onm,oim,off:[],cur:null};
  on(document,"touchmove",e=>e.preventDefault());inst.start($("#stage"));tick()}
 function on(t,ev,fn){t.addEventListener(ev,fn,{passive:false});G.off.push(()=>t.removeEventListener(ev,fn))}
@@ -185,7 +205,8 @@ function tick(){const g=G;if(!g||g.end)return;const t=el(),l=Math.max(0,g.sec-t)
  $("#tbar").querySelector("i").style.width=(l/g.sec*100)+"%";$("#tbar").classList.toggle("low",l<8);$("#tleft").textContent=Math.ceil(l)+"秒";
  if(l<=0)return finish();requestAnimationFrame(()=>{if(G===g)tick()})}
 function setPt(v){G.pt=Math.max(0,v);G.tl.push([+el().toFixed(1),G.pt])}
-function good(v){G.hit++;setPt(G.pt+v)}
+function good(v){G.hit++;setPt(G.pt+(G.kobuT&&el()<G.kobuT?v*2:v))}
+function kobu(){if(!G||G.end||MATCH.kobu)return;MATCH.kobu=1;G.kobuT=el()+5;const b=$("#kobu");b.textContent="鼓舞！ 点2倍";b.classList.add("on");later(()=>{const x=$("#kobu");x&&x.remove()},5000)}
 function bad(){G.miss++;setPt(G.pt-100);G.lock=1;const s=$("#stage");s.classList.remove("ng");void s.offsetWidth;s.classList.add("ng","lock");later(()=>{G.lock=0;s.classList.remove("lock")},500)}
 const busy=()=>!G||G.end||G.lock;
 function finish(){const g=G;if(!g||g.end)return;g.end=1;g.off.forEach(f=>f());const k=g.k,key=k+"_"+g.sec,pt=g.pt;
@@ -201,11 +222,11 @@ function afterGame(){document.body.classList.remove("playing");const r=MATCH.sc[
  <div class="card"><div class="vs"><div><small>正解</small><b>${r.hit}</b></div>${donut(tot?r.hit/tot:0,"正答率",tot?(r.hit/tot*100).toFixed(1)+"%":"―")}<div><small>まちがい</small><b class="lose">${r.miss}</b></div></div>
   <div class="rw" style="border:none;justify-content:center;gap:10px;margin-top:6px"><span>⏱ 平均の回答時間</span><b>${r.hit?(r.sec/r.hit).toFixed(2)+"秒":"―"}</b></div></div>
  <button class="big" onclick="${last?"matchEnd()":"MATCH.i++;nextGame()"}">${last?(MATCH.prac?"おわる":"結果を見る ▶"):"次の1本へ ▶"}</button>`}
-function matchEnd(){if(MATCH.prac)return ntHome();const my=MATCH.sc.reduce((s,r)=>s+r.pt,0),op=MATCH.sc.reduce((s,r)=>s+r.op,0),w=my>op?"w":my<op?"l":"d",d0=danOf(ST.kun),dk=w==="w"?30:w==="d"?10:-10;ST.rec[w]++;ST.kun=Math.max(0,ST.kun+dk);save();const d1=danOf(ST.kun);
+function matchEnd(){if(MATCH.prac)return ntHome();const W=[1,1,2];let a=0,b=0;MATCH.sc.forEach((r,i)=>{if(r.pt>r.op)a+=W[i];else if(r.pt<r.op)b+=W[i]});
+ const my=MATCH.sc.reduce((s,r)=>s+r.pt,0),op=MATCH.sc.reduce((s,r)=>s+r.op,0),w=a>b?"w":a<b?"l":my>op?"w":my<op?"l":"d",d0=danOf(ST.kun),dk=w==="w"?30:w==="d"?10:-10;ST.rec[w]++;ST.kun=Math.max(0,ST.kun+dk);save();const d1=danOf(ST.kun);
  app.innerHTML=`<div class="res ${w==="l"?"lose":"win"}" style="font-size:40px;margin-top:14px">${w==="w"?"勝利！":w==="l"?"敗北…":"引き分け"}</div>
- <div class="card"><div class="vs" style="margin-bottom:8px"><div><small>あなた</small></div><div>VS</div><div>${G.oim?`<img class="gi" src="${G.oim}" alt="" style="display:block;margin:0 auto 2px">`:""}<small>${G.onm}</small></div></div>
- ${MATCH.sc.map((r,i)=>`<div class="rnd"><b class="${r.pt>=r.op?"win":""}">${fmt(r.pt)}</b><div><small>${SEN[i]}　${GAMES[r.k].n}</small>${split(r.pt,r.op)}</div><b class="${r.op>r.pt?"win":""}">${fmt(r.op)}</b></div>`).join("")}
- <div class="rnd tot"><b>${fmt(my)}</b><div><small>合計</small>${split(my,op)}</div><b>${fmt(op)}</b></div></div>
+ <div class="card"><div class="vs"><div><small>あなた</small><b>${a}</b></div><div>勝ち点</div><div><small>相手</small><b>${b}</b></div></div>
+ ${MATCH.sc.map((r,i)=>`<div class="rnd2"><small>${SEN[i]}（${W[i]}点）・${GAMES[r.k].n}</small><div class="rnd"><div class="rc"><img class="gi" src="${KZI(MATCH.my[i][2])}" alt=""><b class="${r.pt>=r.op?"win":""}">${fmt(r.pt)}</b></div><div>${split(r.pt,r.op)}<small>${MATCH.my[i][0]} 対 ${MATCH.op[i][0]}</small></div><div class="rc"><img class="gi" src="${KZI(MATCH.op[i][2])}" alt=""><b class="${r.op>r.pt?"win":""}">${fmt(r.op)}</b></div></div></div>`).join("")}</div>
  <div class="card"><div class="rw"><span>勲功</span><b>${dk>0?"+":""}${dk}　（${ST.kun}）</b></div>${d1>d0?`<div class="res win" style="font-size:22px">${DAN[d1][0]}に上がりました！</div>`:""}<div class="rw"><span>これまでの合戦</span><b>${ST.rec.w}勝 ${ST.rec.l}敗${ST.rec.d?" "+ST.rec.d+"分":""}</b></div></div>
  <button class="big" onclick="startMatch()">もう一度 ▶</button><button class="sec" onclick="ntHome()">もどる</button>`}
 function stats(){const r=ST.rec,n=r.w+r.l+r.d;
