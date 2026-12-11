@@ -501,6 +501,7 @@ body.inGame,body.inGame *{-webkit-user-select:none;user-select:none;-webkit-touc
 .odPot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:#5a3a22;padding:8px;border-radius:14px}.odI{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0;font-size:12px;font-weight:800;white-space:nowrap;word-break:keep-all}.odI i{width:22px;height:22px}.odI.ng{background:#8a2a24}
 .ktMsg{text-align:center;font-weight:800;margin:4px 0}.ktG{display:grid;gap:4px;max-width:260px;margin:6px auto}.ktBar{border:1px solid var(--gold2)!important}.ktBar b{color:var(--gold2)}.ktBig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;min-height:150px;margin:8px 0;padding:16px 12px;border:2px solid var(--gold2);border-radius:16px;background:linear-gradient(160deg,#3a2a12,#1e170d);color:#f5ecd8;box-shadow:0 0 18px rgba(232,192,96,.35)}.ktBigT{display:flex;align-items:center;gap:8px;font-size:26px;font-weight:900;color:var(--gold2)}.ktBigS{font-size:13px;opacity:.9}.ktBigB{margin-top:2px;padding:7px 22px;border-radius:999px;background:var(--gold2);color:#2a1d08;font-weight:900;font-size:16px}.qtBar{position:relative;height:16px;border-radius:8px;background:rgba(255,255,255,.08);margin:6px 0;overflow:hidden}.qtBar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#c0392b,#ffd76a);transition:width .1s linear}.qtBar b{position:relative;display:block;text-align:center;font-size:11px;line-height:16px;color:#fff;text-shadow:0 0 3px #000}
 .opt.pick{outline:3px solid #e2b53a;outline-offset:-3px}.ktRv{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.stWarn{margin:6px 0 8px;padding:8px 10px;border:2px solid #e2b53a;border-radius:10px;background:rgba(226,181,58,.14);font-size:13px;line-height:1.55}
 .qCard.qHide .q,.qCard.qHide .opt{filter:blur(14px);pointer-events:none;user-select:none}.qCard.qHide::after{content:"画面にもどると問題が出ます";display:block;text-align:center;margin-top:8px;color:var(--gold2);font-weight:800}.ktC{aspect-ratio:1;border-radius:6px;border:2px solid #5a4a30;padding:0}.ktC.ng{outline:3px solid #ff6a5a;outline-offset:-3px}
 .ktPal{display:flex;gap:4px;margin-top:6px}.ktP{flex:1;color:#fff;font-weight:900;padding:10px 0;border:3px solid transparent;text-shadow:0 1px 2px #000}.ktP.on{border-color:#fff}
 .hyW{display:flex;gap:8px;margin-top:10px}.hyB{flex:1;min-height:110px;font-size:20px;font-weight:900;border:3px solid var(--c);background:#221a12;color:#f6f0e0;border-radius:14px}.hyB.lit{background:var(--c);color:#fff}
@@ -895,6 +896,157 @@ img.hrPic{display:block;object-fit:cover;object-position:50% 50%}
 .hrRvT button{width:100%;font-size:17px;padding:13px}
 @keyframes hrFade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#hRoom .hrArt,.hrWin,#hRoom.hrTop .hrGold,.hrFx i,#app.hEnter>*,.prof .pkoku.kUp,.prof .pkoku.kUp::after{animation:none!important}.hrFx{display:none}.hrRvA.old{display:none}.hrRvA.new,.hrRvT{animation:none!important;opacity:1}.hrRvG{display:none}}
+/* ===== 新しいホーム（試作）===== */
+#nh{position:fixed;left:0;right:0;bottom:0;top:56px;z-index:5;display:flex;flex-direction:column;background:#120d07}
+.nhPager{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.nhPager::-webkit-scrollbar{display:none}
+.nhPg{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+ background:#17110a url(hyakumangoku_img/home/asanoha.webp);background-size:120px;background-attachment:local}
+.nhPg::before{content:"";position:absolute;left:0;right:0;top:0;height:120px;background:url(hyakumangoku_img/home/zuiun.webp) right -40px top -20px/260px no-repeat;opacity:.18;pointer-events:none}
+.nhIn{position:relative;padding:76px 14px 28px}
+.nhH{display:flex;align-items:center;gap:10px;margin:18px 2px 8px;color:#e9c46a;font-weight:900;font-size:14px;letter-spacing:.12em}
+.nhH::before,.nhH::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#a8823c,transparent)}
+.nhH>span{display:flex;align-items:center;gap:6px}.nhH>span::before{content:"";width:16px;height:16px;background:url(hyakumangoku_img/home/umebachi_gold.webp) center/contain no-repeat}
+.nhIn>.nhH:first-child{margin-top:4px}
+/* 絵カード */
+.nhC{position:relative;display:block;width:100%;padding:0;border:0;border-radius:14px;overflow:hidden;background:#1e160c;color:#f6ead0;text-align:left;font-family:inherit;cursor:pointer;
+ box-shadow:0 0 0 1.5px #b58b3e,0 0 0 4px #2a1d0d,0 0 0 5px #6b5228,0 6px 14px rgba(0,0,0,.55);margin:0 0 14px;aspect-ratio:1/1.05;transition:transform .1s}
+.nhC.w{aspect-ratio:16/8}
+.nhC:active{transform:scale(.97)}
+.nhCi{position:absolute;inset:0;background:#2a1f10 center/cover no-repeat;background-color:#2a1f10}
+.nhC::before{content:"";position:absolute;inset:0;background:url(hyakumangoku_img/home/washi_kinpaku.webp);background-size:200px;opacity:.55;z-index:0}
+.nhCi{z-index:1}
+.nhC:not(.w) .nhCi[style*="contain"]{inset:8px 14px 46px}
+.nhC.w .nhCi[style*="contain"]{inset:10px 55% 10px 12px}
+.nhC::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+ background:url(hyakumangoku_img/home/corner_tl.webp) left 4px top 4px/22px no-repeat,url(hyakumangoku_img/home/corner_tr.webp) right 4px top 4px/22px no-repeat,url(hyakumangoku_img/home/corner_bl.webp) left 4px bottom 4px/22px no-repeat,url(hyakumangoku_img/home/corner_br.webp) right 4px bottom 4px/22px no-repeat,
+ linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(10,6,2,.92) 100%)}
+.nhCt{position:absolute;left:12px;right:12px;bottom:10px;z-index:3;display:block}
+.nhCt b{display:block;font-size:17px;font-weight:900;text-shadow:0 2px 4px #000}
+.nhCt small{display:block;font-size:11px;color:#e3cf9e;margin-top:2px;text-shadow:0 1px 3px #000;line-height:1.35}
+.nhC.w .nhCt b{font-size:20px}
+.nhC.w:has(.nhCi[style*="contain"]) .nhCt{left:48%;bottom:auto;top:50%;transform:translateY(-50%)}
+.nhC.w:has(.nhCi[style*="contain"])::after{background:url(hyakumangoku_img/home/corner_tl.webp) left 4px top 4px/22px no-repeat,url(hyakumangoku_img/home/corner_tr.webp) right 4px top 4px/22px no-repeat,url(hyakumangoku_img/home/corner_bl.webp) left 4px bottom 4px/22px no-repeat,url(hyakumangoku_img/home/corner_br.webp) right 4px bottom 4px/22px no-repeat}
+.nhC:not(.w):has(.nhCi[style*="contain"])::after{background:url(hyakumangoku_img/home/corner_tl.webp) left 4px top 4px/22px no-repeat,url(hyakumangoku_img/home/corner_tr.webp) right 4px top 4px/22px no-repeat,url(hyakumangoku_img/home/corner_bl.webp) left 4px bottom 4px/22px no-repeat,url(hyakumangoku_img/home/corner_br.webp) right 4px bottom 4px/22px no-repeat,linear-gradient(180deg,transparent 60%,rgba(10,6,2,.75))}
+.nhC.lk{filter:grayscale(.8) brightness(.6)}
+.nhC.lk .nhCt small::after{content:" 🔒"}
+.nhG2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.nhG2 .nhC{margin:0}
+.nhG2+.nhC,.nhG2+.nhH{margin-top:14px}
+.nhDot{position:absolute;top:10px;right:10px;z-index:4;width:14px;height:14px;border-radius:50%;background:#e8432f;border:2px solid #fff3d6;box-shadow:0 0 8px #e8432f}
+/* 上の位の帯 */
+.nhProf{position:absolute;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:7px 14px 7px 10px;cursor:pointer;
+ background:linear-gradient(180deg,#24180b,#140e07);border-bottom:1.5px solid #8a6a32;box-shadow:0 4px 10px rgba(0,0,0,.6)}
+.nhAv{width:46px;height:46px;border-radius:10px;overflow:hidden;background:#2a1f10;flex:0 0 auto;border:1px solid #6b5228}
+.nhAv img{width:170%;height:auto;margin:-4px 0 0 -35%}
+.nhWho{flex:1;min-width:0}.nhWho b{color:#ffd76a;font-size:16px}.nhWho small{font-size:11px;color:#d8c393;margin-left:6px}
+.nhBar{height:8px;border-radius:5px;background:#3a2d18;overflow:hidden;margin-top:6px}.nhBar i{display:block;height:100%;background:linear-gradient(90deg,#d9b25a,#ffe9a8)}
+.nhBar.s{height:6px;margin-top:4px}
+/* 出陣 */
+.nhJin{background:#0d0905;overflow:hidden}
+.nhJin::before{display:none}
+.nhBg{position:absolute;inset:0;background:url(hyakumangoku_img/title_bg.jpg) center 30%/cover;filter:brightness(.62) saturate(1.05)}
+.nhBg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 65%,rgba(0,0,0,.7))}
+.nhTop{position:absolute;left:12px;right:12px;top:72px;z-index:5}
+.nhGl{display:inline-block;background:rgba(14,10,6,.72);border:1px solid rgba(233,196,106,.55);border-radius:12px;padding:6px 12px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.nhGl b{color:#ffd76a;font-size:14px;margin-right:6px}.nhGl small{font-size:11px;color:#e7d6ae}
+.nhRoad{position:absolute;left:0;right:0;top:112px;bottom:130px;z-index:4}
+.nhRoad svg{position:absolute;inset:0}
+.nhN{position:absolute;transform:translate(-50%,-50%);width:66px;height:66px;padding:0;border-radius:14px;border:0;cursor:pointer;
+ background:#f3e6c4 url(hyakumangoku_img/home/washi_kinpaku.webp);background-size:120px;box-shadow:0 0 0 2px #b58b3e,0 0 0 5px #2a1d0d,0 0 0 6px #d9b25a,0 6px 10px rgba(0,0,0,.6);font-family:inherit}
+.nhN>span{position:absolute;inset:5px;border-radius:12px;background:center/cover no-repeat}
+.nhN b{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:13px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000,0 0 8px #000}
+.nhN.L b{left:100%;margin-left:12px}.nhN.R b{right:100%;margin-right:12px}
+.nhN.dn>span{filter:grayscale(.7) brightness(.75)}
+.nhN.dn::after{content:"済";position:absolute;right:-12px;top:-12px;width:34px;height:34px;border-radius:50%;background:radial-gradient(#d24a37,#9b2a1d);color:#fff;border:2px solid #ffe2a8;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;transform:rotate(-14deg);box-shadow:0 2px 4px #000}
+.nhN.rc{animation:nhPl 1.6s infinite}
+@keyframes nhPl{0%,100%{box-shadow:0 0 0 2px #fff,0 0 0 5px #2a1d0d,0 0 0 6px #ffd76a,0 0 0 6px rgba(255,215,106,.7)}50%{box-shadow:0 0 0 2px #fff,0 0 0 5px #2a1d0d,0 0 0 6px #ffd76a,0 0 0 20px rgba(255,215,106,0)}}
+.nhN:active,.nhPz:active{transform:translate(-50%,-50%) scale(.93)}
+.nhPz{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;cursor:pointer;text-align:center;font-family:inherit}
+.nhPz>span{display:block;width:92px;height:76px;margin:0 auto;background:url(hyakumangoku_img/ic_haku.webp) center/contain no-repeat;filter:drop-shadow(0 0 12px #ffd76a)}
+.nhPz b{display:block;font-size:12px;font-weight:900;color:#ffd76a;text-shadow:0 1px 3px #000;white-space:nowrap}
+.nhPz.rd>span{animation:nhSh .6s infinite}@keyframes nhSh{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+.nhFix{position:absolute;left:14px;right:14px;bottom:14px;z-index:6}
+.nhSp{display:flex;gap:8px;margin-bottom:8px}
+.nhSp button{flex:1;border:1px solid #8fd3ff;background:rgba(10,20,30,.82);color:#cdeeff;border-radius:12px;font-size:12px;font-weight:800;padding:10px 4px;font-family:inherit}
+.nhBig{width:100%;height:60px;border:0;border-radius:14px;font-size:19px;font-weight:900;color:#fff;font-family:inherit;cursor:pointer;
+ background:linear-gradient(180deg,#d6553f,#8f2a1f);box-shadow:0 0 0 1.5px #ffcf8a inset,0 4px 0 #561a12,0 8px 16px rgba(0,0,0,.5)}
+.nhBig:active{transform:translateY(3px);box-shadow:0 0 0 1.5px #ffcf8a inset,0 1px 0 #561a12}
+/* 校下 */
+.nhBox{display:block;width:100%;text-align:left;font-family:inherit;color:#f3e7c9;cursor:pointer;margin-bottom:14px;padding:14px;border-radius:14px;border:0;
+ background:linear-gradient(180deg,rgba(40,28,12,.96),rgba(22,15,8,.96));box-shadow:0 0 0 1.5px #b58b3e,0 0 0 4px #2a1d0d,0 0 0 5px #6b5228,0 6px 14px rgba(0,0,0,.5)}
+.nhBox small{display:block;font-size:11px;color:#c9b483;margin-top:4px}
+.nhRow{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.nhBox .gd{color:#ffd76a}.nhBox .big{font-size:22px}
+.nhRks{margin-top:10px}
+.nhRk{display:flex;gap:10px;padding:8px 2px;border-top:1px solid #3d2e18;font-size:14px}
+.nhRk>span{width:26px;color:#c9b483}.nhRk b{flex:1;font-weight:700}.nhRk em{font-style:normal;font-size:12px;color:#c9b483}
+.nhRk.me{color:#ffd76a;font-weight:900}.nhRk.me em{color:#ffd76a}
+/* タブ */
+.nhTabs{flex:0 0 auto;display:flex;height:calc(66px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(180deg,#1c140a,#0b0805);border-top:2px solid #8a6a32;position:relative;z-index:25}
+.nhTabs button{flex:1;border:0;background:none;color:#a3906a;font-size:11px;font-family:inherit;padding-top:5px;position:relative;transition:flex .2s}
+.nhTabs img{display:block;width:30px;height:30px;object-fit:contain;margin:0 auto 1px;transition:all .2s}
+.nhTabs button.on{flex:1.45;color:#ffd76a;font-weight:900;background:linear-gradient(180deg,#4a3414,#1c1309);border:1px solid #b58b3e;border-bottom:0;border-radius:14px 14px 0 0;margin-top:-14px;padding-top:12px}
+.nhTabs button.on img{width:40px;height:40px}
+.nhTabs .nhDot{top:4px;right:calc(50% - 26px)}
+.nhAdm .card{margin:0}
+.nhPzBig{width:150px;height:150px;margin:6px auto;background:url(hyakumangoku_img/home/rbox_o.webp) center/contain no-repeat;filter:drop-shadow(0 0 16px #ffd76a)}.nhPz>span{background-image:url(hyakumangoku_img/home/rbox_c.webp)!important}.nhPz.got>span{background-image:url(hyakumangoku_img/home/rbox_o.webp)!important;filter:drop-shadow(0 0 6px rgba(255,215,106,.5))}.nhKoma{position:absolute;height:108px;width:auto;transform:translate(-50%,-62%);pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.7));animation:nhKm 1.4s ease-in-out infinite;z-index:3}.nhKoma.end{animation:nhKm .7s ease-in-out infinite}@keyframes nhKm{50%{transform:translate(-50%,-68%)}}
+
+/* 2026-12-06 第2回の直し */
+.nhProf{padding:6px 14px 6px 8px}
+.nhAv{width:60px;height:60px;border-radius:12px;border:1.5px solid #c9a45a;background:radial-gradient(#4a3418,#1c1309)}
+.nhAv img{width:150%;margin:-6px 0 0 -25%}
+.nhWho b{font-size:18px}.nhRmT{float:right;font-size:11px;color:#ffd76a;border:1px solid #8a6a32;border-radius:10px;padding:2px 8px;margin-top:2px}
+.nhIn{padding-top:90px}.nhTop{top:84px}
+.nhN{width:96px;height:auto;padding:5px 5px 0;border-radius:14px;display:flex;flex-direction:column;align-items:stretch}
+.nhN>span{position:relative;inset:auto;display:block;width:100%;aspect-ratio:1/1;border-radius:10px}
+.nhN b{position:static;transform:none;margin:0;padding:4px 2px 6px;font-size:11px;line-height:1.2;white-space:normal;text-align:center;color:#3a2405;text-shadow:none;font-weight:900}
+.nhN.L b,.nhN.R b{margin:0}
+.nhN.dn::after{display:none}
+.nhN.dn>span{filter:grayscale(1) brightness(.62)}
+.nhN.dn b{color:#7a6a50}
+.nhHan{position:absolute;left:50%;top:40%;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;border:4px solid #c8321f;color:#c8321f;font-style:normal;font-weight:900;font-size:34px;line-height:58px;text-align:center;
+ background:rgba(255,240,225,.18);transform:rotate(-16deg);font-family:serif;box-shadow:inset 0 0 0 2px rgba(200,50,31,.5);animation:nhBon .45s cubic-bezier(.2,1.6,.4,1) both;text-shadow:0 0 2px rgba(255,255,255,.4);opacity:.95}
+@keyframes nhBon{0%{transform:rotate(-16deg) scale(2.4);opacity:0}60%{opacity:1}100%{transform:rotate(-16deg) scale(1)}}
+.nhKt{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:8px;padding:10px 12px;border-radius:16px;border:0;font-family:inherit;cursor:pointer;text-align:left;
+ background:linear-gradient(120deg,#5a1a10,#a2321f 45%,#5a1a10);box-shadow:0 0 0 2px #ffd76a,0 0 0 5px #3a1408,0 0 18px rgba(255,200,90,.6);animation:nhKtG 2s infinite}
+@keyframes nhKtG{50%{box-shadow:0 0 0 2px #ffe9a8,0 0 0 5px #3a1408,0 0 30px rgba(255,210,100,.95)}}
+.nhKtI{flex:0 0 56px;height:56px;background:url(hyakumangoku_img/ic_makimono.webp) center/contain no-repeat;filter:drop-shadow(0 0 6px #ffd76a)}
+.nhKtT{flex:1}.nhKtT em{display:inline-block;font-style:normal;font-size:10px;font-weight:900;color:#3a1408;background:#ffd76a;border-radius:6px;padding:1px 6px}
+.nhKtT b{display:block;font-size:22px;color:#fff3cf;text-shadow:0 2px 4px #000;letter-spacing:.06em}.nhKtT small{font-size:11px;color:#ffe2b0}
+.nhKtB{flex:0 0 auto;background:linear-gradient(180deg,#ffe48a,#d9a640);color:#3a1408;font-weight:900;font-size:14px;padding:10px 12px;border-radius:12px;box-shadow:0 3px 0 #6b3a10}
+.nhGl{display:block;margin-bottom:6px}.nhKtN,.nhKtD{border:1px solid #ffd76a;font-family:inherit;text-align:left;cursor:pointer}
+.nhKtN b,.nhKtD b{color:#ffd76a}
+.nhRoomOv{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px;animation:mi .25s}
+.nhRoomBox{width:100%;max-width:420px;background:#1b130a;border-radius:18px;overflow:hidden;box-shadow:0 0 0 2px #c9a45a,0 0 0 6px #2a1d0d,0 0 0 7px #8a6a32,0 10px 30px #000}
+.nhRoomPic{position:relative;aspect-ratio:1/1.05;overflow:hidden}
+.nhRoomPic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.nhRoomPic>i{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,0) 40%,rgba(0,0,0,.55))}
+.nhRoomAv{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);width:62%}
+.nhRoomAv img{width:100%;height:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+.nhRoomPl{position:absolute;left:10px;top:10px;background:rgba(14,10,6,.75);border:1px solid #c9a45a;border-radius:10px;padding:4px 10px}.nhRoomPl small{display:block;font-size:10px;color:#c9b483}.nhRoomPl b{color:#ffd76a;font-size:16px}
+.nhRoomTx{padding:12px 14px 4px}.nhRoomTx small{display:block;font-size:12px;color:#d8c393;margin-top:4px}.nhRoomTx .gd{color:#ffd76a;font-size:18px}
+.nhRoomBt{display:flex;gap:8px;padding:8px 14px}.nhRoomBt button{flex:1;padding:10px 4px;border-radius:10px;border:1px solid #8a6a32;background:#2a1d0d;color:#ffe7a8;font-weight:800;font-size:13px;font-family:inherit}
+.nhRoomX{display:block;width:calc(100% - 28px);margin:4px 14px 14px;padding:12px;border-radius:12px;border:0;background:linear-gradient(180deg,#e6c46c,#b08a3a);color:#2a1d08;font-weight:900;font-size:15px;font-family:inherit}
+
+.nhN{width:82px;padding:4px 4px 0}
+.nhN>span{width:74px!important;height:74px!important;aspect-ratio:auto!important;flex:0 0 74px}
+.nhN b{font-size:11px;padding:3px 1px 5px;min-height:20px}
+.nhHan{top:41px;margin:-30px 0 0 -30px;width:60px;height:60px;line-height:52px;font-size:30px}
+.nhPz>span{width:84px;height:84px}.nhPz small{display:block;font-size:10px;color:#e7d6ae;text-shadow:0 1px 3px #000}
+.nhSp button{padding:7px 4px}
+.nhN b{color:#fff4d6!important;text-shadow:0 1px 2px #000!important;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.55));border-radius:0 0 10px 10px;margin:0 -4px!important}
+.nhN.dn b{color:#b9a880!important}
+
+.nhAv img{width:118%!important;margin:3px 0 0 -9%!important}
+.nhMon{width:22px;height:22px;vertical-align:-4px;margin-right:6px;filter:drop-shadow(0 0 3px rgba(255,215,106,.6))}
+.nhRoomMon{position:absolute;left:50%;top:7%;width:22%;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))}
+.nhBz{font-size:12px;color:#d8c393;border:1px solid #8a6a32;border-radius:10px;padding:3px 10px;white-space:nowrap}.nhBz b{color:#ffd76a;font-size:16px}
+.nhMore{text-align:right;color:#ffd76a!important;margin:0 0 4px!important}
+.ipop{z-index:90}
+.nhRoomPic>img.nhRoomMon{inset:auto;left:50%;top:5%;width:18%;height:auto;object-fit:contain;transform:translateX(-50%);opacity:.95}
+body.nhOn{overflow:hidden}
+.kzTabs{display:flex;gap:8px;margin:12px 0 8px}.kzTabs button{flex:1;padding:12px 6px;border-radius:12px;font-size:15px;font-weight:900;border:1.5px solid #8a6a32;background:#1c140a;color:#cbb88a}.kzTabs button.on{background:linear-gradient(180deg,#e6c46c,#b08a3a);color:#2a1d08;border-color:#ffe2a0}.kzTabs small{font-size:11px;font-weight:700;margin-left:4px}
 </style>
 </head>
 <body>
@@ -2028,6 +2180,118 @@ function toAt(sel,y){const go=()=>{const e=$(sel);if(!e)return;window.scrollTo(0
 /* 押した先の中身を、ヘッダーのすぐ下に出す（自分でスクロールさせない）2026-12-06 */
 function toTop(sel){const go=()=>{const e=typeof sel==="string"?$(sel):sel,h=$("header");if(!e)return window.scrollTo(0,0);window.scrollTo(0,Math.max(0,e.getBoundingClientRect().top+window.scrollY-(h&&/sticky|fixed/.test(getComputedStyle(h).position)?h.offsetHeight:0)-6))};go();requestAnimationFrame(go);setTimeout(go,120);setTimeout(go,400)}
 /* ---------- 画面：ホーム ---------- */
+/* ===== 新しいホーム（試作：横にめくる5画面）2026-12-06 ===== */
+var NH_TAB=2;
+function nhHook(){try{if(!HUB_SEC&&!HUB_GRP&&S.lock&&S.name&&S.age&&!(typeof REG!=="undefined"&&REG.fin)&&app.querySelector(".card.prof")){homeNew();if(NH_RET==="room"){NH_RET="";setTimeout(nhRoom,30)}}}catch(e){console.error(e)}}var NH_RET="";
+const NHI=p=>`hyakumangoku_img/${p}${p.includes(".")?"":".webp"}${typeof IMGQ==="string"?IMGQ:""}`;
+function nhGo(js){NH_POS[NH_TAB]=($("#nhP"+NH_TAB)||{}).scrollTop||0;try{(new Function(js))()}catch(e){console.error(e);toast("この画面はまだ開けません")}}
+var NH_POS={};
+function nhDaily(){const r=dayRec(),st=stToday();return [
+ {k:"story",n:typeof STSER!=="undefined"?STSER[stCurSe()]:"きょうの物語",img:"ic_makimono",done:st<0,js:st>=0?`stQuiz(${st})`:"secOpen('story1')"},
+ {k:"ten",n:"今日の十問",img:"ic_mondaifuda",done:!!r.quiz,js:r.quiz?"secOpen('ten')":"quizAsk()"},
+ {k:"ny",n:"一問入魂",img:"ic_mato",done:!!r.ny,js:r.ny?"secOpen('ny')":"nyAsk()"},
+ {k:"mini",n:"ミニゲーム",img:(miniToday().img||"ic_minigame"),done:r.mini!=null,js:"secOpen('mini')"},
+ {k:"shobu",n:"きょうの勝負",img:"ic_gunbai",done:!!r.shobu,js:"shobuGo()"}]}
+function nhCard(o){/* 絵を大きく見せるカード */
+ return `<button class="nhC${o.w?" w":""}${o.lock?" lk":""}" onclick="${o.lock?`toast('${o.lock}')`:`nhGo(&quot;${o.js}&quot;)`}"><span class="nhCi" style="background-image:url(${NHI(o.img)})${o.pos?`;background-position:${o.pos}`:""}${o.fit?`;background-size:${o.fit}`:""}"></span>${o.dot?'<i class="nhDot"></i>':""}<span class="nhCt"><b>${o.n}</b>${o.s?`<small>${o.s}</small>`:""}</span></button>`}
+/* 校下の中の個人の順位（2026-12-06 運営「個人のその校下での順位ってどこで見れる？」→ もろもろ入れて）。
+   いまは集計の仕組み（サーバー）が無いので、勝負の番付と同じく見本の仲間＋自分。TODO サーバーをつないだら本物の同じ校下の人に差しかえる。名前は呼び名だけ */
+const KG_NM=["じーま","まつ","ひでお","はるな","こうた","さち","りん","げん","みお","そう","ゆい","たく","かえで","しん","あおい","けい","なな","りく","ほのか","だい","もも","しょう","さくら","ゆう","あや","はやと","こはる","れん","まな","とし","ちひろ","かい","ひなた","じん","つむぎ"];
+/* 番付の数字とそろえる：人数＝その校下の参加人数（自分をふくむ）、仲間の石の合計＝校下の石高−自分の石 */
+function kgMates(){const k=kF(),x=ranking().find(y=>y.k===k)||{m:1,koku:0},mine=Math.round(S.koku||0),n=Math.max(0,(x.m||1)-1),rest=Math.max(0,x.koku-mine),r=rng(hash(k+SEASON_ID+"km")),o=hash(k+"kmo")%KG_NM.length;
+  const w=[...Array(n)].map(()=>.3+r()),sw=w.reduce((a,b)=>a+b,0)||1;const L=w.map((v,i)=>({nm:KG_NM[(o+i)%KG_NM.length],p:Math.round(rest*v/sw)}));L.push({nm:S.name||"あなた",p:mine,me:1});return L.sort((a,b)=>b.p-a.p)}
+function kgPop(){const L=kgMates(),i=L.findIndex(x=>x.me),row=(v,j)=>`<div class="ouR ${v.me?"me":""}"><span>${j+1}位　${escH(v.nm)}${v.me?"（あなた）":""}</span><b>${fmt(v.p)}石</b></div>`;
+  infoPop({title:`${kName()}の中の番付`,body:`<div class="mute" style="font-size:12px;margin-bottom:6px">このシーズンに集めた石の順（${L.length}人・デモ）</div>${L.slice(0,10).map(row).join("")}${i>=10?`<div class="mute center">…</div>${row(L[i],i)}`:""}`})}
+function homeNew(){
+ const r=dayRec(),lv=RL(),nx=TITLES[lv+1],t=S.total||0,rk=ranking(),me=kF(),myI=rk.findIndex(x=>x.k===me),my=rk[myI]||{koku:0,m:0},up=myI>0?rk[myI-1]:null,dn=rk[myI+1],tt=totals();
+ const D=nhDaily(),nDone=D.filter(x=>x.done).length,rec=D.find(x=>!x.done),all=!rec,got=!!r.nhPrize;
+ const sp=[],ktDay=typeof ktIsDay==="function"&&ktIsDay(),ktNx=typeof ktNext==="function"?ktNext():null,ktLeft=ktNx?dBetween(today(),ktNx.toISOString().slice(0,10)):null;
+ if(bosaiToday()&&!isMuni()&&!r.bosai)sp.push(["防災の日","bosai()"]);if(fukuDay()&&!r.fuku&&fukuList().length)sp.push(["復習の間（土日）","fuku()"]);
+ const kz=kzSt(),kzN=Object.keys(kz.own||{}).filter(id=>!kzTou(id)).length,kzFree=!kz.starter||kz.free!==today();
+ const kyou=kyouList(),ky=kyou[0]&&KZM[kyou[0].id];
+ const rowK=(x,i,mine)=>x?`<div class="nhRk${mine?" me":""}"><span>${i+1}</span><b>${tN(x)}</b><em>${fmt(x.koku)}石</em></div>`:"";
+ const lock=n=>!opn(n)?`${TITLES[n][1]}になると開きます`:"";
+ app.innerHTML=`<div id="nh"><div class="nhPager" id="nhPager">
+ <section class="nhPg" id="nhP0"><div class="nhIn">
+  <div class="nhH"><span>偉人札</span></div>
+  ${nhCard({n:"偉人札",s:`札まわし・編成・道場・辻試合 ／ 集めた札 ${kzN}/369`,img:"kz/kz_toshiie.webp",pos:"center 22%",w:1,dot:kzFree,js:"secOpen('kz')",lock:lock(1)})}
+  <div class="nhG2">
+   ${nhCard({n:tkArSt().kill?"修羅の荒山（2周目）":"総力戦 荒山合戦",s:tkAct3().t.replace("から（","から<br>（"),img:"kz/kz_nukui.webp",pos:"center 20%",js:"TK_FROM='kz';tkGo('own')",lock:lock(1)})}
+   ${nhCard({n:"名所札",s:"勝負の連勝でもらえる",img:"ms/ms_m01.webp",pos:"center 40%",js:"secOpen('ms')"})}
+  </div>
+ </div></section>
+ <section class="nhPg nhTown" id="nhP1"><div class="nhIn">
+  <div class="nhH"><span>${kName()}の町</span></div>
+  ${nhCard({n:"城下町",s:`空き地 ${S.lots}つ・建物から毎朝 石が入る`,img:"home/jokamachi.webp",pos:"center 45%",fit:"cover",w:1,js:"town()"})}
+  <div class="nhG2">
+   ${nhCard({n:"内政",s:"みんなで投資",img:"naisei_kogei.webp",fit:"contain",js:"naisei()",lock:lock(2)})}
+   ${nhCard({n:"陣地図",s:"金沢の陣取り",img:"sg_komap.webp",js:"mapView()"})}
+  </div>
+ </div></section>
+ <section class="nhPg nhJin" id="nhP2"><div class="nhBg"></div>
+  <div class="nhTop">${(()=>{if(typeof ktPhase!=="function")return "";ktPay();const ph=ktPhase(),kr=dayRec().kentei,run=S.ktRun&&S.ktRun.d===today();const T=KT_H*60;
+    if(ph!=="none"&&!kr&&(run||ph==="before"||ph==="open"))return `<button class="nhKt" onclick="nhGo(&quot;ktAsk()&quot;)"><span class="nhKtI"></span><span class="nhKtT"><em>${run?"受けている途中":ph==="open"?"いま受付中（"+ktHM(T+KT_OPEN)+"まで）":"今夜 "+ktHM(T)+" いっせいスタート"}</em><b>百万石検定</b><small>全員同じ30問・順番は一人ずつちがう</small></span><span class="nhKtB">${run?"つづき ▶":ph==="open"?"受ける ▶":ktHM(T)+"から"}</span></button>`;
+    if(ph!=="none"&&kr)return `<button class="nhGl nhKtD" onclick="nhGo(&quot;ktResult()&quot;)"><b>百万石検定</b><small>${kr.pend?"結果は"+ktHM(T+KT_PUB)+"に発表":"結果："+(kr.pt||0).toLocaleString()+"点・+"+kr.koku+"石"}</small></button>`;
+    if(ph!=="none")return `<div class="nhGl nhKtD"><b>百万石検定</b><small>きょうの受付は終わりました</small></div>`;
+    return ktLeft!=null&&ktLeft>0?`<button class="nhGl nhKtN" onclick="toast('百万石検定は毎週日曜20時スタート')"><b>百万石検定</b><small>${ktLeft===1?"あした20時スタート":"つぎは"+ktLeft+"日後の日曜20時"}</small></button>`:""})()}</div>
+  <div class="nhRoad" id="nhRoad"></div>
+  <div class="nhFix">${sp.length?`<div class="nhSp">${sp.map(x=>`<button onclick="nhGo(&quot;${x[1]}&quot;)">${x[0]} ▶</button>`).join("")}</div>`:""}
+   <button class="nhBig" onclick="${rec?`nhGo(&quot;${rec.js}&quot;)`:"nhPrize()"}">${rec?`おすすめ：${rec.n} ▶`:got?"きょうはここまで！ またあした":"御褒美を受け取る ▶"}</button></div>
+ </section>
+ <section class="nhPg" id="nhP3"><div class="nhIn">
+  <button class="nhBox" onclick="nhGo(&quot;secOpen('all')&quot;)"><div class="nhRow"><b>みんなで百万石</b><b class="gd">${(Math.min(100,tt.koku/GOAL*100)).toFixed(1)}%</b></div><div class="nhBar"><i style="width:${Math.min(100,tt.koku/GOAL*100)}%"></i></div><small>全員で百万石に届くか、${SEASON_DAYS}日で決着</small></button>
+  <button class="nhBox" onclick="nhGo(&quot;secOpen('rank')&quot;)"><small>わが${isMuni()?"市町":"校下"}</small><div class="nhRow"><b class="big">${kName()}</b><span class="nhBz">番付 <b>${BANZUKE(myI)}</b></span></div>
+   ${up?`<small>${myI}位 ${tN(up)}まで あと <b class="gd">${fmt(up.koku-my.koku)}石</b></small><div class="nhBar"><i style="width:${Math.max(4,Math.min(100,my.koku/up.koku*100))}%"></i></div>`:(dn?`<small>2番手の${tN(dn)}と <b class="gd">${fmt(my.koku-dn.koku)}石</b> の差</small>`:"")}
+   <div class="nhRks"><small class="nhMore">番付をぜんぶ見る ▶</small>${rowK(up,myI-1)}${rowK(my,myI,1)}${rowK(dn,myI+1)}</div><small>${fmt(my.m)}人が参加（デモ）</small></button>
+  ${(()=>{const L=kgMates(),i=L.findIndex(x=>x.me),me=L[i],up=L[i-1];return `<button class="nhBox" onclick="kgPop()"><small>わが${isMuni()?"市町":"校下"}の中で</small><div class="nhRow"><b class="big">${i+1}位</b><span class="nhBz">${L.length}人中</span></div>${up?`<small>${i}位まで あと <b class="gd">${fmt(up.p-me.p)}石</b></small><div class="nhBar"><i style="width:${Math.max(4,Math.min(100,me.p/Math.max(1,up.p)*100))}%"></i></div>`:`<small><b class="gd">わが${isMuni()?"市町":"校下"}の一番手</b>${L.length<2?"（仲間がふえると順位が動きます）":""}</small>`}<div class="nhRks"><small class="nhMore">上位10人を見る ▶</small></div><small>このシーズンの石で比べます（デモ）</small></button>`})()}
+  ${nhCard({n:"援軍をよぶ",s:"LINEで誘う・3日遊んだら +100石",img:"ic_engun",fit:"contain",w:1,js:"secOpen('inv')"})}
+ </div></section>
+ <section class="nhPg" id="nhP4"><div class="nhIn">
+  <div class="nhH"><span>あそぶ</span></div>
+  ${nhCard({n:"すごろく",s:`金沢マラソンのコース・${typeof sgLeftTxt==="function"?sgLeftTxt():""}`,img:"sg_komap.webp",pos:"center 40%",w:1,dot:opn(2)&&sgLeft()>0,js:"sgOpen()",lock:lock(2)})}
+  ${nhCard({n:"復習の間",s:fukuDay()?(r.fuku?"きょうは済み":"きょう開いています"):"土・日だけ開きます",img:"ic_oboe",fit:"contain",w:1,js:fukuDay()&&!r.fuku?"fuku()":"secOpen('fuku')"})}
+  <div class="nhH"><span>よむ・しらべる</span></div>
+  <div class="nhG2">
+   ${ky?nhCard({n:"きょうは何の日",s:ky.n,img:kzArt(ky).replace("hyakumangoku_img/","").split("?")[0],pos:"center 20%",js:"secOpen('kyou')"}):""}
+   ${nhCard({n:"金沢かわら版",s:r.kawara?"読みました":"まだ読んでいません・+2石",img:"ic_kawaraban",fit:"contain",dot:!r.kawara,js:"secOpen('kawara')"})}
+   ${nhCard({n:"校下紹介",s:r.kqd?`きょうの校下：<br>${kqDailyK()}校下（見た）`:`きょうの校下：<br>${kqDailyK()}校下・+1石`,img:"ic_kouka_ichiran",fit:"contain",dot:!r.kqd,js:"kqToday()"})}
+   ${nhCard({n:"めぐりあわせ",s:"きょうの出来事",img:"meguri_kitamae.webp",fit:"contain",dot:r.irr&&!r.irr.done,js:"secOpen('meguri')"})}
+   ${nhCard({n:"できごと",img:"ic_nenpyo",fit:"contain",js:"secOpen('story')"})}
+   ${nhCard({n:"年代別",img:"ic_nendai",fit:"contain",js:"secOpen('age')"})}
+   ${nhCard({n:"石の出入り",img:"ic_chobo",fit:"contain",js:"secOpen('ledger')"})}
+  </div>
+  ${nhCard({n:"問い合わせ",s:"ご意見・まちがいのご指摘",img:"ic_fumi",fit:"contain",w:1,js:"secOpen('toia')"})}
+  ${typeof ADMIN_ON!=="undefined"&&ADMIN_ON?`<div class="nhH"><span>テストプレイ用</span></div><div class="nhAdm">${adminPanel()}</div>`:""}
+ </div></section>
+ </div>
+ <div class="nhProf" onclick="nhRoom()"><div class="nhAv">${avatar(S.g,S.a,RA(),undefined,S.invites>=10)}</div><div class="nhWho"><img class="nhMon" src="${NHI("mark_t")}" alt="百万石クエストの家紋"><b>${TITLES[lv][1]}</b><span class="nhRmT">${HOME_ROOMS[hrTier()].n} ▶</span>${nx?`<small>次の「${nx[1]}」まで ${fmt(Math.max(0,nx[0]-Math.floor(t)))}石</small><div class="nhBar s"><i style="width:${Math.min(100,(t-TITLES[lv][0])/(nx[0]-TITLES[lv][0])*100)}%"></i></div>`:"<small>最高位</small>"}</div></div>
+ <nav class="nhTabs" id="nhTabs">${[["札","kzfuda"],["町","jokamachi"],["出陣","katana"],["校下","kouka"],["学び","makimono"]].map((x,i)=>`<button data-i="${i}"><img src="${NHI("ic_"+x[1])}" alt="">${x[0]}${i===2&&(rec||(all&&!got))?'<i class="nhDot"></i>':""}</button>`).join("")}</nav></div>`;
+ VIEW="home";const pg=$("#nhPager");const mark=i=>{if(!$("#nhTabs"))return;NH_TAB=i;[...$("#nhTabs").children].forEach((b,k)=>b.classList.toggle("on",k===i))};
+ $("#nhTabs").onclick=e=>{const b=e.target.closest("button");if(b){pg.scrollTo({left:+b.dataset.i*pg.clientWidth,behavior:"smooth"});mark(+b.dataset.i)}};
+ pg.addEventListener("scroll",()=>mark(Math.round(pg.scrollLeft/pg.clientWidth)),{passive:true});
+ const lay=()=>{if(!$("#nh"))return;const h=$("header");$("#nh").style.top=(h?h.getBoundingClientRect().bottom:0)+"px";pg.scrollLeft=NH_TAB*pg.clientWidth;mark(NH_TAB);nhRoad(D,rec,all,got)};
+ lay();requestAnimationFrame(lay);setTimeout(lay,200);window.onresize=()=>{if($("#nh"))lay()};
+ [0,1,3,4].forEach(i=>{const p=$("#nhP"+i);if(p&&NH_POS[i])p.scrollTop=NH_POS[i]});
+}
+function nhRoad(D,rec,all,got){const R=$("#nhRoad");if(!R)return;const F=$(".nhFix");if(F)R.style.bottom=(F.offsetHeight+24)+"px";const W=R.clientWidth,H=R.clientHeight;if(!W||!H)return;
+ const PS=[[.17,1],[.5,1],[.83,1],[.83,0],[.5,0]],PR=[.17,0];const T=$(".nhTop");if(T)R.style.top=(T.offsetTop+T.offsetHeight+6)+"px";
+ const top=Math.min(70,H*.22),bot=Math.max(H-62,top+120);const P=[...PS,PR].map(p=>[p[0]*W,p[1]?bot:top]);let d=`M${P[0][0]} ${P[0][1]}`;for(let i=1;i<P.length;i++){const [a,b]=P[i-1],[c,e]=P[i];d+=b===e?` L ${c} ${e}`:` C ${a+60} ${b}, ${c+60} ${e}, ${c} ${e}`}
+ R.innerHTML=`<svg width="${W}" height="${H}"><path d="${d}" stroke="rgba(0,0,0,.5)" stroke-width="14" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#f1cf72" stroke-width="5" stroke-dasharray="2 13" stroke-linecap="round" fill="none"/></svg>`+
+ D.map((x,i)=>`<button class="nhN${x.done?" dn":""}${x===rec?" rc":""}" style="left:${P[i][0]}px;top:${P[i][1]}px" onclick="nhGo(&quot;${x.js}&quot;)"><span style="background-image:url(${NHI(x.img)})"></span><b>${x.n}</b>${x.done?'<i class="nhHan">済</i>':""}</button>`).join("")+
+ `<button class="nhPz${all&&!got?" rd":""}${got?" got":""}" style="left:${P[5][0]}px;top:${P[5][1]}px" onclick="nhPrize()"><span></span><b>${got?"受け取りずみ":all?"押して受け取る！":`あと${D.filter(x=>!x.done).length}つで御褒美`}</b></button>`}/* 2026-12-07 運営「キャラがフワフワしてるの要らん。自由に順番選べるのに、なんでおるの？」→ 道の駒は外した（nhKomaは すごろく用に残す） */
+/* 道を歩く自分の駒（2026-12-06 MUSE第178回）：つぎにやる所の横に立つ。ぜんぶ済んだら御褒美の横。いまは若衆だけ絵がある（ほかの年代は絵が届いたら出る） */
+function nhKoma(p,end){const g=S.g==="f"?"f":"m",grp=typeof ageG==="function"&&S.age?ageG(S.age).id:"",src=`hyakumangoku_img/koma/k_${g}_${grp}_${S.invites>=10?"gold":"r"+Math.max(0,Math.min(4,RA()))}.webp?v=1207`/* 2026-12-07 MUSE第186回：駒61枚の正本。錦の装束（援軍10人）の人は金の駒 */;if(!p||!grp)return "";
+  return `<img class="nhKoma${end?" end":""}" src="${src}" alt="" style="left:${p[0]-(p[0]>innerWidth*.6?62:-62)}px;top:${p[1]}px" onerror="this.remove()">`}
+function nhRoom(){const i=hrTier(),R=HOME_ROOMS[i],lv=RL(),nx=TITLES[lv+1],t=S.total||0;document.getElementById("nhRoomOv")?.remove();const ov=document.createElement("div");ov.id="nhRoomOv";ov.className="nhRoomOv";
+ ov.innerHTML=`<div class="nhRoomBox"><div class="nhRoomPic"><img src="${hrU(R.img)}" alt=""><i></i><img class="nhRoomMon" src="${NHI("mark_t")}" alt="百万石クエストの家紋"><div class="nhRoomAv">${avatar(S.g,S.a,RA(),undefined,S.invites>=10)}</div><div class="nhRoomPl"><small>いまの間</small><b>${R.n}</b></div></div>
+  <div class="nhRoomTx"><div class="nhRow"><b class="gd">${S.name}</b><span class="tag rkTag">${TITLES[lv][1]}</span></div><small>${R.d}</small>${nx?`<small>次の「${nx[1]}」まで ${fmt(Math.max(0,nx[0]-Math.floor(t)))}石</small><div class="nhBar"><i style="width:${Math.min(100,(t-TITLES[lv][0])/(nx[0]-TITLES[lv][0])*100)}%"></i></div>`:""}</div>
+  <div class="nhRoomBt"><button onclick="NH_RET='room';nhRoomX();nhGo(&quot;secOpen('ab')&quot;)">能力</button><button onclick="hrGallery()">部屋の一覧</button><button onclick="NH_RET='room';nhRoomX();nhGo(&quot;secOpen('ledger')&quot;)">石の出入り</button></div>
+  <button class="nhRoomX" onclick="nhRoomX()">とじる</button></div>`;ov.onclick=e=>{if(e.target===ov)nhRoomX()};document.body.appendChild(ov)}
+function nhRoomX(){document.getElementById("nhRoomOv")?.remove()}
+function nhPrize(){const r=dayRec();if(r.nhPrize){toast("きょうの御褒美は受け取りずみ");return}if(!nhDaily().every(x=>x.done)){toast(`あと${nhDaily().filter(x=>!x.done).length}つ`);return}
+ r.nhPrize=1;const g="+"+f1(addKoku(15,"きょうの御褒美",0,1))+"石"/* 倍率をかけず15石ちょうど *//* 2026-12-09 運営：50→15石 */;save();hd();try{SE("win")}catch(e){}
+ infoPop({title:"きょうの御褒美",body:`<div class="nhPzBig"></div><p style="text-align:center;font-size:22px;font-weight:900;color:#ffd76a">${g}</p><p class="mute" style="text-align:center">5つ全部 遊びました。またあした！</p>`});homeNew()}
+
 function home(){if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQuit==="function"&&document.getElementById("sohoW"))sohoQuit(true);if(typeof hsBonusGive==="function")setTimeout(hsBonusGive,400);if(typeof fbPendPop==="function")setTimeout(fbPendPop,900);if(typeof shobuResPop==="function")setTimeout(shobuResPop,700);abar.className="abar";seasonCheck();if(VIEW!=="home"&&!HUB_KEEP){HUB_SEC="";HUB_GRP=HUB_RET||""}HUB_RET="";HUB_KEEP=0;if(!S.lock)return (!S.name&&!S.trialDay)?trial():register();if(REG.fin||!S.name||!S.age){REG.fin=1;REG.step=1;return register()}trialPay();bgTick();msDay("login");
   dailyTick();kayoiStamp();
   const r=dayRec(),rk=ranking(),myI=rk.findIndex(x=>x.k===kF()),my=rk[myI],t=totals();rkSnap(rk);const rem=Math.max(0,GOAL-t.koku),fin=rem>0&&rem<=FIN_REM;
@@ -2132,7 +2396,7 @@ function home(){if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQui
   <div class="card toiaC" data-sec="toia"><h2>${IC("fumi")} 問い合わせ先</h2><div class="mute">百万石クエストは、金沢情報サイト「金沢まるっと」の仲間です。ご意見・ご質問・まちがいの知らせは、金沢まるっとの「お問い合わせ・まちがいのご指摘」からどうぞ。</div><a class="kwL" href="https://kanazawa-marutto.jp/#contact" target="_blank" rel="noopener">お問い合わせ・まちがいのご指摘をひらく</a></div>
   ${ADMIN_ON?adminPanel():""}
   `;
-  hubBuild();hd();hrAfterHome(hrEnt);maybeHagure();
+  hubBuild();hd();hrAfterHome(hrEnt);maybeHagure();nhHook();
 }
 function rankBox(){const lv=RL(),t=S.total||0,nx=TITLES[lv+1],rq=RANKREQ[lv+1],tOK=nx&&t>=nx[0],aOK=!rq||rq.ok();
   return `<div class="rk">${nx?`<div class="mute" style="font-size:12px">${tOK?"✓":"・"} 次の「${nx[1]}」まで <b style="color:var(--gold2)">${fmt(Math.floor(t))}/${fmt(nx[0])}石</b></div>${rq?`<div class="mute" style="font-size:12px">${aOK?"✓":"・"} ${rq.t}</div>`:""}<div class="rkBarW"><div class="prog" style="height:6px;margin:3px 0"><i style="width:${Math.min(100,Math.max(0,(t-TITLES[lv][0])/(nx[0]-TITLES[lv][0])*100))}%"></i></div>${IC("ineho","18px")}</div>`:`<div class="mute" style="font-size:12px">最高位「百万石」</div>`}${PERK[lv].st?`<div class="mute" style="font-size:11px">いまの俸禄：毎朝 ${PERK[lv].st}石</div>`:""}<button class="rkRoadB" onclick="rkRoad()">昇進の道のり ▶</button></div>`}
@@ -4755,14 +5019,16 @@ function kzSoSort(ids){return KZSO==="std"?ids:[...ids].sort((a,b)=>kzSoV(b,KZSO
 function kzSoBar(re){return `<div class="kzFil kzSo"><span class="mute">並べ替え</span>${KZSO_L.map(([k,n])=>`<button class="${KZSO===k?"on":""}" onclick="KZSO='${k}';${re}">${n}</button>`).join("")}</div>`}
 /* 図鑑は位の高い順（UR→SSR→SR→R→N）、同じ位はもとの順（2026-11-29 運営「並びおかしい」：データの途中にNとRが混じっていた） */
 const KZ_RORD={UR:0,SSR:1,SR:2,R:3,N:4};
-function kzZukan(){abar.className="abar";setTimeout(kzNwSeen,0);if(typeof tkArSt==="function")tkArSt();const z=kzSt(),n=Object.keys(z.own).filter(id=>!kzTou(id)).length;const fil=c=>KZF==="all"||c.el===KZF||c.r===KZF,list=KZ.map((c,i)=>[c,i]).filter(([c])=>fil(c)).sort((a,b)=>(KZ_RORD[a[0].r]-KZ_RORD[b[0].r])||(a[1]-b[1])).map(x=>x[0]),mine=kzSoSort(list.filter(c=>z.own[c.id]).map(c=>c.id)).map(id=>KZM[id]);
+var KZV="mine";function kzZukan(){abar.className="abar";setTimeout(kzNwSeen,0);if(typeof tkArSt==="function")tkArSt();const z=kzSt(),n=Object.keys(z.own).filter(id=>!kzTou(id)).length;const fil=c=>KZF==="all"||c.el===KZF||c.r===KZF,list=KZ.map((c,i)=>[c,i]).filter(([c])=>fil(c)).sort((a,b)=>(KZ_RORD[a[0].r]-KZ_RORD[b[0].r])||(a[1]-b[1])).map(x=>x[0]),mine=kzSoSort(list.filter(c=>z.own[c.id]).map(c=>c.id)).map(id=>KZM[id]);
   app.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${IC("makimono")} 偉人札 <small class="mute">${n}/${KZ.length}</small></h2><button onclick="navBack()">${YA("l")} もどる</button></div>
-   <div class="kzFil">${["all","UR","SSR","SR","R","N","武","政","文","学","技"].map(f=>`<button class="${KZF===f?"on":""}" onclick="KZF='${f}';kzZukan()" ${KZ_EL[f]?`style="--el:${KZ_EL[f]}"`:""}>${f==="all"?"すべて":f}</button>`).join("")}</div>
-   <h3 class="kzSub">手持ちの札 <small class="mute">${mine.length}枚</small></h3>${kzSoBar("kzZukan()")}
-   ${mine.length?`<div class="kzGrid">${mine.map(c=>kzNwWrap(c.id,kzCard(c.id,{tap:`kzDetail('${c.id}')`}))).join("")}</div>`:`<div class="mute">まだありません</div>`}
    ${typeof KZ_TOU!=="undefined"&&(KZ_TOU.some(c=>z.own[c.id])||SEASON_ID==="S1")?`<h3 class="kzSub">討伐の札 <small class="mute">図鑑の${KZ.length}枚とは別</small></h3>${KZ_TOU.some(c=>z.own[c.id])?`<div class="kzGrid">${KZ_TOU.filter(c=>z.own[c.id]).map(c=>kzNwWrap(c.id,kzCard(c.id,{tap:`kzDetail('${c.id}')`}))).join("")}</div>`:`<div class="mute" style="font-size:12px">荒山合戦の第三幕で温井本隊を討ち破ると「温井景隆の札」が入ります（シーズン1だけ）。</div>`}`:""}
-   <h3 class="kzSub">図鑑 <small class="mute">${list.filter(c=>z.own[c.id]).length}/${list.length}</small></h3><div class="mute" style="font-size:12px;margin-bottom:6px">${zkTxt()}</div>${FUSHIN_TEST?`<div class="mute" style="font-size:12px;margin-bottom:6px">試作中は、持っていない札もすべて表示しています。</div>`:""}
-   <div class="kzGrid">${list.map(c=>(z.own[c.id]||FUSHIN_TEST)?kzNwWrap(c.id,kzCard(c.id,{tap:`kzDetail('${c.id}')`})):kzCard(c.id,{hide:1})).join("")}</div></div>
+   
+   <div class="kzTabs"><button class="${KZV!=="zk"?"on":""}" onclick="KZV='mine';kzZukan()">手持ち <small>${mine.length}枚</small></button><button class="${KZV==="zk"?"on":""}" onclick="KZV='zk';kzZukan()">図鑑 <small>${list.filter(c=>z.own[c.id]).length}/${list.length}</small></button></div>
+   <div class="kzFil">${["all","UR","SSR","SR","R","N","武","政","文","学","技"].map(f=>`<button class="${KZF===f?"on":""}" onclick="KZF='${f}';kzZukan()" ${KZ_EL[f]?`style="--el:${KZ_EL[f]}"`:""}>${f==="all"?"すべて":f}</button>`).join("")}</div>
+   ${KZV!=="zk"?`<h3 class="kzSub">手持ちの札 <small class="mute">${mine.length}枚</small></h3>${kzSoBar("kzZukan()")}
+   ${mine.length?`<div class="kzGrid">${mine.map(c=>kzNwWrap(c.id,kzCard(c.id,{tap:`kzDetail('${c.id}')`}))).join("")}</div>`:`<div class="mute">まだありません</div>`}
+   `:`<h3 class="kzSub">図鑑 <small class="mute">${list.filter(c=>z.own[c.id]).length}/${list.length}</small></h3><div class="mute" style="font-size:12px;margin-bottom:6px">${zkTxt()}</div>${FUSHIN_TEST?`<div class="mute" style="font-size:12px;margin-bottom:6px">試作中は、持っていない札もすべて表示しています。</div>`:""}
+   <div class="kzGrid">${list.map(c=>(z.own[c.id]||FUSHIN_TEST)?kzNwWrap(c.id,kzCard(c.id,{tap:`kzDetail('${c.id}')`})):kzCard(c.id,{hide:1})).join("")}</div>`}</div>
    <button class="backb" onclick="navBack()">${YA("l")} もどる</button>`}
 function kzEnHtml(list){return list.length?list.map(e=>`<div class="kzEn"><b>${e.t==="組"?"組「"+e.g+"」":e.t}</b>${e.with.map(x=>KZM[x].n).join("・")}<small>${e.w}（${KZ_ENB[e.t].t}）</small></div>`).join(""):`<span class="mute">道場と過去問で確かめられたつながりは、まだありません。</span>`}
 function kzDetail(id,keepNew){{const o0=kzSt().own[id];if(o0&&o0.nw&&!keepNew){delete o0.nw;save();document.querySelectorAll(`.kzNwB[data-nw="${id}"]`).forEach(e=>e.remove())}}const c=KZM[id],z=kzSt(),o=z.own[id]||{},star=Math.max(1,kzStar(id)),st=kzStats(id,star,o.gold),nx=KZ_STAR[star+1],qs=kzQs(c);
@@ -5608,13 +5874,13 @@ function storyShare(blob,name,link,btn,done){if(!blob)return toast("画像をつ
   if(!again){const ok=copySync(link);if(b)b.dataset.cp=ok?"1":"";if(!ok)try{navigator.clipboard&&navigator.clipboard.writeText(link).then(()=>{if(b)b.dataset.cp="1"}).catch(()=>{})}catch(e){}}
   const f=new File([blob],name,{type:"image/png"});
   if(!(navigator.canShare&&navigator.canShare({files:[f]})))return toast("画像を長押しして保存し、インスタに載せてください（リンクはコピーしました）");
-  navigator.share({files:[f]}).then(()=>{if(done)done();toast("リンクはコピー済みです。インスタのスタンプ「リンク」で貼り付けてください")})
+  navigator.share({files:[f]}).then(()=>{if(done)done();toast("リンクはコピー済み。スタンプ「リンク」で貼り付け→「スタンプのテキストをカスタマイズ」で挑戦の文字を入れてください")})
    .catch(e=>{if(e&&e.name==="AbortError")return;if(b){b.dataset.cp="1";b.innerHTML="📷 画像をインスタへ（リンクはコピー済み）"}toast("もう一度ボタンを押してください")})}
 /* ストーリーに載せる手順：運営が撮った実際の画面7枚（2026-11-27 MUSE第103・105回「文字だけやと無理」）。よこにスワイプ、タップで大きく */
 const ST_CAP=w=>["「📷 ストーリーに出す」を押す","共有画面で「Instagram」を押す","「ストーリーズ」を選ぶ","右上のスタンプのボタンを押す","「リンク」を選ぶ",`URLの欄で「ペースト」。その下の「スタンプのテキストをカスタマイズ」を押して「${/答える/.test(w)?"10問クイズに挑戦":"札バトルに挑戦"}」と入れる（入れないと「Stnv-dance.com」と出ます）→ 右上の✓`,`リンクは真ん中の「${w}」に重なって出るので、動かさずに左下の「ストーリーズ」で投稿`];
 /* 10問クイズは3・4・7枚目に10問クイズの画面を使う（2026-11-27 運営の装填）。ほかは共通 */
 const stImg=(k,w)=>`hyakumangoku_img/story/${/答える/.test(w||"")&&[3,4,7].includes(k)?"h":"s"}${k}.webp?v=1127b`;
-const storySteps=w=>`<div class="stHd">📷 ストーリーに載せる手順<small>よこにスワイプ・タップで大きく</small></div><div class="stCar">${ST_CAP(w).map((c,k)=>`<figure class="stF" onclick="stZoom(${k},'${w}')"><img src="${stImg(k+1,w)}" alt="" loading="lazy" draggable="false"><figcaption><b>${k+1}</b>${c}</figcaption></figure>`).join("")}</div>`;
+const storySteps=w=>`<div class="stHd">📷 ストーリーに載せる手順<small>よこにスワイプ・タップで大きく</small></div><div class="stWarn">⚠️ <b>リンクの文字は自分で入れてください</b><br>リンクのスタンプは、そのままだと「Stnv-dance.com」と出ます。6枚目の手順で「スタンプのテキストをカスタマイズ」を押し、<b>「${/答える/.test(w)?"10問クイズに挑戦":"札バトルに挑戦"}」</b>と入れてから投稿してください。</div><div class="stCar">${ST_CAP(w).map((c,k)=>`<figure class="stF" onclick="stZoom(${k},'${w}')"><img src="${stImg(k+1,w)}" alt="" loading="lazy" draggable="false"><figcaption><b>${k+1}</b>${c}</figcaption></figure>`).join("")}</div>`;
 function stZoom(k,w){const o=document.createElement("div");o.className="stZ";o.innerHTML=`<div class="stZc">${ST_CAP(w).map((c,i)=>`<figure><figcaption><b>${i+1}/7</b>${c}</figcaption><img src="${stImg(i+1,w)}" alt="" draggable="false"></figure>`).join("")}</div><button class="stZx" aria-label="とじる">×</button>`;
   o.querySelector(".stZx").onclick=()=>o.remove();document.body.appendChild(o);const c=o.querySelector(".stZc");requestAnimationFrame(()=>{c.scrollLeft=c.clientWidth*k})}
 function hsStory(){storyShare(HS_BLOB,"10mon-quiz.png",HS_LAST,"hsStoryB",hsSent)}
@@ -6924,7 +7190,7 @@ function hrReveal(from,to){document.getElementById("hrRev")?.remove();const v=do
   <div class="hrRvT"><small>昇進！「${TITLES[to][1]}」</small><b><span>${HOME_ROOMS[to].n}</span></b><span>${HOME_ROOMS[to].d}</span><button class="gold">新しい間に入る</button></div>`;
  v.onclick=()=>{v.classList.add("out");setTimeout(()=>v.remove(),350)};document.body.appendChild(v)}
 // 試作パネル：部屋だけを試し見（S は変えない）
-function homeRoomPreview(i){HR_PREV=i==null?null:Math.max(0,Math.min(9,i));home();window.scrollTo(0,0)}
+function homeRoomPreview(i){HR_PREV=i==null?null:Math.max(0,Math.min(9,i));home();window.scrollTo(0,0);if(typeof nhRoom==="function"){if(i!=null)nhRoom();else nhRoomX()}}/* 試作ホームは部屋が別窓なので、試し見はその窓で開く（2026-12-09） */
 function hrAfterHome(enter){hrApply();const lv=RL();if(S.hrSeen==null){S.hrSeen=lv;save()}if(lv>S.hrSeen&&HR_PREV==null){const f=S.hrSeen;S.hrSeen=lv;save();if(HOME_ROOMS[f].img!==HOME_ROOMS[lv].img)setTimeout(()=>hrReveal(f,lv),250)}/* 絵が変わる昇進（2位ごと）のときだけ演出 */
  const pk=app.querySelector(".prof .pkoku");if(pk&&HR_K!=null&&S.koku>HR_K+.05){pk.classList.add("kUp")}HR_K=S.koku;
  if(enter&&!HUB_SEC){app.classList.add("hEnter");clearTimeout(hrAfterHome.t);hrAfterHome.t=setTimeout(()=>app.classList.remove("hEnter"),1200)}}
