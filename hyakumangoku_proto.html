@@ -502,6 +502,15 @@ body.inGame,body.inGame *{-webkit-user-select:none;user-select:none;-webkit-touc
 .ktMsg{text-align:center;font-weight:800;margin:4px 0}.ktG{display:grid;gap:4px;max-width:260px;margin:6px auto}.ktBar{border:1px solid var(--gold2)!important}.ktBar b{color:var(--gold2)}.ktBig{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;min-height:150px;margin:8px 0;padding:16px 12px;border:2px solid var(--gold2);border-radius:16px;background:linear-gradient(160deg,#3a2a12,#1e170d);color:#f5ecd8;box-shadow:0 0 18px rgba(232,192,96,.35)}.ktBigT{display:flex;align-items:center;gap:8px;font-size:26px;font-weight:900;color:var(--gold2)}.ktBigS{font-size:13px;opacity:.9}.ktBigB{margin-top:2px;padding:7px 22px;border-radius:999px;background:var(--gold2);color:#2a1d08;font-weight:900;font-size:16px}.qtBar{position:relative;height:16px;border-radius:8px;background:rgba(255,255,255,.08);margin:6px 0;overflow:hidden}.qtBar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#c0392b,#ffd76a);transition:width .1s linear}.qtBar b{position:relative;display:block;text-align:center;font-size:11px;line-height:16px;color:#fff;text-shadow:0 0 3px #000}
 .opt.pick{outline:3px solid #e2b53a;outline-offset:-3px}.ktRv{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}
 .stWarn{margin:6px 0 8px;padding:8px 10px;border:2px solid #e2b53a;border-radius:10px;background:rgba(226,181,58,.14);font-size:13px;line-height:1.55}
+#srW{padding-bottom:30px}
+.srHero{text-align:center;padding:18px 8px 10px}.srMon{width:64px;height:64px;object-fit:contain}.srK{font-size:26px;font-weight:900;color:#ffd76a;letter-spacing:.06em;margin-top:4px}.srD{color:#bba;font-size:13px}
+.srWin{text-align:center;border:2px solid #e2b53a;background:radial-gradient(circle at 50% 0,rgba(226,181,58,.28),transparent 70%)}.srL{font-weight:900;color:#ffd76a}.srWf{display:flex;justify-content:center;align-items:center;gap:8px;margin:6px 0 2px;font-size:24px}.srWk{font-size:30px;font-weight:900}.srWk small{font-size:15px;margin-left:2px}
+.srR{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px dashed #3a3226;font-size:15px}.srR b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srR em{font-style:normal;font-weight:800}.srR.me{background:rgba(226,181,58,.16);border-radius:6px}
+.srMd{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;background:#3a3226}.srMd.m0{background:#e2b53a;color:#2a1a00}.srMd.m1{background:#c9ccd2;color:#222}.srMd.m2{background:#c17a3c;color:#fff}
+.srGap{text-align:center;color:#887}.srMy{margin-top:8px;text-align:center}
+.srG{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.srS{background:rgba(255,255,255,.05);border-radius:10px;padding:8px 10px}.srS small{display:block;color:#bba;font-size:12px}.srS b{font-size:20px}.srS i{font-style:normal;font-size:12px;color:#bba;margin-left:4px}
+.srAb{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;text-align:center}.srAb div{background:rgba(255,255,255,.05);border-radius:10px;padding:6px 0}.srAb small{display:block;color:#bba;font-size:12px}.srAb b{font-size:20px}
+.srNext{text-align:center}.srKeep{margin-top:8px;font-size:13px;color:#ddc}.srKeep b{display:block;color:#ffd76a}
 .qCard.qHide .q,.qCard.qHide .opt{filter:blur(14px);pointer-events:none;user-select:none}.qCard.qHide::after{content:"画面にもどると問題が出ます";display:block;text-align:center;margin-top:8px;color:var(--gold2);font-weight:800}.ktC{aspect-ratio:1;border-radius:6px;border:2px solid #5a4a30;padding:0}.ktC.ng{outline:3px solid #ff6a5a;outline-offset:-3px}
 .ktPal{display:flex;gap:4px;margin-top:6px}.ktP{flex:1;color:#fff;font-weight:900;padding:10px 0;border:3px solid transparent;text-shadow:0 1px 2px #000}.ktP.on{border-color:#fff}
 .hyW{display:flex;gap:8px;margin-top:10px}.hyB{flex:1;min-height:110px;font-size:20px;font-weight:900;border:3px solid var(--c);background:#221a12;color:#f6f0e0;border-radius:14px}.hyB.lit{background:var(--c);color:#fff}
@@ -1704,7 +1713,10 @@ const VER="v0.5";
 // シーズン：全員で100万石に届くか、60日たったら決着。2026-11-01（日）から60日ごとに自動で次のシーズン
 const SEASON_DAYS=60,SEASON0="2026-11-01";  /* 2026-12-03 MUSE第132回（運営決定）：シーズン1は「公開日から60日」。公開日が決まったら SEASON0 をその日にする */
 const seasonOf=d=>Math.max(0,Math.floor((new Date(d)-new Date(SEASON0))/864e5/SEASON_DAYS)),seasonStart=n=>new Date(new Date(SEASON0).getTime()+n*SEASON_DAYS*864e5).toISOString().slice(0,10);
-let SEASON_N=seasonOf(new Date(Date.now()+9*3600e3).toISOString().slice(0,10));
+/* 作ってある季はここまで（0＝第1季だけ）。60日が過ぎても次の季へは自動で進まず、ゲームは一旦終わる。
+   シーズン2を作り上げたら 1 にする（2026-12-12 運営「はじまるな。一旦終われ。シーズン２を創り上げてから再開や」） */
+const SEASON_LAST=0;
+let SEASON_N=Math.min(SEASON_LAST,seasonOf(new Date(Date.now()+9*3600e3).toISOString().slice(0,10)));
 let SEASON_ID="S"+(SEASON_N+1), SEASON_START=seasonStart(SEASON_N);  /* 開いたまま日付をまたいだら seasonCheck() で切りかえる */       // 試作：第1シーズン（日曜開幕）
 const GOAL=1000000, ACTIVE=0.6;
 // 配点（1石は重い）：新人の1日 平均30石ほど／やりこんだ人（建物・内政が育った）で70石ほど
@@ -1911,8 +1923,10 @@ var TSKEW=0;try{TSKEW=+localStorage.getItem("hmq_skew")||0}catch(e){}  /* サー
 const jst=()=>new Date(Date.now()+TSKEW+9*3600e3+((FUSHIN_TEST||ADMIN_ON)?(S.dayShift||0):0)*864e5);
 const today=()=>jst().toISOString().slice(0,10);
 /* 開いたまま日付をまたいでシーズンが変わったとき：ホームを開くとき（と、ホームを見ているとき）に切りかえる */
-function seasonCheck(){const n=seasonOf(today());if(n<=SEASON_N)return false;SEASON_N=n;SEASON_ID="S"+(n+1);SEASON_START=seasonStart(n);seasonRoll();return true}
-setInterval(()=>{if(VIEW==="home"&&!HG&&!abar.classList.contains("on")&&seasonOf(today())>SEASON_N)home()},30000);
+function seasonCheck(){const n=Math.min(SEASON_LAST,seasonOf(today()));if(n<=SEASON_N)return false;SEASON_N=n;SEASON_ID="S"+(n+1);SEASON_START=seasonStart(n);seasonRoll();return true}
+/* 季が終わったか（作ってある最後の季の60日が過ぎた） */
+const seasonOver=()=>seasonOf(today())>SEASON_N;
+setInterval(()=>{if(VIEW==="home"&&!HG&&!abar.classList.contains("on")&&seasonOf(today())>SEASON_N&&!document.getElementById("srW"))home()},30000);
 const dBetween=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
 const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
 const color=k=>`hsl(${hash(k)%360} 52% 40%)`;
@@ -1921,13 +1935,39 @@ function dayRec(){return S.days[today()]||(S.days[today()]={})}
 
 /* ---------- デモ用の参加状況（本番はFirebase） ---------- */
 function demo(){
-  const elapsed=Math.max(1,dBetween(SEASON_START,today())+1);
+  const elapsed=Math.min(SEASON_DAYS,Math.max(1,dBetween(SEASON_START,today())+1));
   const list=KOUKA.map(k=>{const h=hash(k+SEASON_ID);const m=[0,0,0,0,1,1,1,2][h%8];return {k,m,koku:Math.round(m*AVG_DAY*ACTIVE*elapsed*(.6+(h%80)/100))}});
   (typeof IK_CITY!=="undefined"?IK_CITY:[]).filter(c=>c!=="金沢市").forEach(c=>{const h=hash(c+SEASON_ID+"mu");const m=[0,0,0,1,1,2][h%6];list.push({k:c,mu:1,m,koku:Math.round(m*AVG_DAY*ACTIVE*elapsed*(.6+(h%80)/100))})});
   const me=list.find(x=>x.k===kF());if(me&&S.lock){me.m+=1;me.koku+=S.koku}
   return list;
 }
 function ranking(){return demo().slice().sort((a,b)=>b.koku-a.koku)}
+/* ===== 季の結果発表（2026-12-12 運営「季の結果発表の画面 作れ」）=====
+   校下の順位はいまは見本（デモ）。サーバーにつないだら本物の結果に替わる */
+function seasonResult(){VIEW="home";abar.className="abar";window.scrollTo(0,0);
+  const rk=ranking(),me=kF(),myI=rk.findIndex(x=>x.k===me),my=rk[myI]||{koku:0,m:0},top=rk[0],t=totals(),end=new Date(new Date(SEASON_START+"T00:00:00Z").getTime()+(SEASON_DAYS-1)*864e5).toISOString().slice(0,10);
+  const md=d=>`${+d.slice(5,7)}月${+d.slice(8,10)}日`;
+  const days=Object.keys(S.days||{}).filter(d=>d>=SEASON_START&&d<=end).length;
+  const kt=Object.keys(S.days||{}).filter(d=>d>=SEASON_START&&d<=end&&S.days[d].kentei&&!S.days[d].kentei.pend).map(d=>S.days[d].kentei);
+  const ktBest=kt.length?Math.max(...kt.map(x=>x.pt||0)):0;
+  const a=S.ara&&S.ara.sid===SEASON_ID?S.ara:null,kz=kzSt(),kzN=Object.keys(kz.own||{}).filter(id=>!kzTou(id)).length,msN=Object.keys(msSt().got||{}).length;
+  const medal=i=>i<3?`<span class="srMd m${i}">${i+1}</span>`:`<span class="srMd">${i+1}</span>`;
+  const row=(x,i)=>`<div class="srR${x.k===me?" me":""}">${medal(i)}<span class="kf sm">${flagSvg(x.k,color(x.k))}</span><b>${tN(x)}</b><em>${fmt(x.koku)}石</em></div>`;
+  const st=(lab,v,u)=>`<div class="srS"><small>${lab}</small><b>${v}</b>${u?`<i>${u}</i>`:""}</div>`;
+  app.innerHTML=`<div id="srW">
+  <div class="srHero"><img class="srMon" src="hyakumangoku_img/mark_t.webp${IMGQ}" alt="百万石クエストの家紋" draggable="false"><div class="srK">第${SEASON_N+1}季　結果発表</div><div class="srD">${md(SEASON_START)}〜${md(end)}・${SEASON_DAYS}日間</div></div>
+  <div class="card srWin"><div class="srL">${IC("iwai","22px")} 優勝 <span class="tag">デモ</span></div><div class="srWf"><span class="kf">${flagSvg(top.k,color(top.k))}</span><b>${tN(top)}</b></div><div class="srWk">${fmt(top.koku)}<small>石</small></div><div class="mute">参加 ${top.m}人${top.k===me?"・<b>わが校下が天下一！</b>":""}</div></div>
+  <div class="card"><h2>${IC("kourou")} 校下の番付 <span class="tag">デモ</span></h2>${rk.slice(0,10).map(row).join("")}${myI>=10?`<div class="srGap">…</div>${row(my,myI)}`:""}
+    <div class="srMy">${kName()}は <b>${myI+1}位</b> / ${rk.length}　（${fmt(my.koku)}石・${my.m}人）</div></div>
+  <div class="card"><h2>${IC("chizu")} みんなで百万石</h2><div class="nhBar"><i style="width:${Math.min(100,t.koku/GOAL*100)}%"></i></div><div class="mute">金沢と県内みんなの石高 <b>${fmt(t.koku)}石</b>（${t.koku>=GOAL?"<b>百万石に届きました！</b>":"百万石まで あと"+fmt(GOAL-t.koku)+"石"}）</div></div>
+  <div class="card"><h2>${IC("noryoku")} ${escH(S.name)}の第${SEASON_N+1}季</h2>
+    <div class="srG">${st("この季の石",f1(S.koku),"石")}${st("位",TITLES[RL()][1])}${st("遊んだ日",days,"日")}${st("偉人札",kzN,"/"+KZ.length)}${st("名所札",msN,"枚")}${st("荒山合戦",a?`${a.clr}/3幕`:"―",a&&a.kill?"温井討伐":"")}${st("百万石検定",kt.length?fmt(ktBest)+"点":"―",kt.length?`最高・${kt.length}回`:"")}</div>
+    <div class="srAb">${ABL.map(x=>`<div><small>${x.n}</small><b>${AB(x.id)}</b></div>`).join("")}</div></div>
+  <div class="card"><h2>${IC("iwai")} 季の優勝の札</h2><div class="mute" style="margin-bottom:6px">各番付の1位だけが持てる札です。1位はサーバーにつないだら決まります。</div>
+    <div class="msG">${MS_TROPHY.map(([k,lab,id])=>{const c=MSM[id];return `<button class="msC on" style="--rc:${MS_RC[c.r]}" onclick="msOpen('${id}',1)"><span class="msR">${c.r}</span><img class="msTh" src="${MS_IMG(id)}" alt="" loading="lazy"><span class="msN">${lab.replace("番付","")}1位<br>${c.n}</span></button>`}).join("")}</div></div>
+  <div class="card srNext"><h2>第${SEASON_N+1}季は、これで終わりです</h2><div>おつかれさまでした。第${SEASON_N+2}季の準備ができたら、ここからはじまります。</div>
+    <div class="srKeep"><b>次の季に引き継ぐもの</b>建物と★・位・能力・偉人札・札券</div><div class="srKeep"><b>0から始まるもの</b>石・蔵の石・持ち物（校下も選び直し）</div></div>
+  ${ADMIN_ON?adminPanel():""}</div>`}
 const tN=x=>x.mu?x.k:x.k+"校下";  /* 番付の名前：校下は「○○校下」、市町村はそのまま */
 const kzOnly=()=>demo().filter(x=>!x.mu);  /* 金沢の校下だけ（登録・県外の配属・地図） */
 function totals(){const d=demo();return {koku:d.reduce((s,x)=>s+x.koku,0),m:d.reduce((s,x)=>s+x.m,0)}}
@@ -2295,7 +2335,7 @@ function nhPrize(){const r=dayRec();if(r.nhPrize){toast("きょうの御褒美�
  r.nhPrize=1;const g="+"+f1(addKoku(15,"きょうの御褒美",0,1))+"石"/* 倍率をかけず15石ちょうど *//* 2026-12-09 運営：50→15石 */;save();hd();try{SE("win")}catch(e){}
  infoPop({title:"きょうの御褒美",body:`<div class="nhPzBig"></div><p style="text-align:center;font-size:22px;font-weight:900;color:#ffd76a">${g}</p><p class="mute" style="text-align:center">5つ全部 遊びました。またあした！</p>`});homeNew()}
 
-function home(){if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQuit==="function"&&document.getElementById("sohoW"))sohoQuit(true);if(typeof hsBonusGive==="function")setTimeout(hsBonusGive,400);if(typeof fbPendPop==="function")setTimeout(fbPendPop,900);if(typeof shobuResPop==="function")setTimeout(shobuResPop,700);abar.className="abar";seasonCheck();if(VIEW!=="home"&&!HUB_KEEP){HUB_SEC="";HUB_GRP=HUB_RET||""}HUB_RET="";HUB_KEEP=0;if(!S.lock)return (!S.name&&!S.trialDay)?trial():register();if(REG.fin||!S.name||!S.age){REG.fin=1;REG.step=1;return register()}trialPay();bgTick();msDay("login");
+function home(){if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQuit==="function"&&document.getElementById("sohoW"))sohoQuit(true);if(typeof hsBonusGive==="function")setTimeout(hsBonusGive,400);if(typeof fbPendPop==="function")setTimeout(fbPendPop,900);if(typeof shobuResPop==="function")setTimeout(shobuResPop,700);abar.className="abar";seasonCheck();if(S.lock&&S.name&&seasonOver())return seasonResult();if(VIEW!=="home"&&!HUB_KEEP){HUB_SEC="";HUB_GRP=HUB_RET||""}HUB_RET="";HUB_KEEP=0;if(!S.lock)return (!S.name&&!S.trialDay)?trial():register();if(REG.fin||!S.name||!S.age){REG.fin=1;REG.step=1;return register()}trialPay();bgTick();msDay("login");
   dailyTick();kayoiStamp();
   const r=dayRec(),rk=ranking(),myI=rk.findIndex(x=>x.k===kF()),my=rk[myI],t=totals();rkSnap(rk);const rem=Math.max(0,GOAL-t.koku),fin=rem>0&&rem<=FIN_REM;
   const nk=nyQ();
@@ -2803,7 +2843,7 @@ function adminPanel(){return `<div class="card testp"><h2>テストプレイ用�
  <button onclick="inviteArrived()">援軍が1人来た</button>
  <button onclick="ABL.forEach(a=>S.ab[a.id]=Math.min(100,(S.ab[a.id]||0)+20));checkRank();save();home();toast('能力 +20')">能力 +20</button>
  <button onclick="S.bosaiForce=1;delete dayRec().bosai;save();home()">防災の日を出す</button>
- <button onclick="S.dayShift=(S.dayShift||0)+1;save();home()">1日すすめる</button></div><div class="mute" style="margin-top:8px">位の間を試し見（石高は変わりません）</div><div class="row hrTest" style="margin-top:4px">${HOME_ROOMS.map((R,i)=>`<button onclick="homeRoomPreview(${i})">${TITLES[i][1]}</button>`).join("")}<button onclick="homeRoomPreview(null)">もとにもどす</button><button onclick="hrReveal(Math.max(0,RL()-1),Math.max(1,RL()))">昇進の演出</button></div><div class="row">
+ <button onclick="S.dayShift=(S.dayShift||0)+1;save();home()">1日すすめる</button><button onclick="{const e=new Date(new Date(SEASON_START+'T00:00:00Z').getTime()+SEASON_DAYS*864e5).toISOString().slice(0,10);S.dayShift=(S.dayShift||0)+dBetween(today(),e);save();home()}">季の結果発表を見る</button><button onclick="S.dayShift=0;save();home()">日付をきょうにもどす</button></div><div class="mute" style="margin-top:8px">位の間を試し見（石高は変わりません）</div><div class="row hrTest" style="margin-top:4px">${HOME_ROOMS.map((R,i)=>`<button onclick="homeRoomPreview(${i})">${TITLES[i][1]}</button>`).join("")}<button onclick="homeRoomPreview(null)">もとにもどす</button><button onclick="hrReveal(Math.max(0,RL()-1),Math.max(1,RL()))">昇進の演出</button></div><div class="row">
  <button onclick="S.ktForce=1;delete dayRec().kentei;delete S.ktRun;save();home()">百万石検定を出す</button><button onclick="if(S.ktForce){S.ktForce=2;save();home()}else toast('先に「百万石検定を出す」')">検定の発表時間にする</button>
  <button onclick="admReset()">リセット</button></div>${admLvRows()}${tstRows()}</div>`}
 // 試作：ミニゲーム・普請のゲームを直接、何度でも（石も回数も使わない）
