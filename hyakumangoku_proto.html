@@ -1742,8 +1742,9 @@ const kName=()=>isMuni()?S.muni:S.kouka+"校下";
 /* ---------- 問題：ジュニアかなざわ検定の過去問 ----------
    今日の十問は一人ずつ毎日ランダム（2026-11-21 運営：親子・兄弟で答えがわからないように）。一問入魂は全員同じ1問 */
 /* 解説の中のむずかしい言葉に、最初の1回だけ短い言い換えをつける（2026-12-10 MUSE第197回B2：読みは付いても意味がわからない言葉） */
-const QGLOSS=[["ノーマライゼーションプラン","障がいがあってもなくても、みんなが一緒にふつうに暮らせるようにする計画"],["ノーマライゼーション","障がいがあってもなくても、みんなが一緒にふつうに暮らせるようにする考え"],["逆サイフォン","水が一度低い所を通ってから、高い所へ上がるしくみ"],["ジャンクション","高速道路どうしがつながる所"],["インターチェンジ","高速道路の出入り口"],["リノベーション","古い建物を直して、新しい使い方をすること"],["メインポート","中心になる大きな港"],["クルーズターミナル","大きな客船が着く所"],["パークアンドライド","車を駐車場に置いて、バスや電車に乗りかえること"],["エレキテル","江戸時代の、静電気をおこす道具"],["タカジアスターゼ","高峰譲吉がつくった、消化を助ける薬"],["アドレナリン","体を元気に動かす物質"],["シェアサイクル","みんなで借りて使う自転車"],["コミュニティバス","地域の人のための小さなバス"],["キリシタン","キリスト教を信じる人（昔の言い方）"],["スローガン","目標を短く言い表した言葉"],["コンセプト","中心になる考え"]];
-function qGloss(e){if(!e)return e;for(const [w,g] of QGLOSS){const i=e.indexOf(w);if(i<0)continue;const nx=e.charAt(i+w.length);if(/[ァ-ヶー（(]/.test(nx))continue;if(w==="サイフォン"&&e.charAt(i-1)==="逆")continue;e=e.slice(0,i+w.length)+"（"+g+"）"+e.slice(i+w.length)}return e}
+const QGLOSS=[["ノーマライゼーションプラン","障がいがあってもなくても、みんなが一緒にふつうに暮らせるようにする計画"],["ノーマライゼーション","障がいがあってもなくても、みんなが一緒にふつうに暮らせるようにする考え"],["逆サイフォン","水が一度低い所を通ってから、高い所へ上がるしくみ"],["ジャンクション","高速道路どうしがつながる所"],["インターチェンジ","高速道路の出入り口"],["リノベーション","古い建物を直して、新しい使い方をすること"],["メインポート","中心になる大きな港"],["クルーズターミナル","大きな客船が着く所"],["パークアンドライド","車を駐車場に置いて、バスや電車に乗りかえること"],["エレキテル","江戸時代の、静電気をおこす道具"],["タカジアスターゼ","高峰譲吉がつくった、消化を助ける薬"],["アドレナリン","体を元気に動かす物質"],["シェアサイクル","みんなで借りて使う自転車"],["コミュニティバス","地域の人のための小さなバス"],["キリシタン","昔の言い方で、キリスト教を信じる人"],["スローガン","目標を短く言い表した言葉"],["コンセプト","中心になる考え"]];
+/* 1つの解説につき、言葉ごとに1回だけ付ける。最初の出現が付けられない形（直後がカタカナ・かっこ）なら、次の出現に付ける（MUSE第200回A2） */
+function qGloss(e){if(!e)return e;for(const [w,g] of QGLOSS){let i=-1;while((i=e.indexOf(w,i+1))>=0){if(/[ァ-ヶー（(]/.test(e.charAt(i+w.length)))continue;e=e.slice(0,i+w.length)+"（"+g+"）"+e.slice(i+w.length);break}}return e}
 const QB=[...QBANK,...(typeof QBANK2!=="undefined"?QBANK2:[])].map(x=>({q:x[0],o:x[1],a:x[2],e:qGloss(x[3]||""),noE:!x[3],g:x[4],lv:x[5],src:QSRC[x[6]]}));
 // 同じ問題の重複（年度ちがいの再出題）は、毎日の出題では新しい年度の1問だけを使う
 (()=>{const n=t=>String(t).replace(/<[^>]+>/g,"").replace(/（[^）]*）/g,"").replace(/\([^)]*\)/g,"").replace(/[\s　、。，．・「」]/g,""),yr=q=>+((String(q.src).match(/(\d{4})$/)||[0,0])[1]),best={};
@@ -1973,7 +1974,7 @@ function seasonResult(){VIEW="home";abar.className="abar";window.scrollTo(0,0);
   <div class="card srWin"><div class="srL">${IC("iwai","22px")} 優勝 <span class="tag">デモ</span></div><div class="srWf"><span class="kf">${flagSvg(top.k,color(top.k))}</span><b>${tN(top)}</b></div><div class="srWk">${fmt(top.koku)}<small>石</small></div><div class="mute">参加 ${top.m}人${top.k===me?"・<b>わが校下が天下一！</b>":""}</div></div>
   <div class="card"><h2>${IC("kourou")} 校下の番付 <span class="tag">デモ</span></h2>${rk.slice(0,10).map(row).join("")}${myI>=10?`<div class="srGap">…</div>${row(my,myI)}`:""}
     <div class="srMy">${kName()}は <b>${myI+1}位</b> / ${rk.length}　（${fmt(my.koku)}石・${my.m}人）</div></div>
-  <div class="card"><h2>${IC("chizu")} みんなで百万石</h2><div class="nhBar"><i style="width:${Math.min(100,t.koku/GOAL*100)}%"></i></div><div class="mute">金沢と県内みんなの石高 <b>${fmt(t.koku)}石</b>（${t.koku>=GOAL?"<b>百万石に届きました！</b>":"百万石まで あと"+fmt(GOAL-t.koku)+"石"}）</div></div>
+  <div class="card"><h2>${IC("chizu")} みんなで百万石 <span class="tag">デモ</span></h2><div class="nhBar"><i style="width:${Math.min(100,t.koku/GOAL*100)}%"></i></div><div class="mute">金沢と県内みんなの石高 <b>${fmt(t.koku)}石</b>（${t.koku>=GOAL?"<b>百万石に届きました！</b>":"百万石まで あと"+fmt(GOAL-t.koku)+"石"}）</div></div>
   <div class="card"><h2>${IC("noryoku")} ${escH(S.name)}の第${SEASON_N+1}季</h2>
     <div class="srG">${st("この季の石",f1(S.koku),"石")}${st("位",TITLES[RL()][1])}${st("遊んだ日",days,"日")}${st("偉人札",kzN,"/"+KZ.length)}${st("名所札",msN,"枚")}${st("荒山合戦",a?`${a.clr}/3幕`:"―",a&&a.kill?"温井討伐":"")}${st("百万石検定",kt.length?fmt(ktBest)+"点":"―",kt.length?`最高・${kt.length}回`:"")}</div>
     <div class="srAb">${ABL.map(x=>`<div><small>${x.n}</small><b>${AB(x.id)}</b></div>`).join("")}</div></div>
@@ -2241,8 +2242,8 @@ function toTop(sel){const go=()=>{const e=typeof sel==="string"?$(sel):sel,h=$("
 var NH_TAB=2;
 function nhHook(){try{if(!HUB_SEC&&!HUB_GRP&&S.lock&&S.name&&S.age&&!(typeof REG!=="undefined"&&REG.fin)&&app.querySelector(".card.prof")){homeNew();nhPromo();if(NH_RET==="room"){NH_RET="";setTimeout(nhRoom,30)}}}catch(e){console.error(e)}}var NH_RET="";
 /* 昇進のお知らせ：新しいホームでは前のホームの「昇進！」の札が隠れて見えないので、昇進したら毎回ポップで出す（部屋の絵が変わるときは、部屋の演出が閉じてから）2026-12-11 */
-function nhPromo(){if(S.promo==null||nhPromo.on)return;if(document.getElementById("hrRev")||HG||HGP){clearTimeout(nhPromo.t);nhPromo.t=setTimeout(nhPromo,500);return}const p=S.promo;if(!TITLES[p])return;nhPromo.on=1;
- infoPop({wait:1,title:`${IC("iwai")} 昇進！「${TITLES[p][1]}」`,btn:"ありがたく頂戴する",body:`<div>空き地が <b>${S.lots}つ</b> になりました。${rkNew(p).length?`<b>${rkNew(p).join("・")}</b>が建てられるようになりました。`:""}${RKFX[p]?`<b>${RKFX[p]}</b>が開きました。`:""}これから毎朝 <b>${PERK[p].st}石</b> の俸禄が入ります。</div>`,onClose:()=>{nhPromo.on=0;S.promo=null;save()}})}
+function nhPromo(){if(S.promo==null||document.querySelector("#ipop .nhPr"))return;if(document.getElementById("hrRev")||HG||HGP){clearTimeout(nhPromo.t);nhPromo.t=setTimeout(nhPromo,500);return}const p=S.promo;if(!TITLES[p])return;
+ infoPop({wait:1,title:`${IC("iwai")} 昇進！「${TITLES[p][1]}」`,btn:"ありがたく頂戴する",body:`<div><i class="nhPr"></i>空き地が <b>${S.lots}つ</b> になりました。${rkNew(p).length?`<b>${rkNew(p).join("・")}</b>が建てられるようになりました。`:""}${RKFX[p]?`<b>${RKFX[p]}</b>が開きました。`:""}これから毎朝 <b>${PERK[p].st}石</b> の俸禄が入ります。</div>`,onClose:()=>{S.promo=null;save()}})}
 const NHI=p=>`hyakumangoku_img/${p}${p.includes(".")?"":".webp"}${typeof IMGQ==="string"?IMGQ:""}`;
 function nhGo(js){NH_POS[NH_TAB]=($("#nhP"+NH_TAB)||{}).scrollTop||0;try{(new Function(js))()}catch(e){console.error(e);toast("この画面はまだ開けません")}}
 var NH_POS={};
@@ -2479,7 +2480,7 @@ const inviteReward=n=>100;  // 援軍は何人目でも1人100石
 /* 援軍の石は固定（倍率なし・2026-11-22 MUSE第90回）。物語の日だけ、その物語の効き目（援軍◯倍・全体+◯%）を1回だけ掛ける */
 function inviteMul(n){const st=storyToday();if(!st)return n;const f=st.fx||{};return Math.round(n*(f.invite||1)*(f.all||1)*10)/10}
 function inviteArrived(){S.invites++;const got=fixedAdd(inviteMul(inviteReward(S.invites)),"援軍が参戦！");const it=INV_ITEMS.find(i=>i.need===S.invites);
-  if(it&&it.kind==="bld"){if(!S.town.includes(null)){S.lots++;S.town.push(null)}S.town[S.town.indexOf(null)]={id:it.id,paid:0,inv:1}}
+  if(it&&it.kind==="bld"&&!S.town.some(b=>b&&b.id===it.id)/* すでに持っていれば2棟目は付けない（MUSE第200回B1） */){if(!S.town.includes(null)){S.lots++;S.town.push(null)}S.town[S.town.indexOf(null)]={id:it.id,paid:0,inv:1}}
   if(it)toast(`${IC("hoshu")} ${it.n} を手に入れた！`);save();home()}
 
 /* ---------- めぐりあわせ（自分だけの不確定なできごと） ---------- */
@@ -5722,7 +5723,7 @@ function ktDemo(){const day=today(),me=dayRec().kentei;const P=[];const TM=KOUKA
 const ktRank=(L,f)=>L.map((x,i)=>i&&f(L[i-1])===f(x)?null:i+1).reduce((a,v,i)=>(a.push(v==null?a[i-1]:v),a),[]);
 function ktResult(fresh){abar.className="abar";const r=dayRec().kentei;if(!r)return home();ktPay();
   if(r.pend){app.innerHTML=`<div class="card center"><div class="mute">百万石検定</div><div class="big" style="font-size:26px">おつかれさまでした</div><div class="mute" style="margin:8px 0">30問 答えました。<br>結果・正解・石は <b>${ktHM(KT_H*60+KT_PUB)}</b> に発表します。</div></div><button class="backb" onclick="navBack()">${YA("l")} もどる</button>`;return}
-  const rev=(r.L||[]).map((x,i)=>{const q=x.jiji?x:QB[x.i];if(!q)return "";const my=(r.ans||[])[i],ok=my===q.a;return `<div class="ktRv"><div><b>${i+1}.</b> ${ok?IC("maru"):IC("batsu")} ${q.q}</div><div class="mute">正解「${q.o[q.a]}」${my>=0&&!ok?`／あなた「${q.o[my]}」`:my<0?"／時間切れ・離れた":""}</div>${q.e?`<div class="mute" style="font-size:12px">${q.e}</div>`:""}</div>`}).join("");const d=ktDemo(),pr=ktRank(d.P,x=>x.pt),kr=ktRank(d.K,x=>x.avg.toFixed(1)),mi=d.P.findIndex(x=>x.me),top=Math.max(1,Math.ceil(d.P.length*.3));/* 個人の順位は参加者の上位3割だけ出す（2026-12-11 運営） */
+  const rev=(r.L||[]).map((x,i)=>{const q=x.jiji?x:QB[x.i];if(!q)return "";const my=(r.ans||[])[i],ok=my===q.a;return `<div class="ktRv"><div><b>${i+1}.</b> ${ok?IC("maru"):IC("batsu")} ${q.q}</div><div class="mute">正解「${q.o[q.a]}」${my>=0&&!ok?`／あなた「${q.o[my]}」`:my<0?"／時間切れ・離れた":""}</div>${q.e?`<div class="mute" style="font-size:12px">${q.e}</div>`:""}${q.src?`<div class="mute srcL" style="font-size:12px">出典：${q.src}</div>`:""}</div>`}).join("");const d=ktDemo(),pr=ktRank(d.P,x=>x.pt),kr=ktRank(d.K,x=>x.avg.toFixed(1)),mi=d.P.findIndex(x=>x.me),top=Math.max(1,Math.ceil(d.P.length*.3));/* 個人の順位は参加者の上位3割だけ出す（2026-12-11 運営） */
   app.innerHTML=`<div class="card center"><div class="mute">百万石検定</div><div class="big">${(r.pt!=null?r.pt:0).toLocaleString()}<small>点</small></div><div class="mute">正解 ${r.n}/${KT_N}問（満点${(KT_N*100).toLocaleString()}点）</div><div style="font-weight:800;margin:6px 0">+${f1(r.koku)}石</div>${r.n===KT_N?`<div class="ktKaiden">${IC("iwai")} 称号「百万石検定 皆伝」</div>`:""}<div class="mute">${mi>=0&&pr[mi]<=top?`個人 <b>${pr[mi]}位</b> / ${d.P.length}人`:`参加 ${d.P.length}人・上位3割（${top}位まで）には届きませんでした`}</div></div>
   <div class="card"><h2>${IC("kourou")} 校下・市町の平均点 <span class="tag">デモ</span></h2><div class="mute">参加${KT_MIN}人以上の校下・市町だけ載ります。</div>${d.K.slice(0,20).map((x,i)=>`<div class="ouR ${x.k===kF()?"me":""}"><span>${kr[i]}位　${IK_CITY.includes(x.k)?x.k:x.k+"校下"}</span><b>${Math.round(x.avg).toLocaleString()}点<small class="mute">（${x.m}人）</small></b></div>`).join("")||`<div class="mute">まだ載る校下・市町がありません</div>`}</div>
   <div class="card"><h2>${IC("kourou")} 個人の上位3割 <span class="tag">デモ</span></h2><div class="mute">参加${d.P.length}人のうち${top}位まで</div>${d.P.map((x,i)=>pr[i]<=top?`<div class="ouR ${x.me?"me":""}"><span>${pr[i]}位　${x.nm}<small class="mute">（${x.k}）</small></span><b>${x.pt.toLocaleString()}点</b></div>`:"").join("")}</div>
