@@ -2252,7 +2252,7 @@ const NT_CSS=":host{color:#f3ead8;font-family:\"Hiragino Maru Gothic ProN\",\"Hi
 /* ===== 脳トレ（2026-12-13 運営「クイズは石だけ。能力は脳トレ。切り離す」）=====
    能力（算用・統率・知略・教養）がのびるのは脳トレだけ。1日4本（計算・判断・記憶・観察から1本ずつ・その日の種目と問題の並びは全員同じ）。
    のび：やった分0.6（1問も取れなければ0.2）＋自分のこれまでの平均以上なら0.15＋自分の最高をこえたら0.1（60日で、ふつうの人が約40・のびている人が約50）。
-   練習は何回でもできるが、能力も記録も動かない。画面は本体と混ざらないよう、別の入れ物（shadow）の中に作る。
+   1日4本・1回きり（練習は無い。始めたら、とちゅうで閉じてもやり直せない）。画面は本体と混ざらないよう、別の入れ物（shadow）の中に作る。
    種目は本家BrainWarsの28本のうち、ルールを確かめられた21本 */
 const NT=(()=>{
  let host=null,root=null,app=null,G=null;
@@ -2396,27 +2396,26 @@ const NT=(()=>{
   root.innerHTML=`<style>${NT_CSS}</style><div class="wrap" id="app"></div>`;app=root.querySelector("#app");document.body.appendChild(host);menu()}
  function close(){if(G&&!G.end){G.end=1;G.off.forEach(f=>f())}G=null;if(host){host.remove();host=root=app=null}home()}
  function menu(){G=null;host.style.overflow="auto";const r=rec(),nx=Object.keys(GRP).find(g=>!r[g]);
-  app.innerHTML=`<button class="bk2" onclick="NT.close()">◀ もどる</button><h1>脳トレ</h1><div class="sub">能力がのびるのは脳トレだけ。1日4本（各30秒）</div>
-  ${Object.keys(GRP).map(g=>{const k=todayGame(g),d=r[g],a=abDef(GRP[g][1]);return `<div class="card nr"><div><small style="color:${GRP[g][2]}">${GRP[g][0]} → ${a.n}（いま ${abv(a.id)}）</small><b>${GM[k].n}</b>${d?`<small>${fmt(d.pt)}点　${a.n} <i style="color:#ffd76a;font-style:normal;font-weight:900">+${ad(d.gain)}</i></small>`:""}</div>${d?`<span class="hn">済</span>`:`<button class="go" onclick="NT.play('${k}','day')">あそぶ ▶</button>`}</div>`}).join("")}
-  ${nx?`<button class="big" onclick="NT.play('${todayGame(nx)}','day')">つぎ：${GM[todayGame(nx)].n} ▶</button>`:`<div class="card" style="text-align:center"><b>きょうの4本、おつかれさまでした</b></div>`}
-  <div class="card" style="margin-top:14px"><h2>練習（能力はのびません）</h2>${Object.keys(GRP).map(g=>`<div class="sub" style="text-align:left;margin:8px 0 4px;color:${GRP[g][2]}">${GRP[g][0]}</div><div class="g2">${GL.filter(x=>x[2]===g).map(x=>`<button class="sec" onclick="NT.play('${x[0]}','prac')">${x[1]}</button>`).join("")}</div>`).join("")}</div>`}
- function play(k,mode){if(!host)open();if(mode==="day"&&rec()[GM[k].ab])return menu();const seed=mode==="day"?hash(today()+"nt"+k):Math.floor(Math.random()*1e9),inst=MAKE[k](rngOf(seed));
+  app.innerHTML=`<button class="bk2" onclick="NT.close()">◀ もどる</button><h1>脳トレ</h1><div class="sub">能力がのびるのは脳トレだけ。1日4本・各30秒・1回きり</div>
+  ${Object.keys(GRP).map(g=>{const k=todayGame(g),d=r[g],a=abDef(GRP[g][1]);return `<div class="card nr"><div><small style="color:${GRP[g][2]}">${GRP[g][0]} → ${a.n}（いま ${abv(a.id)}）</small><b>${GM[k].n}</b>${d&&d.run?`<small>とちゅうで閉じたので、きょうの分は のびません</small>`:d?`<small>${fmt(d.pt)}点　${a.n} <i style="color:#ffd76a;font-style:normal;font-weight:900">+${ad(d.gain)}</i></small>`:""}</div>${d?`<span class="hn">済</span>`:`<button class="go" onclick="NT.play('${k}','day')">あそぶ ▶</button>`}</div>`}).join("")}
+  ${nx?`<button class="big" onclick="NT.play('${todayGame(nx)}','day')">つぎ：${GM[todayGame(nx)].n} ▶</button>`:`<div class="card" style="text-align:center"><b>きょうの4本、おつかれさまでした</b></div>`}`}
+ function play(k,mode){if(!host)open();if(mode!=="day"&&!(typeof ADMIN_ON!=="undefined"&&ADMIN_ON))return menu();/* 2026-12-13 運営「1回きりやから集中するし楽しい。時間泥棒になるのも違う」→ 練習は無し（テスト用パネルがある間だけ、点検のために呼べる） */if(mode==="day"&&rec()[GM[k].ab])return menu();const seed=mode==="day"?hash(today()+"nt"+k):Math.floor(Math.random()*1e9),inst=MAKE[k](rngOf(seed));
   const o=document.createElement("div");o.className="ov";o.innerHTML=`<div><div class="sub">${mode==="day"?GRP[GM[k].ab][0]:"練習"}・${SEC}秒</div><h3>${GM[k].n}</h3><p>${GM[k].rule}</p><div class="num" id="inum"></div></div>`;root.appendChild(o);
   let n=3;const cd=()=>{if(!root)return;const e=$("#inum");if(!e)return;if(n===0){o.remove();return run(k,inst,mode)}e.textContent=n--;setTimeout(cd,550)};setTimeout(cd,700)}
  function run(k,inst,mode){host.style.overflow="hidden";host.scrollTop=0;const best=st().best[k]||0;
   app.innerHTML=`<div class="tops"><b>${GM[k].n}</b><span id="tleft">${SEC}秒</span></div><div class="tbar" id="tbar"><i></i></div>
   <div class="dr me"><span>いまの点</span><div class="db"><i id="bme"></i></div><b id="pme">0</b></div><div class="dr"><span>自分の最高</span><div class="db"><i id="bop"></i></div><b id="pop">${fmt(best)}</b></div><div id="stage"></div>`;
-  G={k,mode,sec:SEC,pt:0,t0:now(),end:0,lock:0,hit:0,miss:0,off:[],cur:null,best};on(document,"touchmove",e=>e.preventDefault());inst.start($("#stage"));tick()}
+  G={k,mode,sec:SEC,pt:0,t0:now(),end:0,lock:0,hit:0,miss:0,off:[],cur:null,best};if(mode==="day"){rec()[GM[k].ab]={k,run:1};save()}/* 始めたら、きょうの1回を使ったことにする（読みこみ直してやり直せない） */on(document,"touchmove",e=>e.preventDefault());inst.start($("#stage"));tick()}
  function tick(){const g=G;if(!g||g.end||!root)return;const l=Math.max(0,g.sec-el()),mx=Math.max(1500,g.pt,g.best)*1.05;$("#bme").style.width=(g.pt/mx*100)+"%";$("#bop").style.width=(g.best/mx*100)+"%";$("#pme").textContent=fmt(g.pt);
   $("#tbar").querySelector("i").style.width=(l/g.sec*100)+"%";$("#tbar").classList.toggle("low",l<8);$("#tleft").textContent=Math.ceil(l)+"秒";if(l<=0)return finish();requestAnimationFrame(()=>{if(G===g)tick()})}
  function finish(){const g=G;if(!g||g.end)return;g.end=1;g.off.forEach(f=>f());const s=st(),k=g.k,gr=GM[k].ab,pt=g.pt,r=rec();let up=null,gain=0,nb=0;
-  if(g.mode==="day"&&!r[gr]){const a=s.avg[k]||[0,0],first=!a[0],avg=first?0:a[1]/a[0];nb=!first&&pt>(s.best[k]||0);gain=pt>0?.6+(first||pt>=avg?.15:0)+(nb?.1:0):.2;
+  if(g.mode==="day"&&r[gr]&&r[gr].run){const a=s.avg[k]||[0,0],first=!a[0],avg=first?0:a[1]/a[0];nb=!first&&pt>(s.best[k]||0);gain=pt>0?.6+(first||pt>=avg?.15:0)+(nb?.1:0):.2;
    up=abUp(GRP[gr][1],gain/AB_RATE,1);r[gr]={k,pt,gain:up?up.add:0};s.avg[k]=[a[0]+1,a[1]+pt];s.best[k]=Math.max(s.best[k]||0,pt);save()}
   const o=document.createElement("div");o.className="ov";o.innerHTML=`<h3 style="font-size:40px">そこまで！</h3>`;root.appendChild(o);
   setTimeout(()=>{if(!root)return;o.remove();host.style.overflow="auto";const a=abDef(GRP[gr][1]),nx=Object.keys(GRP).find(x=>!rec()[x]);
    app.innerHTML=`<h1>${GM[k].n}</h1><div class="card"><div class="res win">${fmt(pt)}点${nb?`<small style="display:block;font-size:14px">自分の最高をこえました</small>`:""}</div><div class="rw"><span>正解</span><b>${g.hit}</b></div><div class="rw"><span>まちがい</span><b>${g.miss}</b></div>
    ${g.mode==="day"&&up?`<div class="rw"><span>${a.n}</span><b style="color:#ffd76a">+${ad(up.add)}（${abv(a.id)}）</b></div>${up.w?`<div class="rw"><span>技をおぼえた</span><b>${up.w[1]}</b></div>`:""}`:`<div class="sub" style="margin-top:8px">練習なので、能力はのびません</div>`}</div>
-   ${g.mode==="day"&&nx?`<button class="big" onclick="NT.play('${todayGame(nx)}','day')">つぎ：${GM[todayGame(nx)].n} ▶</button>`:g.mode==="prac"?`<button class="big" onclick="NT.play('${k}','prac')">もう一度 ▶</button>`:""}<button class="sec" onclick="NT.menu()">脳トレの一覧へ</button>`},800)}
+   ${g.mode==="day"&&nx?`<button class="big" onclick="NT.play('${todayGame(nx)}','day')">つぎ：${GM[todayGame(nx)].n} ▶</button>`:""}<button class="sec" onclick="NT.menu()">脳トレの一覧へ</button>`},800)}
  document.addEventListener("visibilitychange",()=>{if(document.hidden&&G&&!G.end)finish()});
  return {open,close,menu,play,doneN,_g:()=>G,_root:()=>root};
 })();
