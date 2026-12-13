@@ -1646,8 +1646,8 @@ function counterYomi(k,pre,nx=""){const nt=numTail(pre);const L=nt&&nt.last;
   if(KY[k])return {y:KY[k][/[一-龯々ヶ〆﨑髙ァ-ヶー・）)]$/.test(pre)?0:1]};
   // 後：「一揆の後」は「あと」（「その後」は「ご」）
   if(k==="後"){if(/[のただ]$/.test(pre)&&!/[そこ]の$/.test(pre))return {y:"あと"};if(/[一-龯々﨑髙]$/.test(pre))return {y:"ご"};return null}
-  // 品：「伝来の品」は「しな」、それ以外（ぜいたく品）は「ひん」
-  if(k==="品")return {y:/の$/.test(pre)?"しな":"ひん"};
+  // 品：「伝来の品」「買った品」「手に入らない品」は「しな」、それ以外（ぜいたく品）は「ひん」（2026-12-13 運営の指摘：「手に入らない品」が「ひん」になっていた）
+  if(k==="品")return {y:/[一-龯々ァ-ヶー]$/.test(pre)||/ぜいたく$/.test(pre)?"ひん":"しな"};/* 漢字・カタカナの語につくとき（工芸品・ブランド品）と「ぜいたく品」だけ「ひん」。ひとりで使うとき（〜の品・買った品・手に入らない品・品を選ぶ）は「しな」 */
   // 位・戦・軒・次：数のあと（第1位・1戦・70軒・第2次）
   if(k==="位")return {y:nt||/[一-龯々﨑髙]$/.test(pre)?"い":"くらい"};
   if(k==="戦")return nt?{y:"せん"}:null;
@@ -1682,6 +1682,8 @@ function rubyText(t,pre=""){if(!KANJI.test(t))return null;let h="",i=0,hit=false
       let lim=t.length-i;if(cov)for(let q=i+1;q<t.length;q++)if(cov[q]){lim=q-i;break}
       // うしろの字で読みが決まる1字（文様（もんよう）入り帯金具＝いり）
       const ny=NEXTY[c]&&NEXTY[c].find(x=>x[0].test(t.slice(i+1)));if(ny){h+=rubyWord(c,ny[1]);i++;hit=true;continue}
+      // 入れる：「昇進すると入れます」「誰でも入れる」「200人まで入れる」は「はいれる」（それ以外の「石を入れる」は辞書どおり「いれる」）（2026-12-13 運営の指摘）
+      if(c==="入"&&/^れ(る|ます|ない|ば|た)/.test(t.slice(i+1))&&/(まで|でも|気軽に|自由に|すると|場所には)$/.test(pre+t.slice(0,i))){h+=rubyWord(c,"はい");i++;hit=true;continue}
       // 数のあとの「月・日」は1字で読む（9月末＝くがつまつ・2日目＝ふつかめ）
       if((c==="月"||c==="日")&&(()=>{const nt=numTail(pre+t.slice(0,i));return nt&&!nt.kan})())lim=1;
       for(let n=Math.min(RUBYL,lim);n>0;n--){const k=t.substr(i,n);if(RUBY[k]){let cy=null;if(n===1&&"石人分本月時中寺場都城所港雨棟土箱内頭店街薬館村名型汁声雲音湖端角網輪種灯間数年日勝里話家者末風宗海殿長島物器蔵後品位戦軒次戸金底貝高外元".includes(k))cy=counterYomi(k,pre+t.slice(0,i),t[i+1]||"");
@@ -4794,7 +4796,7 @@ function kmMap(){const R=S.sg;let h="";const sq=i=>sgSq(i,R.route);
   for(let i=1;i<SG_LEN;i++){const s=sq(i);if(/問い$/.test(s.t))continue;const[x,y]=kmSqXY(i),big=KM_BIG.includes(i),dx=(i%2?1:-1)*(big?16:12);
     h+=`<g class="kmEv${big?" big":""}" onclick="sgPeek(${i})"><line x1="${x}" y1="${y}" x2="${x+dx}" y2="${y-10}"/><text x="${x+dx+(dx>0?2:-2)}" y="${y-11}" text-anchor="${dx>0?"start":"end"}">${(s.y||"").replace(/時代/,"")} ${s.t}</text></g>`}
   // 自分のこま
-  const[tx,ty]=kmSqXY(R.pos);h+=`<g id="kmTok" class="kmTok" transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)})"><circle class="kmPing" r="14"/><circle class="kmPing k2" r="14"/>${sgMeSrc()?`<ellipse class="kmShd" cx="0" cy="0" rx="16" ry="5"/><image class="kmMe" href="${sgMeSrc()}" x="-27.5" y="-69" width="55" height="73"/>`:`<path class="kmPin" d="M0 0 C-4 -9 -15 -14 -15 -26 A15 15 0 1 1 15 -26 C15 -14 4 -9 0 0Z"/><text class="kmPinT" y="-21">旅</text>`}<g class="kmHere" transform="translate(0 -${sgMeSrc()?80:50})"><rect x="-27" y="-11" width="54" height="20" rx="10"/><text y="4">いまここ</text></g></g>`;
+  const[tx,ty]=kmSqXY(R.pos);h+=`<g id="kmTok" class="kmTok" transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)})"><circle class="kmPing" r="14"/><circle class="kmPing k2" r="14"/>${sgMeSrc()?`<ellipse class="kmShd" cx="0" cy="0" rx="16" ry="5"/><image class="kmMe" href="${sgMeSrc()}" x="-27.5" y="-69" width="55" height="73"/>`:`<path class="kmPin" d="M0 0 C-4 -9 -15 -14 -15 -26 A15 15 0 1 1 15 -26 C15 -14 4 -9 0 0Z"/><text class="kmPinT" y="-21">旅</text>`}</g>`;/* 2026-12-13 運営「いまここ邪魔」→ 外した（駒と赤い輪で場所はわかる） */
   return `<svg viewBox="0 0 ${KMW} ${KMH}" class="kmSvg"><image href="hyakumangoku_img/sg_komap.webp${typeof IMGQ!=="undefined"?IMGQ:""}" x="0" y="0" width="${KMW}" height="${KMH}" preserveAspectRatio="none"/>${h}</svg>`}
 function kmProf(){const R=S.sg,W=320,H=46,top=78;let d="M0 "+H;for(let k=0;k<=KM_FULL;k+=.25){const x=k/KM_FULL*W,y=H-kmElev(k)/top*H;d+=`L${x.toFixed(1)} ${y.toFixed(1)}`}d+=`L${W} ${H}Z`;
   const cx=kmSqKm(R.pos)/KM_FULL*W;
