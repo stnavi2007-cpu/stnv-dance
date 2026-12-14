@@ -180,7 +180,7 @@ const whoHas=r=>{for(const k in ranks)if(ranks[k]===r)return +k;return -1};
 function renderRank(){
   const g=cur, lk=st.locked&&st.locked[g.id], n=need(g), filled=Object.keys(ranks).length;
   $('gName').textContent=g.name;
-  $('gHow').textContent=lk?'この部門は締め切られました（見るだけ）':`1位〜${n}位を全部つけてください（1位=${MAXR}点 … ${n}位=${pts(n)}点）`;
+  $('gHow').textContent=lk?'審査員の採点がそろったので締め切りました（見るだけ）':`1位〜${n}位を全部つけてください（1位=${MAXR}点 … ${n}位=${pts(n)}点）`;
   let sl='';for(let r=1;r<=n;r++){const i=whoHas(r);sl+=`<div class="slot ${i>=0?'f':''}"><b>${r}位</b>${i>=0?esc(g.entries[i]):'<span class="x">—</span>'}</div>`}
   $('slots').innerHTML=sl;
   const gs=g.groups||[],L='ABCDEFGHIJKLMN',lv=liveG(g);
@@ -224,7 +224,9 @@ $('okBtn').onclick=async()=>{
   const o=orderArr();if(o.includes(-1))return;
   $('okBtn').disabled=true;
   try{await setDoc(doc(db,'sbScores',cur.id+'__'+me),{g:cur.id,j:me,order:o,names:o.map(i=>cur.entries[i]),at:serverTimestamp()});
-    clearDraft(cur.id);$('mConf').classList.remove('on');show('sList');renderList();}
+    clearDraft(cur.id);$('mConf').classList.remove('on');show('sList');renderList();
+    try{const g=cur,ad=(st.autoDone||{});if(!ad[g.id]){const n=(await getDocs(query(collection(db,'sbScores'),where('g','==',g.id)))).docs.length;const need=g.judges&&g.judges.length?g.judges.length+1:(g.expect||6);
+      if(n>=need){const lk=Object.assign({},st.locked||{});lk[g.id]=true;const a2=Object.assign({},ad);a2[g.id]=true;await updateDoc(doc(db,'sbState','main'),{locked:lk,autoDone:a2})}}}catch(e){}}
   catch(e){alert('送れませんでした。電波を確認してもう一度押してください')}
   $('okBtn').disabled=false;
 };
