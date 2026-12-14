@@ -113,8 +113,8 @@ let st=null,me=localStorage.getItem('sb_judge')||'',my={},cur=null,ranks={},pick
 const MAXR=8;
 const need=g=>Math.min(MAXR,g.entries.length);
 const pts=r=>MAXR+1-r;
-function allJudges(){const s=[];(st?st.divisions:[]).forEach(d=>[d.choreo,...d.judges].forEach(j=>{if(j&&!s.includes(j))s.push(j)}));return s}
-function myDivs(){return st.divisions.filter(d=>d.choreo===me||d.judges.includes(me))}
+function allJudges(){const s=[...((st&&st.staff)||[])];(st?st.divisions:[]).forEach(d=>[d.choreo,...d.judges].forEach(j=>{if(j&&!s.includes(j))s.push(j)}));return s}
+function myDivs(){return st.divisions.filter(d=>d.choreo===me||d.judges.includes(me)||!d.judges.length)}
 function renderLogin(){
   $('evT').textContent=st?(st.title||'振付ソロバトル'):'振付ソロバトル';
   const js=allJudges();
@@ -139,7 +139,10 @@ function renderRank(){
   $('gHow').textContent=lk?'この部門は締め切られました（見るだけ）':`1位〜${n}位を全部つけてください（1位=${MAXR}点 … ${n}位=${pts(n)}点）`;
   let sl='';for(let r=1;r<=n;r++){const i=whoHas(r);sl+=`<div class="slot ${i>=0?'f':''}"><b>${r}位</b>${i>=0?esc(g.entries[i]):'<span class="x">—</span>'}</div>`}
   $('slots').innerHTML=sl;
-  $('eList').innerHTML=g.entries.map((e,i)=>{const r=ranks[i];return `<button class="e ${r?'r':''} ${r===1?'r1':''}" data-i="${i}"><span class="rk">${r?r+'位':''}</span><span><span class="no">No.${i+1}</span><br>${esc(e)}</span></button>`}).join('');
+  const gs=g.groups||[],L='ABCDEFGHIJKLMN';let gi=0,left=gs[0]||0,pos=0;
+  $('eList').innerHTML=g.entries.map((e,i)=>{const r=ranks[i];let h='';
+    if(gs.length){if(i===0||left===0){if(i>0){gi++;left=gs[gi]||0}pos=0;h=`<div class="sec">${L[gi]}組（ステージの左から）</div>`}left--;pos++}
+    return h+`<button class="e ${r?'r':''} ${r===1?'r1':''}" data-i="${i}"><span class="rk">${r?r+'位':''}</span><span><span class="no">${gs.length?L[gi]+'組・左から'+pos+'番目':'No.'+(i+1)}</span><br>${esc(e)}</span></button>`}).join('');
   $('eList').querySelectorAll('.e').forEach(b=>b.onclick=()=>{if(lk)return;openPick(+b.dataset.i)});
   $('prog').textContent=lk?'締切済み':(filled<n?`あと${n-filled}つ（${filled}/${n}）`:'全部の順位が入りました！');
   $('sendBtn').disabled=lk||filled<n;
