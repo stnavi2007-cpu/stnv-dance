@@ -158,7 +158,7 @@ function renderList(){
   $('gList').querySelectorAll('.g').forEach(d=>d.onclick=()=>openG(d.dataset.g));
 }
 function openG(id){cur=st.divisions.find(g=>g.id===id);if(!cur)return;ranks={};loadMemo();
-  if(my[id])my[id].order.forEach((ix,k)=>{if(ix<cur.entries.length)ranks[ix]=k+1});renderRank();show('sRank');lastLive='';setTimeout(followLive,50)}
+  const dr=getDraft(id);if(dr){Object.keys(dr).forEach(k=>{if(+k<cur.entries.length)ranks[k]=dr[k]})}else if(my[id])my[id].order.forEach((ix,k)=>{if(ix<cur.entries.length)ranks[ix]=k+1});renderRank();show('sRank');lastLive='';setTimeout(followLive,50)}
 const giv=(g,i)=>(g.given&&g.given[i])||g.entries[i];
 const sur=(g,i)=>{const f=g.entries[i],v=giv(g,i);return v!==f&&f.endsWith(v)?f.slice(0,f.length-v.length):''};
 const MARKS=['◎','○','●','△','×'];
@@ -167,6 +167,10 @@ let MEMO={};const memoKey=()=>'sb_memo_'+me;
 function loadMemo(){try{MEMO=JSON.parse(localStorage.getItem(memoKey())||'{}')}catch(e){MEMO={}}}
 function setMemo(gid,i,m){loadMemo();const d=MEMO[gid]||(MEMO[gid]={});if(!m||d[i]===m)delete d[i];else d[i]=m;localStorage.setItem(memoKey(),JSON.stringify(MEMO))}
 const memo=(gid,i)=>(MEMO[gid]||{})[i]||'';
+const dKey=()=>'sb_draft_'+me;
+function saveDraft(){try{const D=JSON.parse(localStorage.getItem(dKey())||'{}');D[cur.id]=ranks;localStorage.setItem(dKey(),JSON.stringify(D))}catch(e){}}
+function getDraft(id){try{return (JSON.parse(localStorage.getItem(dKey())||'{}'))[id]||null}catch(e){return null}}
+function clearDraft(id){try{const D=JSON.parse(localStorage.getItem(dKey())||'{}');delete D[id];localStorage.setItem(dKey(),JSON.stringify(D))}catch(e){}}
 const isFront=(n,k,r2)=>(((n-1-k)%2===0)!==!!r2);
 function liveG(g){const l=st&&st.live;return l&&l.div===g.name&&l.g>=0?l:null}
 let lastLive='';
@@ -194,10 +198,10 @@ function openPick(i){pickI=i;$('pName').textContent=cur.entries[i];
   const cm=memo(cur.id,i);$('mks').innerHTML=MARKS.map(m=>`<button data-m="${m}" class="${cm===m?'cur':''}">${mSvg(m)}</button>`).join('');
   $('mks').querySelectorAll('button').forEach(b=>b.onclick=()=>{setMemo(cur.id,pickI,b.dataset.m);closePick()});const n=need(cur);let h='';
   for(let r=1;r<=n;r++){const o=whoHas(r);const mine=o===i;h+=`<button data-r="${r}" class="${mine?'cur':''}" ${o>=0&&!mine?'disabled':''}>${r}位<small>${o>=0&&!mine?esc(cur.entries[o]):(mine?'いまここ':'')}</small></button>`}
-  $('rb').innerHTML=h;$('rb').querySelectorAll('button').forEach(b=>b.onclick=()=>{ranks[pickI]=+b.dataset.r;closePick()});
+  $('rb').innerHTML=h;$('rb').querySelectorAll('button').forEach(b=>b.onclick=()=>{ranks[pickI]=+b.dataset.r;saveDraft();closePick()});
   $('unBtn').style.display=ranks[i]?'block':'none';$('mPick').classList.add('on')}
 function closePick(){$('mPick').classList.remove('on');renderRank()}
-$('unBtn').onclick=()=>{delete ranks[pickI];closePick()};
+$('unBtn').onclick=()=>{delete ranks[pickI];saveDraft();closePick()};
 $('pClose').onclick=closePick;
 $('mPick').onclick=e=>{if(e.target.id==='mPick')closePick()};
 onSnapshot(doc(db,'sbState','main'),s=>{st=s.data()||null;if(!st){show('sLogin');renderLogin();return}
@@ -220,7 +224,7 @@ $('okBtn').onclick=async()=>{
   const o=orderArr();if(o.includes(-1))return;
   $('okBtn').disabled=true;
   try{await setDoc(doc(db,'sbScores',cur.id+'__'+me),{g:cur.id,j:me,order:o,names:o.map(i=>cur.entries[i]),at:serverTimestamp()});
-    $('mConf').classList.remove('on');show('sList');renderList();}
+    clearDraft(cur.id);$('mConf').classList.remove('on');show('sList');renderList();}
   catch(e){alert('送れませんでした。電波を確認してもう一度押してください')}
   $('okBtn').disabled=false;
 };
