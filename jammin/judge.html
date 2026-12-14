@@ -113,7 +113,7 @@ h1{font-size:22px;font-weight:900}
   <button class="btn gray" id="pClose" style="background:none;border:1px solid #444">とじる</button>
 </div></div>
 <div class="modal mid" id="mConf"><div class="box">
-  <h1 style="font-size:19px">これでいいですか？</h1>
+  <h1 style="font-size:19px">この順位で送ります。いいですか？</h1>
   <div class="sub" id="confG"></div>
   <ul id="confList" style="margin-top:8px"></ul>
   <div class="note">送ったあとも、締め切られるまでは直せます。</div>
@@ -213,7 +213,8 @@ $('backBtn').onclick=()=>{show('sList');renderList()};
 function orderArr(){const n=need(cur),o=[];for(let r=1;r<=n;r++)o.push(whoHas(r));return o}
 $('sendBtn').onclick=()=>{const o=orderArr();if(o.includes(-1))return;
   $('confG').textContent=cur.name+'　/　'+me+' 先生';
-  $('confList').innerHTML=o.map((i,k)=>`<li><b>${k+1}位</b>${esc(cur.entries[i])}<span>${pts(k+1)}点</span></li>`).join('');$('mConf').classList.add('on')};
+  const gs=cur.groups||[],where=i=>{let a=0,gi=0;while(gi<gs.length&&i>=a+gs[gi]){a+=gs[gi];gi++}return gs.length?'ABCDEFGHIJKLMN'[gi]+'組・左から'+(i-a+1):''};
+  $('confList').innerHTML=o.map((i,k)=>`<li><b>${k+1}位</b>${esc(cur.entries[i])}<span style="display:inline-flex;align-items:center;gap:6px"><i style="color:#e8ff00;font-size:18px;width:18px">${mSvg(memo(cur.id,i))}</i>${where(i)}</span></li>`).join('');$('mConf').classList.add('on')};
 $('ngBtn').onclick=()=>$('mConf').classList.remove('on');
 $('okBtn').onclick=async()=>{
   const o=orderArr();if(o.includes(-1))return;
