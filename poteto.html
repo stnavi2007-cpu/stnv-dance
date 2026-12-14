@@ -205,6 +205,22 @@ button:focus-visible{outline:3px solid var(--batsu);outline-offset:2px}
 .subj.hz{background:#EAF4FF;border-color:#2C6FBB}
 .subj .cnt{position:absolute;top:-8px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:#E4483B;color:#fff;font:900 13px/18px var(--ui);text-align:center;border:2px solid var(--ink);padding:0 4px}
 .asleep .subj.hz{opacity:1;pointer-events:auto}
+/* きせつの かざり */
+.season{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.season .snow i{position:absolute;top:-24px;color:#fff;font-style:normal;text-shadow:0 0 3px rgba(120,150,190,.7);opacity:.9;animation:snowfall linear infinite}
+@keyframes snowfall{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(14px,40vh) rotate(180deg)}100%{transform:translate(-6px,80vh) rotate(360deg);opacity:.2}}
+.season .snowfloor{position:absolute;left:0;right:0;top:calc(78% - 6px);height:12px;background:#fff;border-radius:0 0 10px 10px;opacity:.92;box-shadow:0 2px 0 rgba(120,150,190,.35)}
+.season .garland{position:absolute;left:0;right:0;top:0;height:16px;border-top:3px solid #3F7A33}
+.season .garland b{position:absolute;top:2px;width:10px;height:13px;border-radius:50% 50% 45% 45%;box-shadow:0 0 6px currentColor;animation:twinkle 1.4s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:1;filter:brightness(1.2)}to{opacity:.45;filter:brightness(.8)}}
+.season .sp{position:absolute;line-height:1}
+.season .tree{left:4%;bottom:3%;font-size:64px}.season .gift{left:20%;bottom:2%;font-size:28px}
+.season .kado{left:4%;bottom:3%;font-size:50px}.season .kado.r{left:auto;right:4%}.season .sun{right:6%;top:40%;font-size:34px}
+.season .snowman{left:5%;bottom:3%;font-size:52px}
+.room.s-xmas .shelf{top:18px}
+
+@media (prefers-reduced-motion:reduce){.season .snow i,.season .garland b{animation:none}.season .snow i{display:none}}
+
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .subj.mkt{background:#5A4520}:root:not([data-theme="light"]) .subj.hz{background:#22405E;border-color:#7FB0E6}}
 :root[data-theme="dark"] .subj.mkt{background:#5A4520}:root[data-theme="dark"] .subj.hz{background:#22405E;border-color:#7FB0E6}
 .hzrow{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;padding:10px 4px;border:0;border-top:1px dashed var(--line);background:none;font-size:16px;color:var(--ink);text-align:left}
@@ -287,7 +303,8 @@ button:focus-visible{outline:3px solid var(--batsu);outline-offset:2px}
 .stage{display:flex;align-items:flex-end;gap:6px;padding:8px 12px 4px;height:132px}
 .stage .poteBox{height:120px;flex:none;width:96px;display:flex;justify-content:center}
 .stage .bubble{flex:1;align-self:center;font-size:16px}
-.stage .pote .pimg{transform:scale(calc(.6 + var(--sz)*.4))}
+.stage .pote .pimg,.stage .pote .wear{transform:scale(calc(.6 + var(--sz)*.4))}
+.pote .wear{transform:scale(var(--sz));transform-origin:50% 100%;transition:transform .6s ease}
 .ctrl{padding:6px 12px 12px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
 .ctrl.num{min-height:246px}.ctrl.slim{min-height:0}
 .hpad{height:150px;background:#FFFDF6;border:3px solid var(--ink);border-radius:14px;overflow:hidden;touch-action:none;position:relative;
@@ -427,6 +444,8 @@ function normalize(o){
   ["room","letters","log","owned"].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[]});
   if(!s.owned.includes("g:balloon"))s.owned.push("g:balloon"); // ふうせんは デフォルト
   ["inv","wearing","fed","play","gameBest","hatena"].forEach(k=>{if(!s[k]||typeof s[k]!=="object")s[k]={}});if(typeof s.carrot!=="number")s.carrot=0;if(typeof s.belly!=="number")s.belly=50;if(s.belly<=3&&!s.bellyPct){s.belly=Math.round(s.belly*33);s.bellyPct=1}if(typeof s.bellyDate!=="string")s.bellyDate="";
+  if(!s.mig1){s.mig1=1;const last={};(s.log||[]).forEach(e=>{last[e.k]=e.ok});
+    Object.entries(s.items).forEach(([k,st])=>{if(st&&st.box===0&&st.seen&&(last[k]===1||(last[k]==null&&st.ok>=1))){st.box=1;st.due=addDays(1+Math.floor(Math.random()*7))}});}
   if(typeof s.size!=="number")s.size=30;if(typeof s.hungryDays!=="number")s.hungryDays=0;if(!Array.isArray(s.badges))s.badges=[];
   return s;
 }
@@ -811,7 +830,7 @@ const ALLITEMS={...Object.fromEntries(Object.entries(WEAR).map(([k,v])=>["w:"+k,
   ...Object.fromEntries(Object.entries(FOOD).map(([k,v])=>["f:"+k,{...v,cat:"food"}])),
   ...Object.fromEntries(Object.entries(DECO).map(([k,v])=>["d:"+k,{...v,cat:"deco"}])),
   ...Object.fromEntries(Object.entries(GAMES).map(([k,v])=>["g:"+k,{...v,cat:"game"}]))};
-function wearSVG(){return ["neck","face","head"].map(sl=>S.wearing[sl]&&WEAR[S.wearing[sl]]?WEAR[S.wearing[sl]].svg:"").join("")}
+function wearSVG(){return ["neck","face","head"].map(sl=>S.wearing[sl]&&WEAR[S.wearing[sl]]?WEAR[S.wearing[sl]].svg:"").join("")+(typeof seasonHat==="function"?seasonHat():"")}
 function wearPreview(h){return `<div class="wearPrev" style="height:${h||160}px"><span class="pote idle"><img class="pimg" src="${IMG.front}" alt="ポテ"><svg class="wear" viewBox="0 0 416 560">${wearSVG()}</svg></span></div>`}
 function refreshWear(){document.querySelectorAll(".pote").forEach(el=>{const img=el.querySelector(".pimg");if(img&&img.src===IMG.front)el.querySelector(".wear").innerHTML=wearSVG()})}
 function carrotTxt(){const el=$("#carrotTxt");if(el)el.textContent="🥕 "+S.carrot}
@@ -932,6 +951,9 @@ function gameRound(){
   let opts=[it.ans].concat(it.wrongs);
   if(it.type==="num"){const a=Number(it.ans);const extra=shuffle([a-2,a-1,a+1,a+2,a+3,a+10].filter(x=>x>=0&&x!==a)).map(String);for(const x of extra){if(opts.length>=5)break;if(!opts.includes(x))opts.push(x)}}
   else{const others=shuffle(gm.pool.filter(x=>x!==it&&x.ans.length<=4)).map(x=>x.ans);for(const x of others){if(opts.length>=(gm.g==="field"?6:5))break;if(!opts.includes(x))opts.push(x)}}
+  // こたえは かならず のこす(ケーキは 4つ・ほかは 5〜6つ)
+  {const max={keeki:4,fishing:5,apple:5,mogura:6,field:6,hoshi:6,balloon:6}[gm.g]||5;
+   opts=[it.ans].concat(shuffle(opts.filter(o=>o!==it.ans)).slice(0,max-1));}
   opts=shuffle(opts);
   const area=$("#garea"),g=gm.g;
   const cols=["#E4483B","#2C6FBB","#F0A020","#5DAA4A","#9B59B6","#F48FB1"];
@@ -956,7 +978,7 @@ function gameRound(){
       setBubble($("#gameBubble"),pick(["やった。","せいかい。","すごい。","チューチュー。","それそれ。","さすが。"]));await sleep(650);gameRound()}
     else{b.classList.remove("no");void b.offsetWidth;b.classList.add("no");SFX.hmm();
       setBubble($("#gameBubble"),pick([`ちがうよ。こたえは「${it.ans}」。`,`うーん。「${it.ans}」を さがしてね。`,`おしい。「${it.ans}」だよ。`]));
-      const st=itemState(it.key);st.box=0;st.due=addDays(1)}};
+      }};
 }
 function starSVG(c){return `<svg viewBox="0 0 100 100"><path d="M50 6 L61 38 L95 38 L67 58 L78 92 L50 71 L22 92 L33 58 L5 38 L39 38 Z" fill="${c}" stroke="#B48A16" stroke-width="3"/></svg>`}
 function moguraSVG(){return `<svg viewBox="0 0 100 100"><ellipse cx="50" cy="55" rx="34" ry="36" fill="#8A5A3A"/><ellipse cx="50" cy="66" rx="20" ry="18" fill="#E8C9A8"/><circle cx="40" cy="46" r="4" fill="#3B2A1A"/><circle cx="60" cy="46" r="4" fill="#3B2A1A"/><ellipse cx="50" cy="58" rx="5" ry="4" fill="#C25B6E"/></svg>`}
@@ -1057,7 +1079,7 @@ const ADVICE={
   "trace:2":"漢字は画数の少ないものから。指なぞりの後に鉛筆で1回。"};
 function analyze(days){const since=addDays(-(days||30));const by={};let judged=0,jok=0,hand=0,handOk=0,tap=0,tapOk=0,msSum=0,msN=0;
   S.log.forEach(e=>{if(e.d<since)return;const it=itemByKey(e.k);if(!it)return;const t=tagOf(it);const b=by[t]||(by[t]={n:0,ok:0,ms:0});b.n++;b.ok+=e.ok;b.ms+=e.ms||0;
-    if(e.j!=null){judged++;jok+=e.j}if(e.h!=null){if(e.h){hand++;handOk+=e.ok}else{tap++;tapOk+=e.ok}}if(e.ms){msSum+=e.ms;msN++}});
+    if(e.j!=null){judged++;jok+=e.j}if(e.h!=null){if(e.h){hand++;handOk+=e.ok}else{tap++;tapOk+=e.ok}}if(e.ms){msSum+=Math.min(e.ms,60000);msN++}});
   const rows=Object.entries(by).map(([t,b])=>({t,name:(TAGS[t]||[t])[0],skill:(TAGS[t]||["",""])[1],n:b.n,rate:b.ok/b.n,ms:b.ms/b.n}));
   const weak=rows.filter(r=>r.n>=3&&r.rate<0.7).sort((a,b)=>a.rate-b.rate);
   const strong=rows.filter(r=>r.n>=3&&r.rate>=0.9).sort((a,b)=>b.n-a.n);
@@ -1349,17 +1371,61 @@ function homeSay(t){const el=$("#homeBubble");if(!el)return;const parts=[];let c
   (t.match(/[^。！？]+[。！？]+/g)||[t]).forEach(s=>{s=s.trim();if(cur&&(cur+" "+s).length>52){parts.push(cur);cur=s}else cur=cur?cur+" "+s:s});if(cur)parts.push(cur);
   el._pages=parts.slice(1);setBubble(el,parts[0]);if(el._pages.length)el.insertAdjacentHTML("beforeend",' <span class="more">▶</span>')}
 
+/* ===== きせつの かざり(12/1〜25 クリスマス・12/26〜1/7 おしょうがつ・1/8〜2月 ふゆ) ===== */
+function season(){const d=new Date(),m=d.getMonth()+1,dd=d.getDate();
+  if(m===12&&dd<=25)return "xmas";if((m===12&&dd>=26)||(m===1&&dd<=7))return "newyear";if(m===1||m===2)return "winter";return null}
+const SEASON_HAT={
+  xmas:`<path d="M92 76 Q120 -20 250 -14 Q330 -8 372 40 L354 64 Q300 28 250 34 Q150 40 92 76Z" fill="#D9312B" stroke="#9E2E25" stroke-width="5"/><path d="M80 66 Q208 40 340 66 L336 96 Q208 70 84 98Z" fill="#FFFFFF" stroke="#D8D8D8" stroke-width="4"/><circle cx="372" cy="46" r="22" fill="#FFFFFF" stroke="#D8D8D8" stroke-width="4"/>`,
+  winter:`<path d="M96 78 Q100 -6 208 -8 Q316 -6 320 78Z" fill="#5B8FD6" stroke="#2F5E9E" stroke-width="5"/><path d="M90 64 L326 64 L326 92 L90 92Z" fill="#F4F1E8" stroke="#C9C2B0" stroke-width="4"/><path d="M130 20 L130 60 M170 6 L170 60 M208 2 L208 60 M246 6 L246 60 M286 20 L286 60" stroke="#3F72B8" stroke-width="6" stroke-linecap="round"/><circle cx="208" cy="-12" r="20" fill="#F4F1E8" stroke="#C9C2B0" stroke-width="4"/>`};
+function seasonHat(){const se=season();if(!se||S.wearing&&S.wearing.head)return "";return SEASON_HAT[se]||""}
+function seasonDecor(){const se=season(),room=$("#room");if(!room)return;room.classList.remove("s-xmas","s-newyear","s-winter");
+  let el=$("#seasonDeco");if(!el){el=document.createElement("div");el.id="seasonDeco";el.className="season";room.insertBefore(el,room.firstChild)}
+  if(!se){el.innerHTML="";return}room.classList.add("s-"+se);
+  let snow="";for(let i=0;i<16;i++){const l=(i*6.3+Math.random()*4)%100,dur=6+Math.random()*6,del=-Math.random()*dur,sz=8+Math.random()*10;snow+=`<i style="left:${l.toFixed(1)}%;font-size:${sz.toFixed(0)}px;animation-duration:${dur.toFixed(1)}s;animation-delay:${del.toFixed(1)}s">❄</i>`}
+  let h=`<div class="snow">${snow}</div><div class="snowfloor"></div>`;
+  if(se==="xmas")h+=`<div class="garland">${Array.from({length:14},(_,i)=>`<b style="left:${(3+i*7)}%;animation-delay:${(i%4)*.35}s;background:${["#E4483B","#F4C542","#5DAA4A","#7FC8F0"][i%4]}"></b>`).join("")}</div><span class="sp tree">🎄</span><span class="sp gift">🎁</span>`;
+  if(se==="newyear")h+=`<span class="sp kado">🎍</span><span class="sp kado r">🎍</span><span class="sp sun">🌅</span>`;
+  if(se==="winter")h+=`<span class="sp snowman">⛄</span>`;
+  el.innerHTML=h}
+/* クリスマスと おしょうがつの いちどだけの プレゼント */
+async function seasonGift(){const d=new Date(),y=d.getFullYear(),m=d.getMonth()+1,dd=d.getDate();S.sgift=S.sgift||{};
+  let key=null,msg="";
+  if(m===12&&(dd===24||dd===25)){key="x"+y;msg=`🎄 メリー クリスマス！\n\nポテから ${call()}へ、クリスマスの プレゼント。\n\n🥕 ＋5`}
+  else if(m===1&&dd<=3){key="n"+y;msg=`🎍 あけまして おめでとう！\n\nことしも いっしょに べんきょう しようね。おしょうがつの プレゼント。\n\n🥕 ＋5`}
+  if(!key||S.sgift[key])return;S.sgift[key]=1;S.carrot+=5;S.carrotEver=(S.carrotEver||0)+5;save(true);carrotTxt();SFX.gift&&SFX.gift();chu("happy");
+  await ask(msg,"ありがとう","OK")}
+Object.assign(L,{
+  xmas:()=>{const c=call();return pick([`${c}、もうすぐ クリスマスだね。`,`ポテ、サンタさんの ぼうしを かぶって みたよ。にあう？`,`ツリーの ひかり、きらきら してるね。`,`クリスマスまで あと すこし。わくわく するね。`,`ゆきが ふってきたよ。さむいから あったかく してね。`,
+    `${c}は クリスマスに なにが ほしい？`,`ポテ、クリスマスの うた、ちょっと うたえるよ。チューチュー。`,`ツリーの したに プレゼントが あるね。なにかな。`,`クリスマスは みんなで ケーキを たべる ひ だよね。`,`ゆきだるま、いっしょに つくりたいな。`,
+    `${c}、きょうも きてくれて ありがとう。ポテの いちばんの プレゼント だよ。`,`ほしの かざり、ツリーの てっぺんに あるね。`,`さむい ひは、ポテ まるく なって ねるの。`,`クリスマスの まえに、もう ひとつ べんきょう しよう。`,`ゆきの けっしょう、ろっかくけい なんだって。`,
+    `${c}、ことしも いっぱい がんばったね。`,`ポテ、あかい ぼうしで サンタさんの おてつだい。`,`ツリーの ライト、いくつ あるか かぞえて みる？`,`しろい ゆきって、どうして しろいのかな。`,`クリスマスの ひは、ポテ ちょっと とくべつな きぶん。`,
+    `${c}の いえにも ツリー ある？`,`ことしの クリスマス、たのしみだね。`,`ゆきが ふると、まちが しずかに なるね。`,`ポテ、くつしたを ぶらさげて みた。`,`プレゼントの リボン、ほどくの だいすき。`,
+    `${c}、てぶくろ わすれないでね。`,`きらきらの クリスマス、いっしょに すごそうね。`,`ベルの おと、きこえる？ リンリン。`,`ゆきの なかの ポテ、みえる？`,`クリスマスまで、まいにち いっしょに べんきょう しよう。`])},
+  newyear:()=>{const c=call();return pick([`あけまして おめでとう、${c}。`,`ことしも よろしくね、${c}。`,`おしょうがつは おもちを たべるんだよね。`,`かどまつ、かざったよ。`,`ことしの めあては なあに？`,
+    `はつひので、そらが オレンジいろ だったよ。`,`おせち、どれが すき？`,`ポテの ことしの めあては、${c}と まいにち べんきょう すること。`,`たこあげ、したこと ある？`,`ことしも はてなを いっぱい のりこえようね。`,
+    `おしょうがつは ゆっくり するんだって。でも ちょっとだけ べんきょう しよう。`,`${c}、ことしは なにを がんばる？`,`ことしの さいしょの じゅぎょう、いっしょに しよう。`,`かがみもち、まるくて かわいいね。`,`ふくわらい、やってみたいな。`,
+    `${c}、おとしだま もらった？`,`あたらしい としは、あたらしい ちょうせんの とし。`,`はねつき、ポテも やってみたい。`,`ことしも ポテに いっぱい おしえてね。`,`おしょうがつの そら、きれいだね。`,
+    `かきぞめで「やま」って かいて みる？`,`${c}と いっしょなら、ことしも たのしい いちねんに なるよ。`,`おもち、のびーるね。`,`しょうがつの うた、しってる？`,`ことしも ポテを よろしくね。`,
+    `${c}、ことしの さいしょの はなまるを とろう。`,`ねんがじょう、ポテも かいて みたいな。`,`あたらしい カレンダー、わくわく するね。`,`さむいけど、こころは ぽかぽか。`,`ことしも いっしょに おおきく なろうね。`])},
+  winter:()=>{const c=call();return pick([`${c}、さむいね。あったかく してね。`,`ゆきが つもったよ。まっしろ。`,`ゆきだるま、つくったよ。みて みて。`,`ポテ、けいとの ぼうしを かぶったよ。`,`こたつで ぬくぬく したいな。`,
+    `ゆきの うえに あしあと つけたい。`,`${c}、てあらいと うがい、わすれないでね。`,`さむい ひは、あったかい スープが おいしいね。`,`ふゆは よるが ながいんだって。`,`ゆきがっせん、したこと ある？`,
+    `はく いきが しろいね。`,`${c}、きょうも きてくれて うれしい。`,`ふゆの ほしぞら、きれいなんだって。`,`ポテ、さむくて まるく なっちゃう。`,`ゆきの けっしょう、ろっかくけい だよ。`,
+    `つららって、ながーい こおりの ぼう なんだよ。`,`ふゆやすみ、なにを した？`,`さむくても、べんきょうは ぽかぽか。`,`ゆきだるまに なまえを つけよう。`,`もうすぐ はるが くるかな。`,
+    `${c}、マフラー まいてる？`,`ゆきが ふると、まちが しずかだね。`,`ふゆの くだもの、みかんが すき。`,`こおりの うえは すべるから きを つけてね。`,`まどに いきを はいて、えを かいて みよう。`,
+    `${c}と いっしょだと、さむくても へいき。`,`ゆきの ひの そと、きらきら してるね。`,`ふゆも いっしょに がんばろうね。`,`ほっかいどうは もっと ゆきが ふるんだって。`,`あったかい おふとんで、ぐっすり ねてね。`])}
+});
+
 function showHome(){
   TOKEN++;shush();show("home");
   const z=asleep();$("#room").classList.toggle("asleep",z);$("#home").classList.toggle("asleep",z);
   poteSet($("#homePote"),z?"back":"front",z?"sleep":"idle");
-  $("#shelf").textContent="";
+  $("#shelf").textContent="";seasonDecor();
   $("#deco").innerHTML=Object.entries(DECO).filter(([k])=>S.owned.includes("d:"+k)).map(([k,v])=>`<span style="${v.pos}">${v.e}</span>`).join("");
   carrotTxt();
   tickBelly();$("#belly").innerHTML="🍽️ "+bellyHTML(52);$("#btnFeed").classList.toggle("hungry",S.belly===0);
   const canPlay=canPlayNow();$("#btnPlay").className=canPlay?"on":"off";
   const nd=Object.keys(S.days).length;$("#daysTxt").textContent=nd?`がっこう ${nd}にちめ`:"";
-  $("#subjects").innerHTML=SKILL_IDS.map(id=>`<button class="subj" data-skill="${id}"><span class="ic">${SK[id].icon}</span><span class="nm">${SK[id].name}</span><span class="st">${stars(id)}</span>${(!z&&S.wish===id)?'<span class="wish">ポテの おねがい</span>':""}</button>`).join("")+`<button class="subj mkt wide" data-make="1"><span class="ic">🧑‍🏫</span><span class="nm">もんだいを つくる</span><span class="st">ポテに だす</span></button>`+(()=>{const n=hatenaOpenN();return `<button class="subj hz wide" data-hz="1"><span class="ic">❓</span><span class="nm">はてな コーナー</span><span class="st">${n?`まだ ${n}こ`:"ふくしゅう"}</span>${n?`<span class="cnt">${n}</span>`:""}</button>`})();
+  $("#subjects").innerHTML=SKILL_IDS.map(id=>`<button class="subj" data-skill="${id}"><span class="ic">${SK[id].icon}</span><span class="nm">${SK[id].name}</span><span class="st">${stars(id)}</span>${(!z&&S.wish===id)?'<span class="wish">おねがい 🥕+2</span>':""}</button>`).join("")+`<button class="subj mkt wide" data-make="1"><span class="ic">🧑‍🏫</span><span class="nm">もんだいを つくる</span><span class="st">ポテに だす</span></button>`+(()=>{const n=hatenaOpenN();return `<button class="subj hz wide" data-hz="1"><span class="ic">❓</span><span class="nm">はてな コーナー</span><span class="st">${n?`まだ ${n}こ`:"ふくしゅう"}</span>${n?`<span class="cnt">${n}</span>`:""}</button>`})();
   if(!S.met){$("#subjects").innerHTML=`<button class="big-btn go" id="btnYes" style="grid-column:1/-1;min-height:72px">いいよ！ せんせいに なる</button>`;
     $("#btnYes").onclick=()=>{ac();chu("happy");S.met=true;S.growIntro=true;save(true);showHome();$("#homePote").className="pote hop";
       homeSay(L.yes())}}
@@ -1368,8 +1434,9 @@ function showHome(){
   homeIdleLoop();
   const bl=BELLY_LINE();
   if(!S.met)t=L.first();
-  else if(unread)t=L.newLetter();else if(z)t=L.sleepy();else if(bl&&Math.random()<.6)t=bl;else if(hatenaOpenN()&&Math.random()<.35)t=L.hatenaWait(hatenaOpenN());else if(S.wish&&SK[S.wish])t=L.wish(SK[S.wish].name);else t=L.hello();
+  else if(unread)t=L.newLetter();else if(z)t=L.sleepy();else if(bl&&Math.random()<.6)t=bl;else if(hatenaOpenN()&&Math.random()<.35)t=L.hatenaWait(hatenaOpenN());else if(season()&&Math.random()<.4)t=L[season()]();else if(S.wish&&SK[S.wish])t=L.wish(SK[S.wish].name);else t=L.hello();
   homeSay(t);
+  if(S.met&&!z)setTimeout(()=>{if($("#home").classList.contains("on"))seasonGift()},700);
   $("#btnLetters").textContent=unread?"💌 おてがみ ●":"💌 おてがみ";
 }
 $("#subjects").addEventListener("click",e=>{const b=e.target.closest(".subj");if(!b)return;if(b.dataset.hz)return openHatena();if(asleep())return;ac();SFX.tap();S.met=true;if(b.dataset.make)startMake();else startLesson(b.dataset.skill)});
@@ -1412,13 +1479,15 @@ function buildSession(skill){
   const fresh=cur.filter(it=>!S.items[it.key]||!S.items[it.key].seen);
   const out=[];const add=it=>{if(it&&out.length<5&&!out.includes(it))out.push(it)};
   const wk=weakTags();const weakItems=shuffle(sk.items.filter(it=>it.lv<=lv&&wk.includes(tagOf(it))));
-  weakItems.slice(0,2).forEach(add);
-  due.slice(0,3).forEach(add);fresh.forEach(add);cur.forEach(add);
+  // いまの だんかいを さきに 3もん(あたらしい もんだい→ふくしゅうの じゅん)。のこり 2もんは にがて・ふくしゅう
+  fresh.slice(0,3).forEach(add);cur.filter(it=>!out.includes(it)).slice(0,3-out.length).forEach(add);
+  due.slice(0,2).forEach(add);weakItems.slice(0,1).forEach(add);
+  due.forEach(add);fresh.forEach(add);cur.forEach(add);
   if(lv>0)shuffle(sk.items.filter(it=>it.lv<lv)).forEach(add);
   let list=shuffle(out);
   // ほかの きょうかの ふくしゅう(インターリーブ)を 1もん
-  const others=[];SKILL_IDS.forEach(id=>{if(id!==skill)SK[id].items.forEach(it=>{const st=S.items[it.key];if(st&&st.box>=1&&st.due&&st.due<=today)others.push(it)})});
-  let bonus=others.length?pick(others):null;
+  const others=[],missed=[];SKILL_IDS.forEach(id=>{if(id!==skill)SK[id].items.forEach(it=>{const st=S.items[it.key];if(!st||!st.seen||!st.due||st.due>today)return;if(st.box===0)missed.push(it);else others.push(it)})});
+  let bonus=missed.length?pick(missed):others.length?pick(others):null;
   const avg=list.reduce((s,it)=>s+((S.items[it.key]||{}).box||0),0)/Math.max(1,list.length);
   const nWrong=avg<1.5?3:2;
   const plan=shuffle(list.map((_,i)=>i<nWrong));
@@ -1640,6 +1709,10 @@ $("#btnQuit").onclick=async()=>{ac();shush();if(await ask("きょうの じゅ�
 /* ---------- じゅぎょうの おわり ---------- */
 function nextWish(skill){
   const w=analyze(30).weak.find(r=>r.skill&&r.skill!==skill&&SK[r.skill]);if(w)return w.skill;
+  // まだ おわって いない きょうかの なかで、すすみが いちばん おくれて いるもの(さんすうを すこし ゆうせん)
+  {const MATH=["add","sub","bun","clock","katachi","count"];
+   const open=SKILL_IDS.filter(id=>id!==skill&&id!=="kaku"&&S.skills[id].lv<SK[id].levels.length);
+   if(open.length){open.sort((a,b)=>{const ra=S.skills[a].lv/SK[a].levels.length-(MATH.includes(a)?.15:0),rb=S.skills[b].lv/SK[b].levels.length-(MATH.includes(b)?.15:0);return ra-rb||S.skills[a].n-S.skills[b].n});return open[0]}}
   const tm=addDays(1);let best=null,bestN=-1;
   SKILL_IDS.forEach(id=>{if(id===skill)return;const n=SK[id].items.filter(it=>S.items[it.key]&&S.items[it.key].due&&S.items[it.key].due<=tm).length;if(n>bestN){bestN=n;best=id}});
   if(bestN<=0){const c=SKILL_IDS.filter(id=>id!==skill).sort((a,b)=>S.skills[a].n-S.skills[b].n);best=c[0]}
@@ -1888,8 +1961,10 @@ function finishLesson(){
   TOKEN++;const les=LES,sk=S.skills[les.skill],def=SK[les.skill],today=ymd();
   sk.n++;S.lessons++;S.days[today]=(S.days[today]||0)+1;
   // レベルアップ: いまの レベルで さいきん 8もん中 7もん せいかい
-  if(sk.hist.length>=8&&sk.hist.reduce((a,b)=>a+b,0)>=7&&sk.lv<def.levels.length){sk.lv++;sk.hist=[];les.leveled=sk.lv}
-  const earned=3+Math.min(2,les.fixedLabels.length)+Math.min(3,les.norikoe.length);S.carrot+=earned;S.carrotEver=(S.carrotEver||0)+earned;
+  {const h=sk.hist,last5=h.slice(-5);
+   if(sk.lv<def.levels.length&&((h.length>=8&&h.reduce((a,b)=>a+b,0)>=7)||(last5.length===5&&last5.every(x=>x===1)))){sk.lv++;sk.hist=[];les.leveled=sk.lv}}
+  const wished=(S.wish===les.skill);
+  const earned=3+Math.min(2,les.fixedLabels.length)+Math.min(3,les.norikoe.length)+(wished?2:0);S.carrot+=earned;S.carrotEver=(S.carrotEver||0)+earned;
   S.wish=nextWish(les.skill);
   const nm=def.levels[Math.min(les.lv,def.levels.length-1)],c=S.settings.call||"むっちゃん";
   const lines=[LT.head(c),LT.thanks(c,nm)];
@@ -1909,7 +1984,7 @@ function finishLesson(){
   save(true);
   const z=asleep();show("finish");SFX.gift();autoSend("授業のあと");
   if(newBadges.length){const b=newBadges[0];setTimeout(()=>{chu("happy");ask(`🎉 あたらしい バッジ ゲット！\n\n${b.e} ${b.name}\n（${b.desc}）\n\n「てちょう」で みられるよ。`,"やったー","OK")},400)}
-  $("#finishBody").innerHTML=`<div class="gift">きょうの じゅぎょう、おしまい。<b>🥕 +${earned}</b>にんじんが ${S.carrot}こに なったよ。<br><span style="font-size:13px;color:var(--ink2)">${les.norikoe.length?"はてなを のりこえた ぶんも はいってるよ。":les.fixedLabels.length?"ポテに おしえた ぶんも はいってるよ。":"おみせで つかってね。"}</span></div>
+  $("#finishBody").innerHTML=`<div class="gift">きょうの じゅぎょう、おしまい。<b>🥕 +${earned}</b>にんじんが ${S.carrot}こに なったよ。<br><span style="font-size:13px;color:var(--ink2)">${wished?"ポテの おねがいを きいて くれた ぶん 🥕+2 も はいってるよ。":les.norikoe.length?"はてなを のりこえた ぶんも はいってるよ。":les.fixedLabels.length?"ポテに おしえた ぶんも はいってるよ。":"おみせで つかってね。"}</span></div>
    <div class="stage" style="padding:0 0 10px"><div class="poteBox">${poteHTML("finPote","front","hop")}</div><div class="bubble left" id="finBubble"></div></div>
    ${letterHTML(S.letters[S.letters.length-1])}
    ${z&&ownedGames().length&&playsLeft()>0&&S.belly>0?`<button class="big-btn" id="finPlay" style="margin-bottom:10px">🎈 あそびの じかん</button>`:""}
@@ -2084,7 +2159,7 @@ function adultPage(){
      <p style="margin:10px 0 2px">やり直し</p><button class="s" data-set="reset">記録をすべて消す</button></div>
    <div class="card adult"><h3>このアプリのしくみ</h3>
      <p style="margin:4px 0">お子さんが「先生」、ポテが「生徒」です。お子さんは先に自分の答えをメモし(思い出す練習)、そのあとポテの答えに ◯ か ✕ をつけます。ポテは小学1年生がつまずきやすい形でわざと間違えます。</p>
-     <p style="margin:4px 0">お子さんの答えが違っていたときは、バツ音や減点は出さず、その場では答えを見せずに「はてな コーナーで ふくしゅう してね」とだけ伝えて次へ進みます。間違えた問題はホームの「❓ はてな コーナー」にたまり、回数の制限なしでいつでも解き直せます。最初の1回で正解すると「のりこえた」になり、間違えた日より後の日に のりこえた場合は🥕が1本もらえます(×そのものや、間違えた当日の解き直しにはごほうびを付けません。わざと間違える動機を作らないためです)。はてな コーナーで間違えたときは「もういちど かんがえる」「ヒントを みる」「こたえを みる」から自分で次の動きを選びます。間違えた問題は翌日の授業にも復習として出ます。正解した問題は 1日→3日→7日→14日→30日 と間をあけて復習に出ます。</p>
+     <p style="margin:4px 0">お子さんの答えが違っていたときは、バツ音や減点は出さず、その場では答えを見せずに「はてな コーナーで ふくしゅう してね」とだけ伝えて次へ進みます。間違えた問題はホームの「❓ はてな コーナー」にたまり、回数の制限なしでいつでも解き直せます。最初の1回で正解すると「のりこえた」になり、間違えた日より後の日に のりこえた場合は🥕が1本もらえます(×そのものや、間違えた当日の解き直しにはごほうびを付けません。わざと間違える動機を作らないためです)。はてな コーナーで間違えたときは「もういちど かんがえる」「ヒントを みる」「こたえを みる」から自分で次の動きを選びます。間違えた問題は翌日の授業にも復習として出ます。授業の5問のうち3問は「いまの段階」の問題で、5問続けて正解（または8問中7問正解）すると次の段階に進みます。ホームの「おねがい 🥕+2」が付いた教科は、まだ終わっていない教科のうち進みが遅れているもの（算数を少し優先）で、それを選ぶと🥕が2本増えます。12月1〜25日はクリスマス、12月26日〜1月7日はお正月、1月8日〜2月末は冬の飾りになり、12月24・25日と1月1〜3日にはポテから🥕5本のプレゼントが1回ずつあります。正解した問題は 1日→3日→7日→14日→30日 と間をあけて復習に出ます。</p>
      <p style="margin:4px 0">「もんだいを つくる」では、お子さんが問題の種類と数・ことばを選んで問題を作り、ポテが答えます。お子さんがポテの答えに ◯✕ をつけ、ポテが間違えていたら正しい答えを教えます。お子さんの判定や答えが違っていたら、ポテが一緒に確かめて直します(教える側に回ると理解が深まることが知られています)。これも授業1回に数えます。</p>
      <p style="margin:4px 0">今の段階で直近8問中7問を正解すると、次の段階に進みます。点数やランキング、連続ログインの仕掛けはありません。</p>
      <p style="margin:4px 0">「せんせいの こたえメモ」は、5問のうち2問が「手で書く」形になります(数字・ひらがな・カタカナ・漢字)。書いたあとに「かいたのは どれ？」で自分の答えを選ぶので、書く練習と選ぶ練習の両方になります。「ぶんしょうだい」は場面を絵で見せて、たし算・ひき算・ちがい・順番を扱います。「かく」は黒板のうすい字を指でなぞります(はみ出しが大きいときは1回だけやり直し、2回目は必ず合格にします)。</p>
