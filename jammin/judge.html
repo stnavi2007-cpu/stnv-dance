@@ -214,7 +214,7 @@ function orderArr(){const n=need(cur),o=[];for(let r=1;r<=n;r++)o.push(whoHas(r)
 $('sendBtn').onclick=()=>{const o=orderArr();if(o.includes(-1))return;
   $('confG').textContent=cur.name+'　/　'+me+' 先生';
   const gs=cur.groups||[],where=i=>{let a=0,gi=0;while(gi<gs.length&&i>=a+gs[gi]){a+=gs[gi];gi++}return gs.length?'ABCDEFGHIJKLMN'[gi]+'組・左から'+(i-a+1):''};
-  $('confList').innerHTML=o.map((i,k)=>`<li><b>${k+1}位</b>${esc(cur.entries[i])}<span style="display:inline-flex;align-items:center;gap:6px"><i style="color:#e8ff00;font-size:18px;width:18px">${mSvg(memo(cur.id,i))}</i>${where(i)}</span></li>`).join('');$('mConf').classList.add('on')};
+  $('confList').innerHTML=o.map((i,k)=>`<li><b>${k+1}位</b>${esc(cur.entries[i])}<span style="display:inline-flex;align-items:center"><i style="color:#e8ff00;font-size:22px;width:22px">${mSvg(memo(cur.id,i))}</i></span></li>`).join('');$('mConf').classList.add('on')};
 $('ngBtn').onclick=()=>$('mConf').classList.remove('on');
 $('okBtn').onclick=async()=>{
   const o=orderArr();if(o.includes(-1))return;
