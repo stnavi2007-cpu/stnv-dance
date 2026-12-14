@@ -59,12 +59,22 @@ h1{font-size:22px;font-weight:900}
 .grp .gh span{font-size:12px;color:#888;font-weight:700}
 .grp .gh em{margin-left:auto;font-style:normal;font-size:12px;font-weight:900;color:#000;background:#e8ff00;padding:3px 8px;border-radius:3px;animation:lv 1s infinite}
 @keyframes lv{50%{opacity:.45}}
-.row{display:grid;gap:5px}
-.bx{border:2px solid #333;background:#1a1a1a;color:#fff;border-radius:5px;padding:6px 0 7px;text-align:center;min-width:0}
-.bx .rk{display:block;height:24px;line-height:24px;font-family:Anton,"Hiragino Sans",sans-serif;font-size:17px;color:#444}
-.bx .gv{display:block;font-size:var(--fs,15px);letter-spacing:-.04em;white-space:nowrap;font-weight:900;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}
+.row{display:grid;gap:5px;align-items:start;transition:padding .3s}
+.row.lv{padding-bottom:26px}
+.bx{border:2px solid #333;background:#1a1a1a;color:#fff;border-radius:5px;padding:5px 0 8px;text-align:center;min-width:0;min-height:128px;display:flex;flex-direction:column;align-items:center;transition:transform .35s cubic-bezier(.2,1.2,.4,1)}
+.bx.fr{transform:translateY(26px);border-color:#777}
+.bx.bk{opacity:.82}
+.bx .pos{font-family:Archivo,sans-serif;font-size:8px;letter-spacing:.08em;color:#888;height:10px;margin-top:1px}
+.bx .rk{display:block;height:24px;line-height:24px;font-family:Anton,"Hiragino Sans",sans-serif;font-size:17px;color:#444;align-self:stretch}
+.bx .mk{display:flex;align-items:center;justify-content:center;height:30px;font-size:24px;color:#e8ff00}
+.bx .sn{display:block;font-size:11px;color:#999;font-weight:700;line-height:1.2;margin-top:2px;white-space:nowrap;letter-spacing:-.04em}
+.bx .gv{display:block;margin-top:1px;font-size:var(--fs,15px);letter-spacing:-.04em;white-space:nowrap;font-weight:900;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}
 .bx.r{border-color:#e8ff00}.bx.r .rk{background:#e8ff00;color:#000;border-radius:3px;margin:0 3px}
 .bx.r1 .rk{background:#fff}
+.mks{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.mks button{border:2px solid #333;background:#222;color:#fff;border-radius:8px;padding:11px 0;font-size:30px;line-height:1}
+.mks button.cur{background:#e8ff00;border-color:#e8ff00;color:#000}
+.mlab{font-size:13px;color:#aaa;margin-top:14px}
 .dlive{font-size:12px;font-weight:900;color:#000;background:#e8ff00;padding:2px 7px;border-radius:3px;margin-left:6px;vertical-align:2px}
 </style>
 </head>
@@ -85,7 +95,7 @@ h1{font-size:22px;font-weight:900}
   <h1 id="gName"></h1>
   <div class="sub" id="gHow"></div>
   <div class="slots" id="slots"></div>
-  <div class="sec">エントリー（名前を押して順位を選ぶ）</div>
+  <div class="sec">エントリー（名前を押して ◎○●△× のメモ・順位をつける）</div>
   <div id="eList"></div>
   <div class="bar">
     <div class="info" id="prog"></div>
@@ -93,8 +103,11 @@ h1{font-size:22px;font-weight:900}
   </div>
 </div>
 <div class="modal" id="mPick"><div class="box">
-  <div style="font-size:14px;color:#aaa">順位をえらぶ</div>
+  <div style="font-size:13px;color:#aaa" id="pPos"></div>
   <h1 id="pName" style="margin-top:2px"></h1>
+  <div class="mlab">メモ（自分だけに見えます・何度でも変えられます）</div>
+  <div class="mks" id="mks"></div>
+  <div class="mlab">順位（決まったら）</div>
   <div class="rb" id="rb"></div>
   <button class="btn gray" id="unBtn">順位を外す</button>
   <button class="btn gray" id="pClose" style="background:none;border:1px solid #444">とじる</button>
@@ -144,9 +157,17 @@ function renderList(){
     return `<div class="g" data-g="${g.id}"><div><div class="nm">${esc(g.name)}${g.choreo===me?'<span class="tagc">振付師</span>':''}${liveG(g)?'<span class="dlive">いま予選中</span>':''}</div><div class="sub">${g.entries.length}人・${need(g)}位まで</div></div>${s}</div>`}).join('')||'<div class="note">担当の部門がありません。運営に確認してください。</div>';
   $('gList').querySelectorAll('.g').forEach(d=>d.onclick=()=>openG(d.dataset.g));
 }
-function openG(id){cur=st.divisions.find(g=>g.id===id);if(!cur)return;ranks={};
+function openG(id){cur=st.divisions.find(g=>g.id===id);if(!cur)return;ranks={};loadMemo();
   if(my[id])my[id].order.forEach((ix,k)=>{if(ix<cur.entries.length)ranks[ix]=k+1});renderRank();show('sRank');lastLive='';setTimeout(followLive,50)}
 const giv=(g,i)=>(g.given&&g.given[i])||g.entries[i];
+const sur=(g,i)=>{const f=g.entries[i],v=giv(g,i);return v!==f&&f.endsWith(v)?f.slice(0,f.length-v.length):''};
+const MARKS=['◎','○','●','△','×'];
+function mSvg(m){const st='fill="none" stroke="currentColor" stroke-width="2.6"';const b={'◎':`<circle cx="12" cy="12" r="9.5" ${st}/><circle cx="12" cy="12" r="4.8" ${st}/>`,'○':`<circle cx="12" cy="12" r="9" ${st}/>`,'●':`<circle cx="12" cy="12" r="9" fill="currentColor"/>`,'△':`<path d="M12 3 L21.5 20 H2.5 Z" ${st} stroke-linejoin="round"/>`,'×':`<path d="M4.5 4.5 L19.5 19.5 M19.5 4.5 L4.5 19.5" ${st} stroke-width="3" stroke-linecap="round"/>`}[m];return b?`<svg viewBox="0 0 24 24" width="1em" height="1em" style="display:block;margin:auto">${b}</svg>`:''}
+let MEMO={};const memoKey=()=>'sb_memo_'+me;
+function loadMemo(){try{MEMO=JSON.parse(localStorage.getItem(memoKey())||'{}')}catch(e){MEMO={}}}
+function setMemo(gid,i,m){loadMemo();const d=MEMO[gid]||(MEMO[gid]={});if(!m||d[i]===m)delete d[i];else d[i]=m;localStorage.setItem(memoKey(),JSON.stringify(MEMO))}
+const memo=(gid,i)=>(MEMO[gid]||{})[i]||'';
+const isFront=(n,k,r2)=>(((n-1-k)%2===0)!==!!r2);
 function liveG(g){const l=st&&st.live;return l&&l.div===g.name&&l.g>=0?l:null}
 let lastLive='';
 function followLive(){const l=st&&st.live,k=l?l.div+'_'+l.g+'_'+l.r:'';if(k===lastLive)return;lastLive=k;
@@ -161,13 +182,17 @@ function renderRank(){
   const gs=g.groups||[],L='ABCDEFGHIJKLMN',lv=liveG(g);
   if(gs.length){let i0=0;$('eList').innerHTML='<div class="sec">ステージを客席から見た並び（左→右）</div>'+gs.map((n,gi)=>{const ids=[...Array(n)].map((_,k)=>i0+k);i0+=n;
       return `<div class="grp ${lv&&lv.g===gi?'live':''}" id="grp${gi}"><div class="gh"><b>${L[gi]}組</b><span>${n}人</span>${lv&&lv.g===gi?`<em>いま踊っている（${lv.r?'2回目':'1回目'}）</em>`:''}</div>
-        <div class="row" style="grid-template-columns:repeat(${n},1fr);--fs:${n>5?14:16}px">${ids.map(i=>{const r=ranks[i];return `<button class="bx ${r?'r':''} ${r===1?'r1':''}" data-i="${i}"><span class="rk">${r?r+'位':'□'}</span><span class="gv">${esc(giv(g,i))}</span></button>`}).join('')}</div></div>`}).join('');}
+        <div class="row ${lv&&lv.g===gi?'lv':''}" style="grid-template-columns:repeat(${n},1fr);--fs:${n>5?14:16}px">${ids.map((i,k)=>{const r=ranks[i],on=lv&&lv.g===gi,f=on&&isFront(n,k,lv.r);return `<button class="bx ${r?'r':''} ${r===1?'r1':''} ${on?(f?'fr':'bk'):''}" data-i="${i}"><span class="rk">${r?r+'位':'□'}</span><span class="pos">${on?(f?'FRONT':'BACK'):''}</span><span class="mk">${mSvg(memo(g.id,i))}</span><span class="sn">${esc(sur(g,i))}</span><span class="gv">${esc(giv(g,i))}</span></button>`}).join('')}</div></div>`}).join('');}
   else $('eList').innerHTML=g.entries.map((e,i)=>{const r=ranks[i];return `<button class="e ${r?'r':''} ${r===1?'r1':''}" data-i="${i}"><span class="rk">${r?r+'位':''}</span><span><span class="no">No.${i+1}</span><br>${esc(e)}</span></button>`}).join('');
   $('eList').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(lk)return;openPick(+b.dataset.i)});
   $('prog').textContent=lk?'締切済み':(filled<n?`あと${n-filled}つ（${filled}/${n}）`:'全部の順位が入りました！');
   $('sendBtn').disabled=lk||filled<n;
 }
-function openPick(i){pickI=i;$('pName').textContent=cur.entries[i];const n=need(cur);let h='';
+function openPick(i){pickI=i;$('pName').textContent=cur.entries[i];
+  const gs=cur.groups||[];let a=0,gi=0;while(gi<gs.length&&i>=a+gs[gi]){a+=gs[gi];gi++}
+  $('pPos').textContent=gs.length?'ABCDEFGHIJKLMN'[gi]+'組・ステージの左から'+(i-a+1)+'番目':'';
+  const cm=memo(cur.id,i);$('mks').innerHTML=MARKS.map(m=>`<button data-m="${m}" class="${cm===m?'cur':''}">${mSvg(m)}</button>`).join('');
+  $('mks').querySelectorAll('button').forEach(b=>b.onclick=()=>{setMemo(cur.id,pickI,b.dataset.m);closePick()});const n=need(cur);let h='';
   for(let r=1;r<=n;r++){const o=whoHas(r);const mine=o===i;h+=`<button data-r="${r}" class="${mine?'cur':''}" ${o>=0&&!mine?'disabled':''}>${r}位<small>${o>=0&&!mine?esc(cur.entries[o]):(mine?'いまここ':'')}</small></button>`}
   $('rb').innerHTML=h;$('rb').querySelectorAll('button').forEach(b=>b.onclick=()=>{ranks[pickI]=+b.dataset.r;closePick()});
   $('unBtn').style.display=ranks[i]?'block':'none';$('mPick').classList.add('on')}
