@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>審査員｜採点</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#0b0714;color:#fff;font-family:-apple-system,"Hiragino Sans",sans-serif;font-size:17px;-webkit-user-select:none;user-select:none}
+.scr{display:none;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 130px);min-height:100vh}
+.scr.on{display:block}
+h1{font-size:21px;font-weight:900}
+.sub{font-size:13px;color:#999;margin-top:4px;line-height:1.5}
+.jb{display:block;width:100%;padding:16px;margin-top:10px;border-radius:14px;border:2px solid #3a2d55;background:#171024;color:#fff;font-size:18px;font-weight:800;text-align:left}
+.btn{display:block;width:100%;border:none;border-radius:14px;padding:16px;font-size:18px;font-weight:900;color:#fff;margin-top:12px;background:linear-gradient(90deg,#ff2d8a,#b4007a)}
+.btn.gray{background:#2a2238}
+.btn:disabled{opacity:.35}
+.g{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px;margin-top:10px;border-radius:14px;background:#171024;border:1px solid #2d2244}
+.g .nm{font-weight:800;font-size:18px}
+.g .s{font-size:14px;font-weight:800;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.done{background:#0f5a3a;color:#9ff5c8}.todo{background:#5a3a0f;color:#ffd99f}.lock{background:#333;color:#aaa}
+.tagc{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:#7a00ff;margin-left:6px;vertical-align:2px}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}
+.slot{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#120c1d;border:1px dashed #3a2d55;font-size:15px;font-weight:800;min-height:42px}
+.slot b{color:#ffd84f;width:34px;flex:none}
+.slot.f{border-style:solid;border-color:#ff4fd8}
+.slot .x{color:#666;font-weight:600}
+.e{display:flex;align-items:center;gap:12px;width:100%;padding:14px;margin-top:8px;border-radius:14px;border:2px solid #2d2244;background:#171024;color:#fff;font-size:19px;font-weight:800;text-align:left}
+.e .rk{width:50px;height:50px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;background:#241a33;color:#555}
+.e.r{border-color:#ff4fd8}
+.e.r .rk{background:linear-gradient(135deg,#ff4fd8,#7a00ff);color:#fff}
+.e.r1 .rk{background:linear-gradient(135deg,#fff3a0,#ffb000);color:#3a2000}
+.e .no{font-size:13px;color:#888;font-weight:700}
+.sec{margin-top:18px;font-size:14px;color:#7ef9ff;font-weight:800}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(env(safe-area-inset-bottom) + 12px);background:rgba(11,7,20,.97);border-top:1px solid #2d2244;z-index:5}
+.bar .info{font-size:14px;color:#ccc;text-align:center}
+.back{background:none;border:none;color:#7ef9ff;font-size:16px;font-weight:700;padding:4px 0;margin-bottom:6px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.modal.on{display:flex}
+.modal.mid{align-items:center;padding:20px}
+.box{background:#171024;border:2px solid #ff4fd8;border-radius:18px 18px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);width:100%;max-height:88vh;overflow:auto}
+.modal.mid .box{border-radius:18px}
+.rb{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.rb button{border:2px solid #3a2d55;background:#241a33;color:#fff;border-radius:12px;padding:12px 2px;font-size:20px;font-weight:900;line-height:1.1}
+.rb button small{display:block;font-size:10px;color:#aaa;font-weight:700;margin-top:3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rb button.cur{background:linear-gradient(135deg,#ff4fd8,#7a00ff);border-color:#ff4fd8}
+.rb button:disabled{opacity:.3}
+.box li{list-style:none;padding:9px 0;border-bottom:1px solid #2d2244;font-size:18px;font-weight:800}
+.box li b{display:inline-block;width:52px;color:#ffd84f}
+.box li span{float:right;color:#aaa;font-size:14px}
+.note{font-size:13px;color:#aaa;margin-top:8px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="scr on" id="sLogin">
+  <h1 id="evT">振付ソロバトル</h1>
+  <div class="sub">審査員の方はお名前を押してください</div>
+  <div id="jList"></div>
+</div>
+<div class="scr" id="sList">
+  <h1 id="hello"></h1>
+  <div class="sub">採点する部門を押してください</div>
+  <div id="gList"></div>
+  <button class="btn gray" id="logoutBtn" style="margin-top:30px">名前を選びなおす</button>
+</div>
+<div class="scr" id="sRank">
+  <button class="back" id="backBtn">‹ 部門一覧へ</button>
+  <h1 id="gName"></h1>
+  <div class="sub" id="gHow"></div>
+  <div class="slots" id="slots"></div>
+  <div class="sec">エントリー（名前を押して順位を選ぶ）</div>
+  <div id="eList"></div>
+  <div class="bar">
+    <div class="info" id="prog"></div>
+    <button class="btn" id="sendBtn" disabled>この順位で送る</button>
+  </div>
+</div>
+<div class="modal" id="mPick"><div class="box">
+  <div style="font-size:14px;color:#aaa">順位をえらぶ</div>
+  <h1 id="pName" style="margin-top:2px"></h1>
+  <div class="rb" id="rb"></div>
+  <button class="btn gray" id="unBtn">順位を外す</button>
+  <button class="btn gray" id="pClose" style="background:none;border:1px solid #3a2d55">とじる</button>
+</div></div>
+<div class="modal mid" id="mConf"><div class="box">
+  <h1 style="font-size:19px">これでいいですか？</h1>
+  <div class="sub" id="confG"></div>
+  <ul id="confList" style="margin-top:8px"></ul>
+  <div class="note">送ったあとも、締め切られるまでは直せます。</div>
+  <button class="btn" id="okBtn">送信する</button>
+  <button class="btn gray" id="ngBtn">もどる</button>
+</div></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, query, where, getCountFromServer, serverTimestamp, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+const app = initializeApp({
+  apiKey: "AIzaSyAwEDo3jiR8Gcju5LFHvd1hQbhdonKm7dM",
+  authDomain: "jammin-game.firebaseapp.com",
+  projectId: "jammin-game",
+  storageBucket: "jammin-game.firebasestorage.app",
+  messagingSenderId: "1096728277771",
+  appId: "1:1096728277771:web:164478df028809c752a80e"
+});
+const db = getFirestore(app);
+
+const $=id=>document.getElementById(id);
+const show=id=>{document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');scrollTo(0,0)};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let st=null,me=localStorage.getItem('sb_judge')||'',my={},cur=null,ranks={},pickI=-1,unsubMy=null;
+const MAXR=8;
+const need=g=>Math.min(MAXR,g.entries.length);
+const pts=r=>MAXR+1-r;
+function allJudges(){const s=[];(st?st.divisions:[]).forEach(d=>[d.choreo,...d.judges].forEach(j=>{if(j&&!s.includes(j))s.push(j)}));return s}
+function myDivs(){return st.divisions.filter(d=>d.choreo===me||d.judges.includes(me))}
+function renderLogin(){
+  $('evT').textContent=st?(st.title||'振付ソロバトル'):'振付ソロバトル';
+  const js=allJudges();
+  $('jList').innerHTML=js.map(j=>`<button class="jb" data-j="${esc(j)}">👤 ${esc(j)}</button>`).join('')||'<div class="note">運営が準備中です</div>';
+  $('jList').querySelectorAll('.jb').forEach(b=>b.onclick=()=>{me=b.dataset.j;localStorage.setItem('sb_judge',me);listenMy();renderList();show('sList')});
+}
+function renderList(){
+  $('hello').textContent=me+' 先生';
+  const ds=myDivs();
+  $('gList').innerHTML=ds.map(g=>{
+    const lk=st.locked&&st.locked[g.id], dn=my[g.id];
+    const s=lk?'<span class="s lock">締切</span>':dn?'<span class="s done">✅ 送信済み</span>':'<span class="s todo">まだ</span>';
+    return `<div class="g" data-g="${g.id}"><div><div class="nm">${esc(g.name)}${g.choreo===me?'<span class="tagc">振付師</span>':''}</div><div class="sub">${g.entries.length}人・${need(g)}位まで</div></div>${s}</div>`}).join('')||'<div class="note">担当の部門がありません。運営に確認してください。</div>';
+  $('gList').querySelectorAll('.g').forEach(d=>d.onclick=()=>openG(d.dataset.g));
+}
+function openG(id){cur=st.divisions.find(g=>g.id===id);if(!cur)return;ranks={};
+  if(my[id])my[id].order.forEach((ix,k)=>{if(ix<cur.entries.length)ranks[ix]=k+1});renderRank();show('sRank')}
+const whoHas=r=>{for(const k in ranks)if(ranks[k]===r)return +k;return -1};
+function renderRank(){
+  const g=cur, lk=st.locked&&st.locked[g.id], n=need(g), filled=Object.keys(ranks).length;
+  $('gName').textContent=g.name;
+  $('gHow').textContent=lk?'この部門は締め切られました（見るだけ）':`1位〜${n}位を全部つけてください（1位=${MAXR}点 … ${n}位=${pts(n)}点）`;
+  let sl='';for(let r=1;r<=n;r++){const i=whoHas(r);sl+=`<div class="slot ${i>=0?'f':''}"><b>${r}位</b>${i>=0?esc(g.entries[i]):'<span class="x">—</span>'}</div>`}
+  $('slots').innerHTML=sl;
+  $('eList').innerHTML=g.entries.map((e,i)=>{const r=ranks[i];return `<button class="e ${r?'r':''} ${r===1?'r1':''}" data-i="${i}"><span class="rk">${r?r+'位':''}</span><span><span class="no">No.${i+1}</span><br>${esc(e)}</span></button>`}).join('');
+  $('eList').querySelectorAll('.e').forEach(b=>b.onclick=()=>{if(lk)return;openPick(+b.dataset.i)});
+  $('prog').textContent=lk?'締切済み':(filled<n?`あと${n-filled}つ（${filled}/${n}）`:'全部の順位が入りました！');
+  $('sendBtn').disabled=lk||filled<n;
+}
+function openPick(i){pickI=i;$('pName').textContent=cur.entries[i];const n=need(cur);let h='';
+  for(let r=1;r<=n;r++){const o=whoHas(r);const mine=o===i;h+=`<button data-r="${r}" class="${mine?'cur':''}" ${o>=0&&!mine?'disabled':''}>${r}位<small>${o>=0&&!mine?esc(cur.entries[o]):(mine?'いまここ':'')}</small></button>`}
+  $('rb').innerHTML=h;$('rb').querySelectorAll('button').forEach(b=>b.onclick=()=>{ranks[pickI]=+b.dataset.r;closePick()});
+  $('unBtn').style.display=ranks[i]?'block':'none';$('mPick').classList.add('on')}
+function closePick(){$('mPick').classList.remove('on');renderRank()}
+$('unBtn').onclick=()=>{delete ranks[pickI];closePick()};
+$('pClose').onclick=closePick;
+$('mPick').onclick=e=>{if(e.target.id==='mPick')closePick()};
+onSnapshot(doc(db,'sbState','main'),s=>{st=s.data()||null;if(!st){show('sLogin');renderLogin();return}
+  if(me&&!allJudges().includes(me)){me='';localStorage.removeItem('sb_judge')}
+  if(!me){show('sLogin');renderLogin();return}
+  if($('sLogin').classList.contains('on'))show('sList');renderList();
+  if($('sRank').classList.contains('on')&&cur){const c=st.divisions.find(g=>g.id===cur.id);if(c){cur=c;renderRank()}else show('sList')}
+});
+function listenMy(){if(unsubMy)unsubMy();unsubMy=onSnapshot(query(collection(db,'sbScores'),where('j','==',me)),s=>{my={};s.forEach(d=>{const x=d.data();my[x.g]=x});if(st&&$('sList').classList.contains('on'))renderList()})}
+if(me) listenMy();
+$('logoutBtn').onclick=()=>{me='';localStorage.removeItem('sb_judge');show('sLogin');renderLogin()};
+$('backBtn').onclick=()=>{show('sList');renderList()};
+function orderArr(){const n=need(cur),o=[];for(let r=1;r<=n;r++)o.push(whoHas(r));return o}
+$('sendBtn').onclick=()=>{const o=orderArr();if(o.includes(-1))return;
+  $('confG').textContent=cur.name+'　/　'+me+' 先生';
+  $('confList').innerHTML=o.map((i,k)=>`<li><b>${k+1}位</b>${esc(cur.entries[i])}<span>${pts(k+1)}点</span></li>`).join('');$('mConf').classList.add('on')};
+$('ngBtn').onclick=()=>$('mConf').classList.remove('on');
+$('okBtn').onclick=async()=>{
+  const o=orderArr();if(o.includes(-1))return;
+  $('okBtn').disabled=true;
+  try{await setDoc(doc(db,'sbScores',cur.id+'__'+me),{g:cur.id,j:me,order:o,names:o.map(i=>cur.entries[i]),at:serverTimestamp()});
+    $('mConf').classList.remove('on');show('sList');renderList();}
+  catch(e){alert('送れませんでした。電波を確認してもう一度押してください')}
+  $('okBtn').disabled=false;
+};
+</script>
+</body>
+</html>

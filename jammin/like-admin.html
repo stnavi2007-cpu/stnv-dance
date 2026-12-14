@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>運営｜なんでもショーケース採点</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#0b0714;color:#fff;font-family:-apple-system,"Hiragino Sans",sans-serif;font-size:16px;padding:calc(env(safe-area-inset-top) + 12px) 14px 60px}
+h1{font-size:20px;margin-bottom:4px}
+h2{font-size:16px;margin:22px 0 8px;color:#7ef9ff}
+.card{background:#171024;border:1px solid #2d2244;border-radius:14px;padding:14px;margin-bottom:10px}
+label{display:block;font-size:13px;color:#aaa;margin:8px 0 4px}
+input,textarea{width:100%;background:#0b0714;color:#fff;border:1px solid #3a2d55;border-radius:10px;padding:10px;font-size:16px;font-family:inherit}
+textarea{min-height:180px}
+button{border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:800;color:#fff;background:#3a2d55;width:100%;margin-top:8px}
+.pink{background:linear-gradient(90deg,#ff2d8a,#b4007a)}
+.cyan{background:linear-gradient(90deg,#00b3c4,#006b8f)}
+.gold{background:linear-gradient(90deg,#ffb000,#ff6a00);color:#1a0d00}
+.gray{background:#2a2238}
+.red{background:#5a1020}
+.row2{display:flex;gap:8px}.row2 button{flex:1}
+.team{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:#120c1d;border:1px solid #2d2244;margin-bottom:8px}
+.team.cur{border-color:#ff4fd8;box-shadow:0 0 12px rgba(255,79,216,.5)}
+.team .n{font-weight:900;color:#ff9be9;width:44px}
+.team .nm{flex:1;font-weight:700;word-break:break-all}
+.team .c{font-weight:900;color:#ffd84f;min-width:46px;text-align:right}
+.team button{width:auto;margin:0;padding:10px 12px;font-size:14px}
+.now{font-size:22px;font-weight:900;margin:6px 0}
+.badge{display:inline-block;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:800}
+.on{background:#ff2d8a}.offb{background:#444}
+.small{font-size:12px;color:#888;word-break:break-all;margin-top:6px}
+a{color:#7ef9ff}
+</style>
+</head>
+<body>
+<h1>🎛 運営｜なんでもショーケース採点（0〜3点）</h1>
+<div class="small">この画面のURLは配らないでください</div>
+
+<h2>① いまの状態</h2>
+<div class="card">
+  <div id="phase" class="small"></div>
+  <div class="now" id="now">—</div>
+  <div><span class="badge offb" id="openB">受付前</span></div>
+  <button class="pink" id="openBtn" style="font-size:19px;padding:18px">▶ 演技スタート（採点受付ON）</button>
+  <button class="gold" id="endBtn2" style="font-size:19px;padding:18px">⏹ 演技おわり（10秒後に締切）</button>
+  <button class="cyan" id="nextBtn">⏭ 次のチームへ（まだ受付しない）</button>
+</div>
+
+<h2>② チーム一覧 <span style="font-size:12px;color:#888">（「切替」でそのチームを表示）</span></h2>
+<div class="card">
+  <label style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><input type="checkbox" id="showC" style="width:auto"> 点数を表示する（ネタバレ注意）</label>
+  <div id="teams"></div>
+</div>
+
+<h2>③ 結果発表（投影画面がドーン）</h2>
+<div class="card">
+  <button class="gold" id="resBtn">🏆 結果発表スタート</button>
+  <button class="pink" id="stepBtn" style="font-size:20px;padding:20px">▶ 次へ（4位以下 → 3位 → 2位 → グランプリ）</button>
+  <button class="gray" id="endBtn">発表を閉じる</button>
+</div>
+
+<h2>④ 準備（本番前に1回）</h2>
+<div class="card">
+  <label>タイトル</label>
+  <input id="title" value="なんでもショーケース">
+  <label>出演チーム（1行に1チーム・出演順）</label>
+  <textarea id="teamsIn" placeholder="1行に1チーム">Myu
+ゆかりん
+Uri kiyo*
+Z-girls
+TT5
+BOB&#39;s
+MIGHTY DAWG
+FUTANZ
+AN²K
+引地望愛・附田心奈・笹木心陽
+岡崎ケン
+BUCK＄
+mizuki</textarea>
+  <button class="cyan" id="saveBtn">💾 保存</button>
+  <button class="red" id="resetBtn">🗑 採点を全部リセット（テストの後に）</button>
+  <div class="small" id="links"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, query, where, getCountFromServer, serverTimestamp, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+const app = initializeApp({
+  apiKey: "AIzaSyAwEDo3jiR8Gcju5LFHvd1hQbhdonKm7dM",
+  authDomain: "jammin-game.firebaseapp.com",
+  projectId: "jammin-game",
+  storageBucket: "jammin-game.firebasestorage.app",
+  messagingSenderId: "1096728277771",
+  appId: "1:1096728277771:web:164478df028809c752a80e"
+});
+const db = getFirestore(app);
+
+const $=id=>document.getElementById(id);
+const ref=doc(db,'scState','main');
+let st=null,counts={},timer=null;
+const aud=new URL('like.html',location.href).href, stg=new URL('like-stage.html',location.href).href;
+$('links').innerHTML=`観客用：<a href="${aud}" target="_blank">${aud}</a><br>投影用：<a href="${stg}" target="_blank">${stg}</a>`;
+async function up(o){await updateDoc(ref,o)}
+function render(){
+  if(!st){$('now').textContent='まだ準備されていません（④で保存）';return}
+  const t=st.current;
+  $('phase').textContent=st.phase==='result'?'🏆 結果発表中':'ライブ中';
+  $('now').textContent=(t!=null&&t>=0&&st.teams[t])?`No.${t+1} ${st.teams[t]}`:'（チーム未選択）';
+  const lb={open:'❤️ 採点受付中',ending:'⏱ 10秒後に締切',closed:'受付終了'}[st.stage]||'受付前';
+  $('openB').textContent=lb;$('openB').className='badge '+(st.stage==='open'||st.stage==='ending'?'on':'offb');
+  const sc=$('showC').checked;
+  $('teams').innerHTML=st.teams.map((n,i)=>`<div class="team ${i===t?'cur':''}"><div class="n">No.${i+1}</div><div class="nm">${n.replace(/</g,'&lt;')}</div><div class="c">${sc&&counts[i]!=null?counts[i]+'点':''}</div><button class="pink" data-i="${i}">切替</button></div>`).join('');
+  $('teams').querySelectorAll('button').forEach(b=>b.onclick=()=>up({current:+b.dataset.i,stage:'wait',phase:'live'}));
+  if(document.activeElement!==$('teamsIn')&&!$('teamsIn').dataset.dirty){$('teamsIn').value=st.teams.join('\n');$('title').value=st.title||''}
+}
+$('teamsIn').addEventListener('input',()=>$('teamsIn').dataset.dirty=1);
+async function refresh(){
+  if(!st||!$('showC').checked) return;
+  const idx=st.teams.map((_,i)=>i);
+  const c=async(i,v)=>(await getCountFromServer(query(collection(db,'scVotes'),where('r','==',st.round),where('t','==',i),where('s','==',v)))).data().count;
+  await Promise.all(idx.map(async i=>{const [a,b,d]=await Promise.all([c(i,3),c(i,2),c(i,1)]);counts[i]=a*3+b*2+d}));
+  render();
+}
+$('showC').onchange=()=>{render();refresh();clearInterval(timer);if($('showC').checked)timer=setInterval(refresh,8000)};
+onSnapshot(ref,s=>{st=s.exists()?s.data():null;autoClose();render()});
+let endTimer=null;
+function autoClose(){clearTimeout(endTimer);if(st&&st.stage==='ending'){const id=st.endId;endTimer=setTimeout(async()=>{const x=(await getDoc(ref)).data();if(x&&x.stage==='ending'&&x.endId===id)up({stage:'closed'})},10800)}}
+$('openBtn').onclick=()=>{if(st.current==null||st.current<0){alert('先にチームを選んでください');return}up({stage:'open'})};
+$('endBtn2').onclick=()=>{if(st.stage!=='open'){alert('採点受付中ではありません');return}up({stage:'ending',endId:Date.now()})};
+$('nextBtn').onclick=()=>{const n=(st.current==null?-1:st.current)+1;if(n>=st.teams.length){alert('最後のチームでした。結果発表へ');return}up({current:n,stage:'wait',phase:'live'})};
+$('resBtn').onclick=()=>{if(confirm('採点を締め切って結果発表を始めますか？'))up({stage:'closed',phase:'result',rstep:0})};
+$('stepBtn').onclick=()=>{if(st.phase!=='result'){alert('先に「結果発表スタート」を押してください');return}up({rstep:(st.rstep||0)+1})};
+$('endBtn').onclick=()=>up({phase:'live'});
+$('saveBtn').onclick=async()=>{
+  const teams=$('teamsIn').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!teams.length){alert('チームを1つ以上入れてください');return}
+  const title=$('title').value.trim()||'なんでもショーケース';
+  if(st){await up({teams,title})}else{await setDoc(ref,{round:1,teams,title,current:-1,stage:'wait',phase:'live',rstep:0})}
+  delete $('teamsIn').dataset.dirty;alert('保存しました');
+};
+$('resetBtn').onclick=async()=>{if(!st)return;if(!confirm('いままでのいいねを全部リセットします。本番中は押さないでください。よろしいですか？'))return;
+  await up({round:(st.round||1)+1,current:-1,stage:'wait',phase:'live',rstep:0});counts={};alert('リセットしました');};
+</script>
+</body>
+</html>
