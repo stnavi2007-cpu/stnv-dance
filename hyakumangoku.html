@@ -3192,7 +3192,7 @@ function hgEnd(ok,left){if(!HG)return;clearInterval(HG.timer);$("#hg")?.remove()
 /* ---------- 治部煮をつくれ ---------- */
 let J;
 function jibu(){abar.className="abar";app.innerHTML=`<div class="card"><div class="gimg"><img src="hyakumangoku_img/thumb_wan.webp" alt="空の治部椀"></div><h2>${IC("jibuni")} 治部煮をつくれ</h2><div class="mute">12の具材から、治部煮に入れる<b>6つ</b>を選んで鍋へ。にせ具材は減点。制限時間${60+(waza("kyoyo",2)?10:0)}秒。</div><div class="notice" style="margin-top:8px">ヒント：鴨肉に粉をまぶして、だしで煮る。仕上げにわさび。</div><button class="pri" style="margin-top:12px" onclick="jibuStart()">スタート</button><button style="width:100%;margin-top:8px" onclick="navBack()">もどる</button></div>`}
-function jibuStart(){const T=60+(waza("kyoyo",2)?10:0);J={t:T,sel:[],done:false,items:shuffle([...JIBU_OK.map(n=>({n,ok:true})),...JIBU_NG.map(n=>({n,ok:false}))])};
+function jibuStart(){const T=60;J={t:T,sel:[],done:false,items:shuffle([...JIBU_OK.map(n=>({n,ok:true})),...JIBU_NG.map(n=>({n,ok:false}))])};
   app.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${IC("jibuni")} 治部煮</h2><div class="timer" id="tm">${T}</div></div>
   <div class="potw"><img id="potimg" src="hyakumangoku_img/thumb_wan.webp" alt="治部椀"><div class="pot" id="pot"></div></div>
   <div class="grid">${J.items.map((it,k)=>`<button class="ing" id="ing${k}" onclick="jibuPick(${k})">${ART.ing[it.n]}<span>${it.n}</span></button>`).join("")}</div>
@@ -3215,7 +3215,7 @@ function kaga(){K=null;mgPreload("kaga");abar.className="abar";app.innerHTML=`<d
 function kagaStart(sb){if(K&&K.loading)return;K={loading:1};const b=document.querySelector('button[onclick^="kagaStart"]');if(b){b.disabled=true;b.textContent="絵を読みこみ中…"}
   /* 野菜の絵がぜんぶ読みこまれてから「よーい…始め！」（2026-12-10 運営「画像が読み込まれてなくて何も表示されないのに問題が出る」）。20秒待っても読めない絵は、絵の代わりの図で出す */
   const tk=K,scr=app.firstElementChild;Promise.race([mgPreload("kaga"),new Promise(r=>setTimeout(r,20000))]).then(()=>{if(K!==tk)return;/* 待っている間に「もどる」などで離れたら始めない（MUSE第195回A1） */if(app.firstElementChild!==scr||!scr||!scr.isConnected){K=null;return}K=null;mgReady(()=>kagaStart0(sb))})}
-function kagaStart0(sb){const T=45+(!sb&&waza("kyoyo",2)?10:0);  /* 勝負（順位）では全員45秒（2026-12-02 運営「どの人がやっても最高得点は同じにしろ」） */K={t:T,ok:0,ng:0,done:false,deck:deck(),shobu:!!sb};
+function kagaStart0(sb){const T=45;  /* 勝負（順位）では全員45秒（2026-12-02 運営「どの人がやっても最高得点は同じにしろ」） */K={t:T,ok:0,ng:0,done:false,deck:deck(),shobu:!!sb};
   app.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${IC("kaga")} 加賀野菜 仕分け</h2><div class="timer" id="tm">${T}</div></div>
   <div class="stage" id="stage" style="z-index:0">${mgBgL("bg_shiwake",.6)}<div class="lane l" style="color:#f6f0e0;text-shadow:0 1px 3px #000,0 0 6px #000">${YA("l")} ちがう</div><div class="lane r" style="color:#f6f0e0;text-shadow:0 1px 3px #000,0 0 6px #000">加賀野菜 ${YA()}</div><div class="flash" id="flash"></div><div class="veg" id="veg"></div></div>
   <div class="row"><button style="flex:1" data-fast onclick="kagaJudge(false)">${YA("l")} ちがう</button><button class="gold" style="flex:1" data-fast onclick="kagaJudge(true)">加賀野菜 ${YA()}</button></div>
@@ -3320,7 +3320,7 @@ const ABL=[
  {id:"sanyo",n:"算用",y:"さんよう",ic:"soroban",grow:"脳トレの「計算」（1日1本）。クイズやミニゲームでは のびません",eff:"毎朝の維持費",sg:"−",
   waza:[[30,"値切り","建物の値段が10%安くなる"],[45,"倹約","毎朝の維持費が20%安くなる"],[60,"そろばん勘定","普請代が15%安くなる"],[100,"算用場奉行","称号。加賀藩の財政をあずかった役所の長"]]},
  {id:"kyoyo",n:"教養",y:"きょうよう",ic:"ougi",grow:"脳トレの「観察」（1日1本）。クイズやミニゲームでは のびません",eff:"ミニゲームの石",sg:"+",
-  waza:[[30,"心得","普請の修練が1.2倍身につく"],[45,"名人芸","ミニゲームの石が10%増える"],[60,"手際","ミニゲーム「加賀野菜 仕分け」の制限時間が10秒のびる"],[100,"宗匠","称号。芸の道の師"]]},
+  waza:[[30,"心得","普請の修練が1.2倍身につく"],[45,"名人芸","ミニゲームの石が10%増える"],[60,"手際","きょうのミニゲームを1日1回やり直せる（よいほうの石）"],[100,"宗匠","称号。芸の道の師"]]},
  {id:"tosotsu",n:"統率",y:"とうそつ",ic:"hikeshi",grow:"脳トレの「判断」（1日1本）。クイズやミニゲームでは のびません",eff:"災いの被害（悪いめぐりあわせ）",sg:"−",
   waza:[[30,"備え","防災の日にもらえる石が2倍"],[45,"采配","札バトルで戦いのはじめの気が1増える"],[60,"火消し頭","老朽化した建物の修繕代が半額"],[100,"加賀鳶頭","称号。加賀藩の火消し「加賀鳶」の頭"]]},
 ];
@@ -3549,12 +3549,12 @@ const MINI=[{k:"cut",n:"加賀野菜スワイプカット",img:"thumb_cut",who:"
  {k:"kokuin",img:"mg/thumb_kokuin",n:"石垣の刻印さがし",ic:"ishigaki",who:"穴太の石工",ab:"chiryaku"},{k:"oden",img:"mg/thumb_oden",n:"金沢おでん屋",ic:"ichiba",who:"おでん屋の大将",ab:"sanyo"},{k:"yuzen",img:"mg/thumb_yuzen",n:"友禅流し",ic:"mizu",who:"友禅の染め師",ab:"kyoyo"},
  {k:"vname",n:"加賀野菜 名前当て",img:"thumb_vname",who:"加賀野菜の農家",ab:"sanyo"},{k:"hayashi",img:"mg/thumb_hayashi",n:"素囃子",ic:"taiko",who:"囃子方の師匠",ab:"kyoyo"}];
 function miniToday(){const d=Math.floor(new Date(today()+"T00:00:00+09:00").getTime()/864e5);return MINI[((d%MINI.length)+MINI.length)%MINI.length]}
-function miniDone(){const r=dayRec();return !FUSHIN_TEST&&r.mini!=null}
+function miniDone(){const r=dayRec();return !FUSHIN_TEST&&r.mini!=null&&!(waza("kyoyo",2)&&!r.miniRe)}/* 2026-12-16 運営「手際の効果の情けなさよ」→ 手際（教養60）＝きょうのミニゲームを1日1回やり直せる（よいほうの石） */
 let MINI_CUR=null;
-function miniGo(k){TEST_RUN=null;const m=(FUSHIN_TEST&&k&&MINI.find(x=>x.k===k))||miniToday();MINI_CUR=m;if(miniDone())return;if(m.k==="jibu")return jibu();if(m.k==="kaga")return kaga();
+function miniGo(k){TEST_RUN=null;const m=(FUSHIN_TEST&&k&&MINI.find(x=>x.k===k))||miniToday();MINI_CUR=m;if(miniDone())return;{const r=dayRec();if(r.mini!=null&&!r.miniRe&&!FUSHIN_TEST){r.miniRe=1;save()}}if(m.k==="jibu")return jibu();if(m.k==="kaga")return kaga();
   MG={i:-1,id:m.k,gk:m.k,lv:1,home:true,score:0,t:0,timers:[]};  /* ミニゲームはずっといちばんやさしい段（身分で難しくしない。2026-11-18 運営） */mgPre()}
-function miniEnd(ratio){const M0=MG;if(!M0||M0._mfin)return;M0._mfin=1;  /* 同じゲームの終わりは1回だけ（二重に石を入れない） */const m=MINI_CUR||miniToday(),gk=MG.gk;const got=addKoku(Math.round(ratio*DAYMAX.game*10)/10,m.n,"game");const r=dayRec();r.mini=got;save();msDay("mini");const up=abUp(m.ab||ABB[gk],GR(ratio));const word=PRAISE.find(x=>ratio>=x[0]);MG=null;hd();
-  app.innerHTML=`<div class="card center"><h2>${IC("minigame")} ${m.n}</h2>${window.__pts!=null?`<div class="sbPts">${fmt(window.__pts)}<small>点</small></div>`:""}<div class="master big2"><b>${m.who||(MASTER[gk]||{}).who||""}</b><br>「${word?word[2][Math.floor(Math.random()*word[2].length)]:"また挑め"}」</div><div style="font-size:22px;font-weight:900;color:var(--gold2);margin:8px 0">+${f1(got)}石</div>${abTxt(up)}<button class="pri" style="margin-top:10px" onclick="home()">ミニゲームへもどる</button></div>`}
+function miniEnd(ratio){const M0=MG;if(!M0||M0._mfin)return;M0._mfin=1;  /* 同じゲームの終わりは1回だけ（二重に石を入れない） */const m=MINI_CUR||miniToday(),gk=MG.gk;const r=dayRec(),raw=Math.round(ratio*DAYMAX.game*10)/10,prev=r.mini!=null?(r.miniRaw??0):null;const got=prev==null?addKoku(raw,m.n,"game"):(raw>prev?addKoku(Math.round((raw-prev)*10)/10,m.n+"（手際）","game"):0);r.mini=Math.round(((r.mini||0)+got)*10)/10;r.miniRaw=Math.max(raw,prev||0);save();msDay("mini");const up=abUp(m.ab||ABB[gk],GR(ratio));const word=PRAISE.find(x=>ratio>=x[0]);MG=null;hd();
+  app.innerHTML=`<div class="card center"><h2>${IC("minigame")} ${m.n}</h2>${window.__pts!=null?`<div class="sbPts">${fmt(window.__pts)}<small>点</small></div>`:""}<div class="master big2"><b>${m.who||(MASTER[gk]||{}).who||""}</b><br>「${word?word[2][Math.floor(Math.random()*word[2].length)]:"また挑め"}」</div><div style="font-size:22px;font-weight:900;color:var(--gold2);margin:8px 0">+${f1(got)}石</div>${abTxt(up)}${prev==null&&waza("kyoyo",2)&&!r.miniRe&&!FUSHIN_TEST?`<button class="gold" style="margin-top:10px;width:100%" onclick="miniGo()">手際：もう1回（よいほうの石）</button>`:""}<button class="pri" style="margin-top:10px" onclick="home()">ミニゲームへもどる</button></div>`}
 /* 終わりの合図（2026-12-01 運営）：ゲームが終わったら「終了！」を1秒だけ大きく出し、その間はタップを受けつけない。
    連打のいきおいで、結果画面の押したくないボタンを押さないようにする */
 function endGate(txt,fn){const o=document.createElement("div");o.className="endGate";o.innerHTML=`<b>${txt}</b>`;
@@ -7216,7 +7216,7 @@ const TK_KESSEN_ON=true,TK_OPEN_DAY=50/* 2026-12-06 運営「50日目からス�
 const TK_REW=[{koku:200,tix:3},{koku:400,tix:5},{koku:800,tix:10}]/* 2026-12-03 運営：シーズン後半に見合う額（石は10倍・札券3/5/10） */,TK_NUKUI_SEASON="S1";
 let TKB=null;var TK_FROM="",TK_MV=null;
 function tkArSt(){let a=S.ara;if(!a||a.sid!==SEASON_ID)a=S.ara={sid:SEASON_ID,clr:0,kill:0,mv:a&&a.mv||0,card:a&&a.card||0};  /* clr＝その季に勝ちぬいた幕の数 */
-  if(a.card){const z=kzSt();if(!z.own.nukui)z.own.nukui={n:1,w:0}}return a}
+  if(a.card){const z=kzSt();if(!z.own.nukui)z.own.nukui={n:1,w:0}}{const o=kzSt().own.nukui;if(o&&o.gold&&!a.kill2){a.kill2=1;a.kill=1}}/* 金箔の温井を持っている＝2周目まで制覇ずみ（2026-12-16） */return a}
 const tkDayAdd=(d,n)=>new Date(new Date(d).getTime()+n*864e5).toISOString().slice(0,10),tkMD=d=>`${+d.slice(5,7)}月${+d.slice(8,10)}日`;
 function tkKessen(){const a=tkDayAdd(SEASON_START,TK_OPEN_DAY-1),b=tkDayAdd(SEASON_START,SEASON_DAYS-1),t=today();return {a,b,on:t>=a&&t<=b,left:dBetween(t,a)}}
 /* 出陣できるか（2026-12-06）：合戦ぜんぶで1日1回（第一幕を始めた時点で数える）・50〜60日目だけ */
@@ -7457,7 +7457,7 @@ function tkShow(r,pc,ec){const K=TKB,mid=document.getElementById("tkMid"),f=n=>M
   T(end,()=>{K.spdFlash=null;tkBars(fin);if(fin[1]<=0||fin[0]<=0)return tkEnd();tkNewHand()})}
 function tkEnd(){const K=TKB;if(!K||K._gate)return;K._gate=1;endGate("勝負あり！",()=>{if(TKB===K)tkEnd0()})}
 /* 幕の勝ち負け（2026-12-02 MUSE第128・129回）：勝ち→ほうび（その季の初勝利だけ）→幕間（3割回復）→次の幕。負け→そこで終わり */
-function tkReward(i){const K=TKB,a=tkArSt(),out=[];if(K.free&&K.shura&&i===2&&K.mode!=="full"){const z=kzSt();if(!z.own.nukui)z.own.nukui={n:1,w:0,nw:1};z.own.nukui.gold=1;save();return out}/* 2026-12-16 運営「温井の金箔取ったのに装填されへん」：試作（テスト用パネル）の2周目は「金箔になった」と出るのに札が変わっていなかった → 画面どおり金箔にする（公開版ではテスト用パネルごと消える） */if(K.mode==="full"||K.free)return out;
+function tkReward(i){const K=TKB,a=tkArSt(),out=[];if(K.free&&K.shura&&i===2&&K.mode!=="full"){const z=kzSt();if(!z.own.nukui)z.own.nukui={n:1,w:0,nw:1};z.own.nukui.gold=1;a.kill2=1;save();return out}/* 2026-12-16 運営「温井2回倒したら終了しとけ」→ 2周目を制覇したら、試作から遊んでも終わり（修羅の荒山も制覇ずみ） *//* 2026-12-16 運営「温井の金箔取ったのに装填されへん」：試作（テスト用パネル）の2周目は「金箔になった」と出るのに札が変わっていなかった → 画面どおり金箔にする（公開版ではテスト用パネルごと消える） */if(K.mode==="full"||K.free)return out;
   if(K.shura){if(i===2&&!a.kill2){const z=kzSt();a.kill2=1;if(!z.own.nukui)z.own.nukui={n:1,w:0,nw:1};z.own.nukui.gold=1;out.push("金箔の温井景隆");save()}return out}/* 2周目：石・札券はなし。制覇で温井が金箔に */
   if(a.clr>i)return out;/* 試作の「制限なし」ではほうびを出さない（MUSE第131回） */a.clr=i+1;const R=TK_REW[i],z=kzSt();
   out.push(`+${f1(addKoku(R.koku,"",0,1))}石`)/* 決めた数のまま（倍率なし・画面の「初勝利で○石」と同じ数）2026-12-03 監査 */;z.tix+=R.tix;out.push(`札券${R.tix}枚`);
