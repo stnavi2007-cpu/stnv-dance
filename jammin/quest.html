@@ -1111,7 +1111,7 @@ const YA=(d)=>`<img class="ic" src="hyakumangoku_img/ic_ya${d==="l"?"_l":""}.web
 const $=s=>document.querySelector(s),app=$("#app"),abar=$("#abar");
 const toast=m=>{const t=$("#toast");t.innerHTML=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),1900)};
 const fmt=n=>Math.round(n).toLocaleString(),f1=n=>(Math.round(n*10)/10).toLocaleString();
-const ADMIN_ON=true;
+const ADMIN_ON=false;
 var TSKEW=0;
 const jst=()=>new Date(Date.now()+TSKEW+9*3600e3+((FUSHIN_TEST||ADMIN_ON)?(S.dayShift||0):0)*864e5);
 const today=()=>jst().toISOString().slice(0,10);
@@ -1276,7 +1276,7 @@ const NT=(()=>{
   let n=3;const cd=()=>{if(!root)return;const e=$("#inum");if(!e)return;if(n===0){o.remove();return run(k,inst,mode)}e.textContent=n--;setTimeout(cd,550)};setTimeout(cd,700)}
  function run(k,inst,mode){host.style.overflow="hidden";host.scrollTop=0;const best=st().best[k]||0;
   app.innerHTML=`<div class="tops"><b>${GM[k].n}</b><span id="tleft">${SEC}秒</span></div><div class="tbar" id="tbar"><i></i></div>
-  <div class="dr me"><span>いまの点</span><div class="db"><i id="bme"></i></div><b id="pme">0</b></div><div class="dr"><span>自分の最高</span><div class="db"><i id="bop"></i></div><b id="pop">${fmt(best)}</b></div><div id="stage"></div>`;
+  <div class="dr me"><span>いまの点</span><div class="db"><i id="bme"></i></div><b id="pme">0</b></div><div class="dr"${mode==="ev"?' style="display:none"':""}><span>自分の最高</span><div class="db"><i id="bop"></i></div><b id="pop">${fmt(best)}</b></div><div id="stage"></div>`;
   G={k,mode,sec:SEC,pt:0,t0:now(),end:0,lock:0,hit:0,miss:0,off:[],cur:null,best};if(mode==="day"){rec()[GM[k].ab]={k,run:1};save()}/* 始めたら、きょうの1回を使ったことにする（読みこみ直してやり直せない） */on(document,"touchmove",e=>e.preventDefault());inst.start($("#stage"));tick()}
  function tick(){const g=G;if(!g||g.end||!root)return;const l=Math.max(0,g.sec-el()),mx=Math.max(1500,g.pt,g.best)*1.05;$("#bme").style.width=(g.pt/mx*100)+"%";$("#bop").style.width=(g.best/mx*100)+"%";$("#pme").textContent=fmt(g.pt);
   $("#tbar").querySelector("i").style.width=(l/g.sec*100)+"%";$("#tbar").classList.toggle("low",l<8);$("#tleft").textContent=Math.ceil(l)+"秒";if(l<=0)return finish();requestAnimationFrame(()=>{if(G===g)tick()})}
