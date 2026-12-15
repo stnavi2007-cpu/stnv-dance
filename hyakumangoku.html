@@ -1012,7 +1012,7 @@ img.hrPic{display:block;object-fit:cover;object-position:50% 50%}
 .nhAv{width:60px;height:60px;border-radius:12px;border:1.5px solid #c9a45a;background:radial-gradient(#4a3418,#1c1309)}
 .nhAv img{width:150%;margin:-6px 0 0 -25%}
 .nhWho b{font-size:18px}.nhRmT{float:right;font-size:11px;color:#ffd76a;border:1px solid #8a6a32;border-radius:10px;padding:2px 8px;margin-top:2px}
-.nhWho small{display:block;margin:2px 0 0;clear:both;line-height:1.45}/* 2026-12-16 運営「位置おかしい」（位の名前が長いと「次の「…」まで」が途中で折り返した）→ 位の名前の下に1行で置く */
+.nhWho small{display:block;margin:2px 0 0;clear:both;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}/* 2026-12-16 運営「位置おかしい」（位の名前が長いと「次の「…」まで」が途中で折り返した）→ 位の名前の下に1行で置く */
 .nhIn{padding-top:90px}.nhTop{top:84px}
 .nhN{width:96px;height:auto;padding:5px 5px 0;border-radius:14px;display:flex;flex-direction:column;align-items:stretch}
 .nhN>span{position:relative;inset:auto;display:block;width:100%;aspect-ratio:1/1;border-radius:10px}
@@ -3327,7 +3327,7 @@ function abTxt(r){if(!r)return "";return `<div class="abup">${IC(r.a.ic)} ${r.a.
 // 昇進の条件（手柄に加えて能力も要る）
 const RANKREQ=[null,null,null,{t:"どれか1つの能力が20以上",ok:()=>ABL.some(a=>AB(a.id)>=20)},null,{t:"2つの能力が35以上",ok:()=>ABL.filter(a=>AB(a.id)>=35).length>=2},{t:"4つの能力の合計が190以上",ok:()=>ABL.reduce((s,a)=>s+AB(a.id),0)>=190},{t:"3つの能力が60以上",ok:()=>ABL.filter(a=>AB(a.id)>=60).length>=3},{t:"4つの能力の合計が290以上",ok:()=>ABL.reduce((s,a)=>s+AB(a.id),0)>=290},{t:"4つの能力がすべて75以上",ok:()=>ABL.every(a=>AB(a.id)>=75)}];
 /* 2026-12-16 運営「なんかこれ変」（「次の年寄まで 0石」なのに上がらない）→ 石が足りて能力の条件が足りない時は、足りない条件を出す */
-function rkNext(lv,nx,t){const q=RANKREQ[lv+1];if(Math.floor(t)>=nx[0]&&q&&!q.ok())return `石はたりた！「${nx[1]}」には ${q.t}（脳トレでのびる）`;return `次の「${nx[1]}」まで ${fmt(Math.max(0,nx[0]-Math.floor(t)))}石`}
+function rkNext(lv,nx,t){const q=RANKREQ[lv+1];if(Math.floor(t)>=nx[0]&&q&&!q.ok())return `「${nx[1]}」には 能力が足りない`;/* 2026-12-16 運営「文字長すぎてダメ」「そんな説明いらん」→ 1行の短い一言だけ */return `次の「${nx[1]}」まで ${fmt(Math.max(0,nx[0]-Math.floor(t)))}石`}
 function gatedRank(){const lv=rankLv(S.total||0);let r=0;for(let l=1;l<=lv;l++){if(RANKREQ[l]&&!RANKREQ[l].ok())break;r=l}return r}
 function abCard(){const nb=nextBosai();
   /* 2026-12-16 運営「この説明もう合ってないやろ」→ 今の決まり（能力は脳トレだけ）に書きかえ */const head=`<p>能力がのびるのは<b>脳トレだけ</b>です。1日4本、1本1回きり。</p><ul><li>計算 → <b>算用</b>／判断 → <b>統率</b>／記憶 → <b>知略</b>／観察 → <b>教養</b></li><li>1本遊ぶと：<b>+0.45</b></li><li>自分の平均点以上なら：さらに<b>+0.2</b></li><li>自分の最高点をこえたら：さらに<b>+0.15</b>（1本で最大<b>+0.8</b>）</li><li>0点のときは：<b>+0.2</b></li></ul><p><b>役に立つこと</b></p><ol><li>その分野の得が増える（知略・教養は能力1につき1%、算用・統率は0.5%）</li><li>30・45・60・100で<b>技</b>を覚える</li><li><b>札バトル</b>（道場・果たし状・荒山合戦）が強くなる</li><li><b>昇進の条件</b>になる</li></ol>`;
