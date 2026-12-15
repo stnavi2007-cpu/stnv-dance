@@ -1629,6 +1629,7 @@ function numTail(s){const m=s.match(KNUM);if(!m)return null;let x=m[1].replace(/
   return {raw:m[1],last:x.slice(-1),kan:1}}
 // 戻り値：{y:読み} または {wrap:"1人",y:"ひとり"}（数字ごと読みを付ける）
 function counterYomi(k,pre,nx="",nx2=""){const nt=numTail(pre);const L=nt&&nt.last;
+  {const NK={杯:"ばい",頭:"とう",羽:"わ",本:"ぼん",匹:"びき",軒:"げん",冊:"さつ",個:"こ",枚:"まい",台:"だい",歳:"さい",番:"ばん",度:"ど",年:"ねん",日:"にち",回:"かい",秒:"びょう",人:"にん",分:"ぷん"};if(/何$/.test(pre)&&NK[k])return {y:NK[k]}} // 2026-12-15 MUSE第203回：何杯＝なんばい・何頭＝なんとう・何羽＝なんわ（何のあとは数え方の読み）
   // 2026-12-14 ふりがなの関所で足した決まり
   if(k==="階")return nt?{y:/[3三]/.test(L)?"がい":"かい"}:/何$/.test(pre)?{y:"がい"}:null;   // 3階＝さんがい
   if(k==="話")return nt||/第〓?$/.test(pre)?{y:"わ"}:null;                                   // 第3話＝わ
@@ -1637,7 +1638,7 @@ function counterYomi(k,pre,nx="",nx2=""){const nt=numTail(pre);const L=nt&&nt.la
   if(k==="泊")return nt?{y:/[13680一三六八十百]/.test(L)?"ぱく":"はく"}:/何$/.test(pre)?{y:"ぱく"}:null;                  // 3泊＝さんぱく
   if(k==="種")return nt?{y:"しゅ"}:null;                                                       // 5種＝ごしゅ
   if(k==="体")return nt||/[一-龯々ァ-ヶー]$/.test(pre)||/^[一-龯々]/.test(nx)?null:{y:"からだ"}; // 体がつらい＝からだ（1体・立方体は辞書どおり）
-  if(k==="何"){if(/^[のとだらてな]/.test(nx))return {y:"なん"};if(nx==="で")return {y:/^(す|し|も|で[すし]|[？?])/.test(nx2)?"なん":"なに"};/* 何ですか・何でも・何でですか＝なん／何でできている＝なに */if(/^[泊階回人日本枚個度年月時分秒軒匹頭羽歳番台冊杯]/.test(nx))return {y:"なん"};return /^[ぁ-ゖ。、？?！!」）)]/.test(nx)||!nx?{y:"なに"}:null} // 何か・何が＝なに／何の・何と・何ですか＝なん
+  if(k==="何"){if(/^[のとだらてな]/.test(nx))return {y:"なん"};if(nx==="で")return {y:/^(す|しょ|した|も|で[すし]|[？?])/.test(nx2)?"なん":"なに"};/* 2026-12-15 MUSE第203回：何でしか＝なにで（何でしょう・何でした は なん のまま） *//* 何ですか・何でも・何でですか＝なん／何でできている＝なに */if(/^[泊階回人日本枚個度年月時分秒軒匹頭羽歳番台冊杯]/.test(nx))return {y:"なん"};return /^[ぁ-ゖ。、？?！!」）)]/.test(nx)||!nx?{y:"なに"}:null} // 何か・何が＝なに／何の・何と・何ですか＝なん
   if(k==="中"&&/・$/.test(pre)&&/^[0-9０-９]/.test(nx))return {y:"ちゅう"};                     // 小5・中5・大5
   if(k==="石"){if(!nt)return null;return {y:/[3三万千]/.test(L)?"ごく":"こく"}}
   if(k==="人"){if(!nt)return {y:/[ァ-ヺー一-龯々﨑髙]$/.test(pre)?"じん":"ひと"};if(/^[1１一]$/.test(nt.raw.trim()))return {wrap:nt.raw+"人",y:"ひとり"};if(/^[2２二]$/.test(nt.raw.trim()))return {wrap:nt.raw+"人",y:"ふたり"};return {y:"にん"}}
@@ -1727,7 +1728,7 @@ function rubyText(t,pre=""){if(!KANJI.test(t))return null;let h="",i=0,hit=false
       if(c==="入"&&/^れ(る|ます|ない|ば|た)/.test(t.slice(i+1))&&/(まで|でも|気軽に|自由に|すると|場所には)$/.test(pre+t.slice(0,i))){h+=rubyWord(c,"はい");i++;hit=true;continue}
       // 数のあとの「月・日」は1字で読む（9月末＝くがつまつ・2日目＝ふつかめ）
       if((c==="月"||c==="日")&&(()=>{const nt=numTail(pre+t.slice(0,i));return nt&&!nt.kan})())lim=1;
-      for(let n=Math.min(RUBYL,lim);n>0;n--){const k=t.substr(i,n);if(RUBY[k]){let cy=null;if(n===1&&"石人分本月時中寺場都城所港雨棟土箱内頭店街薬館村名型汁声雲音湖端角網輪種灯間数年日勝里話家者末風宗海殿長島物器蔵後品位戦軒次戸金底貝高外元階話勝敗泊種何体".includes(k))cy=counterYomi(k,pre+t.slice(0,i),t[i+1]||"",t.slice(i+2,i+4));
+      for(let n=Math.min(RUBYL,lim);n>0;n--){const k=t.substr(i,n);if(RUBY[k]){let cy=null;if(n===1&&"石人分本月時中寺場都城所港雨棟土箱内頭店街薬館村名型汁声雲音湖端角網輪種灯間数年日勝里話家者末風宗海殿長島物器蔵後品位戦軒次戸金底貝高外元階話勝敗泊種何体".includes(k)||"\u676f\u7fbd\u5339\u518a\u500b\u679a\u53f0\u6b73\u756a\u5ea6\u56de\u79d2".includes(k))cy=counterYomi(k,pre+t.slice(0,i),t[i+1]||"",t.slice(i+2,i+4));
           if(cy&&cy.wrap&&h.endsWith(esc(cy.wrap.slice(0,-1)))){h=h.slice(0,-cy.wrap.length+1)+rubyWord2(cy.wrap,cy.y)}
           else h+=rubyWord(k,cy?(cy.wrap?(k==="人"?"にん":"にち"):cy.y):(n===1&&RUBYK[k]&&/[ぁ-ゖ]/.test(t[i+1]||"")&&!/[がのをはもへやにとで]/.test(t[i+1])&&!numTail(pre+t.slice(0,i))&&!/何$/.test(pre+t.slice(0,i))?RUBYK[k]:RUBY[k]));i+=n;done=hit=true;break}}
       if(!done){h+=esc(c);i++}}else{h+=esc(c);i++}}
@@ -2456,11 +2457,13 @@ const NT=(()=>{
     G.cur={go:()=>{let best=0,bs=0;for(let k=0;k<W*H;k++){const s=clus(k).length;if(s>bs){bs=s;best=k}}S.querySelector(`.hc[data-k="${best}"]`).click()}};
     btns(S,".hc",b=>{const cl=clus(+b.dataset.k);if(cl.length<2)return bad();good(Math.min(600,cl.length*cl.length*10));cl.forEach(k=>V[k]=ri(R,0,3));draw()})};draw()}})};
  function open(){if(host)return;host=document.createElement("div");host.id="ntW";host.style.cssText="position:fixed;inset:0;z-index:99990;overflow:auto;background:#120d07;-webkit-overflow-scrolling:touch";root=host.attachShadow({mode:"open"});
-  root.innerHTML=`<style>${NT_CSS}${NT_RCSS}</style><div class="wrap" id="app"></div>`;app=root.querySelector("#app");document.body.appendChild(host);menu()}
+  root.innerHTML=`<style>${NT_CSS}${NT_RCSS}</style><div class="wrap" id="app"></div>`;app=root.querySelector("#app");document.body.appendChild(host);furiMO=null;furiWatch();menu()}
  function close(){if(G&&!G.end){G.end=1;G.off.forEach(f=>f())}G=null;if(host){host.remove();host=root=app=null}home()}
  const furiIn=el=>{try{if(!FURI||!el)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),L=[];let n;while(n=w.nextNode())if(/[一-龯々]/.test(n.nodeValue)&&!(n.parentNode.closest&&n.parentNode.closest("ruby")))L.push(n);
    L.forEach(n=>{const h=rubyText(n.nodeValue,"");if(h==null)return;const t=document.createElement("template");t.innerHTML=h.replace(/<span class="fg"[^>]*>(.*?)<span class="frt">(.*?)<\/span><\/span>/g,"<ruby>$1<rt>$2</rt></ruby>");n.parentNode.replaceChild(t.content,n)})}catch(e){}};
  const furi=()=>furiIn(app);
+ /* 2026-12-15 MUSE第203回：遊んでいる画面（各ゲームが中身を差しかえるたび）にもふりがなを付ける。変わった所だけ見る */
+ let furiMO=null;const furiWatch=()=>{if(furiMO||!app||typeof MutationObserver==="undefined")return;furiMO=new MutationObserver(ms=>{if(!FURI)return;furiMO.disconnect();try{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)furiIn(n);else if(n.nodeType===3&&n.parentNode)furiIn(n.parentNode)}))}finally{furiMO.observe(app,{childList:true,subtree:true})}});furiMO.observe(app,{childList:true,subtree:true})};
  function menu(){G=null;host.style.overflow="auto";const r=rec(),nx=Object.keys(GRP).find(g=>!r[g]);
   app.innerHTML=`<button class="bk2" onclick="NT.close()">◀ もどる</button><h1>脳トレ</h1><div class="sub">能力がのびるのは脳トレだけ。1日4本・各30秒・1回きり</div>
   ${Object.keys(GRP).map(g=>{const k=todayGame(g),d=r[g],a=abDef(GRP[g][1]);return `<div class="card nr"><div><small style="color:${GRP[g][2]}">${GRP[g][0]} → ${a.n}（いま ${abv(a.id)}）</small><b>${GM[k].n}</b>${d&&d.run?`<small>とちゅうで閉じたので、きょうの分は のびません</small>`:d?`<small>${fmt(d.pt)}点　${a.n} <i style="color:#ffd76a;font-style:normal;font-weight:900">+${ad(d.gain)}</i></small>`:""}</div>${d?`<span class="hn">済</span>`:`<button class="go" onclick="NT.play('${k}','day')">あそぶ ▶</button>`}</div>`}).join("")}
