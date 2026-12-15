@@ -2353,8 +2353,9 @@ const NT=(()=>{
    G.cur={go:()=>{const b=S.querySelector(`.tn[data-v="${ord[p]}"]`);b&&b.click()}};
    btns(S,".tn",b=>{if(+b.dataset.v!==ord[p])return bad();b.classList.add("done");p++;if(p>=n){const q=nopts(R,ns.reduce((a,b)=>a+b,0));$("#np").innerHTML=`<div class="og g4">${q.o.map((t,j)=>`<button class="ob" data-j="${j}">${t}</button>`).join("")}</div>`;G.cur={go:()=>S.querySelector(`.ob[data-j="${q.a}"]`).click()};btns(S,".ob",o=>{+o.dataset.j===q.a?good(150):bad();i++;next()})}})};next()}}),
   /* ---- 切りかえ・判断 ---- */
-  flick:R=>({start(S){let i=0;const next=()=>{const d=ri(R,0,3),x=R(),rev=i>=5&&x<.45;G.cur={ans:rev?(d+2)%4:d,go(){fl(this.ans)}};
-    S.innerHTML=`<div class="aw"><svg class="pop" viewBox="0 0 100 100" style="transform:rotate(${d*90}deg)"><path d="M50 8 88 50H64V92H36V50H12Z" fill="${rev?"#ef4444":"#3b82f6"}"/></svg></div>`};
+  /* 向きはじき（2026-12-15 運営「最初に違う方向が一瞬出る」）：出てくる動き（pop の scale）が svg の rotate を上書きし、一瞬「上向き」に見えていた → 向きは矢印の線（path）の中で回す */
+ flick:R=>({start(S){let i=0;const next=()=>{const d=ri(R,0,3),x=R(),rev=i>=5&&x<.45;G.cur={ans:rev?(d+2)%4:d,go(){fl(this.ans)}};
+    S.innerHTML=`<div class="aw"><svg class="pop" viewBox="0 0 100 100"><path transform="rotate(${d*90} 50 50)" d="M50 8 88 50H64V92H36V50H12Z" fill="${rev?"#ef4444":"#3b82f6"}"/></svg></div>`};
    const fl=a=>{if(busy())return;if(a===G.cur.ans){good(100);i++;next()}else bad()};onFlick(fl);next()}}),
   touchnum:R=>({start(S){let r=0;const round=()=>{const n=Math.min(8,4+Math.floor(r/2)),x=R(),desc=r>=2&&x<.45,set=new Set();while(set.size<n)set.add(ri(R,1,40));const nums=[...set],ord=nums.slice().sort((a,b)=>desc?b-a:a-b),cells=shuf([...Array(16)].map((_,k)=>k),R).slice(0,n);let p=0;
    S.innerHTML=`<div class="ta">${nums.map((v,j)=>{const c=cells[j];return `<button class="tn pop ${desc?"rd":"bl"}" data-v="${v}" style="left:${(c%4)*25+2+R()*5}%;top:${Math.floor(c/4)*25+2+R()*5}%">${v}</button>`}).join("")}</div>`;
