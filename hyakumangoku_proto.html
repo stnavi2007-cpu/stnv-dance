@@ -1012,6 +1012,7 @@ img.hrPic{display:block;object-fit:cover;object-position:50% 50%}
 /* 2026-12-16 運営「金襖の間っている？いらんやろ」「ここに蔵の石を表示すれば画面大きく使える」「左上のロゴも要らん」
    → ホームでは上の黒い帯（ロゴ・ふりがな・音・蔵の石）を消し、身分の帯の右に蔵の石・ふりがな・音をまとめる。部屋は自分の絵を押すと開く。ほかの画面でもロゴは出さない */
 header h1{display:none}
+html:has(#nh),body:has(#nh){overflow:hidden;overscroll-behavior:none}
 header{padding-top:6px;padding-bottom:6px}header .furiBtn{margin-left:0}header .koku{margin-left:auto}/* ロゴを消した後、左上が空かないよう ふりがな・音は左、蔵の石は右（2026-12-16 運営「左上消えてる」） */
 body:has(#nh) header{display:none}
 .nhSide{order:3;flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;margin-left:8px}
@@ -2726,7 +2727,10 @@ function homeNew(){
  $("#nhTabs").onclick=e=>{const b=e.target.closest("button");if(b){pg.scrollTo({left:+b.dataset.i*pg.clientWidth,behavior:"smooth"});mark(+b.dataset.i)}};
  pg.addEventListener("scroll",()=>mark(Math.round(pg.scrollLeft/pg.clientWidth)),{passive:true});
  const lay=()=>{if(!$("#nh"))return;const h=$("header");$("#nh").style.top=(h?h.getBoundingClientRect().bottom:0)+"px";{const pr=$(".nhProf"),pb=pr?pr.getBoundingClientRect().bottom:0;document.querySelectorAll("#nh .nhPg").forEach(sec=>{const st=sec.getBoundingClientRect().top,T=sec.querySelector(".nhTop"),I=sec.querySelector(".nhIn");if(T)T.style.top=Math.max(8,pb-st+8)+"px";if(I)I.style.paddingTop=Math.max(12,pb-st+14)+"px"})}/* 2026-12-16 身分の帯に蔵の石を入れて高さが変わった → 検定の札・各ページの中身は、帯の実際の下はしから置く */pg.scrollLeft=NH_TAB*pg.clientWidth;mark(NH_TAB);nhRoad(D,rec,all,got)};
- lay();requestAnimationFrame(lay);setTimeout(lay,200);window.onresize=()=>{if($("#nh"))lay()};
+ if(scrollY)window.scrollTo(0,0);lay();requestAnimationFrame(lay);setTimeout(lay,200);
+ /* 2026-12-16 運営「偉人札から戻るためホームを押すと画面が上下に揺れる」：長い画面から戻ると、iPhoneのブラウザの上下のバーが出たり引っこんだりして画面の高さが何度も変わり、そのたびに札の並べ直しが走って揺れていた
+    → 横幅が変わった時はすぐ、高さだけの小さな変化（ブラウザのバー）は、止まってから1回だけ並べ直す。ホームの裏のページは動かさない（body:has(#nh) で固定） */
+ {let W0=innerWidth,H0=innerHeight,tm=0;window.onresize=()=>{if(!$("#nh"))return;if(innerWidth!==W0){W0=innerWidth;H0=innerHeight;return lay()}if(Math.abs(innerHeight-H0)<4)return;clearTimeout(tm);tm=setTimeout(()=>{H0=innerHeight;if($("#nh"))lay()},300)}}
  [0,1,3,4].forEach(i=>{const p=$("#nhP"+i);if(p&&NH_POS[i])p.scrollTop=NH_POS[i]});
 }
 function nhRoad(D,rec,all,got){const R=$("#nhRoad");if(!R)return;const F=$(".nhFix");if(F)R.style.bottom=(F.offsetHeight+24)+"px";const W=R.clientWidth,H=R.clientHeight;if(!W||!H)return;
