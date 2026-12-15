@@ -2507,7 +2507,7 @@ function homeNew(){
     return ktLeft!=null&&ktLeft>0?`<button class="nhGl nhKtN" onclick="toast('百万石検定は毎週日曜20時スタート')"><b>百万石検定</b><small>${ktLeft===1?"あした20時スタート":"つぎは"+ktLeft+"日後の日曜20時"}</small></button>`:""})()}</div>
   <div class="nhRoad" id="nhRoad"></div>
   <div class="nhFix">${sp.length?`<div class="nhSp">${sp.map(x=>`<button onclick="nhGo(&quot;${x[1]}&quot;)">${x[0]} ▶</button>`).join("")}</div>`:""}
-   <button class="nhPzL${got?" got":""}" onclick="nhPrize()"><i></i><b>${got?"きょうの御褒美は受け取りずみ":(n=>n?`あと${n}つで御褒美`:"御褒美を受け取れます")(nhDaily().filter(x=>!x.done).length)}</b></button></div><!-- 2026-12-15 運営「おすすめとか要らん」→ 赤い「おすすめ」ボタンを外した -->
+   <button class="nhPzL${got?" got":""}" onclick="nhPrize()"><i></i><b>${got?"きょうの御褒美は受け取りずみ":(n=>n?`あと${n}つで御褒美`:"御褒美を受け取れます")(nhDaily().filter(x=>!x.done).length)}</b></button></div>
  </section>
  <section class="nhPg" id="nhP3"><div class="nhIn">
   <button class="nhBox" onclick="nhGo(&quot;secOpen('all')&quot;)"><div class="nhRow"><b>みんなで百万石</b><b class="gd">${(Math.min(100,tt.koku/GOAL*100)).toFixed(1)}%</b></div><div class="nhBar"><i style="width:${Math.min(100,tt.koku/GOAL*100)}%"></i></div><small>全員で百万石に届くか、${SEASON_DAYS}日で決着</small></button>
