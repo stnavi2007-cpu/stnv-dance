@@ -1757,7 +1757,7 @@ function rubyWord2(b,y){const sc=fitStyle(b.replace(/[0-9]/g,"").length+b.replac
 function prevText(node){let p=node.previousSibling;if(!p)return "";if(p.nodeType===3)return p.nodeValue.slice(-14);if(p.nodeType===1){if(p.classList&&p.classList.contains("fg"))return (p.firstChild&&p.firstChild.nodeValue)||"";return (p.textContent||"").slice(-14)}return ""}
 function rubyNode(root){if(!FURI||!root)return;
   if(root.nodeType===3){const p=root.parentNode;if(!p||skipEl(p))return;const h=rubyText(root.nodeValue,prevText(root));if(h===null)return;
-    const tpl=document.createElement("template");tpl.innerHTML=h;p.replaceChild(tpl.content,root);return}
+    const tpl=document.createElement("template");tpl.innerHTML=h;let fc=tpl.content;try{const d=getComputedStyle(p).display;if(/flex|grid/.test(d)){const w=document.createElement("span");w.className="fgw";w.appendChild(fc);fc=w}}catch(e){}p.replaceChild(fc,root);return}
   if(root.nodeType!==1||skipEl(root))return;
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[];let n;while(n=w.nextNode())if(KANJI.test(n.nodeValue))list.push(n);
   list.forEach(rubyNode)}
