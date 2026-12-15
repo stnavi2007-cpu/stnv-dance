@@ -2319,9 +2319,12 @@ const NT=(()=>{
  function later(fn,ms){const g=G;setTimeout(()=>{if(G===g&&g&&!g.end)fn()},ms)}
  const el=()=>(now()-G.t0)/1000,busy=()=>!G||G.end||G.lock;
  function setPt(v){G.pt=Math.max(0,v)}
- function good(v){G.hit++;setPt(G.pt+v);snd(1);const p=$("#pme");if(p){p.classList.remove("pp");void p.offsetWidth;p.classList.add("pp")}}
- function bad(){G.miss++;setPt(G.pt-100);snd(0);const s=$("#stage");s.classList.remove("ng");void s.offsetWidth;s.classList.add("ng")}/* 2026-12-15 運営「たたたたたん！って押したい・0.05秒でも反応」→ まちがえても止めない（点を引いて赤く光るだけ） *//* まちがえたときに止まる時間：0.5秒→0.25秒（2026-12-15 運営「反応しない時間があってストレス」） */
- function miss(){G.miss++;setPt(G.pt-100);snd(0);const s=$("#stage");s.classList.remove("ng");void s.offsetWidth;s.classList.add("ng")}
+ /* 2026-12-15 運営「正解数じゃなくてタイムでも点に差をつけろ。差が出ない採点はダメ」：
+    点＝もとの点 ×（1＋速さ）×（1＋れんぞく）。速さ＝前の操作から0.4秒以内なら満点の+100%、2秒で0（その間はなだらかに）。
+    れんぞく＝まちがえずに続けた数×5%（最大+50%）。まちがえると、れんぞくは0にもどる。全種目に同じ決まりでかかる */
+ function good(v){const t=now(),dt=(t-(G.la||G.t0))/1000;G.la=t;const sp=Math.max(0,Math.min(1,(2-dt)/1.6));G.cb=(G.cb||0)+1;const mul=1+Math.min(.5,(G.cb-1)*.05);v=Math.round(v*(1+sp)*mul);G.hit++;setPt(G.pt+v);snd(1);const p=$("#pme");if(p){p.classList.remove("pp");void p.offsetWidth;p.classList.add("pp")}}
+ function bad(){G.cb=0;G.la=now();G.miss++;setPt(G.pt-100);snd(0);const s=$("#stage");s.classList.remove("ng");void s.offsetWidth;s.classList.add("ng")}/* 2026-12-15 運営「たたたたたん！って押したい・0.05秒でも反応」→ まちがえても止めない（点を引いて赤く光るだけ） *//* まちがえたときに止まる時間：0.5秒→0.25秒（2026-12-15 運営「反応しない時間があってストレス」） */
+ function miss(){G.cb=0;G.la=now();G.miss++;setPt(G.pt-100);snd(0);const s=$("#stage");s.classList.remove("ng");void s.offsetWidth;s.classList.add("ng")}
  const ri=(R,a,b)=>a+Math.floor(R()*(b-a+1));
  const COL=["#ef4444","#3b82f6","#22c55e","#eab308","#a855f7","#f97316"],CNM=["あか","あお","みどり","きいろ","むらさき"],SH=["●","▲","■","♥","★","◆"];
  const SHC=k=>`<i style="color:${COL[k]}">${SH[k]}</i>`;
