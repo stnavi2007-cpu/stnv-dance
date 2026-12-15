@@ -1070,7 +1070,7 @@ body.nhOn{overflow:hidden}
 .jqNo{width:26px;height:26px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font-weight:800}.jqRow.now .jqNo{background:var(--gold);color:#1b1711}
 .jqSt{font-size:13px;font-weight:700;color:var(--gold2)}
 .jqRes{text-align:center;padding:26px 12px}.jqPts{font-size:54px;font-weight:900;color:var(--gold2);margin:6px 0}.jqPts small{font-size:20px;margin-left:4px}
-.jqMyR{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}.jqMyR div{background:#0f0d0a;border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
+.jqMyR{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 12px}.jqMyR.one{grid-template-columns:1fr}.jqMyR div{background:#0f0d0a;border:1px solid var(--line);border-radius:8px;padding:10px;text-align:center}
 .jqMyR b{font-size:28px;color:var(--gold2);display:block}.jqMyR small{font-size:12px;color:var(--mute)}
 .jqAgT{font-weight:800;color:var(--gold);margin:12px 0 4px;font-size:14px}.jqRr{display:flex;gap:10px;padding:6px 4px;border-bottom:1px solid var(--line)}.jqRr span{width:22px;color:var(--mute)}.jqRr b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jqRr em{font-style:normal;font-weight:800}.jqRr.me{background:rgba(216,180,90,.15)}
 </style></head><body>
@@ -1513,8 +1513,7 @@ const QE=(()=>{
     {k:"koen",n:"加賀野菜あわせ",kind:"オリジナル",rule:"同じ加賀野菜の札を2枚そろえる。はじめの2秒で場所をおぼえよう。全10面・150秒。<b>めくりまちがいは減点</b>、早くそろえるほど高い点。"},
     {k:"ninja",nt:1,n:"忍者寺の抜け道",kind:"脳トレ",rule:"落とし穴の場所をおぼえて、入口から出口まで指でなぞる。30秒で何回ぬけられるか！"},
     {k:"hashigo",n:"加賀鳶はしご乗り",kind:"オリジナル",rule:"ゆれるはしごの上でふんばる。下の丸を指で動かして、まん中の玉を円の中に保とう。まん中に近いほど高い点。30秒。"}];
-  const AGES=["小学生","中高生","大人"];
-  const NG=/(死|殺|ちんこ|ちんちん|まんこ|うんこ|おっぱい|せっくす|セックス|ちんぽ|きもい|ばか|バカ|アホ|あほ|くそ|クソ|fuck|shit|sex)/i;
+    const NG=/(死|殺|ちんこ|ちんちん|まんこ|うんこ|おっぱい|せっくす|セックス|ちんぽ|きもい|ばか|バカ|アホ|あほ|くそ|クソ|fuck|shit|sex)/i;
   let FB=null,st={g:0,r:1,m:0},me=null,busy=false,cur=null,unsubR=null;
   const L=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
   const dev=(()=>{let d=L("jq_dev");if(!d){d=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);L("jq_dev",d)}return d})();
@@ -1524,14 +1523,12 @@ const QE=(()=>{
   try{me=JSON.parse(L("jq_me")||"null")}catch(e){}
   const box=h=>{document.body.classList.remove("inGame");app.innerHTML=`<div class="jq">${h}</div>`;scrollTo(0,0)};
   function reg(){
-    box(`<div class="jqTop"><div class="jqEv">WINTER JAMMIN' 2026</div><h1>休憩ゲーム</h1><div class="jqSub">百万石クエストのゲームで勝負！ 休憩ごとに1つ、全4ゲーム。</div></div>
+    box(`<div class="jqTop"><div class="jqEv">WINTER JAMMIN' 2026</div><h1>休憩ゲーム</h1><div class="jqSub">休憩ごとに1ゲーム・全4回！</div></div>
       <div class="card"><label class="jqL">名前（ランキングに出ます）</label><input id="jqN" maxlength="10" autocomplete="off" class="jqIn">
-      <label class="jqL" style="margin-top:14px">どれですか？</label><div class="jqAg">${AGES.map(a=>`<button class="jqA" data-a="${a}">${a}</button>`).join("")}</div>
       <div class="jqErr" id="jqE"></div><button class="pri" id="jqGo" style="margin-top:14px">決定</button></div>`);
-    let ag=null;app.querySelectorAll(".jqA").forEach(b=>b.onclick=()=>{ag=b.dataset.a;app.querySelectorAll(".jqA").forEach(x=>x.classList.toggle("on",x===b))});
     $("#jqGo").onclick=()=>{const n=$("#jqN").value.replace(/\s+/g," ").trim();const e=$("#jqE");
-      if(!n){e.textContent="名前を入れてください";return}if(NG.test(n)){e.textContent="その名前は使えません";return}if(!ag){e.textContent="「小学生・中高生・大人」のどれかを選んでください";return}
-      me={n,a:ag};L("jq_me",JSON.stringify(me));if(FB)FB.setDoc(FB.doc(FB.db,"qPlayers",dev),{n,a:ag,at:Date.now()}).catch(()=>{});lobby()}}
+      if(!n){e.textContent="名前を入れてください";return}if(NG.test(n)){e.textContent="その名前は使えません";return}
+      me={n};L("jq_me",JSON.stringify(me));if(FB)FB.setDoc(FB.doc(FB.db,"qPlayers",dev),{n,at:Date.now()}).catch(()=>{});lobby()}}
   function lobby(){
     if(!me)return reg();const g=st.g,G=GAMES[g];
     const list=GAMES.slice(1).map((x,i)=>{const n=i+1,p=played(st.r,n),sc=L("jq_s_"+st.r+"_"+n);
@@ -1541,10 +1538,10 @@ const QE=(()=>{
     else if(!g)main=`<div class="card jqWait"><b>${st.m?"次の休憩で、次のゲームが開きます":"休憩になったらゲームが開きます"}</b><small>この画面のまま待っていてください。開いたら自動で切りかわります。</small></div>`;
     else if(played(st.r,g))main=`<div class="card jqWait"><b>${G.n}はプレイ済みです</b><small>次の休憩で、次のゲームが開きます。</small><button class="sec" id="jqRk" style="margin-top:10px">ランキングを見る</button></div>`;
     else main=`<div class="card jqOpen"><div class="jqK">休憩ゲーム ${g}／4・${G.kind}</div><h2>${G.n}</h2><div class="jqRule">${G.rule}</div><div class="jqOnce">チャンスは1回だけ。始めたらやり直しはできません。</div><button class="pri jqPlay" id="jqPlay">あそぶ ▶</button></div>`;
-    box(`<div class="jqTop"><div class="jqEv">WINTER JAMMIN' 2026</div><h1>休憩ゲーム</h1><div class="jqMe">${esc(me.n)}（${me.a}）<button class="jqCh" id="jqCh">変更</button></div></div>${main}<div class="card"><div class="jqLt">全4ゲーム</div>${list}</div>`);
+    box(`<div class="jqTop"><div class="jqEv">WINTER JAMMIN' 2026</div><h1>休憩ゲーム</h1><div class="jqMe">${esc(me.n)}<button class="jqCh" id="jqCh">変更</button></div></div>${main}<div class="card"><div class="jqLt">全4ゲーム</div>${list}</div>`);
     const b=$("#jqPlay");if(b)b.onclick=()=>start(g);const c=$("#jqCh");if(c)c.onclick=reg;const k=$("#jqRk");if(k)k.onclick=()=>rank(g)}
   async function start(g){if(busy||!FB)return;const G=GAMES[g],r=st.r;if(st.g!==g||played(r,g))return lobby();busy=true;
-    try{await FB.setDoc(FB.doc(FB.db,"qScores",sid(r,g)),{r,g,d:dev,n:me.n,a:me.a,s:0,st:"play",at:Date.now()})}catch(e){busy=false;
+    try{await FB.setDoc(FB.doc(FB.db,"qScores",sid(r,g)),{r,g,d:dev,n:me.n,s:0,st:"play",at:Date.now()})}catch(e){busy=false;
       if(/permission/i.test(e&&e.message||""))box(`<div class="card jqWait"><b>このゲームはもう終わりました</b><button class="pri" onclick="QE.lobby()" style="margin-top:12px">もどる</button></div>`);else{box(`<div class="card jqWait"><b>つながりませんでした</b><small>電波のよいところで、もう一度おしてください。</small><button class="pri" onclick="QE.lobby()" style="margin-top:12px">もどる</button></div>`)}return}
     L("jq_p_"+r+"_"+g,"1");cur={r,g};busy=false;
     if(G.nt){NT.open();NT.play(G.k,"ev")}else{MG={i:-1,id:G.k,gk:G.k,lv:1,home:true,score:0,t:0,timers:[]};mgStart()}}
@@ -1559,9 +1556,9 @@ const QE=(()=>{
     unsubR=FB.onSnapshot(FB.query(FB.collection(FB.db,"qScores"),FB.where("r","==",st.r),FB.where("g","==",g)),s=>{if(!$("#jqRL")){unsubR&&unsubR();unsubR=null;return}
       const R=[];s.forEach(d=>{const x=d.data();if(x.st==="done")R.push(x)});R.sort((a,b)=>b.s-a.s||(a.at2||0)-(b.at2||0));
       const my=R.find(x=>x.d===dev);
-      if(my){const all=1+R.filter(x=>x.s>my.s).length,ag=1+R.filter(x=>x.a===my.a&&x.s>my.s).length,nA=R.filter(x=>x.a===my.a).length;
-        $("#jqMy").innerHTML=`<div class="jqMyR"><div><small>${my.a}の中で</small><b>${ag}位</b><small>/${nA}人</small></div><div><small>全体で</small><b>${all}位</b><small>/${R.length}人</small></div></div>`}
-      $("#jqRL").innerHTML=AGES.map(a=>{const T=R.filter(x=>x.a===a).slice(0,5);return `<div class="jqAgT">${a}</div>`+(T.length?T.map((x,i)=>`<div class="jqRr${x.d===dev?" me":""}"><span>${i+1}</span><b>${esc(x.n)}</b><em>${x.s.toLocaleString()}</em></div>`).join(""):`<div class="jqSub">まだいません</div>`)}).join("")})}
+      if(my){const all=1+R.filter(x=>x.s>my.s).length;
+        $("#jqMy").innerHTML=`<div class="jqMyR one"><div><small>あなたの順位</small><b>${all}位</b><small>/${R.length}人</small></div></div>`}
+      const T=R.slice(0,10);$("#jqRL").innerHTML=T.length?T.map((x,i)=>`<div class="jqRr${x.d===dev?" me":""}"><span>${1+R.filter(o=>o.s>x.s).length}</span><b>${esc(x.n)}</b><em>${x.s.toLocaleString()}</em></div>`).join(""):`<div class="jqSub">まだいません</div>`})}
   async function boot(){
     try{const A=await import("https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js");const F=await import("https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js");
       const app0=A.initializeApp({apiKey:"AIzaSyAwEDo3jiR8Gcju5LFHvd1hQbhdonKm7dM",authDomain:"jammin-game.firebaseapp.com",projectId:"jammin-game",storageBucket:"jammin-game.firebasestorage.app",messagingSenderId:"1096728277771",appId:"1:1096728277771:web:164478df028809c752a80e"});
