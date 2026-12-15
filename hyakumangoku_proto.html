@@ -2070,9 +2070,9 @@ function upkeep(){return Math.round(built().reduce((s,b)=>s+(b.old||!bdef(b.id)?
 function mult(kind){let m=1;const map={nyukon:"bunka",game:"sangyo"};if(map[kind])m+=catBonus(map[kind]);m+=({quiz:.06*myLv("gakumon"),nyukon:.12*myLv("kogei"),game:.06*myLv("shogyo")}[kind]||0);m+=catBonus("meisho");if(S.invites>=10)m+=.05;if(kind==="quiz"||kind==="nyukon")m+=abFx("chiryaku");if(kind==="game")m+=abFx("kyoyo")+(waza("kyoyo",1)?.1:0);if(typeof shobuBonus==="function")m+=shobuBonus();return m}
 function checkRank(){const lv=gatedRank();if(S.rlv==null){S.rlv=lv;S.rlv10=1}if(lv>S.rlv){S.rlv=lv;lotSync();save();S.promo=lv;setTimeout(()=>SE("rank"),300)}}
 /* 画面に出す「もらえる石」は、実際にもらうときと同じ倍率（風雲・図鑑・内政・物語）をかけた数で出す 2026-11-22（作柄は2026-12-03に廃止） */
-function kokuPrev(n,kind){return Math.round(n*(wzOn()?WZ_BONUS:1)*zkMul()*(kind?mult(kind):1)*storyMul(kind||"all")*10)/10}
+function kokuPrev(n,kind){return Math.round(n*zkMul()*(kind?mult(kind):1)*storyMul(kind||"all")*10)/10}
 const hvPrev=n=>kokuPrev(n*storyMul("hv"));
-function addKoku(n,why,kind,raw){const rem0=S.lock?GOAL-totals().koku:0;n=Math.round(n*(raw?1:(wzOn()?WZ_BONUS:1)*zkMul()*(kind?mult(kind):1)*storyMul(kind||"all"))*10)/10;/* raw=1：倍率をかけずそのまま（2026-12-03 運営「すごろくの関所・ゴールには作柄などをかけんな」） */setTimeout(()=>finMeter(rem0,rem0-n),0);S.koku+=n;S.total=(S.total||0)+n;S.kura+=n;{const r=dayRec();r.inc=Math.round(((r.inc||0)+n)*10)/10}checkRank();save();hd();if(why)toast(`+${f1(n)}石 ${why}`);return n}
+function addKoku(n,why,kind,raw){const rem0=S.lock?GOAL-totals().koku:0;n=Math.round(n*(raw?1:zkMul()*(kind?mult(kind):1)*storyMul(kind||"all"))*10)/10;/* raw=1：倍率をかけずそのまま（2026-12-03 運営「すごろくの関所・ゴールには作柄などをかけんな」） */setTimeout(()=>finMeter(rem0,rem0-n),0);S.koku+=n;S.total=(S.total||0)+n;S.kura+=n;{const r=dayRec();r.inc=Math.round(((r.inc||0)+n)*10)/10}checkRank();save();hd();if(why)toast(`+${f1(n)}石 ${why}`);return n}
 function hd(){$("#hdN").textContent=(S.kura>=1000?fmt(S.kura):f1(S.kura))+"石"}
 
 // 毎朝の決算（収穫と維持費。払えなければ老朽化）
@@ -2080,7 +2080,7 @@ function dailyTick(){if(!S.lock)return;const t=today();{const r=dayRec();if(r.k0
   // 朝の収入（収穫・俸禄）も維持費も、ひらかなかった日の分まで毎日つく
   const days=Math.min(400,dBetween(S.tick,t));if(days<=0)return;
   let hv=0,up=0,aged=0;
-  for(let d=0;d<days;d++){const st=PERK[RL()].st;if(st)hv+=addKoku(st,"");const h=harvest()*(d===days-1?storyMul("hv"):1);if(h){hv+=addKoku(h*(wzOn()?WZ_BONUS:1)*zkMul(),"",0,1)}/* 収穫に「all」をかけない・物語はきょうの分だけ（2026-12-09 点検A7） */
+  for(let d=0;d<days;d++){const st=PERK[RL()].st;if(st)hv+=addKoku(st,"");const h=harvest()*(d===days-1?storyMul("hv"):1);if(h){hv+=addKoku(h*zkMul(),"",0,1)}/* 収穫に「all」をかけない・物語はきょうの分だけ（2026-12-09 点検A7） */
     let u=upkeep();
     while(u>S.kura){const cand=built().filter(b=>!b.old&&bdef(b.id)).sort((a,b)=>b.paid-a.paid)[0];if(!cand)break;cand.old=1;aged++;u=upkeep()}
     S.kura-=u;up+=u}
@@ -2708,7 +2708,7 @@ function homeNew(){
   ${typeof ADMIN_ON!=="undefined"&&ADMIN_ON?`<div class="nhH"><span>テストプレイ用</span></div><div class="nhAdm">${adminPanel()}</div>`:""}
  </div></section>
  </div>
- <div class="nhProf" onclick="nhRoom()"><div class="nhAv">${avatar(S.g,S.a,RA(),undefined,S.invites>=INV_NISHIKI)}</div><div class="nhWho"><img class="nhMon" src="${NHI("mark_t")}" alt="百万石クエストの家紋"><b>${TITLES[lv][1]}</b><span class="nhRmT">${HOME_ROOMS[hrTier()].n} ▶</span>${nx?`<small>次の「${nx[1]}」まで ${fmt(Math.max(0,nx[0]-Math.floor(t)))}石</small><div class="nhBar s"><i style="width:${Math.min(100,(t-TITLES[lv][0])/(nx[0]-TITLES[lv][0])*100)}%"></i></div>`:"<small>最高位</small>"}</div></div>
+ <div class="nhProf" onclick="nhRoom()"><div class="nhAv">${avatar(S.g,S.a,RA(),undefined,S.invites>=INV_NISHIKI)}</div><div class="nhWho"><img class="nhMon" src="${NHI("mark_t")}" alt="百万石クエストの家紋"><b>${TITLES[lv][1]}</b><span class="nhRmT">${HOME_ROOMS[hrTier()].n} ▶</span>${nx?`<small>${rkNext(lv,nx,t)}</small><div class="nhBar s"><i style="width:${Math.min(100,(t-TITLES[lv][0])/(nx[0]-TITLES[lv][0])*100)}%"></i></div>`:"<small>最高位</small>"}</div></div>
  <nav class="nhTabs" id="nhTabs">${[["札","kzfuda"],["町","jokamachi"],["出陣","katana"],["校下","kouka"],["学び","makimono"]].map((x,i)=>`<button data-i="${i}"><img src="${NHI("ic_"+x[1])}" alt="">${x[0]}${i===2&&(rec||(all&&!got))?'<i class="nhDot"></i>':""}</button>`).join("")}</nav></div>`;
  VIEW="home";const pg=$("#nhPager");const mark=i=>{if(!$("#nhTabs"))return;NH_TAB=i;[...$("#nhTabs").children].forEach((b,k)=>b.classList.toggle("on",k===i))};
  $("#nhTabs").onclick=e=>{const b=e.target.closest("button");if(b){pg.scrollTo({left:+b.dataset.i*pg.clientWidth,behavior:"smooth"});mark(+b.dataset.i)}};
@@ -2729,7 +2729,7 @@ function nhKoma(p,end){const g=S.g==="f"?"f":"m",grp=typeof ageG==="function"&&S
   return `<img class="nhKoma${end?" end":""}" src="${src}" alt="" style="left:${p[0]-(p[0]>innerWidth*.6?62:-62)}px;top:${p[1]}px" onerror="this.remove()">`}
 function nhRoom(){const i=hrTier(),R=HOME_ROOMS[i],lv=RL(),nx=TITLES[lv+1],t=S.total||0;document.getElementById("nhRoomOv")?.remove();const ov=document.createElement("div");ov.id="nhRoomOv";ov.className="nhRoomOv";
  ov.innerHTML=`<div class="nhRoomBox"><div class="nhRoomPic"><img src="${hrU(R.img)}" alt=""><i></i><img class="nhRoomMon" src="${NHI("mark_t")}" alt="百万石クエストの家紋"><div class="nhRoomAv">${avatar(S.g,S.a,RA(),undefined,S.invites>=INV_NISHIKI)}</div><div class="nhRoomPl"><small>いまの間</small><b>${R.n}</b></div></div>
-  <div class="nhRoomTx"><div class="nhRow"><b class="gd">${S.name}</b><span class="tag rkTag">${TITLES[lv][1]}</span></div><small>${R.d}</small>${nx?`<small>次の「${nx[1]}」まで ${fmt(Math.max(0,nx[0]-Math.floor(t)))}石</small><div class="nhBar"><i style="width:${Math.min(100,(t-TITLES[lv][0])/(nx[0]-TITLES[lv][0])*100)}%"></i></div>`:""}</div>
+  <div class="nhRoomTx"><div class="nhRow"><b class="gd">${S.name}</b><span class="tag rkTag">${TITLES[lv][1]}</span></div><small>${R.d}</small>${nx?`<small>${rkNext(lv,nx,t)}</small><div class="nhBar"><i style="width:${Math.min(100,(t-TITLES[lv][0])/(nx[0]-TITLES[lv][0])*100)}%"></i></div>`:""}</div>
   <div class="nhRoomBt"><button onclick="NH_RET='room';nhRoomX();nhGo(&quot;secOpen('ab')&quot;)">能力</button><button onclick="hrGallery()">部屋の一覧</button><button onclick="NH_RET='room';nhRoomX();nhGo(&quot;secOpen('ledger')&quot;)">石の出入り</button></div>
   <button class="nhRoomX" onclick="nhRoomX()">とじる</button></div>`;ov.onclick=e=>{if(e.target===ov)nhRoomX()};document.body.appendChild(ov)}
 function nhRoomX(){document.getElementById("nhRoomOv")?.remove()}
@@ -2869,14 +2869,11 @@ function inviteArrived(){S.invites++;const got=fixedAdd(inviteMul(inviteReward(S
 
 /* ---------- めぐりあわせ（自分だけの不確定なできごと） ---------- */
 // 起きやすさ：基本15%＋建物1棟ごとに2%（最大60%）。どれが起きるかは建物で重みが変わり、悪いできごとは防災で起きにくい
-/* 災いの選択：なし（おだやか）／あり（腕だめし）。切りかえは翌朝から */
-const WZ_BONUS=1.05,WZ_SAVE=3;
-function wzOn(){if(S.wzNext!=null&&S.wzDay&&S.wzDay<today()){S.wz=S.wzNext;S.wzNext=null;S.wzDay=null;save()}return !!S.wz}
-function wzSet(v){v=v?1:0;if(v===(S.wz?1:0)){S.wzNext=null;S.wzDay=null}else{S.wzNext=v;S.wzDay=today()}save();home()}
+/* 災いのできごと：2026-12-16 運営「これって意味ある？」「消せ」→ なし/ありの切りかえ（ありで石+5%）は外した。災いは全員にたまに起きる。防災の建物・統率・加賀鳶で防げたら+3石 */
+const WZ_SAVE=3;
+function wzOn(){return true}
 function wzSaved(msg){return msg+"・見事に防いだ！ "+gain(WZ_SAVE,"災いを防いだ")}
-function wzBox(){const on=wzOn(),nx=S.wzNext;return `<div class="wzBox"><div class="wzT">災いのできごと <small>${on?"あり（腕だめし）":"なし（おだやか）"}</small></div>
-  <div class="seg"><button class="${(nx!=null?nx:on)?"":"on"}" onclick="wzSet(0)">なし</button><button class="${(nx!=null?nx:on)?"on":""}" onclick="wzSet(1)">あり</button></div>
-  <div class="mute" style="font-size:12px">「あり」は、ぼや・大雨・盗人が起きることがある代わりに、もらえる石がすべて+5%。防げたら+${WZ_SAVE}石（ほかのボーナスも上乗せ）。${nx!=null?`<b>あすの朝から「${nx?"あり":"なし"}」になります。</b>`:"切りかえは翌朝からです。"}</div></div>`}
+function wzBox(){return ""}
 const IRR=[
  {id:"kitamae",t:"北前船が湊に入った",d:"金石・大野の湊に北前船が入り、市がにぎわった。",good:1,w:3,b:{ichiba:2,kinpaku:1},act:()=>gain(5+2*owned("ichiba"),"北前船のにぎわい")},
  {id:"basho",t:"旅の俳人がやってきた",d:"元禄2年（1689年）、松尾芭蕉は『おくのほそ道』の旅で金沢に立ち寄った。旅の俳人が句会を開くという。",good:1,w:2,b:{chaya:3,kageki:1,bijutsukan:2},quiz:1},
@@ -2899,7 +2896,7 @@ function irrToday(){const r=dayRec();if(r.irr&&!IRR.find(x=>x.id===r.irr.id)){r.
   if(!pick.good&&!wzOn()){r.irr=null;save();return null}
   r.irr={id:pick.id,done:false,res:""};save();return r.irr}
 function irrCard(){const st=irrToday();const pct=Math.round(irrChance()*100);
-  if(!st)return `<div class="card irr calm"><div class="irt">${IC("meguri")} きょうのめぐりあわせ</div><div class="mute">きょうは何も起きなかった。</div>${wzBox()}</div>`;
+  if(!st)return `<div class="card irr calm"><div class="irt">${IC("meguri")} きょうのめぐりあわせ</div><div class="mute">きょうは何も起きなかった。</div></div>`;
   const e=IRR.find(x=>x.id===st.id);
   let body="";
   if(!st.done&&e.act){st.done=true;st.res=e.act();save()}
@@ -2908,7 +2905,7 @@ function irrCard(){const st=irrToday();const pct=Math.round(irrChance()*100);
   else if(e.shop){const z=kzSt(),own=Object.keys(z.own).filter(id=>!kzTou(id)).sort((a,b)=>KZ_RI[KZM[a].r]-KZ_RI[KZM[b].r]);
     body=(own.length?`<div class="sellL">${own.map(id=>`<div class="sellR"><span><b style="color:${KZ_RAR[KZM[id].r].c}">${KZM[id].r}</b> ${KZM[id].n}${z.deck.includes(id)||z.x===id?'<small class="mute">（編成中）</small>':""}</span><button onclick="kzSell('${id}')">${KZ_SELL[KZM[id].r]}石で売る</button></div>`).join("")}</div>`:`<div class="mute">売れる札がありません</div>`)+`<button style="width:100%;margin-top:6px" onclick="irrDone('行商人を見送った')">おわる</button>`}
   else body=`<button class="${e.good?"gold":"pri"}" style="width:100%" onclick="irrAct()">${e.good?"受け取る":"どうなった？"}</button>`;
-  return `<div class="card irr ${e.good?"good":"bad"}"><div class="mute">${IC("meguri")} きょうのめぐりあわせ</div><div class="irt"><img class="ic" src="hyakumangoku_img/meguri_${e.id}.webp" alt="" style="height:2.2em;width:auto;vertical-align:middle"> ${e.t}</div><div class="emd">${e.d}</div>${body}${wzBox()}</div>`}
+  return `<div class="card irr ${e.good?"good":"bad"}"><div class="mute">${IC("meguri")} きょうのめぐりあわせ</div><div class="irt"><img class="ic" src="hyakumangoku_img/meguri_${e.id}.webp" alt="" style="height:2.2em;width:auto;vertical-align:middle"> ${e.t}</div><div class="emd">${e.d}</div>${body}</div>`}
 function irrDone(res){const r=dayRec();r.irr.done=true;r.irr.res=res;save();home()}
 function irrAct(){const r=dayRec(),e=r.irr&&IRR.find(x=>x.id===r.irr.id);if(r.irr&&r.irr.done)return home();if(!e){r.irr=null;save();return home()}irrDone(e.act())}
 const KZ_SELL={N:1,R:2,SR:3,SSR:4,UR:5};
@@ -3326,6 +3323,8 @@ function abUp(id,n,nt){if(!nt||!id||!n||!S.ab)return null;const v=S.ab[id]||0;co
 function abTxt(r){if(!r)return "";return `<div class="abup">${IC(r.a.ic)} ${r.a.n}が上がった（+${ad(r.add)}） いま <b>${abv(r.a.id)}</b>${r.w?`<div class="abw">技「${r.w[1]}」を覚えた！ ${r.w[2]}</div>`:""}</div>`}
 // 昇進の条件（手柄に加えて能力も要る）
 const RANKREQ=[null,null,null,{t:"どれか1つの能力が20以上",ok:()=>ABL.some(a=>AB(a.id)>=20)},null,{t:"2つの能力が35以上",ok:()=>ABL.filter(a=>AB(a.id)>=35).length>=2},{t:"4つの能力の合計が190以上",ok:()=>ABL.reduce((s,a)=>s+AB(a.id),0)>=190},{t:"3つの能力が60以上",ok:()=>ABL.filter(a=>AB(a.id)>=60).length>=3},{t:"4つの能力の合計が290以上",ok:()=>ABL.reduce((s,a)=>s+AB(a.id),0)>=290},{t:"4つの能力がすべて75以上",ok:()=>ABL.every(a=>AB(a.id)>=75)}];
+/* 2026-12-16 運営「なんかこれ変」（「次の年寄まで 0石」なのに上がらない）→ 石が足りて能力の条件が足りない時は、足りない条件を出す */
+function rkNext(lv,nx,t){const q=RANKREQ[lv+1];if(Math.floor(t)>=nx[0]&&q&&!q.ok())return `石はたりた！「${nx[1]}」には ${q.t}（脳トレでのびる）`;return `次の「${nx[1]}」まで ${fmt(Math.max(0,nx[0]-Math.floor(t)))}石`}
 function gatedRank(){const lv=rankLv(S.total||0);let r=0;for(let l=1;l<=lv;l++){if(RANKREQ[l]&&!RANKREQ[l].ok())break;r=l}return r}
 function abCard(){const nb=nextBosai();
   const head=`<p>学んだ分野で少しずつ育ちます。</p><ul><li>見事な出来の普請・ミニゲーム：<b>+0.35</b></li><li>出来栄えに応じて：<b>+0.28〜0.07</b></li><li>一問入魂に正解：<b>+0.35</b></li><li>十問で1問正解：<b>+0.126</b></li><li>めぐりあわせ・防災の日の問題に正解：<b>+0.21</b>（防災の2問目は+0.14）</li><li>札の問題に初めて正解：<b>+0.035</b></li></ul><p><b>役に立つこと</b></p><ol><li>その分野の得が増える（知略・教養は能力1につき1%、算用・統率は0.5%）</li><li>30・45・60・100で<b>技</b>を覚える</li><li><b>札バトル</b>（道場・果たし状・荒山合戦）が強くなる</li><li><b>昇進の条件</b>になる</li></ol>`;
