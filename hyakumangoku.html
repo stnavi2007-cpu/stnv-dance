@@ -7207,9 +7207,9 @@ const tkEnImg=A=>`hyakumangoku_img/kz/${A.img}.webp${typeof IMGQ==="string"?IMGQ
 window.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&!t.dataset.sil){const m=(t.getAttribute("src")||"").match(/(tk_en_\w+|kz_nukui)\.webp/);if(m){t.dataset.sil=1;t.src=tkSil(m[1])}}},true);
 /* 紹介動画（第128回・arayama_intro.mp4 19.5秒・縦）：最初の出陣の前に1回。iPhoneは音つきの自動再生が止められることがあるので、そのときは音なしで流して「音を出す」ボタン */
 function tkMovie(then){const o=document.createElement("div");o.className="tkMv";o.id="tkMv";
-  o.innerHTML=`<video playsinline webkit-playsinline preload="auto" src="hyakumangoku_img/mv/arayama_intro.mp4"></video><button class="tkMvSk" onclick="tkMovieEnd()">とばす ▶▶</button><button class="tkMvSnd" style="display:none" onclick="tkMovieSnd()">音を出して見る</button>`;
+  o.innerHTML=`<video playsinline webkit-playsinline preload="auto" style="opacity:0" src="hyakumangoku_img/mv/arayama_intro.mp4"></video><button class="tkMvSk" onclick="tkMovieEnd()">とばす ▶▶</button><button class="tkMvSnd" style="display:none" onclick="tkMovieSnd()">音を出して見る</button>`;
   document.body.appendChild(o);TK_MV={then,bg:typeof BG!=="undefined"?BG.want:null};if(typeof bgmStop==="function")bgmStop();
-  const v=o.querySelector("video"),sb=o.querySelector(".tkMvSnd");v.onended=tkMovieEnd;v.onerror=tkMovieEnd;v.muted=false;
+  const v=o.querySelector("video"),sb=o.querySelector(".tkMvSnd");v.onended=tkMovieEnd;v.onerror=tkMovieEnd;v.muted=false;v.addEventListener("playing",()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{v.style.opacity=""})),{once:true});/* 2026-12-16 運営「紹介動画 再生したら最初おかしい」：動画の大きさが分かる前の仮の横長（2:1）で1枚目がつぶれて出た → 再生が始まるまで隠す */
   const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;sb.style.display="";const q=v.play();if(q&&q.catch)q.catch(()=>{sb.textContent="▶ 動画を見る"})});
   tkArSt().mv=1;save()}
 function tkMovieSnd(){const v=document.querySelector("#tkMv video");if(!v)return;v.muted=false;v.play().catch(()=>{});document.querySelector("#tkMv .tkMvSnd").style.display="none"}
@@ -7287,7 +7287,7 @@ function tkYakuHtml(hero){const row=y=>`<div class="tkYR"><b>${y.num}</b><span><
 /* ことばの説明（2026-12-03 運営「？にまとめて」） */
 const TK_WORDS=[["前哨戦","本番の大きな戦いの前にある、小さな戦い"],["本隊","軍のいちばん中心の部隊"],["衆徒","お寺を守り、戦にも出たお坊さんたち"],["旧臣","前の主君に仕えていた家来"],["年寄衆","大名を助けて国を動かした、えらい家来たち"],["討伐","敵をうちたおすこと"],["突撃","いきおいよく敵に向かっていくこと"],["鼓舞","味方をはげまして元気づけること"],["看破","相手のたくらみを見やぶること"],["陥穽","落とし穴"],["伏兵","かくれて待ちぶせしている兵"],["混乱","わけがわからなくなって、乱れること"]];
 const wordsHtml=(a,h=1)=>`<div class="wdList">${h?"<b>ことばの説明</b>":""}${a.map(([w,d])=>`<p><b>${w}</b>：${d}</p>`).join("")}</div>`;
-function tkWords(){infoPop({title:"ことばの説明",body:wordsHtml(TK_WORDS,0)})}
+function tkWords(){infoPop({title:"ことばの説明",body:wordsHtml(TK_WORDS,0)});const p=document.getElementById("ipop");if(p)p.style.zIndex=10100}/* 2026-12-16 運営「ことばの説明おしても反応なし」：説明の窓（90）が総力戦の画面（10050）の後ろに出ていた → 総力戦の画面より上に出す */
 function tkHelp(on){const o=document.getElementById("tkHelp");if(o)o.remove();if(!on||!TKB)return;const d=document.createElement("div");d.id="tkHelp";d.className="tkHelp";
   d.innerHTML=`<div class="tkHelpIn">${tkYakuHtml(TKB.hero)}${wordsHtml(TK_WORDS)}</div><button class="musBtn" onclick="tkHelp(0)">とじる</button>`;TKB.el.appendChild(d)}
 
