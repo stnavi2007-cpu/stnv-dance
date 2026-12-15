@@ -2674,7 +2674,7 @@ function homeNew(){
  </div></section>
  <section class="nhPg nhJin" id="nhP2"><div class="nhBg"></div>
   <div class="nhTop">${(()=>{if(typeof ktPhase!=="function")return "";ktPay();const ph=ktPhase(),kr=dayRec().kentei,run=S.ktRun&&S.ktRun.d===today();const T=KT_H*60;
-    if(ph!=="none"&&!kr&&(run||ph==="before"||ph==="open"))return `<button class="nhKt" onclick="nhGo(&quot;ktAsk()&quot;)"><span class="nhKtI"></span><span class="nhKtT"><em>${run?"受けている途中":ph==="open"?"いま受付中（"+ktHM(T+KT_OPEN)+"まで）":"今夜 "+ktHM(T)+" いっせいスタート"}</em><b>百万石検定</b><small>全員同じ30問・順番は一人ずつちがう</small></span><span class="nhKtB">${run?"つづき ▶":ph==="open"?"受ける ▶":ktHM(T)+"から"}</span></button>`;
+    if(ph!=="none"&&!kr&&(run||ph==="before"||ph==="open"))return `<button class="nhKt" onclick="nhGo(&quot;ktAsk()&quot;)"><span class="nhKtI"></span><span class="nhKtT"><em>${run?"受けている途中":ph==="open"?"いま受付中（"+ktHM(T+KT_OPEN)+"まで）":"今夜 "+ktHM(T)+" いっせいスタート"}</em><b>百万石検定</b></span><span class="nhKtB">${run?"つづき ▶":ph==="open"?"受ける ▶":ktHM(T)+"から"}</span></button>`;
     if(ph!=="none"&&kr)return `<button class="nhGl nhKtD" onclick="nhGo(&quot;ktResult()&quot;)"><b>百万石検定</b><small>${kr.pend?"結果は"+ktHM(T+KT_PUB)+"に発表":"結果："+(kr.pt||0).toLocaleString()+"点・+"+kr.koku+"石"}</small></button>`;
     if(ph!=="none")return `<div class="nhGl nhKtD"><b>百万石検定</b><small>きょうの受付は終わりました</small></div>`;
     return ktLeft!=null&&ktLeft>0?`<button class="nhGl nhKtN" onclick="toast('百万石検定は毎週日曜20時スタート')"><b>百万石検定</b><small>${ktLeft===1?"あした20時スタート":"つぎは"+ktLeft+"日後の日曜20時"}</small></button>`:""})()}</div>
@@ -2721,7 +2721,9 @@ function nhRoad(D,rec,all,got){const R=$("#nhRoad");if(!R)return;const F=$(".nhF
  const PS=[[.17,1],[.5,1],[.83,1],[.83,0],[.5,0],[.17,0]];/* 2026-12-14 運営「ダメやろ」（上の段が4つで窮屈・御褒美の字が脳トレにかぶる）→ 下に3つ・上に3つ。御褒美の箱は道から外して、下の赤いボタンの上へ */const T=$(".nhTop");if(T)R.style.top=(T.offsetTop+T.offsetHeight+6)+"px";
  const top=Math.min(70,H*.22),bot=Math.max(H-62,top+120);const P=PS.map(p=>[p[0]*W,p[1]?bot:top]);let d=`M${P[0][0]} ${P[0][1]}`;for(let i=1;i<P.length;i++){const [a,b]=P[i-1],[c,e]=P[i];d+=b===e?` L ${c} ${e}`:` C ${a+60} ${b}, ${c+60} ${e}, ${c} ${e}`}
  /* 2026-12-15 運営「点で結ぶのも意味ない」→ 道の点線を外した */R.innerHTML=''+
- D.map((x,i)=>`<button class="nhN${x.done?" dn":""}" style="left:${P[i][0]}px;top:${P[i][1]}px" onclick="nhGo(&quot;${x.js}&quot;)"><span style="background-image:url(${NHI(x.img)})"></span><b>${x.n}</b>${x.done?'<i class="nhHan">済</i>':""}</button>`).join("")}/* 2026-12-07 運営「キャラがフワフワしてるの要らん。自由に順番選べるのに、なんでおるの？」→ 道の駒は外した（nhKomaは すごろく用に残す） */
+ D.map((x,i)=>`<button class="nhN${x.done?" dn":""}" style="left:${P[i][0]}px;top:${P[i][1]}px" onclick="nhGo(&quot;${x.js}&quot;)"><span style="background-image:url(${NHI(x.img)})"></span><b>${x.n}</b>${x.done?'<i class="nhHan">済</i>':""}</button>`).join("");
+ /* 2026-12-16 運営「配置おかしなことになってる」（検定の札が大きい日に、下の段が防災の日・復習の間のボタンに重なった）→ 札の実際の高さを測り、上の段・下の段が道の中に収まる位置に置く。入りきらない時は札を少し小さくする */
+ const B=[...R.querySelectorAll(".nhN")];if(B.length){const ch=Math.max(...B.map(b=>b.offsetHeight)),need=ch*2+16,sc=Math.min(1,H/need),hh=ch*sc/2;B.forEach((b,i)=>{b.style.top=(PS[i][1]?H-hh-4:hh+4)+"px";if(sc<1)b.style.transform=`translate(-50%,-50%) scale(${sc.toFixed(3)})`})}}/* 2026-12-07 運営「キャラがフワフワしてるの要らん。自由に順番選べるのに、なんでおるの？」→ 道の駒は外した（nhKomaは すごろく用に残す） */
 /* 道を歩く自分の駒（2026-12-06 MUSE第178回）：つぎにやる所の横に立つ。ぜんぶ済んだら御褒美の横。いまは若衆だけ絵がある（ほかの年代は絵が届いたら出る） */
 function nhKoma(p,end){const g=S.g==="f"?"f":"m",grp=typeof ageG==="function"&&S.age?ageG(S.age).id:"",src=`hyakumangoku_img/koma/k_${g}_${grp}_${S.invites>=INV_NISHIKI?"gold":"r"+Math.max(0,Math.min(4,RA()))}.webp?v=1207`/* 2026-12-07 MUSE第186回：駒61枚の正本。錦の装束（援軍20人）の人は金の駒 */;if(!p||!grp)return "";
   return `<img class="nhKoma${end?" end":""}" src="${src}" alt="" style="left:${p[0]-(p[0]>innerWidth*.6?62:-62)}px;top:${p[1]}px" onerror="this.remove()">`}
