@@ -7437,7 +7437,7 @@ function tkShow(r,pc,ec){const K=TKB,mid=document.getElementById("tkMid"),f=n=>M
   T(end,()=>{K.spdFlash=null;tkBars(fin);if(fin[1]<=0||fin[0]<=0)return tkEnd();tkNewHand()})}
 function tkEnd(){const K=TKB;if(!K||K._gate)return;K._gate=1;endGate("勝負あり！",()=>{if(TKB===K)tkEnd0()})}
 /* 幕の勝ち負け（2026-12-02 MUSE第128・129回）：勝ち→ほうび（その季の初勝利だけ）→幕間（3割回復）→次の幕。負け→そこで終わり */
-function tkReward(i){const K=TKB,a=tkArSt(),out=[];if(K.mode==="full"||K.free)return out;
+function tkReward(i){const K=TKB,a=tkArSt(),out=[];if(K.free&&K.shura&&i===2&&K.mode!=="full"){const z=kzSt();if(!z.own.nukui)z.own.nukui={n:1,w:0,nw:1};z.own.nukui.gold=1;save();return out}/* 2026-12-16 運営「温井の金箔取ったのに装填されへん」：試作（テスト用パネル）の2周目は「金箔になった」と出るのに札が変わっていなかった → 画面どおり金箔にする（公開版ではテスト用パネルごと消える） */if(K.mode==="full"||K.free)return out;
   if(K.shura){if(i===2&&!a.kill2){const z=kzSt();a.kill2=1;if(!z.own.nukui)z.own.nukui={n:1,w:0,nw:1};z.own.nukui.gold=1;out.push("金箔の温井景隆");save()}return out}/* 2周目：石・札券はなし。制覇で温井が金箔に */
   if(a.clr>i)return out;/* 試作の「制限なし」ではほうびを出さない（MUSE第131回） */a.clr=i+1;const R=TK_REW[i],z=kzSt();
   out.push(`+${f1(addKoku(R.koku,"",0,1))}石`)/* 決めた数のまま（倍率なし・画面の「初勝利で○石」と同じ数）2026-12-03 監査 */;z.tix+=R.tix;out.push(`札券${R.tix}枚`);
