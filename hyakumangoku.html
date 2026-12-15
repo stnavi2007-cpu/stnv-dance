@@ -2346,7 +2346,7 @@ const NT=(()=>{
  const pc=(E,f)=>`<svg viewBox="0 0 100 100" width="74"><path d="M20 20L40 20A10 10 0 0 ${E[0]>0?1:0} 60 20L80 20L80 40A10 10 0 0 ${E[1]>0?1:0} 80 60L80 80L60 80A10 10 0 0 ${E[2]>0?1:0} 40 80L20 80L20 60A10 10 0 0 ${E[3]>0?1:0} 20 40Z" fill="${f}"/></svg>`;
  const mkBlock=rev=>R=>({start(S){let r=0;const round=()=>{const n=Math.min(8,3+Math.floor(r/2)),cs=shuf([...Array(16)].map((_,k)=>k),R).slice(0,n),want=rev?cs.slice().reverse():cs;let p=0,ph=0;
   S.innerHTML=`<div class="lab${rev?" alt":""}">${rev?"あとに出た順":"出た順"}にタップ</div><div class="bg">${[...Array(16)].map((_,c)=>`<button class="bk" data-c="${c}"></button>`).join("")}</div>`;const B=[...S.querySelectorAll(".bk")];
-  cs.forEach((c,j)=>later(()=>{B[c]&&B[c].classList.add("on");if(j===n-1)ph=1},200+j*260));/* 2026-12-15 運営「最後のブロックが出た瞬間にもう押せる状態に」：最後が光ったその時点で受付（前は光ってから0.26秒待っていた） */
+  const T=Math.max(110,260-r*25);/* 2026-12-15 運営「進むにつれて光るテンポが速くなるように」：1面ごとに0.025秒ずつ速く（0.26秒→最速0.11秒） */cs.forEach((c,j)=>later(()=>{B[c]&&B[c].classList.add("on");if(j===n-1)ph=1},200+j*T));/* 2026-12-15 運営「最後のブロックが出た瞬間にもう押せる状態に」：最後が光ったその時点で受付（前は光ってから0.26秒待っていた） */
   G.cur={go:()=>{if(ph&&p<want.length)B[want[p]].click()}};
   btns(S,".bk",b=>{if(!ph||!b.classList.contains("on"))return;if(+b.dataset.c!==want[p])return bad();b.classList.remove("on");b.classList.add("ok");p++;good(50);if(p>=n){good(50);G.hit--;r++;later(round,50)}})};round()}});
  const MAKE={
