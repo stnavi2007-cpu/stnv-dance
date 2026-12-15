@@ -2322,7 +2322,7 @@ const NT=(()=>{
  /* 2026-12-15 運営「正解数じゃなくてタイムでも点に差をつけろ。差が出ない採点はダメ」：
     点＝もとの点 ×（1＋速さ）×（1＋れんぞく）。速さ＝前の操作から0.4秒以内なら満点の+100%、2秒で0（その間はなだらかに）。
     れんぞく＝まちがえずに続けた数×5%（最大+50%）。まちがえると、れんぞくは0にもどる。全種目に同じ決まりでかかる */
- function good(v){const t=now(),dt=(t-(G.la||G.t0))/1000;G.la=t;const sp=Math.max(0,Math.min(1,(2-dt)/1.6));G.cb=(G.cb||0)+1;const mul=1+Math.min(.5,(G.cb-1)*.05);v=Math.round(v*(1+sp)*mul);G.hit++;setPt(G.pt+v);snd(1);const p=$("#pme");if(p){p.classList.remove("pp");void p.offsetWidth;p.classList.add("pp")}}
+ function good(v,T){T=T||2;const t=now(),dt=(t-(G.la||G.t0))/1000;G.la=t;const sp=Math.max(0,Math.min(1,(T-dt)/(T*.8)));/* T＝この秒数より速いほど上乗せ（1手で終わる問題は2秒。長くなぞる・何回も押す問題は、その手数に合わせて長くする） */G.cb=(G.cb||0)+1;const mul=1+Math.min(.5,(G.cb-1)*.05);v=Math.round(v*(1+sp)*mul);G.hit++;setPt(G.pt+v);snd(1);const p=$("#pme");if(p){p.classList.remove("pp");void p.offsetWidth;p.classList.add("pp")}}
  function bad(){G.cb=0;G.la=now();G.miss++;setPt(G.pt-100);snd(0);const s=$("#stage");s.classList.remove("ng");void s.offsetWidth;s.classList.add("ng")}/* 2026-12-15 運営「たたたたたん！って押したい・0.05秒でも反応」→ まちがえても止めない（点を引いて赤く光るだけ） *//* まちがえたときに止まる時間：0.5秒→0.25秒（2026-12-15 運営「反応しない時間があってストレス」） */
  function miss(){G.cb=0;G.la=now();G.miss++;setPt(G.pt-100);snd(0);const s=$("#stage");s.classList.remove("ng");void s.offsetWidth;s.classList.add("ng")}
  const ri=(R,a,b)=>a+Math.floor(R()*(b-a+1));
@@ -2354,17 +2354,17 @@ const NT=(()=>{
   btns(S,".bk",b=>{if(!ph||!b.classList.contains("on"))return;if(+b.dataset.c!==want[p])return bad();b.classList.remove("on");b.classList.add("ok");p++;good(50);if(p>=n){good(50);G.hit--;r++;later(round,50)}})};round()}});
  const MAKE={
   /* ---- 計算 ---- */
-  sisoku:R=>({start(S){ask(S,i=>{for(;;){const op=ri(R,0,3);let a,b,c;if(op===0){a=ri(R,1,20);b=ri(R,1,20);c=a+b}else if(op===1){a=ri(R,2,20);b=ri(R,1,a-1);c=a-b}else if(op===2){a=ri(R,2,9);b=ri(R,2,9);c=a*b}else{b=ri(R,2,9);c=ri(R,2,9);a=b*c}
-   if([a+b===c,a-b===c,a*b===c,a/b===c].filter(x=>x).length===1)return {h:`<div class="qb pop">${a} <span class="qm">?</span> ${b} ＝ ${c}</div>`,o:["＋","－","×","÷"],a:op,cls:"g4"}}})}}),
-  yontaku:R=>({start(S){ask(S,i=>{let t,v;const l=i<6?0:i<14?1:2;if(l===0){const a=ri(R,1,20),b=ri(R,1,20);if(R()<.5||a<=b){t=`${a}＋${b}`;v=a+b}else{t=`${a}－${b}`;v=a-b}}else if(l===1){const a=ri(R,2,9),b=ri(R,2,9);if(R()<.6){t=`${a}×${b}`;v=a*b}else{t=`${a*b}÷${a}`;v=b}}else{const a=ri(R,2,9),b=ri(R,2,9),c=ri(R,1,9);t=`${a}×${b}＋${c}`;v=a*b+c}
+  sisoku:R=>({start(S){ask(S,i=>{/* 2026-12-15 運営「最初から掛け算わり算はなし。子供ができない」：8問目までは10までの＋－、16問目までは20までの＋－（ボタンも＋－の2つだけ）。17問目から×÷（九九）も出る */const mx=i<8?10:20,four=i>=16;for(;;){const op=four?ri(R,0,3):ri(R,0,1);let a,b,c;if(op===0){a=ri(R,1,mx-1);b=ri(R,1,mx-a);c=a+b}else if(op===1){a=ri(R,2,mx);b=ri(R,1,a-1);c=a-b}else if(op===2){a=ri(R,2,9);b=ri(R,2,9);c=a*b}else{b=ri(R,2,9);c=ri(R,2,9);a=b*c}
+   if([a+b===c,a-b===c,four&&a*b===c,four&&a/b===c].filter(x=>x).length===1)return {h:`<div class="qb pop">${a} <span class="qm">?</span> ${b} ＝ ${c}</div>`,o:four?["＋","－","×","÷"]:["＋","－"],a:op,cls:four?"g4":"g2"}}})}}),
+  yontaku:R=>({start(S){ask(S,i=>{/* 2026-12-15 運営「子供ができない問題は配慮」：8問目までは10まで・16問目までは20までの＋－。×÷は17問目から、×＋は25問目から */let t,v;const l=i<16?0:i<24?1:2,mx=i<8?10:20;if(l===0){if(R()<.5){const a=ri(R,1,mx-1),b=ri(R,1,mx-a);t=`${a}＋${b}`;v=a+b}else{const a=ri(R,2,mx),b=ri(R,1,a-1);t=`${a}－${b}`;v=a-b}}else if(l===1){const a=ri(R,2,9),b=ri(R,2,9);if(R()<.6){t=`${a}×${b}`;v=a*b}else{t=`${a*b}÷${a}`;v=b}}else{const a=ri(R,2,9),b=ri(R,2,9),c=ri(R,1,9);t=`${a}×${b}＋${c}`;v=a*b+c}
    return Object.assign({h:`<div class="qb pop">${t}</div>`,cls:"g1"},nopts(R,v))})}}),
   panel:R=>({start(S){let i=0;const next=()=>{const k=i<6?2:3,ps=shuf([1,2,3,4,5,6,7,8,9],R).slice(0,k),T=ps.reduce((a,b)=>a+b,0);let sum=0,cnt=0;
    S.innerHTML=`<div class="qb pop">${T}<small id="psum">いま 0（多く使うほど高得点）</small></div><div class="og g3">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="ob" data-n="${n}">${n}</button>`).join("")}</div>`;
    G.cur={go:()=>{const b=[...S.querySelectorAll(".ob:not(.used)")].find(b=>ps.includes(+b.dataset.n));b&&b.click()}};
-   btns(S,".ob",b=>{if(b.classList.contains("used"))return;sum+=+b.dataset.n;cnt++;b.classList.add("used");$("#psum").textContent="いま "+sum;if(sum===T){good(30*cnt*cnt);i++;next()}/* 2026-12-15 運営「札たし算も（使う数が多いほど点数高く）」：点＝30×使った札の数×使った札の数 */else if(sum>T){bad();i++;later(next,50)}})};next()}}),
+   btns(S,".ob",b=>{if(b.classList.contains("used"))return;sum+=+b.dataset.n;cnt++;b.classList.add("used");$("#psum").textContent="いま "+sum;if(sum===T){good(30*cnt*cnt,1+cnt*.6);i++;next()}/* 2026-12-15 運営「札たし算も（使う数が多いほど点数高く）」：点＝30×使った札の数×使った札の数 */else if(sum>T){bad();i++;later(next,50)}})};next()}}),
   drag:R=>({start(S){let i=0,sel=[],dn=0,T=0,V=[];const n=4,adj=(a,b)=>Math.abs(a%n-b%n)+Math.abs(Math.floor(a/n)-Math.floor(b/n))===1;
    const add=c=>{if(busy()||isNaN(c)||sel.includes(c)||(sel.length&&!adj(c,sel[sel.length-1])))return;sel.push(c);S.querySelectorAll(".dc")[c].classList.add("on")};
-   const fin=()=>{if(busy()||!sel.length)return;const s=sel.reduce((a,c)=>a+V[c],0);if(s===T){good(30*sel.length*sel.length);i++;next()}/* 2026-12-15 運営「なぞる数が多いほど点数高く。じゃないと面白くない」：点＝30×なぞった数×なぞった数（2つ120・3つ270・4つ480・5つ750・6つ1080） */else{bad();sel=[];S.querySelectorAll(".dc.on").forEach(e=>e.classList.remove("on"))}};
+   const fin=()=>{if(busy()||!sel.length)return;const s=sel.reduce((a,c)=>a+V[c],0);if(s===T){good(30*sel.length*sel.length,1.2+sel.length*.5);i++;next()}/* 2026-12-15 運営「なぞる数が多いほど点数高く。じゃないと面白くない」：点＝30×なぞった数×なぞった数（2つ120・3つ270・4つ480・5つ750・6つ1080） */else{bad();sel=[];S.querySelectorAll(".dc.on").forEach(e=>e.classList.remove("on"))}};
    const next=()=>{V=[...Array(n*n)].map(()=>ri(R,1,i<6?3:5));const p=[ri(R,0,n*n-1)],L=ri(R,2,i<6?3:4);for(let g=0;p.length<L&&g<60;g++){const c=ri(R,0,n*n-1);if(!p.includes(c)&&adj(c,p[p.length-1]))p.push(c)}T=p.reduce((a,c)=>a+V[c],0);sel=[];
     S.innerHTML=`<div class="qb pop">${T}<small>なぞって合計を ${T} に（長くつなぐほど高得点）</small></div><div class="dg">${V.map((v,c)=>`<div class="dc" data-c="${c}">${v}</div>`).join("")}</div>`;G.cur={go:()=>{sel=[];S.querySelectorAll(".dc.on").forEach(e=>e.classList.remove("on"));p.forEach(c=>add(c));fin()}}};
    const hit=e=>{const t=root.elementFromPoint(e.clientX,e.clientY);if(t&&t.classList&&t.classList.contains("dc"))add(+t.dataset.c)};
@@ -2372,7 +2372,7 @@ const NT=(()=>{
   numplus:R=>({start(S){let i=0;const next=()=>{const n=i<4?3:i<10?4:5,ns=shuf([1,2,3,4,5,6,7,8,9],R).slice(0,n),ord=ns.slice().sort((a,b)=>a-b),cells=shuf([...Array(12)].map((_,k)=>k),R).slice(0,n);let p=0;
    S.innerHTML=`<div class="lab">小さい順にタップ → さいごに合計</div><div class="ta sm">${ns.map((v,j)=>{const c=cells[j];return `<button class="tn bl pop" data-v="${v}" style="left:${(c%4)*25+3}%;top:${Math.floor(c/4)*33+5}%">${v}</button>`}).join("")}</div><div id="np"></div>`;
    G.cur={go:()=>{const b=S.querySelector(`.tn[data-v="${ord[p]}"]`);b&&b.click()}};
-   btns(S,".tn",b=>{if(+b.dataset.v!==ord[p])return bad();b.classList.add("done");p++;if(p>=n){const q=nopts(R,ns.reduce((a,b)=>a+b,0));$("#np").innerHTML=`<div class="og g4">${q.o.map((t,j)=>`<button class="ob" data-j="${j}">${t}</button>`).join("")}</div>`;G.cur={go:()=>S.querySelector(`.ob[data-j="${q.a}"]`).click()};btns(S,".ob",o=>{+o.dataset.j===q.a?good(150):bad();i++;next()})}})};next()}}),
+   btns(S,".tn",b=>{if(+b.dataset.v!==ord[p])return bad();b.classList.add("done");p++;if(p>=n){const q=nopts(R,ns.reduce((a,b)=>a+b,0));$("#np").innerHTML=`<div class="og g4">${q.o.map((t,j)=>`<button class="ob" data-j="${j}">${t}</button>`).join("")}</div>`;G.cur={go:()=>S.querySelector(`.ob[data-j="${q.a}"]`).click()};btns(S,".ob",o=>{+o.dataset.j===q.a?good(150,1.5+n*.6):bad();i++;next()})}})};next()}}),
   /* ---- 切りかえ・判断 ---- */
   /* 向きはじき（2026-12-15 運営「最初に違う方向が一瞬出る」）：出てくる動き（pop の scale）が svg の rotate を上書きし、一瞬「上向き」に見えていた → 向きは矢印の線（path）の中で回す */
  flick:R=>({start(S){let i=0;const next=()=>{const d=ri(R,0,3),x=R(),rev=i>=5&&x<.45;G.cur={ans:rev?(d+2)%4:d,go(){fl(this.ans)}};
@@ -2419,13 +2419,13 @@ const NT=(()=>{
     const free=shuf([...Array(n*n)].map((_,i)=>i).filter(c=>!path.includes(c)),R),traps=free.slice(0,Math.min(free.length-1,3+r*2));/* 2026-12-15 運営「簡単すぎ・難しくなる速さを上げろ」：1面ごとに落とし穴+2（前は+1） */let trail=[st];G.cur={phase:"show",path,go(){if(this.phase==="show"){const ob=$("#nmo");if(ob)ob.dispatchEvent(new Event("pointerdown",{cancelable:true}));return}if(this.phase==="in")path.slice(1).forEach(c=>G.step&&G.step(c))}};
     S.innerHTML=`<div class="lab" id="ll">落とし穴をおぼえて</div><div class="nm" style="grid-template-columns:repeat(${n},1fr)">${[...Array(n*n)].map((_,c)=>`<div class="nmc${traps.includes(c)?" tr":""}${c===st?" st on":""}${c===gl?" gl":""}" data-c="${c}">${c===st?"入口":c===gl?"出口":""}</div>`).join("")}</div><button class="big" id="nmo">おぼえた</button>`;
     const grid=S.querySelector(".nm");grid.classList.add("show");
-    const goIn=()=>{if(G.cur.phase!=="show")return;grid.classList.remove("show");const l=$("#ll");if(l){l.textContent="入口から出口までなぞる";l.classList.add("alt")}const ob=$("#nmo");if(ob)ob.style.visibility="hidden";G.cur.phase="in"};
+    const goIn=()=>{if(G.cur.phase!=="show")return;grid.classList.remove("show");const l=$("#ll");if(l){l.textContent="入口から出口までなぞる";l.classList.add("alt")}const ob=$("#nmo");if(ob)ob.style.visibility="hidden";G.cur.phase="in";G.la=now()};/* 速さは「なぞり始めてよい時」から数える */
     /* 2026-12-15 運営「覚えたってボタンほしい。余裕で覚えられるからテンポ悪い」→ 「おぼえた」を押したらすぐ始まる（押さなくても時間がきたら始まる） */
     {const ob=$("#nmo");if(ob)ob.addEventListener("pointerdown",e=>{if(e.cancelable)e.preventDefault();e.stopPropagation();if(!busy())goIn()})}
     const myCur=G.cur;later(()=>{if(G.cur===myCur)goIn()},Math.max(900,1700-r*200));/* 覚える時間：1.7秒から1面ごとに0.2秒ずつ短く（最短0.9秒） */
     const step=c=>{if(busy()||G.cur.phase!=="in"||isNaN(c))return;const last=trail[trail.length-1];if(c===last||trail.includes(c))return;const dx=Math.abs(c%n-last%n),dy=Math.abs(Math.floor(c/n)-Math.floor(last/n));if(dx+dy!==1)return;
      if(traps.includes(c)){G.cur.phase="x";grid.classList.add("show");bad();return later(round,450)}/* 落とし穴を見せる時間は0.45秒（覚え直しの表示。指の受付ではない） */
-     trail.push(c);grid.children[c].classList.add("on");if(c===gl){good(300);G.cur.phase="x";r++;later(round,50)}};
+     trail.push(c);grid.children[c].classList.add("on");if(c===gl){good(300,.6+path.length*.22);G.cur.phase="x";r++;later(round,50)}};
     G.cur.step=step;G.step=step};
    const hit=e=>{const t=root.elementFromPoint(e.clientX,e.clientY);if(t&&t.classList&&t.classList.contains("nmc")&&G.step)G.step(+t.dataset.c)};let dn=0;
    on(document,"pointerdown",e=>{dn=1;hit(e)});on(document,"pointermove",e=>{if(dn)hit(e)});on(document,"pointerup",()=>{dn=0});on(document,"pointercancel",()=>{dn=0});round()}}),
