@@ -2507,8 +2507,7 @@ function homeNew(){
     return ktLeft!=null&&ktLeft>0?`<button class="nhGl nhKtN" onclick="toast('百万石検定は毎週日曜20時スタート')"><b>百万石検定</b><small>${ktLeft===1?"あした20時スタート":"つぎは"+ktLeft+"日後の日曜20時"}</small></button>`:""})()}</div>
   <div class="nhRoad" id="nhRoad"></div>
   <div class="nhFix">${sp.length?`<div class="nhSp">${sp.map(x=>`<button onclick="nhGo(&quot;${x[1]}&quot;)">${x[0]} ▶</button>`).join("")}</div>`:""}
-   <button class="nhPzL${got?" got":""}" onclick="nhPrize()"><i></i><b>${got?"きょうの御褒美は受け取りずみ":(n=>n?`あと${n}つで御褒美`:"御褒美を受け取れます")(nhDaily().filter(x=>!x.done).length)}</b></button>
-   <button class="nhBig" onclick="${rec?`nhGo(&quot;${rec.js}&quot;)`:"nhPrize()"}">${rec?`おすすめ：${rec.n} ▶`:got?"きょうはここまで！ またあした":"御褒美を受け取る ▶"}</button></div>
+   <button class="nhPzL${got?" got":""}" onclick="nhPrize()"><i></i><b>${got?"きょうの御褒美は受け取りずみ":(n=>n?`あと${n}つで御褒美`:"御褒美を受け取れます")(nhDaily().filter(x=>!x.done).length)}</b></button></div><!-- 2026-12-15 運営「おすすめとか要らん」→ 赤い「おすすめ」ボタンを外した -->
  </section>
  <section class="nhPg" id="nhP3"><div class="nhIn">
   <button class="nhBox" onclick="nhGo(&quot;secOpen('all')&quot;)"><div class="nhRow"><b>みんなで百万石</b><b class="gd">${(Math.min(100,tt.koku/GOAL*100)).toFixed(1)}%</b></div><div class="nhBar"><i style="width:${Math.min(100,tt.koku/GOAL*100)}%"></i></div><small>全員で百万石に届くか、${SEASON_DAYS}日で決着</small></button>
@@ -2548,8 +2547,8 @@ function homeNew(){
 function nhRoad(D,rec,all,got){const R=$("#nhRoad");if(!R)return;const F=$(".nhFix");if(F)R.style.bottom=(F.offsetHeight+24)+"px";const W=R.clientWidth,H=R.clientHeight;if(!W||!H)return;
  const PS=[[.17,1],[.5,1],[.83,1],[.83,0],[.5,0],[.17,0]];/* 2026-12-14 運営「ダメやろ」（上の段が4つで窮屈・御褒美の字が脳トレにかぶる）→ 下に3つ・上に3つ。御褒美の箱は道から外して、下の赤いボタンの上へ */const T=$(".nhTop");if(T)R.style.top=(T.offsetTop+T.offsetHeight+6)+"px";
  const top=Math.min(70,H*.22),bot=Math.max(H-62,top+120);const P=PS.map(p=>[p[0]*W,p[1]?bot:top]);let d=`M${P[0][0]} ${P[0][1]}`;for(let i=1;i<P.length;i++){const [a,b]=P[i-1],[c,e]=P[i];d+=b===e?` L ${c} ${e}`:` C ${a+60} ${b}, ${c+60} ${e}, ${c} ${e}`}
- R.innerHTML=`<svg width="${W}" height="${H}"><path d="${d}" stroke="rgba(0,0,0,.5)" stroke-width="14" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#f1cf72" stroke-width="5" stroke-dasharray="2 13" stroke-linecap="round" fill="none"/></svg>`+
- D.map((x,i)=>`<button class="nhN${x.done?" dn":""}${x===rec?" rc":""}" style="left:${P[i][0]}px;top:${P[i][1]}px" onclick="nhGo(&quot;${x.js}&quot;)"><span style="background-image:url(${NHI(x.img)})"></span><b>${x.n}</b>${x.done?'<i class="nhHan">済</i>':""}</button>`).join("")}/* 2026-12-07 運営「キャラがフワフワしてるの要らん。自由に順番選べるのに、なんでおるの？」→ 道の駒は外した（nhKomaは すごろく用に残す） */
+ /* 2026-12-15 運営「点で結ぶのも意味ない」→ 道の点線を外した */R.innerHTML=''+
+ D.map((x,i)=>`<button class="nhN${x.done?" dn":""}" style="left:${P[i][0]}px;top:${P[i][1]}px" onclick="nhGo(&quot;${x.js}&quot;)"><span style="background-image:url(${NHI(x.img)})"></span><b>${x.n}</b>${x.done?'<i class="nhHan">済</i>':""}</button>`).join("")}/* 2026-12-07 運営「キャラがフワフワしてるの要らん。自由に順番選べるのに、なんでおるの？」→ 道の駒は外した（nhKomaは すごろく用に残す） */
 /* 道を歩く自分の駒（2026-12-06 MUSE第178回）：つぎにやる所の横に立つ。ぜんぶ済んだら御褒美の横。いまは若衆だけ絵がある（ほかの年代は絵が届いたら出る） */
 function nhKoma(p,end){const g=S.g==="f"?"f":"m",grp=typeof ageG==="function"&&S.age?ageG(S.age).id:"",src=`hyakumangoku_img/koma/k_${g}_${grp}_${S.invites>=INV_NISHIKI?"gold":"r"+Math.max(0,Math.min(4,RA()))}.webp?v=1207`/* 2026-12-07 MUSE第186回：駒61枚の正本。錦の装束（援軍20人）の人は金の駒 */;if(!p||!grp)return "";
   return `<img class="nhKoma${end?" end":""}" src="${src}" alt="" style="left:${p[0]-(p[0]>innerWidth*.6?62:-62)}px;top:${p[1]}px" onerror="this.remove()">`}
