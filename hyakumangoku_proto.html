@@ -4997,13 +4997,22 @@ function kmMap(){const R=S.sg;let h="";const sq=i=>sgSq(i,R.route);
   for(let i=0;i<SG_LEN;i++){const s=sq(i),[x,y]=kmSqXY(i),ev=!/問い$/.test(s.t)&&i>0;
     h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${ev?3.4:2.2}" class="kmSq${ev?" ev":""}${s.gate?" fate":""}" style="--ec:${SG_ERA[s.e]}" onclick="sgPeek(${i})"/>${s.gate?`<g class="kmGate${sgGateOn(R,i)?"":" done"}" onclick="sgPeek(${i})"><rect x="${(x-5.5).toFixed(1)}" y="${(y-5.5).toFixed(1)}" width="11" height="11" rx="1.5"/><text x="${x.toFixed(1)}" y="${(y+3).toFixed(1)}">関</text></g>`:""}`}  /* 関所＝赤い枠の「関」（2026-12-03 運営） */
   // 距離の標
-  KM_SPOT.forEach(([k,t,n])=>{const[x,y]=kmAtD(kmToD(k));const big=k===0||k===KM_FULL;
-    h+=`<g class="kmKm${big?" big":""}"><circle cx="${x}" cy="${y}" r="${big?9:7}"/><text x="${x}" y="${y+(big?3.2:2.6)}">${big?(k?"着":"発"):(t==="中間点"?"中":k)}</text>${n?`<text class="kmKmN" x="${x+11}" y="${y-8}">${t==="中間点"?"中間点 ":""}${n}</text>`:""}</g>`});
+  const BX=[],hit=b=>BX.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]),put=b=>(BX.push(b),b),tw=(t,fs)=>[...t].reduce((a,c)=>a+(/[ -~]/.test(c)?.6:1),0)*fs;
+  KM_PLACE.forEach(([n,la,lo])=>{const[x,y]=kmXY(la,lo);put([x-4,y-9,x+7+tw(n,12),y+6])});
+  KM_SPOT.forEach(([k,t,n])=>{const[x,y]=kmAtD(kmToD(k));put([x-9,y-9,x+9,y+9])});
+  KM_SPOT.forEach(([k,t,n])=>{const[x,y]=kmAtD(kmToD(k));const big=k===0||k===KM_FULL;let lb="";
+    if(n){const tt=(t==="中間点"?"中間点 ":"")+n,w=tw(tt,9)+2;for(const [dx,dy,an] of [[11,-8,"start"],[-11,-8,"end"],[11,17,"start"],[-11,17,"end"],[0,-14,"middle"],[0,22,"middle"]]){const x0=an==="start"?x+dx:an==="end"?x+dx-w:x-w/2,bb=[x0,y+dy-9,x0+w,y+dy+2];if(!hit(bb)||dy===22){put(bb);lb=`<text class="kmKmN" x="${x+dx}" y="${y+dy}" style="text-anchor:${an}">${tt}</text>`;break}}}
+    h+=`<g class="kmKm${big?" big":""}"><circle cx="${x}" cy="${y}" r="${big?9:7}"/><text x="${x}" y="${y+(big?3.2:2.6)}">${big?(k?"着":"発"):(t==="中間点"?"中":k)}</text>${lb}</g>`});
   // 時代の立て札
-  ers.forEach(([i,e,y])=>{if(e==="出発")return;const[x,yy]=kmSqXY(i);h+=`<g class="kmEra" style="--ec:${SG_ERA[e]}"><line x1="${x}" y1="${yy}" x2="${x}" y2="${yy-22}"/><rect x="${x-24}" y="${yy-44}" width="48" height="24" rx="2"/><text x="${x}" y="${yy-34}">${e}</text><text class="y" x="${x}" y="${yy-24}">${y?y.replace(/年.*/,"")+"〜":""}</text></g>`});
+  /* 2026-12-16 運営「文字重なっておかしなってる」→ 立て札・出来事のメモは、先に置いた字と重ならない位置をさがして置く（どこにも置けないメモは出さない。マスを押せば中身は見える） */
+  ers.forEach(([i,e,y])=>{if(e==="出発")return;const[x,yy]=kmSqXY(i);let best=null;for(const [ox,oy] of [[0,-44],[0,20],[-56,-12],[56,-12],[0,-72],[0,48],[-56,-44],[56,-44],[-56,20],[56,20]]){const b=[x+ox-25,yy+oy-1,x+ox+25,yy+oy+25];if(!hit(b)){best=[ox,oy,b];break}}if(!best){const b=[x-25,yy-45,x+25,yy-19];best=[0,-44,b]}put(best[2]);const[ox,oy]=best,cx=x+ox,ty=yy+oy,ly=oy<0?ty+24:ty;
+    h+=`<g class="kmEra" style="--ec:${SG_ERA[e]}"><line x1="${x}" y1="${yy}" x2="${cx}" y2="${ly}"/><rect x="${cx-24}" y="${ty}" width="48" height="24" rx="2"/><text x="${cx}" y="${ty+10}">${e}</text><text class="y" x="${cx}" y="${ty+20}">${y?y.replace(/年.*/,"")+"〜":""}</text></g>`});
   // 出来事のメモ
-  for(let i=1;i<SG_LEN;i++){const s=sq(i);if(/問い$/.test(s.t))continue;const[x,y]=kmSqXY(i),big=KM_BIG.includes(i),dx=(i%2?1:-1)*(big?16:12);
-    h+=`<g class="kmEv${big?" big":""}" onclick="sgPeek(${i})"><line x1="${x}" y1="${y}" x2="${x+dx}" y2="${y-10}"/><text x="${x+dx+(dx>0?2:-2)}" y="${y-11}" text-anchor="${dx>0?"start":"end"}">${(s.y||"").replace(/時代/,"")} ${s.t}</text></g>`}
+  {const evs=[];for(let i=1;i<SG_LEN;i++){const s=sq(i);if(!/問い$/.test(s.t))evs.push(i)}evs.sort((a,b)=>KM_BIG.includes(b)-KM_BIG.includes(a)||a-b);/* 大きな出来事を先に置く */
+   for(const i of evs){const s=sq(i),[x,y]=kmSqXY(i),big=KM_BIG.includes(i),fs=big?12:7,t=`${(s.y||"").replace(/時代/,"")} ${s.t}`,w=tw(t,fs)+3,s1=i%2?1:-1;let pl=null;
+    for(const [dx,dy] of [[s1*14,-11],[-s1*14,-11],[s1*14,fs+9],[-s1*14,fs+9],[s1*24,-22],[-s1*24,-22],[s1*24,fs+20],[-s1*24,fs+20]]){const x0=dx>0?x+dx:x+dx-w,b=[x0,y+dy-fs,x0+w,y+dy+2];if(!hit(b)){pl=[dx,dy,b];break}}
+    if(!pl)continue;put(pl[2]);const[dx,dy]=pl;
+    h+=`<g class="kmEv${big?" big":""}" onclick="sgPeek(${i})"><line x1="${x}" y1="${y}" x2="${x+dx}" y2="${y+dy-(dy<0?1:fs)}"/><text x="${x+dx+(dx>0?2:-2)}" y="${y+dy}" text-anchor="${dx>0?"start":"end"}">${t}</text></g>`}}
   // 自分のこま
   const[tx,ty]=kmSqXY(R.pos);h+=`<g id="kmTok" class="kmTok" transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)})"><circle class="kmPing" r="14"/><circle class="kmPing k2" r="14"/>${sgMeSrc()?`<ellipse class="kmShd" cx="0" cy="0" rx="16" ry="5"/><image class="kmMe" href="${sgMeSrc()}" x="-27.5" y="-69" width="55" height="73"/>`:`<path class="kmPin" d="M0 0 C-4 -9 -15 -14 -15 -26 A15 15 0 1 1 15 -26 C15 -14 4 -9 0 0Z"/><text class="kmPinT" y="-21">旅</text>`}</g>`;/* 2026-12-13 運営「いまここ邪魔」→ 外した（駒と赤い輪で場所はわかる） */
   return `<svg viewBox="0 0 ${KMW} ${KMH}" class="kmSvg"><image href="hyakumangoku_img/sg_komap.webp${typeof IMGQ!=="undefined"?IMGQ:""}" x="0" y="0" width="${KMW}" height="${KMH}" preserveAspectRatio="none"/>${h}</svg>`}
@@ -7092,10 +7101,12 @@ function fukuCard(){if(!S.lock)return "";const L=fukuList();if(!L.length)return 
 let F;
 function fuku(){if(!fukuDay()||dayRec().fuku)return home();const L=fukuList();if(!L.length)return home();F={i:0,n:0,ox:"",order:L,koku:0};dayRec().fuku={n:0,of:L.length,koku:0,run:1};save();fShow()}
 function fShow(){abar.className="abar";const q=QB[F.order[F.i]],ord=shuffle([0,1,2,3]);
-  app.innerHTML=`<div class="card"><h2>${IC("fumi")} 復習の間</h2><div class="prog"><i style="width:${F.i/F.order.length*100}%"></i></div><div class="mute">${F.i+1}問目 / ${F.order.length}・前にまちがえた問題</div><div class="q">${q.q}</div>${ord.map(j=>`<button class="opt" data-j="${j}" onclick="fAns(${j})">${q.o[j]}</button>`).join("")}</div>`;qtArm(()=>F&&F.ans!==F.i&&!F.done,()=>fAns(-1),null,null,1)}
+  app.innerHTML=`<div class="card"><h2 class="row" style="justify-content:space-between;align-items:center"><span>${IC("fumi")} 復習の間</span><button class="sec" style="width:auto;margin:0;padding:6px 12px;font-size:13px" onclick="fQuit()">ホームへ</button></h2><div class="prog"><i style="width:${F.i/F.order.length*100}%"></i></div><div class="mute">${F.i+1}問目 / ${F.order.length}・前にまちがえた問題</div><div class="q">${q.q}</div>${ord.map(j=>`<button class="opt" data-j="${j}" onclick="fAns(${j})">${q.o[j]}</button>`).join("")}</div>`;qtArm(()=>F&&F.ans!==F.i&&!F.done,()=>fAns(-1),null,null,1)}
 function fAns(j){if(!F||F.ans===F.i)return;F.ans=F.i;  /* 1問に答えは1回だけ */const qi=F.order[F.i],q=QB[qi],ok=j===q.a;document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const k=+b.dataset.j;if(k===q.a)b.classList.add("ok");else if(k===j)b.classList.add("ng")});
   F.ox+=ok?"🟡":"⚫";if(ok){F.n++;delete S.miss[qi];F.koku+=addKoku(FUKU_PT,"")}else S.miss[qi]=today();{const fr=dayRec().fuku;if(fr){fr.n=F.n;fr.koku=Math.round(F.koku*10)/10}}save();
   SE(ok?"ok":"ng");abar.className="abar on";abar.innerHTML=`<div class="res">${ok?IC("maru")+" 正解！":IC("batsu")+" 不正解"} <span class="mute">正解「${q.o[q.a]}」</span></div><div class="mute" style="margin-bottom:2px">${q.e}</div>${srcLine(q)}<button class="pri" style="margin-top:6px" onclick="fNext()">${F.i<F.order.length-1?"次の問題へ":"結果を見る"}</button>`}
+/* 2026-12-16 運営「復習の間に入ったら出られない。途中で抜けられるホームボタン」→ ここでやめる。答えた分の石は入っている。まだ答えていない問題は復習帳に残る */
+function fQuit(){if(F&&!F.done){F.done=1;const got=Math.round(F.koku*10)/10;dayRec().fuku={n:F.n,of:F.order.length,koku:got,quit:1};save();if(got)toast(`+${f1(got)}石 復習の間`)}F=null;QX=null;abar.className="abar";home()}
 function fNext(){if(!F||F.done||F.ans!==F.i)return;/* 2回押しで問題を飛ばさない */F.i++;if(F.i<F.order.length)return fShow();
   F.done=1;{const fr=dayRec().fuku;if(!fr||!fr.run)return home()}/* 精算は1日1回だけ（石は1問ごとに入れ済み・2026-12-09 点検D2） */document.querySelectorAll("#abar button,.abar button").forEach(b=>b.disabled=true);
   const got=Math.round(F.koku*10)/10;if(got)toast(`+${f1(got)}石 復習の間`);dayRec().fuku={n:F.n,of:F.order.length,koku:got};save();
