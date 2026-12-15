@@ -2358,15 +2358,15 @@ const NT=(()=>{
    if([a+b===c,a-b===c,a*b===c,a/b===c].filter(x=>x).length===1)return {h:`<div class="qb pop">${a} <span class="qm">?</span> ${b} ＝ ${c}</div>`,o:["＋","－","×","÷"],a:op,cls:"g4"}}})}}),
   yontaku:R=>({start(S){ask(S,i=>{let t,v;const l=i<6?0:i<14?1:2;if(l===0){const a=ri(R,1,20),b=ri(R,1,20);if(R()<.5||a<=b){t=`${a}＋${b}`;v=a+b}else{t=`${a}－${b}`;v=a-b}}else if(l===1){const a=ri(R,2,9),b=ri(R,2,9);if(R()<.6){t=`${a}×${b}`;v=a*b}else{t=`${a*b}÷${a}`;v=b}}else{const a=ri(R,2,9),b=ri(R,2,9),c=ri(R,1,9);t=`${a}×${b}＋${c}`;v=a*b+c}
    return Object.assign({h:`<div class="qb pop">${t}</div>`,cls:"g1"},nopts(R,v))})}}),
-  panel:R=>({start(S){let i=0;const next=()=>{const k=i<6?2:3,ps=shuf([1,2,3,4,5,6,7,8,9],R).slice(0,k),T=ps.reduce((a,b)=>a+b,0);let sum=0;
-   S.innerHTML=`<div class="qb pop">${T}<small id="psum">いま 0</small></div><div class="og g3">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="ob" data-n="${n}">${n}</button>`).join("")}</div>`;
+  panel:R=>({start(S){let i=0;const next=()=>{const k=i<6?2:3,ps=shuf([1,2,3,4,5,6,7,8,9],R).slice(0,k),T=ps.reduce((a,b)=>a+b,0);let sum=0,cnt=0;
+   S.innerHTML=`<div class="qb pop">${T}<small id="psum">いま 0（多く使うほど高得点）</small></div><div class="og g3">${[1,2,3,4,5,6,7,8,9].map(n=>`<button class="ob" data-n="${n}">${n}</button>`).join("")}</div>`;
    G.cur={go:()=>{const b=[...S.querySelectorAll(".ob:not(.used)")].find(b=>ps.includes(+b.dataset.n));b&&b.click()}};
-   btns(S,".ob",b=>{if(b.classList.contains("used"))return;sum+=+b.dataset.n;b.classList.add("used");$("#psum").textContent="いま "+sum;if(sum===T){good(100);i++;next()}else if(sum>T){bad();i++;later(next,50)}})};next()}}),
+   btns(S,".ob",b=>{if(b.classList.contains("used"))return;sum+=+b.dataset.n;cnt++;b.classList.add("used");$("#psum").textContent="いま "+sum;if(sum===T){good(30*cnt*cnt);i++;next()}/* 2026-12-15 運営「札たし算も（使う数が多いほど点数高く）」：点＝30×使った札の数×使った札の数 */else if(sum>T){bad();i++;later(next,50)}})};next()}}),
   drag:R=>({start(S){let i=0,sel=[],dn=0,T=0,V=[];const n=4,adj=(a,b)=>Math.abs(a%n-b%n)+Math.abs(Math.floor(a/n)-Math.floor(b/n))===1;
    const add=c=>{if(busy()||isNaN(c)||sel.includes(c)||(sel.length&&!adj(c,sel[sel.length-1])))return;sel.push(c);S.querySelectorAll(".dc")[c].classList.add("on")};
-   const fin=()=>{if(busy()||!sel.length)return;const s=sel.reduce((a,c)=>a+V[c],0);if(s===T){good(100);i++;next()}else{bad();sel=[];S.querySelectorAll(".dc.on").forEach(e=>e.classList.remove("on"))}};
+   const fin=()=>{if(busy()||!sel.length)return;const s=sel.reduce((a,c)=>a+V[c],0);if(s===T){good(30*sel.length*sel.length);i++;next()}/* 2026-12-15 運営「なぞる数が多いほど点数高く。じゃないと面白くない」：点＝30×なぞった数×なぞった数（2つ120・3つ270・4つ480・5つ750・6つ1080） */else{bad();sel=[];S.querySelectorAll(".dc.on").forEach(e=>e.classList.remove("on"))}};
    const next=()=>{V=[...Array(n*n)].map(()=>ri(R,1,i<6?3:5));const p=[ri(R,0,n*n-1)],L=ri(R,2,i<6?3:4);for(let g=0;p.length<L&&g<60;g++){const c=ri(R,0,n*n-1);if(!p.includes(c)&&adj(c,p[p.length-1]))p.push(c)}T=p.reduce((a,c)=>a+V[c],0);sel=[];
-    S.innerHTML=`<div class="qb pop">${T}<small>なぞって合計を ${T} に</small></div><div class="dg">${V.map((v,c)=>`<div class="dc" data-c="${c}">${v}</div>`).join("")}</div>`;G.cur={go:()=>{sel=[];S.querySelectorAll(".dc.on").forEach(e=>e.classList.remove("on"));p.forEach(c=>add(c));fin()}}};
+    S.innerHTML=`<div class="qb pop">${T}<small>なぞって合計を ${T} に（長くつなぐほど高得点）</small></div><div class="dg">${V.map((v,c)=>`<div class="dc" data-c="${c}">${v}</div>`).join("")}</div>`;G.cur={go:()=>{sel=[];S.querySelectorAll(".dc.on").forEach(e=>e.classList.remove("on"));p.forEach(c=>add(c));fin()}}};
    const hit=e=>{const t=root.elementFromPoint(e.clientX,e.clientY);if(t&&t.classList&&t.classList.contains("dc"))add(+t.dataset.c)};
    on(document,"pointerdown",e=>{dn=1;hit(e)});on(document,"pointermove",e=>{if(dn)hit(e)});on(document,"pointerup",()=>{if(dn){dn=0;fin()}});on(document,"pointercancel",()=>{dn=0});next()}}),
   numplus:R=>({start(S){let i=0;const next=()=>{const n=i<4?3:i<10?4:5,ns=shuf([1,2,3,4,5,6,7,8,9],R).slice(0,n),ord=ns.slice().sort((a,b)=>a-b),cells=shuf([...Array(12)].map((_,k)=>k),R).slice(0,n);let p=0;
