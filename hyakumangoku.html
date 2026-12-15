@@ -2453,7 +2453,7 @@ const NT_DZ=`/* ===== 脳トレの見た目「加賀の からくり修行」（
 #stage[data-k=hexa] .hc{box-shadow:inset 0 0 0 3px #ffffff3a,inset 0 -6px 0 #00000026}
 #stage[data-k=hexa] .hc::after{content:"";position:absolute;inset:30%;border-radius:50%;border:2px solid #ffffff33}
 `;
-const NT_RCSS="ruby{ruby-position:over}rt{font-size:.5em;font-weight:700;letter-spacing:0;opacity:.9}";/* 脳トレの画面は別の入れ物なので、本体のふりがなの形（.fg）ではなく、ふつうの ruby で付ける */
+const NT_RCSS=".fg{display:inline;white-space:nowrap;position:relative;letter-spacing:0;font-size:inherit;left:auto;top:auto;opacity:1;animation:none}.fg::before{content:\"\";display:inline-block;width:0;height:1.45em;vertical-align:baseline}.fg .frt{position:absolute;left:0;right:0;bottom:calc(100% - .1em);margin:0 -3em;text-align:center;transform:scaleX(var(--sx,1));transform-origin:center;white-space:nowrap;font-family:\"Hiragino Kaku Gothic ProN\",\"Noto Sans JP\",sans-serif;font-weight:700;font-size:.5em;line-height:1;letter-spacing:0;opacity:.95;pointer-events:none;user-select:none;-webkit-user-select:none}.obi .fg::before{height:1.2em}.obi{height:30px;padding-top:10px}.obT{display:inline}";/* 2026-12-16 運営の画面写真「能 力」「教 養」：rubyだと読みが長いと漢字の間があく → 本体と同じ .fg（読みは字の上に重ねるだけで字の幅を変えない）にする *//* 脳トレの画面は別の入れ物なので、本体のふりがなの形（.fg）ではなく、ふつうの ruby で付ける */
 const NT=(()=>{
  let host=null,root=null,app=null,G=null;
  const $=s=>root.querySelector(s),now=()=>performance.now(),SEC=30;
@@ -2614,8 +2614,8 @@ const NT=(()=>{
  function open(){if(host)return;host=document.createElement("div");host.id="ntW";host.style.cssText="position:fixed;inset:0;z-index:99990;overflow:auto;background:#120d07;-webkit-overflow-scrolling:touch";root=host.attachShadow({mode:"open"});
   root.innerHTML=`<style>${NT_CSS}${NT_RCSS}${NT_DZ}</style><div class="wrap" id="app"></div>`;app=root.querySelector("#app");document.body.appendChild(host);furiMO=null;furiWatch();menu()}
  function close(){if(G&&!G.end){G.end=1;G.off.forEach(f=>f())}G=null;if(host){host.remove();host=root=app=null}home()}
- const furiIn=el=>{try{if(!FURI||!el)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),L=[];let n;while(n=w.nextNode())if(/[一-龯々]/.test(n.nodeValue)&&!(n.parentNode.closest&&n.parentNode.closest("ruby")))L.push(n);
-   L.forEach(n=>{const h=rubyText(n.nodeValue,"");if(h==null)return;const t=document.createElement("template");t.innerHTML=h.replace(/<span class="fg"[^>]*>(.*?)<span class="frt">(.*?)<\/span><\/span>/g,"<ruby>$1<rt>$2</rt></ruby>");n.parentNode.replaceChild(t.content,n)})}catch(e){}};
+ const furiIn=el=>{try{if(!FURI||!el)return;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),L=[];let n;while(n=w.nextNode())if(/[一-龯々]/.test(n.nodeValue)&&!(n.parentNode.closest&&n.parentNode.closest(".fg,.hn,[data-noruby]")))L.push(n);
+   L.forEach(n=>{const h=rubyText(n.nodeValue,"");if(h==null)return;const t=document.createElement("template");t.innerHTML=h;let fc=t.content;const p=n.parentNode;try{if(/flex|grid/.test(getComputedStyle(p).display)){const w=document.createElement("span");w.appendChild(fc);fc=w}}catch(e){}p.replaceChild(fc,n)})}catch(e){}};
  const furi=()=>furiIn(app);
  /* 2026-12-15 MUSE第203回：遊んでいる画面（各ゲームが中身を差しかえるたび）にもふりがなを付ける。変わった所だけ見る */
  let furiMO=null;const furiWatch=()=>{if(furiMO||!app||typeof MutationObserver==="undefined")return;furiMO=new MutationObserver(ms=>{if(!FURI)return;furiMO.disconnect();try{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)furiIn(n);else if(n.nodeType===3&&n.parentNode)furiIn(n.parentNode)}))}finally{furiMO.observe(app,{childList:true,subtree:true})}});furiMO.observe(app,{childList:true,subtree:true})};
@@ -2623,8 +2623,8 @@ const NT=(()=>{
   app.innerHTML=`<button class="bk2" onclick="NT.close()">◀ もどる</button><h1>脳トレ</h1><div class="sub">能力がのびるのは脳トレだけ。1日4本・各30秒・1回きり</div>
   ${Object.keys(GRP).map(g=>{const k=todayGame(g),d=r[g],a=abDef(GRP[g][1]);return `<div class="card rmc">${obi(g,`${GRP[g][0]} → ${a.n}（いま ${abv(a.id)}）`)}<div class="nr"><div><b>${GM[k].n}</b>${d&&d.run?`<small>とちゅうで閉じたので、きょうの分は のびません</small>`:d?`<small>${fmt(d.pt)}点　${a.n} <i style="color:#ffd76a;font-style:normal;font-weight:900">+${ad(d.gain)}</i></small>`:""}</div>${d?`<span class="hn">済</span>`:`<button class="go" onclick="NT.play('${k}','day')">あそぶ ▶</button>`}</div></div>`}).join("")}
   ${nx?`<button class="big" onclick="NT.play('${todayGame(nx)}','day')">つぎ：${GM[todayGame(nx)].n} ▶</button>`:`<div class="card" style="text-align:center"><b>きょうの4本、おつかれさまでした</b></div>`}`;furi()}
- const ROOM={keisan:["<ruby>金箔<rt>きんぱく</rt></ruby>の<ruby>間<rt>ま</rt></ruby>","kin"],handan:["<ruby>藍<rt>あい</rt></ruby>の<ruby>間<rt>ま</rt></ruby>","ai"],kioku:["<ruby>苔庭<rt>こけにわ</rt></ruby>の<ruby>間<rt>ま</rt></ruby>","koke"],kansatsu:["<ruby>九谷<rt>くたに</rt></ruby>の<ruby>間<rt>ま</rt></ruby>","kutani"]};/* 間＝ま（へやの意味）。読みを決めて書く *//* 2026-12-15 MUSE第204回「加賀の からくり修行」：4つのグループ＝4つの間 */
- const obi=(g,sm)=>`<div class="obi r-${ROOM[g][1]}">${ROOM[g][0]}${sm?`<small>${sm}</small>`:""}</div>`;
+ const ROOM={keisan:["<span class='fg'>金箔<span class='frt'>きんぱく</span></span>の<span class='fg'>間<span class='frt'>ま</span></span>","kin"],handan:["<span class='fg'>藍<span class='frt'>あい</span></span>の<span class='fg'>間<span class='frt'>ま</span></span>","ai"],kioku:["<span class='fg'>苔庭<span class='frt'>こけにわ</span></span>の<span class='fg'>間<span class='frt'>ま</span></span>","koke"],kansatsu:["<span class='fg'>九谷<span class='frt'>くたに</span></span>の<span class='fg'>間<span class='frt'>ま</span></span>","kutani"]};/* 間＝ま（へやの意味）。読みを決めて書く *//* 2026-12-15 MUSE第204回「加賀の からくり修行」：4つのグループ＝4つの間 */
+ const obi=(g,sm)=>`<div class="obi r-${ROOM[g][1]}"><span class="obT">${ROOM[g][0]}</span>${sm?`<small>${sm}</small>`:""}</div>`;
  const fxL=()=>{let f=root&&root.querySelector(".fx");if(!f&&root){f=document.createElement("div");f.className="fx";root.appendChild(f)}return f};
  const fxAdd=(h,cls,ms,css)=>{const f=fxL();if(!f||f.childElementCount>60)return null;const e=document.createElement("span");e.className=cls;if(css)e.style.cssText=css;e.innerHTML=h;f.appendChild(e);setTimeout(()=>e.remove(),ms);return e};
  /* 押した場所（0.6秒以内に押した所。落ちてくる遊びのように押した所が無いときは、遊ぶ場所のまん中） */
