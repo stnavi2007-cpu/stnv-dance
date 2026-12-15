@@ -2364,14 +2364,14 @@ const NT=(()=>{
    const fl=a=>{if(busy()||(a!==0&&a!==2))return;a===G.cur.ans?good(100):bad();prev=cur;next()};onFlick(fl);next()}}),
   doubt:R=>({start(S){ask(S,i=>{const n=i<10?4:6,ws=[...Array(n)].map(()=>ri(R,0,4)),bd=ri(R,0,n-1),o=ws.map((w,j)=>`<span style="color:${COL[j===bd?(w+ri(R,1,4))%5:w]}">${CNM[w]}</span>`);
    return {h:`<div class="lab">文字と色が合っていないのは？</div>`,o,a:bd,cls:(n===4?"g2":"g3")+" dk"}})}}),
-  colorsw:R=>({start(S){const g=G;let lanes=1,gate=[0,0],rings=[],lastSpawn=0,cnt=0,last=now();
+  colorsw:R=>({start(S){const g=G;let lanes=1,gate=[0,0],rings=[],lastSpawn=0,cnt=0,last=now(),cols=2;
    S.innerHTML=`<div class="lab">下の丸をタップして色をかえ、同じ色の輪を通す</div><div class="cs" id="cs"></div>`;const box=$("#cs");
    const draw=()=>{box.innerHTML=[0,1].slice(0,lanes).map(l=>`<div class="csl" style="left:${lanes===1?50:l?72:28}%"><i class="csg" style="background:${COL[gate[l]]}"></i>${rings.filter(r=>r.l===l).map(r=>`<u style="top:${r.y}%;border-color:${COL[r.c]}"></u>`).join("")}</div>`).join("")};
-   on(box,"pointerdown",e=>{if(g.end)return;const r=box.getBoundingClientRect(),l=lanes===1?0:(e.clientX-r.left<r.width/2?0:1);gate[l]^=1;draw()});
+   on(box,"pointerdown",e=>{if(g.end)return;const r=box.getBoundingClientRect(),l=lanes===1?0:(e.clientX-r.left<r.width/2?0:1);gate[l]=(gate[l]+1)%cols;draw()});
    G.cur={go:()=>{[0,1].forEach(l=>{const f=rings.filter(r=>r.l===l).sort((a,b)=>b.y-a.y)[0];if(f)gate[l]=f.c})}};
    const loop=()=>{if(G!==g||g.end)return;const t=now(),dt=Math.min(.1,(t-last)/1000);last=t;
-    if(t-lastSpawn>Math.max(520,1100-cnt*14)){lastSpawn=t;rings.push({l:lanes===1?0:ri(R,0,1),c:ri(R,0,1),y:0})}
-    rings.forEach(r=>r.y+=(38+cnt*1.2)*dt);const dn=rings.filter(r=>r.y>=84);rings=rings.filter(r=>r.y<84);dn.forEach(r=>{cnt++;r.c===gate[r.l]?good(100):miss()});if(cnt>=10)lanes=2;draw();requestAnimationFrame(loop)};loop()}}),
+    if(t-lastSpawn>Math.max(420,1100-cnt*28)){lastSpawn=t;rings.push({l:lanes===1?0:ri(R,0,1),c:ri(R,0,cols-1),y:0})}
+    rings.forEach(r=>r.y+=Math.min(105,38+cnt*2.4)*dt);/* 2026-12-15 運営「簡単すぎ」：速さの上がり方を2倍に（上限あり）。5個通したら2本、16個通したら3色 */const dn=rings.filter(r=>r.y>=84);rings=rings.filter(r=>r.y<84);dn.forEach(r=>{cnt++;r.c===gate[r.l]?good(100):miss()});if(cnt>=5)lanes=2;if(cnt>=16)cols=3;draw();requestAnimationFrame(loop)};loop()}}),
   /* ---- 記憶 ---- */
   shinkei:R=>({start(S){let r=0;const face=k=>k<6?SHC(k):`<i style="color:${COL[(k-3)%6]}">${SH[k-6]}</i>`;
    const round=()=>{const n=Math.min(6,2+Math.floor(r/2)),ks=shuf([...Array(12)].map((_,k)=>k),R).slice(0,n),C=shuf([...ks,...ks],R);let a=null,done=0,ph=0;
@@ -2387,11 +2387,11 @@ const NT=(()=>{
    G.cur={go:()=>{if(ph)S.querySelector(`.cb[data-c="${sq[p]}"]`).click()}};
    btns(S,".cb",b=>{if(!ph)return;if(+b.dataset.c!==sq[p]){ph=0;bad();return later(round,520)}const d=$("#tcq").children[p];d&&(d.style.visibility="visible");p++;good(50);if(p>=n){ph=0;good(50);G.hit--;r++;later(round,250)}})};round()}}),
   ninja:R=>({start(S){let r=0;
-   const round=()=>{const n=(r<3?4:5),st=(n-1)*n,gl=n-1,path=[st];let x=0,y=n-1;while(!(x===n-1&&y===0)){if(x===n-1)y--;else if(y===0)x++;else R()<.5?x++:y--;path.push(y*n+x)}
-    const free=shuf([...Array(n*n)].map((_,i)=>i).filter(c=>!path.includes(c)),R),traps=free.slice(0,Math.min(free.length-1,3+r));let trail=[st];G.cur={phase:"show",path,go(){if(this.phase==="in")path.slice(1).forEach(c=>G.step&&G.step(c))}};
+   const round=()=>{const n=(r<1?4:r<3?5:6),st=(n-1)*n,gl=n-1,path=[st];let x=0,y=n-1;while(!(x===n-1&&y===0)){if(x===n-1)y--;else if(y===0)x++;else R()<.5?x++:y--;path.push(y*n+x)}
+    const free=shuf([...Array(n*n)].map((_,i)=>i).filter(c=>!path.includes(c)),R),traps=free.slice(0,Math.min(free.length-1,3+r*2));/* 2026-12-15 運営「簡単すぎ・難しくなる速さを上げろ」：1面ごとに落とし穴+2（前は+1） */let trail=[st];G.cur={phase:"show",path,go(){if(this.phase==="in")path.slice(1).forEach(c=>G.step&&G.step(c))}};
     S.innerHTML=`<div class="lab" id="ll">落とし穴をおぼえて</div><div class="nm" style="grid-template-columns:repeat(${n},1fr)">${[...Array(n*n)].map((_,c)=>`<div class="nmc${traps.includes(c)?" tr":""}${c===st?" st on":""}${c===gl?" gl":""}" data-c="${c}">${c===st?"入口":c===gl?"出口":""}</div>`).join("")}</div>`;
     const grid=S.querySelector(".nm");grid.classList.add("show");
-    later(()=>{grid.classList.remove("show");const l=$("#ll");if(l){l.textContent="入口から出口までなぞる";l.classList.add("alt")}G.cur.phase="in"},1300+n*100);
+    later(()=>{grid.classList.remove("show");const l=$("#ll");if(l){l.textContent="入口から出口までなぞる";l.classList.add("alt")}G.cur.phase="in"},Math.max(900,1700-r*200));/* 覚える時間：1.7秒から1面ごとに0.2秒ずつ短く（最短0.9秒） */
     const step=c=>{if(busy()||G.cur.phase!=="in"||isNaN(c))return;const last=trail[trail.length-1];if(c===last||trail.includes(c))return;const dx=Math.abs(c%n-last%n),dy=Math.abs(Math.floor(c/n)-Math.floor(last/n));if(dx+dy!==1)return;
      if(traps.includes(c)){G.cur.phase="x";grid.classList.add("show");bad();return later(round,700)}
      trail.push(c);grid.children[c].classList.add("on");if(c===gl){good(300);G.cur.phase="x";r++;later(round,350)}};
@@ -2414,8 +2414,8 @@ const NT=(()=>{
    on(box,"pointerdown",e=>{if(g.end)return;const r=box.getBoundingClientRect();pos=Math.max(0,Math.min(2,Math.floor((e.clientX-r.left)/r.width*3)));draw()});
    G.cur={go:()=>{const f=items.filter(r=>!r.b).sort((a,b)=>b.y-a.y)[0];if(f)pos=f.l;if(items.some(r=>r.b&&r.y>62&&r.l===pos))pos=(pos+1)%3}};
    const loop=()=>{if(G!==g||g.end)return;const t=now(),dt=Math.min(.1,(t-last)/1000);last=t;
-    if(t-lastSpawn>Math.max(380,820-cnt*9)){lastSpawn=t;const x=R();items.push({l:ri(R,0,2),b:x<(cnt<8?.18:.33),y:0})}
-    items.forEach(r=>r.y+=(46+cnt)*dt);const dn=items.filter(r=>r.y>=80);items=items.filter(r=>r.y<80);dn.forEach(r=>{cnt++;if(r.l===pos)r.b?miss():good(100)});draw();requestAnimationFrame(loop)};loop()}}),
+    if(t-lastSpawn>Math.max(300,820-cnt*20)){lastSpawn=t;const x=R(),l=ri(R,0,2);items.push({l,b:x<(cnt<5?.18:cnt<15?.33:.45),y:0});if(cnt>=24&&R()<.45)items.push({l:(l+1+ri(R,0,1))%3,b:R()<.5,y:0})}
+    items.forEach(r=>r.y+=Math.min(120,46+cnt*2.2)*dt);/* 2026-12-15 運営「簡単すぎ」：速さ・出る間隔の上がり方を2倍以上に（上限あり）。雷は5個目から3割・15個目から4割5分、24個目からは2つ同時に降ることがある */const dn=items.filter(r=>r.y>=80);items=items.filter(r=>r.y<80);dn.forEach(r=>{cnt++;if(r.l===pos)r.b?miss():good(100)});draw();requestAnimationFrame(loop)};loop()}}),
   missing:R=>({start(S){ask(S,i=>{const E=[0,1,2,3].map(()=>R()<.5?1:-1),c=[E];shuf([0,1,2,3],R).slice(0,3).forEach(j=>{const x=E.slice();x[j]*=-1;c.push(x)});const o=shuf(c,R);
    return {h:`<div class="qb mp2 pop">${pc(E,"#120d07")}<small style="color:#2a1a00">この穴にはまるのは？</small></div>`,o:o.map(x=>pc(x,"#b8860b")),a:o.indexOf(E),cls:"g4"}})}}),
   hexa:R=>({start(S){const W=6,H=6;let V=[...Array(W*H)].map(()=>ri(R,0,3));
