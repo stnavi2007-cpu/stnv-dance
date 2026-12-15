@@ -1061,6 +1061,8 @@ img.hrPic{display:block;object-fit:cover;object-position:50% 50%}
 .nhBz{font-size:12px;color:#d8c393;border:1px solid #8a6a32;border-radius:10px;padding:3px 10px;white-space:nowrap}.nhBz b{color:#ffd76a;font-size:16px}
 .nhMore{text-align:right;color:#ffd76a!important;margin:0 0 4px!important}
 .ipop{z-index:90}
+/* 2026-12-16 運営「黄金の間の背景がイマイチ合ってない」：横長の絵のまん中（月夜の窓）だけが切り出され、外に立っているように見えた → 黄金の間は、金の襖と金の床が大きく見える左寄りを切り出す */
+.nhRoomPic.wide>img:first-child{object-position:20% 50%}
 .nhRoomPic>img.nhRoomMon{inset:auto;left:50%;top:5%;width:18%;height:auto;object-fit:contain;transform:translateX(-50%);opacity:.95}
 body.nhOn{overflow:hidden}
 .kzTabs{display:flex;gap:8px;margin:12px 0 8px}.kzTabs button{flex:1;padding:12px 6px;border-radius:12px;font-size:15px;font-weight:900;border:1.5px solid #8a6a32;background:#1c140a;color:#cbb88a}.kzTabs button.on{background:linear-gradient(180deg,#e6c46c,#b08a3a);color:#2a1d08;border-color:#ffe2a0}.kzTabs small{font-size:11px;font-weight:700;margin-left:4px}
@@ -2729,11 +2731,11 @@ function nhRoad(D,rec,all,got){const R=$("#nhRoad");if(!R)return;const F=$(".nhF
 function nhKoma(p,end){const g=S.g==="f"?"f":"m",grp=typeof ageG==="function"&&S.age?ageG(S.age).id:"",src=`hyakumangoku_img/koma/k_${g}_${grp}_${S.invites>=INV_NISHIKI?"gold":"r"+Math.max(0,Math.min(4,RA()))}.webp?v=1207`/* 2026-12-07 MUSE第186回：駒61枚の正本。錦の装束（援軍20人）の人は金の駒 */;if(!p||!grp)return "";
   return `<img class="nhKoma${end?" end":""}" src="${src}" alt="" style="left:${p[0]-(p[0]>innerWidth*.6?62:-62)}px;top:${p[1]}px" onerror="this.remove()">`}
 function nhRoom(){const i=hrTier(),R=HOME_ROOMS[i],lv=RL(),nx=TITLES[lv+1],t=S.total||0;document.getElementById("nhRoomOv")?.remove();const ov=document.createElement("div");ov.id="nhRoomOv";ov.className="nhRoomOv";
- ov.innerHTML=`<div class="nhRoomBox"><div class="nhRoomPic"><img src="${hrU(R.img)}" alt=""><i></i><img class="nhRoomMon" src="${NHI("mark_t")}" alt="百万石クエストの家紋"><div class="nhRoomAv">${avatar(S.g,S.a,RA(),undefined,S.invites>=INV_NISHIKI)}</div><div class="nhRoomPl"><small>いまの間</small><b>${R.n}</b></div></div>
+ ov.innerHTML=`<div class="nhRoomBox"><div class="nhRoomPic${R.img==="room_09"?" wide":""}" style="--rbg:url(${hrU(R.img)})"><img src="${hrU(R.img)}" alt=""><i></i><img class="nhRoomMon" src="${NHI("mark_t")}" alt="百万石クエストの家紋"><div class="nhRoomAv">${avatar(S.g,S.a,RA(),undefined,S.invites>=INV_NISHIKI)}</div><div class="nhRoomPl"><small>いまの間</small><b>${R.n}</b></div></div>
   <div class="nhRoomTx"><div class="nhRow"><b class="gd">${S.name}</b><span class="tag rkTag">${TITLES[lv][1]}</span></div><small>${R.d}</small>${nx?`<small>${rkNext(lv,nx,t)}</small><div class="nhBar"><i style="width:${Math.min(100,(t-TITLES[lv][0])/(nx[0]-TITLES[lv][0])*100)}%"></i></div>`:""}</div>
   <div class="nhRoomBt"><button onclick="NH_RET='room';nhRoomX();nhGo(&quot;secOpen('ab')&quot;)">能力</button><button onclick="hrGallery()">部屋の一覧</button><button onclick="NH_RET='room';nhRoomX();nhGo(&quot;secOpen('ledger')&quot;)">石の出入り</button></div>
   <button class="nhRoomX" onclick="nhRoomX()">とじる</button></div>`;ov.onclick=e=>{if(e.target===ov)nhRoomX()};document.body.appendChild(ov)}
-function nhRoomX(){document.getElementById("nhRoomOv")?.remove()}
+function nhRoomX(){document.getElementById("nhRoomOv")?.remove();if(HR_PREV!=null){HR_PREV=null;home()}}/* 2026-12-16 運営：テスト用パネルで部屋を試し見したあと、上の帯の部屋が身分と合わないまま残った → 閉じたら元にもどす */
 function nhPrize(){const r=dayRec();if(r.nhPrize){toast("きょうの御褒美は受け取りずみ");return}if(!nhDaily().every(x=>x.done)){toast(`あと${nhDaily().filter(x=>!x.done).length}つ`);return}
  r.nhPrize=1;const g="+"+f1(addKoku(15,"きょうの御褒美",0,1))+"石"/* 倍率をかけず15石ちょうど *//* 2026-12-09 運営：50→15石 */;save();hd();try{SE("win")}catch(e){}
  infoPop({title:"きょうの御褒美",body:`<div class="nhPzBig"></div><p style="text-align:center;font-size:22px;font-weight:900;color:#ffd76a">${g}</p><p class="mute" style="text-align:center">6つ全部 遊びました。またあした！</p>`});homeNew()}
@@ -3328,7 +3330,7 @@ const RANKREQ=[null,null,null,{t:"どれか1つの能力が20以上",ok:()=>ABL.
 function rkNext(lv,nx,t){const q=RANKREQ[lv+1];if(Math.floor(t)>=nx[0]&&q&&!q.ok())return `石はたりた！「${nx[1]}」には ${q.t}（脳トレでのびる）`;return `次の「${nx[1]}」まで ${fmt(Math.max(0,nx[0]-Math.floor(t)))}石`}
 function gatedRank(){const lv=rankLv(S.total||0);let r=0;for(let l=1;l<=lv;l++){if(RANKREQ[l]&&!RANKREQ[l].ok())break;r=l}return r}
 function abCard(){const nb=nextBosai();
-  const head=`<p>学んだ分野で少しずつ育ちます。</p><ul><li>見事な出来の普請・ミニゲーム：<b>+0.35</b></li><li>出来栄えに応じて：<b>+0.28〜0.07</b></li><li>一問入魂に正解：<b>+0.35</b></li><li>十問で1問正解：<b>+0.126</b></li><li>めぐりあわせ・防災の日の問題に正解：<b>+0.21</b>（防災の2問目は+0.14）</li><li>札の問題に初めて正解：<b>+0.035</b></li></ul><p><b>役に立つこと</b></p><ol><li>その分野の得が増える（知略・教養は能力1につき1%、算用・統率は0.5%）</li><li>30・45・60・100で<b>技</b>を覚える</li><li><b>札バトル</b>（道場・果たし状・荒山合戦）が強くなる</li><li><b>昇進の条件</b>になる</li></ol>`;
+  /* 2026-12-16 運営「この説明もう合ってないやろ」→ 今の決まり（能力は脳トレだけ）に書きかえ */const head=`<p>能力がのびるのは<b>脳トレだけ</b>です。1日4本、1本1回きり。</p><ul><li>計算 → <b>算用</b>／判断 → <b>統率</b>／記憶 → <b>知略</b>／観察 → <b>教養</b></li><li>1本遊ぶと：<b>+0.45</b></li><li>自分の平均点以上なら：さらに<b>+0.2</b></li><li>自分の最高点をこえたら：さらに<b>+0.15</b>（1本で最大<b>+0.8</b>）</li><li>0点のときは：<b>+0.2</b></li></ul><p><b>役に立つこと</b></p><ol><li>その分野の得が増える（知略・教養は能力1につき1%、算用・統率は0.5%）</li><li>30・45・60・100で<b>技</b>を覚える</li><li><b>札バトル</b>（道場・果たし状・荒山合戦）が強くなる</li><li><b>昇進の条件</b>になる</li></ol>`;
   return `<div class="card"><h2 class="row" style="align-items:center;gap:6px">${IC("noryoku")} 能力 ${infoBtn("能力とは",head)}</h2>
   <div class="mute" style="font-size:12px">能力がのびるのは「脳トレ」だけ。タップすると、技が見られます。</div>
   ${ABL.map(a=>{const v=AB(a.id),nx=a.waza.find(w=>v<w[0]);
