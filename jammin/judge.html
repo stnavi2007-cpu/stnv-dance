@@ -2,7 +2,6 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>審査員｜採点</title>
 <style>
@@ -75,6 +74,25 @@ h1{font-size:22px;font-weight:900}
 .mks button{border:2px solid #333;background:#222;color:#fff;border-radius:8px;padding:11px 0;font-size:30px;line-height:1}
 .mks button.cur{background:#e8ff00;border-color:#e8ff00;color:#000}
 .mlab{font-size:13px;color:#aaa;margin-top:14px}
+.fh{margin-top:18px;font-size:15px;font-weight:900;color:#e8ff00;letter-spacing:.04em}
+.fg{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;margin-top:10px;border-radius:6px;background:#161616;border:2px solid #3a3a3a}
+.fg .vs{font-size:14px;font-weight:800;margin-top:4px;line-height:1.5}
+.fg .vs i{font-style:normal;display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.fb2{display:block;width:100%;margin-top:14px;padding:22px 14px;border-radius:10px;border:4px solid transparent;color:#fff;text-align:left;position:relative;transition:transform .06s}
+.fb2:active{transform:scale(.97)}
+.fb2 .c{font-family:Anton,"Hiragino Sans",sans-serif;font-size:15px;letter-spacing:.12em;opacity:.85}
+.fb2 .n{display:block;font-size:30px;font-weight:900;margin-top:4px;line-height:1.15;word-break:keep-all;overflow-wrap:anywhere}
+.fb2.R{background:#c8102e}.fb2.B{background:#1846c8}
+.fb2.me{border-color:#e8ff00;box-shadow:0 0 0 3px #000 inset}
+.fb2.me::after{content:"✓ あなたの判定";position:absolute;right:12px;top:10px;background:#e8ff00;color:#000;font-size:13px;font-weight:900;padding:3px 8px;border-radius:3px}
+.fb2.dim{opacity:.35}
+.fb2:disabled{cursor:default}
+.fst{margin-top:16px;text-align:center;font-size:15px;color:#ccc;line-height:1.6}
+.fres{margin-top:16px;padding:16px;border:3px solid #e8ff00;border-radius:10px;text-align:center}
+.fres .sc{font-family:Anton,"Hiragino Sans",sans-serif;font-size:56px;line-height:1.05;margin-top:6px}
+.fres .sc .r{color:#ff4d63}.fres .sc .b{color:#5b8cff}.fres .sc small{font-size:22px;color:#fff;margin:0 8px}
+.fres .w{margin-top:8px;font-size:22px;font-weight:900}
+.fres .w b{color:#e8ff00;font-family:Anton,sans-serif;letter-spacing:.06em;margin-right:6px}
 .dlive{font-size:12px;font-weight:900;color:#000;background:#e8ff00;padding:2px 7px;border-radius:3px;margin-left:6px;vertical-align:2px}
 </style>
 </head>
@@ -86,6 +104,8 @@ h1{font-size:22px;font-weight:900}
 </div>
 <div class="scr" id="sList">
   <h1 id="hello"></h1>
+  <div id="fList"></div>
+  <div class="fh" id="gHead" style="display:none">予選の順位</div>
   <div class="sub">採点する部門を押してください</div>
   <div id="gList"></div>
   <button class="btn gray" id="logoutBtn" style="margin-top:30px">名前を選びなおす</button>
@@ -102,6 +122,23 @@ h1{font-size:22px;font-weight:900}
     <button class="btn" id="sendBtn" disabled>この順位で送る</button>
   </div>
 </div>
+<div class="scr" id="sFin">
+  <button class="back" id="fBack">‹ 一覧へ</button>
+  <h1 id="fName"></h1>
+  <div class="sub">勝ったと思う方を押してください</div>
+  <button class="fb2 R" id="fR"><span class="c">RED CORNER　赤</span><span class="n" id="fRn"></span></button>
+  <button class="fb2 B" id="fB"><span class="c">BLUE CORNER　青</span><span class="n" id="fBn"></span></button>
+  <div class="fst" id="fSt"></div>
+  <button class="btn gray" id="fUndo" style="display:none">判定を取り消す</button>
+  <div id="fRes"></div>
+</div>
+<div class="modal mid" id="mFin"><div class="box">
+  <h1 style="font-size:19px" id="mfT"></h1>
+  <div class="sub" id="mfG"></div>
+  <div class="note">講師全員がそろうまでは、取り消し・変更ができます。</div>
+  <button class="btn" id="mfOk">この判定で送る</button>
+  <button class="btn gray" id="mfNg">もどる</button>
+</div></div>
 <div class="modal" id="mPick"><div class="box">
   <div style="font-size:13px;color:#aaa" id="pPos"></div>
   <h1 id="pName" style="margin-top:2px"></h1>
@@ -149,7 +186,7 @@ function renderLogin(){
   $('jList').querySelectorAll('.jb').forEach(b=>b.onclick=()=>{me=b.dataset.j;localStorage.setItem('sb_judge',me);listenMy();renderList();show('sList')});
 }
 function renderList(){
-  $('hello').textContent=me+' 先生';
+  $('hello').textContent=me+' 先生';if(typeof renderFList==='function')renderFList();
   const ds=myDivs();
   $('gList').innerHTML=ds.map(g=>{
     const lk=st.locked&&st.locked[g.id], dn=my[g.id];
@@ -212,6 +249,47 @@ onSnapshot(doc(db,'sbState','main'),s=>{st=s.data()||null;if(!st){show('sLogin')
 });
 function listenMy(){if(unsubMy)unsubMy();unsubMy=onSnapshot(query(collection(db,'sbScores'),where('j','==',me)),s=>{my={};s.forEach(d=>{const x=d.data();my[x.g]=x});if(st&&$('sList').classList.contains('on'))renderList()})}
 if(me) listenMy();
+
+/* ===== 決勝（赤か青）2026-12-16 ===== */
+let fn=null,fv={},fCur='',fPick='',fRes={};
+const fnD=g=>fn&&fn.divs&&fn.divs[g];
+const fJ=g=>Object.values(fv).filter(x=>x.g===g);
+const isFJ=()=>fn&&(fn.judges||[]).includes(me);
+function fAudOn(g){const a=fn&&fn.aud;return a&&a.g===g&&(a.st==='open'||(a.st==='ending'&&Date.now()<a.end))}
+async function fCalc(g){const d=fnD(g),J=fJ(g),jr=J.filter(x=>x.v==='R').length,jb=J.filter(x=>x.v==='B').length;
+  const c=async v=>(await getCountFromServer(query(collection(db,'fnAud'),where('g','==',g),where('r','==',d.ar),where('v','==',v)))).data().count;
+  const [ar,ab]=await Promise.all([c('R'),c('B')]);const aw=ar>ab?'R':ab>ar?'B':'';const R=jr+(aw==='R'?1:0),B=jb+(aw==='B'?1:0);return{R,B,win:R>B?'R':B>R?'B':''}}
+function fResult(g){const d=fnD(g);if(!d||!d.lock)return null;if(fAudOn(g))return{wait:1};const k=JSON.stringify([d,fJ(g).length]);const r=fRes[g];
+  if(r&&r.k===k)return r.R!=null?r:{wait:2};fRes[g]={k};fCalc(g).then(x=>{fRes[g]=Object.assign(x,{k});renderFList();if(fCur===g)renderFin()}).catch(()=>{delete fRes[g]});return{wait:2}}
+function resHTML(g){const d=fnD(g),r=fResult(g);if(!r)return'';if(r.wait)return'<div class="fres"><div class="w" style="font-size:16px">集計中…</div></div>';
+  return `<div class="fres"><div style="font-size:13px;color:#aaa;font-weight:800">結果（講師${(fn.judges||[]).length}名＋観客）</div><div class="sc"><span class="r">赤 ${r.R}</span><small>−</small><span class="b">${r.B} 青</span></div><div class="w">${r.win?'<b>WINNER</b>'+(r.win==='R'?'赤 '+esc(d.red):'青 '+esc(d.blue)):'同点（たけさんが決めます）'}</div></div>`}
+function renderFList(){const el=$('fList');if(!el)return;const ds=fn&&fn.divs?Object.entries(fn.divs).sort((a,b)=>a[1].ar-b[1].ar):[];
+  $('gHead').style.display=ds.length&&isFJ()?'block':'none';
+  if(!ds.length||!isFJ()){el.innerHTML='';return}
+  el.innerHTML='<div class="fh">🏆 決勝（赤か青を選ぶ）</div>'+ds.map(([g,d])=>{const v=fv[g+'__'+me],n=fJ(g).length,N=(fn.judges||[]).length,r=d.lock?fResult(g):null;
+    const s=d.lock?'<span class="s lock">🔒 結果</span>':v?`<span class="s done">✅ ${v.v==='R'?'赤':'青'}</span>`:'<span class="s todo">まだ</span>';
+    return `<div class="fg" data-f="${g}"><div><div class="nm" style="font-weight:800;font-size:18px">${esc(d.name)} 決勝</div><div class="vs"><i style="background:#c8102e"></i>${esc(d.red)}　<i style="background:#1846c8"></i>${esc(d.blue)}</div><div class="sub">${d.lock&&r&&r.R!=null?`赤 ${r.R} − ${r.B} 青　${r.win?'WINNER '+(r.win==='R'?'赤':'青'):'同点'}`:`講師 ${n}/${N}人 判定済み`}</div></div>${s}</div>`}).join('');
+  el.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>{fCur=x.dataset.f;renderFin();show('sFin')})}
+function renderFin(){const d=fnD(fCur);if(!d){show('sList');renderList();return}
+  const v=fv[fCur+'__'+me],n=fJ(fCur).length,N=(fn.judges||[]).length;
+  $('fName').textContent=d.name+' 決勝';$('fRn').textContent=d.red;$('fBn').textContent=d.blue;
+  ['R','B'].forEach(c=>{const b=$('f'+c);b.classList.toggle('me',!!v&&v.v===c);b.classList.toggle('dim',!!v&&v.v!==c);b.disabled=!!d.lock});
+  $('fSt').innerHTML=d.lock?'締め切りました':(v?`あなたの判定：<b style="color:${v.v==='R'?'#ff4d63':'#5b8cff'}">${v.v==='R'?'赤 '+esc(d.red):'青 '+esc(d.blue)}</b><br>`:'')+`講師 ${n}/${N}人 判定済み${n<N?'<br>全員そろったら結果が出ます':''}`;
+  $('fUndo').style.display=v&&!d.lock?'block':'none';$('fRes').innerHTML=d.lock?resHTML(fCur):''}
+function pickF(c){const d=fnD(fCur);if(!d||d.lock)return;const v=fv[fCur+'__'+me];if(v&&v.v===c)return;fPick=c;
+  $('mfT').innerHTML=`<span style="color:${c==='R'?'#ff4d63':'#5b8cff'}">${c==='R'?'赤':'青'}</span>　${esc(c==='R'?d.red:d.blue)}`;$('mfG').textContent=d.name+' 決勝　/　'+me+' 先生';$('mFin').classList.add('on')}
+$('fR').onclick=()=>pickF('R');$('fB').onclick=()=>pickF('B');
+$('mfNg').onclick=()=>$('mFin').classList.remove('on');
+$('mfOk').onclick=async()=>{const g=fCur,c=fPick;$('mfOk').disabled=true;
+  try{await setDoc(doc(db,'fnVotes',g+'__'+me),{g,j:me,v:c,at:serverTimestamp()});$('mFin').classList.remove('on');
+    try{const N=(fn.judges||[]).length,d=fnD(g);if(d&&!d.auto&&!d.lock){const n=(await getDocs(query(collection(db,'fnVotes'),where('g','==',g)))).docs.length;if(n>=N)await updateDoc(doc(db,'fnState','main'),{['divs.'+g+'.lock']:true,['divs.'+g+'.auto']:true})}}catch(e){}}
+  catch(e){alert(fnD(g)&&fnD(g).lock?'締め切られたので送れませんでした':'送れませんでした。電波を確認してもう一度押してください')}
+  $('mfOk').disabled=false};
+$('fUndo').onclick=async()=>{if(!confirm('判定を取り消しますか？'))return;try{await deleteDoc(doc(db,'fnVotes',fCur+'__'+me))}catch(e){alert('取り消せませんでした（締め切られた可能性があります）')}};
+$('fBack').onclick=()=>{show('sList');renderList()};
+onSnapshot(doc(db,'fnState','main'),s=>{fn=s.data()||null;renderFList();if($('sFin').classList.contains('on'))renderFin()});
+onSnapshot(collection(db,'fnVotes'),s=>{fv={};s.forEach(d=>fv[d.id]=d.data());renderFList();if($('sFin').classList.contains('on'))renderFin()});
+setInterval(()=>{const a=fn&&fn.aud;if(a&&a.st==='ending'){renderFList();if($('sFin').classList.contains('on'))renderFin()}},1000);
 $('logoutBtn').onclick=()=>{me='';localStorage.removeItem('sb_judge');show('sLogin');renderLogin()};
 $('backBtn').onclick=()=>{show('sList');renderList()};
 function orderArr(){const n=need(cur),o=[];for(let r=1;r<=n;r++)o.push(whoHas(r));return o}

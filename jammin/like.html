@@ -2,7 +2,6 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>いいね！ショーケース</title>
 <style>
@@ -33,6 +32,28 @@ html,body{height:100%;background:#0b0b0b;color:#fff;font-family:-apple-system,"H
 @keyframes fly{0%{opacity:1;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(var(--x),-260px) scale(1.4)}}
 .ring{position:absolute;width:min(70vw,300px);height:min(70vw,300px);border-radius:50%;border:4px solid #e8ff00;pointer-events:none;animation:ring .7s ease-out forwards}
 @keyframes ring{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
+#fin{position:fixed;inset:0;background:#0b0b0b;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);z-index:5}
+#fin.on{display:flex}
+#fin .ttl{align-self:center}
+#fin .dv{text-align:center;font-size:22px;font-weight:900;margin-top:12px}
+#fin .bt{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.vb{display:block;width:100%;border:4px solid transparent;border-radius:12px;padding:20px 14px;color:#fff;text-align:center;transition:transform .06s;position:relative}
+.vb:active{transform:scale(.97)}
+.vb .c{font-family:Anton,"Hiragino Sans",sans-serif;font-size:15px;letter-spacing:.14em;opacity:.9}
+.vb .n{display:block;font-size:40px;font-weight:900;line-height:1.15;margin-top:2px;word-break:keep-all;overflow-wrap:anywhere}
+.vb.R{background:#c8102e}.vb.B{background:#1846c8}
+.vb:disabled{opacity:.3}
+.vb.me{opacity:1;border-color:#e8ff00}
+.vb.me::after{content:"✓ 投票しました";position:absolute;right:10px;top:8px;background:#e8ff00;color:#000;font-size:12px;font-weight:900;padding:3px 7px;border-radius:3px}
+#fin .fm{text-align:center;font-size:16px;color:#ddd;min-height:48px;line-height:1.5}
+#fin .cd{margin:0}
+#fc{position:fixed;inset:0;background:rgba(0,0,0,.86);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+#fc.on{display:flex}
+#fc .box{width:100%;max-width:380px;background:#161616;border:2px solid #e8ff00;border-radius:12px;padding:20px 16px;text-align:center}
+#fc h2{font-size:24px;font-weight:900;line-height:1.3}
+#fc p{font-size:13px;color:#aaa;margin-top:8px}
+#fc button{display:block;width:100%;border:none;border-radius:6px;padding:16px;font-size:18px;font-weight:900;margin-top:12px}
+#fc .ok{background:#e8ff00;color:#000}#fc .ng{background:#262626;color:#fff}
 .foot{font-family:"Hiragino Sans",sans-serif;font-size:11px;color:#666;letter-spacing:.1em}
 </style>
 </head>
@@ -56,6 +77,18 @@ html,body{height:100%;background:#0b0b0b;color:#fff;font-family:-apple-system,"H
   <div class="msg" id="msg">チームが始まったら<br>0〜3点で応援しよう！</div>
   <div class="foot">1チームに1人1回・演技中と終わってから10秒だけ</div>
 </div>
+<div id="fin">
+  <div class="ttl">振付ソロバトル 決勝</div>
+  <div class="dv" id="fDv"></div>
+  <div class="cd" id="fCd" style="margin-top:10px"></div>
+  <div class="bt">
+    <button class="vb R" id="vR"><span class="c">RED　赤</span><span class="n" id="vRn"></span></button>
+    <button class="vb B" id="vB"><span class="c">BLUE　青</span><span class="n" id="vBn"></span></button>
+  </div>
+  <div class="fm" id="fMsg"></div>
+  <div class="foot" style="text-align:center">1人1回・投票したら変えられません</div>
+</div>
+<div id="fc"><div class="box"><h2 id="fcT"></h2><p>投票したら変えられません</p><button class="ok" id="fcOk">投票する</button><button class="ng" id="fcNg">もどる</button></div></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, query, where, getCountFromServer, serverTimestamp, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
@@ -126,6 +159,30 @@ $('sc').addEventListener('click',async e=>{
   catch(err){const m2=mine();if(prev==null)delete m2[t];else m2[t]=prev;localStorage.setItem(key(),JSON.stringify(m2));render();$('msg').textContent='送れませんでした。もう一度押してね';}
   busy=false;
 });
+
+/* ===== ソロバトル決勝の観客投票（2026-12-16） ===== */
+let fn=null,fPick='',fBusy=false;
+const fKey=()=>'fn_v_'+fn.aud.g+'_'+fn.aud.r;
+const fMine=()=>{try{return localStorage.getItem(fKey())||''}catch(e){return''}};
+const fLeft=()=>fn&&fn.aud&&fn.aud.st==='ending'?Math.max(0,Math.ceil((fn.aud.end-Date.now())/1000)):0;
+const fCan=()=>fn&&fn.aud&&(fn.aud.st==='open'||(fn.aud.st==='ending'&&fLeft()>0));
+function fRender(){const a=fn&&fn.aud,d=a&&a.show&&fn.divs&&fn.divs[a.g];$('fin').classList.toggle('on',!!d);if(!d){$('fc').classList.remove('on');return}
+  $('fDv').textContent=d.name;$('vRn').textContent=d.rg||d.red;$('vBn').textContent=d.bg||d.blue;
+  const m=fMine(),can=fCan()&&!m;
+  ['R','B'].forEach(c=>{const b=$('v'+c);b.disabled=!can&&m!==c;b.classList.toggle('me',m===c)});
+  $('fCd').textContent=a.st==='ending'&&fLeft()>0?`⏱ あと ${fLeft()} 秒で締切`:'';
+  $('fMsg').innerHTML=m?`投票しました：<b style="color:${m==='R'?'#ff4d63':'#5b8cff'}">${m==='R'?'赤':'青'}</b><br>結果はステージで発表！`:fCan()?'勝ったと思う方をタップ！':a.st==='wait'?'もうすぐ受付スタート':'受付終了<br>結果はステージで発表！';
+  if(!fCan())$('fc').classList.remove('on')}
+onSnapshot(doc(db,'fnState','main'),s=>{fn=s.data()||null;fRender()},()=>{});
+setInterval(()=>{if(fn&&fn.aud&&fn.aud.st==='ending')fRender()},500);
+function fAsk(c){if(!fCan()||fMine())return;const d=fn.divs[fn.aud.g];fPick=c;
+  $('fcT').innerHTML=`<span style="color:${c==='R'?'#ff4d63':'#5b8cff'}">${c==='R'?'赤':'青'}</span>　${esc(c==='R'?(d.rg||d.red):(d.bg||d.blue))}<br>に投票しますか？`;$('fc').classList.add('on')}
+$('vR').onclick=()=>fAsk('R');$('vB').onclick=()=>fAsk('B');$('fcNg').onclick=()=>$('fc').classList.remove('on');
+$('fcOk').onclick=async()=>{if(fBusy||!fCan()||fMine())return;fBusy=true;const a=fn.aud,k=fKey();
+  try{await setDoc(doc(db,'fnAud',a.g+'_'+a.r+'_'+dev),{g:a.g,r:a.r,d:dev,v:fPick,at:serverTimestamp()});localStorage.setItem(k,fPick);burst(2)}
+  catch(e){try{const x=await getDoc(doc(db,'fnAud',a.g+'_'+a.r+'_'+dev));if(x.exists()){localStorage.setItem(k,x.data().v)}else $('fMsg').textContent='送れませんでした。もう一度押してね'}catch(e2){$('fMsg').textContent='送れませんでした。もう一度押してね'}}
+  $('fc').classList.remove('on');fBusy=false;fRender()};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 document.addEventListener('gesturestart',e=>e.preventDefault());
 </script>
 </body>
