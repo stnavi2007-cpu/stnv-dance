@@ -1551,14 +1551,14 @@ const QE=(()=>{
     let ok=false;for(let i=0;i<6&&!ok;i++){try{await FB.updateDoc(FB.doc(FB.db,"qScores",sid(c.r,c.g)),{s:pts,st:"done",at2:Date.now()});ok=true}catch(e){await new Promise(r=>setTimeout(r,1500))}}
     const el=$("#jqSend");if(el)el.textContent=ok?"送信しました！":"送信できませんでした。電波のよいところで開き直してください。";
     if(ok)setTimeout(()=>rank(c.g,pts),900)}
-  function rank(g,mine){if(unsubR){unsubR();unsubR=null}const G=GAMES[g];
+  function rank(g,mine){if(unsubR){unsubR();unsubR=null}const G=GAMES[g];if(mine==null){try{const v=localStorage.getItem("jq_s_"+st.r+"_"+g);if(v!=null)mine=+v}catch(e){}}
     box(`<div class="card"><div class="jqK">休憩ゲーム ${g}・ランキング</div><h2>${G.n}</h2><div id="jqMy"></div><div id="jqRL">読みこみ中…</div><button class="sec" onclick="QE.lobby()" style="margin-top:12px">もどる</button></div>`);
-    unsubR=FB.onSnapshot(FB.query(FB.collection(FB.db,"qScores"),FB.where("r","==",st.r),FB.where("g","==",g)),s=>{if(!$("#jqRL")){unsubR&&unsubR();unsubR=null;return}
-      const R=[];s.forEach(d=>{const x=d.data();if(x.st==="done")R.push(x)});R.sort((a,b)=>b.s-a.s||(a.at2||0)-(b.at2||0));
-      const my=R.find(x=>x.d===dev);
-      if(my){const all=1+R.filter(x=>x.s>my.s).length;
-        $("#jqMy").innerHTML=`<div class="jqMyR one"><div><small>あなたの順位</small><b>${all}位</b><small>/${R.length}人</small></div></div>`}
-      const T=R.slice(0,10);$("#jqRL").innerHTML=T.length?T.map((x,i)=>`<div class="jqRr${x.d===dev?" me":""}"><span>${1+R.filter(o=>o.s>x.s).length}</span><b>${esc(x.n)}</b><em>${x.s.toLocaleString()}</em></div>`).join(""):`<div class="jqSub">まだいません</div>`})}
+    /* 全員の点は読まず、進行HTMLがまとめた1枚（qBoard）だけを読む（2026-12-17 無料枠対策） */
+    unsubR=FB.onSnapshot(FB.doc(FB.db,"qBoard","main"),s=>{if(!$("#jqRL")){unsubR&&unsubR();unsubR=null;return}
+      const B=s.exists()?s.data():null;if(!B||B.r!==st.r||B.g!==g||(mine!=null&&!(B.ss||[]).includes(mine))){$("#jqMy").innerHTML=mine==null?"":`<div class="jqMyR one"><div><small>あなたの点</small><b>${mine.toLocaleString()}</b><small>点</small></div></div>`;if(!B||B.r!==st.r||B.g!==g)$("#jqRL").innerHTML=`<div class="jqSub">順位を集計中…</div>`;else{const T=B.top||[],ss=B.ss||[];$("#jqRL").innerHTML=(T.length?T.map(x=>`<div class="jqRr"><span>${1+ss.filter(v=>v>x.s).length}</span><b>${esc(x.n)}</b><em>${x.s.toLocaleString()}</em></div>`).join(""):"")+`<div class="jqSub">あなたの順位を集計中…</div>`}return}
+      const ss=B.ss||[],all=1+ss.filter(v=>v>mine).length,n=Math.max(ss.length,all);
+      $("#jqMy").innerHTML=mine==null?"":`<div class="jqMyR one"><div><small>あなたの順位</small><b>${all}位</b><small>/${n}人</small></div></div>`;
+      const T=B.top||[];$("#jqRL").innerHTML=T.length?T.map(x=>`<div class="jqRr${x.d===dev?" me":""}"><span>${1+ss.filter(v=>v>x.s).length}</span><b>${esc(x.n)}</b><em>${x.s.toLocaleString()}</em></div>`).join(""):`<div class="jqSub">まだいません</div>`})}
   async function boot(){
     try{const A=await import("https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js");const F=await import("https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js");
       const app0=A.initializeApp({apiKey:"AIzaSyAwEDo3jiR8Gcju5LFHvd1hQbhdonKm7dM",authDomain:"jammin-game.firebaseapp.com",projectId:"jammin-game",storageBucket:"jammin-game.firebasestorage.app",messagingSenderId:"1096728277771",appId:"1:1096728277771:web:164478df028809c752a80e"});
