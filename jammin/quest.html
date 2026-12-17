@@ -1513,7 +1513,12 @@ const QE=(()=>{
     {k:"koen",n:"加賀野菜あわせ",kind:"オリジナル",rule:"同じ加賀野菜の札を2枚そろえる。はじめの2秒で場所をおぼえよう。全10面・150秒。<b>めくりまちがいは減点</b>、早くそろえるほど高い点。"},
     {k:"ninja",nt:1,n:"忍者寺の抜け道",kind:"脳トレ",rule:"落とし穴の場所をおぼえて、入口から出口まで指でなぞる。30秒で何回ぬけられるか！"},
     {k:"hashigo",n:"加賀鳶はしご乗り",kind:"オリジナル",rule:"ゆれるはしごの上でふんばる。下の丸を指で動かして、まん中の玉を円の中に保とう。まん中に近いほど高い点。30秒。"}];
-    const NG=/(死|殺|ちんこ|ちんちん|まんこ|うんこ|おっぱい|せっくす|セックス|ちんぽ|きもい|ばか|バカ|アホ|あほ|くそ|クソ|fuck|shit|sex)/i;
+    /* 2026-12-18 運営「NGワードは弾いてね」：カタカナ・半角・記号や空白をはさんだ書き方も同じに見て弾く */
+    const NGW=["死","殺","ころす","ちんこ","ちんちん","ちんぽ","ちんぼ","まんこ","うんこ","うんち","おっぱい","ちくび","せっくす","えっち","えろい","やりまん","やりちん","きんたま","ぱいぱん","れいぷ","きもい","きしょい","うざい","ばか","あほ","くそ","がいじ","かたわ","めくら","つんぼ","しなじん","ぺど","ろりこん","ふぁっく","ちんかす","fuck","shit","sex","bitch","dick","pussy","porn","nigger","nigga","baka","kuso","unko","chinko","manko"];
+    /* 短い語は名前にまぎれやすい（かすみ・ひーろー等）ので、その語だけの名前のときに弾く */
+    const NGX=["しね","しぬ","かす","ごみ","はげ","でぶ","ぶす","えろ","ちょん","ero","die","kill","aho"];
+    const ngNorm=t=>String(t).normalize("NFKC").toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[^\p{L}\p{N}]/gu,"").replace(/ー/g,"");
+    const NG={test:n=>{const t=ngNorm(n);return NGW.some(w=>t.includes(ngNorm(w)))||NGX.some(w=>t===ngNorm(w))}};
   let FB=null,st={g:0,r:1,m:0},me=null,busy=false,cur=null,unsubR=null;
   const L=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
   const dev=(()=>{let d=L("jq_dev");if(!d){d=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);L("jq_dev",d)}return d})();
