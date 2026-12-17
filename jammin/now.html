@@ -74,7 +74,7 @@ h2{font-family:Anton,sans-serif;font-weight:400;font-size:18px;letter-spacing:.0
 <button class="fab" id="fab">▶ 一覧のいまへ</button>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, query, where, getCountFromServer, serverTimestamp, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, query, where, getCountFromServer, serverTimestamp, getDocs, deleteDoc, getDocFromServer, enableNetwork, disableNetwork } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 const app = initializeApp({
   apiKey: "AIzaSyAwEDo3jiR8Gcju5LFHvd1hQbhdonKm7dM",
   authDomain: "jammin-game.firebaseapp.com",
@@ -149,11 +149,23 @@ $('fab').onclick=()=>{const e=$('it'+(P&&P.cur||0));if(e&&P.cur>0)e.scrollIntoVi
 const tick=()=>{const d=new Date(Date.now()+540*60000);$('clk').textContent=d.getUTCHours()+':'+String(d.getUTCMinutes()).padStart(2,'0')};tick();setInterval(tick,1000);
 setInterval(()=>{if(document.activeElement!==$('q'))render()},20000);
 function st(ok,t){$('dot').className='dot '+(ok?'ok':'ng');$('stt').textContent=t}
-onSnapshot(doc(db,'prog','main'),{includeMetadataChanges:true},s=>{P=s.exists()?s.data():null;
+onSnapshot(doc(db,'prog','main'),{includeMetadataChanges:true},s=>{P=s.exists()?s.data():null;lastSnap=Date.now();
   st(!s.metadata.fromCache,s.metadata.fromCache?'通信が切れています（つながると自動で更新）':'自動で更新しています');render()},
   e=>st(false,'読み込めませんでした。少し待って開き直してください'));
 onSnapshot(doc(db,'sbState','main'),s=>{S=s.exists()?s.data():null;live=S&&S.live||null;render()},()=>{});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+/* 2026-12-18 運営「進めた瞬間に変われ・タイムラグありすぎ」：
+   iPhoneは画面を消したりアプリを切り替えると通信が止まり、戻ってもしばらく古いまま。
+   戻った瞬間に通信をつなぎ直し、いまの場面をサーバーから直接取り直す */
+let lastSnap=Date.now(),refreshing=false;
+async function freshen(){if(refreshing)return;refreshing=true;
+  try{await disableNetwork(db);await enableNetwork(db)}catch(e){}
+  try{const s=await getDocFromServer(doc(db,'prog','main'));if(s.exists()){P=s.data();lastSnap=Date.now();st(true,'自動で更新しています');render()}}catch(e){}
+  refreshing=false}
+window.__freshen=freshen;
+let hidAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}render();if(Date.now()-hidAt>1500)freshen()});
+addEventListener('pageshow',e=>{if(e.persisted)freshen()});
+addEventListener('online',freshen);addEventListener('focus',()=>{if(Date.now()-lastSnap>20000)freshen()});
 </script>
 </body>
 </html>

@@ -91,7 +91,7 @@ html,body{height:100%;background:#0b0b0b;color:#fff;font-family:-apple-system,"H
 <div id="fc"><div class="box"><h2 id="fcT"></h2><p>投票したら変えられません</p><button class="ok" id="fcOk">投票する</button><button class="ng" id="fcNg">もどる</button></div></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, query, where, getCountFromServer, serverTimestamp, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, query, where, getCountFromServer, serverTimestamp, getDocs, deleteDoc, getDocFromServer, enableNetwork, disableNetwork } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 const app = initializeApp({
   apiKey: "AIzaSyAwEDo3jiR8Gcju5LFHvd1hQbhdonKm7dM",
   authDomain: "jammin-game.firebaseapp.com",
@@ -185,6 +185,9 @@ $('fcOk').onclick=async()=>{if(fBusy||!fCan()||fMine())return;fBusy=true;const a
   catch(e){try{const x=await getDoc(doc(db,'fnAud',a.g+'_'+a.r+'_'+dev));if(x.exists()){localStorage.setItem(k,x.data().v)}else $('fMsg').textContent='送れませんでした。もう一度押してね'}catch(e2){$('fMsg').textContent='送れませんでした。もう一度押してね'}}
   $('fc').classList.remove('on');fBusy=false;fRender()};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* 2026-12-18 iPhoneで画面を戻したとき、通信をつなぎ直して最新にする */
+let hidAt2=0,fr2=false;
+document.addEventListener('visibilitychange',async()=>{if(document.hidden){hidAt2=Date.now();return}if(Date.now()-hidAt2<1500||fr2)return;fr2=true;try{await disableNetwork(db);await enableNetwork(db)}catch(e){}fr2=false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 </script>
 </body>

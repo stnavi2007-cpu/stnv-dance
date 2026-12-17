@@ -32,7 +32,7 @@ const $=id=>document.getElementById(id);
 function fit(){const h=$('bar').offsetHeight;['pNow','pVote'].forEach(i=>{$(i).style.top=h+'px';$(i).style.height=(innerHeight-h)+'px'})}
 addEventListener('resize',fit);fit();
 function go(t){const v=t==='vote';$('tNow').classList.toggle('on',!v);$('tVote').classList.toggle('on',v);$('pNow').classList.toggle('on',!v);$('pVote').classList.toggle('on',v);try{history.replaceState(null,'',v?'?tab=vote':location.pathname)}catch(e){}}
-$('tNow').onclick=()=>go('now');$('tVote').onclick=()=>go('vote');
+$('tNow').onclick=()=>{go('now');try{$('pNow').contentWindow.__freshen&&$('pNow').contentWindow.__freshen()}catch(e){}};$('tVote').onclick=()=>go('vote');
 if(new URLSearchParams(location.search).get('tab')==='vote')go('vote');
 /* 採点・投票の受付が始まったら、自動でそちらを開く（同じ受付では1回だけ） */
 let lastK='';
