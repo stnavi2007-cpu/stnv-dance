@@ -82,7 +82,7 @@ h1{font-size:22px;font-weight:900}
 .fb2:active{transform:scale(.97)}
 .fb2 .c{font-family:Anton,"Hiragino Sans",sans-serif;font-size:15px;letter-spacing:.12em;opacity:.85}
 .fb2 .n{display:block;font-size:30px;font-weight:900;margin-top:4px;line-height:1.15;word-break:keep-all;overflow-wrap:anywhere}
-.fb2.R{background:#c8102e}.fb2.B{background:#1846c8}
+.fb2.R{background:#c8102e}.fb2.B{background:#1846c8}.fb2.Y{background:#e8c400;color:#000}
 .fb2.me{border-color:#e8ff00;box-shadow:0 0 0 3px #000 inset}
 .fb2.me::after{content:"✓ あなたの判定";position:absolute;right:12px;top:10px;background:#e8ff00;color:#000;font-size:13px;font-weight:900;padding:3px 8px;border-radius:3px}
 .fb2.dim{opacity:.35}
@@ -104,6 +104,7 @@ h1{font-size:22px;font-weight:900}
 </div>
 <div class="scr" id="sList">
   <h1 id="hello"></h1>
+  <div id="koBan"></div>
   <div id="fList"></div>
   <div class="fh" id="gHead" style="display:none">予選の順位</div>
   <div class="sub">採点する部門を押してください</div>
@@ -132,6 +133,24 @@ h1{font-size:22px;font-weight:900}
   <button class="btn gray" id="fUndo" style="display:none">判定を取り消す</button>
   <div id="fRes"></div>
 </div>
+<div class="scr" id="sKo">
+  <button class="back" id="kBack">‹ 一覧へ</button>
+  <h1 id="kName"></h1>
+  <div class="sub" id="kSide"></div>
+  <div class="sub">勝ったと思う方を押してください</div>
+  <button class="fb2 R" id="kR"><span class="c">RED　赤</span><span class="n" id="kRn"></span></button>
+  <button class="fb2 Y" id="kY" style="display:none"><span class="c">YELLOW　黄</span><span class="n" id="kYn"></span></button>
+  <button class="fb2 B" id="kB"><span class="c">BLUE　青</span><span class="n" id="kBn"></span></button>
+  <div class="fst" id="kSt"></div>
+  <div id="kRes"></div>
+</div>
+<div class="modal mid" id="mKo"><div class="box">
+  <h1 style="font-size:19px" id="mkT"></h1>
+  <div class="sub" id="mkG"></div>
+  <div class="note">結果が出るまでは、押し直して変えられます。</div>
+  <button class="btn" id="mkOk">この判定で送る</button>
+  <button class="btn gray" id="mkNg">もどる</button>
+</div></div>
 <div class="modal mid" id="mFin"><div class="box">
   <h1 style="font-size:19px" id="mfT"></h1>
   <div class="sub" id="mfG"></div>
@@ -185,7 +204,7 @@ function renderLogin(){
   $('jList').innerHTML=js.map(j=>`<button class="jb" data-j="${esc(j)}">👤 ${esc(j)}</button>`).join('')||'<div class="note">運営が準備中です</div>';
   $('jList').querySelectorAll('.jb').forEach(b=>b.onclick=()=>{me=b.dataset.j;localStorage.setItem('sb_judge',me);listenMy();renderList();show('sList')});
 }
-function renderList(){
+function renderList(){try{renderKoBanner();if(me)kAuto()}catch(e){}
   $('hello').textContent=me+' 先生';if(typeof renderFList==='function')renderFList();
   const ds=myDivs();
   $('gList').innerHTML=ds.map(g=>{
@@ -263,7 +282,7 @@ function fResult(g){const d=fnD(g);if(!d||!d.lock)return null;if(fAudOn(g))retur
   if(r&&r.k===k)return r.R!=null?r:{wait:2};fRes[g]={k};fCalc(g).then(x=>{fRes[g]=Object.assign(x,{k});renderFList();if(fCur===g)renderFin()}).catch(()=>{delete fRes[g]});return{wait:2}}
 function resHTML(g){const d=fnD(g),r=fResult(g);if(!r)return'';if(r.wait)return'<div class="fres"><div class="w" style="font-size:16px">集計中…</div></div>';
   return `<div class="fres"><div style="font-size:13px;color:#aaa;font-weight:800">結果（講師${(fn.judges||[]).length}名＋観客）</div><div class="sc"><span class="r">赤 ${r.R}</span><small>−</small><span class="b">${r.B} 青</span></div><div class="w">${r.win?'<b>WINNER</b>'+(r.win==='R'?'赤 '+esc(d.red):'青 '+esc(d.blue)):'同点（たけさんが決めます）'}</div></div>`}
-function renderFList(){const el=$('fList');if(!el)return;const ds=fn&&fn.divs?Object.entries(fn.divs).sort((a,b)=>a[1].ar-b[1].ar):[];
+function renderFList(){const el=$('fList');if(!el)return;const ds=fn&&fn.divs?Object.entries(fn.divs).filter(([g,d])=>!d.ko).sort((a,b)=>a[1].ar-b[1].ar):[];
   $('gHead').style.display=ds.length&&isFJ()?'block':'none';
   if(!ds.length||!isFJ()){el.innerHTML='';return}
   el.innerHTML='<div class="fh">🏆 決勝（赤か青を選ぶ）</div>'+ds.map(([g,d])=>{const v=fv[g+'__'+me],n=fJ(g).length,N=(fn.judges||[]).length,r=d.lock?fResult(g):null;
@@ -290,6 +309,36 @@ $('fBack').onclick=()=>{show('sList');renderList()};
 onSnapshot(doc(db,'fnState','main'),s=>{fn=s.data()||null;renderFList();if($('sFin').classList.contains('on'))renderFin()});
 onSnapshot(collection(db,'fnVotes'),s=>{fv={};s.forEach(d=>fv[d.id]=d.data());renderFList();if($('sFin').classList.contains('on'))renderFin()});
 setInterval(()=>{const a=fn&&fn.aud;if(a&&a.st==='ending'){renderFList();if($('sFin').classList.contains('on'))renderFin()}},1000);
+
+/* ===== 準々決勝・準決勝のスマホ判定（2026-12-18）：登録されたら、担当の講師の画面に自動で出る ===== */
+let ko=null,kv={},kvUnsub=null,kvN=-1,kPick='',kShownN=0;
+const kSide=()=>{if(!ko||!ko.sides)return null;for(const s of Object.keys(ko.sides).sort())if((ko.sides[s].judges||[]).includes(me))return s;return null};
+const KC={R:['赤','#ff4d63'],Y:['黄','#ffd400'],B:['青','#5b8cff']};
+function kWin(s){const S=ko.sides[s],r=(ko.res||{})[s];if(!r)return '';const mx=Math.max(...S.cols.map(x=>r[x]||0)),t=S.cols.filter(x=>(r[x]||0)===mx);if(t.length===1)return t[0];
+  const a=(ko.audRes||{})[s];if(!a)return '';const am=Math.max(...t.map(x=>a[x]||0)),at=t.filter(x=>(a[x]||0)===am);return at.length===1?at[0]:''}
+function kRender(){const s=kSide();if(!s){if($('sKo').classList.contains('on')){show('sList');renderList()}return}
+  const S=ko.sides[s],v=kv[ko.n+'_'+s+'_'+me],J=S.judges,n=J.filter(j=>kv[ko.n+'_'+s+'_'+j]).length,rv=ko.phase!=='judge';
+  $('kName').textContent=ko.name+' '+ko.round;$('kSide').textContent=Object.keys(ko.sides).length>1?(s==='L'?'あなたの担当：左の対戦（Hinacoチーム）':'あなたの担当：右の対戦（KAIチーム）'):'講師10人で判定';
+  ['R','Y','B'].forEach(c=>{const b=$('k'+c),on=S.cols.includes(c);b.style.display=on?'block':'none';if(!on)return;$('k'+c+'n').textContent=S.names[c];b.classList.toggle('me',!!v&&v.v===c);b.classList.toggle('dim',!!v&&v.v!==c);b.disabled=rv});
+  $('kSt').innerHTML=rv?'結果を出しました':(v?`あなたの判定：<b style="color:${KC[v.v][1]}">${KC[v.v][0]} ${esc(S.names[v.v])}</b><br>`:'')+`講師 ${n}/${J.length}人 判定済み`;
+  if(rv&&ko.res&&ko.res[s]){const r=ko.res[s],a=(ko.audRes||{})[s],w=kWin(s);
+    $('kRes').innerHTML=`<div class="fres"><div style="font-size:13px;color:#aaa;font-weight:800">結果（講師）</div><div class="sc">${S.cols.map(x=>`<span style="color:${KC[x][1]}">${KC[x][0]} ${r[x]||0}</span>`).join('<small> − </small>')}</div>${a?`<div style="margin-top:6px">観客 ${Object.keys(a).map(x=>KC[x][0]+' '+a[x]).join(' − ')}</div>`:''}<div class="w" style="margin-top:6px;font-weight:900;font-size:20px">${w?'WINNER '+KC[w][0]+' '+esc(S.names[w]):'同点（観客投票へ）'}</div></div>`}else $('kRes').innerHTML=''}
+function kAuto(){const s=kSide();if(!s||!ko||ko.phase!=='judge')return;if(kShownN===ko.n)return;kShownN=ko.n;if($('sRank').classList.contains('on'))return;show('sKo');kRender()}
+onSnapshot(doc(db,'koState','main'),x=>{ko=x.exists()?x.data():null;const n=ko&&ko.n||0;
+  if(n!==kvN){kvN=n;if(kvUnsub){kvUnsub();kvUnsub=null}kv={};if(n)kvUnsub=onSnapshot(query(collection(db,'koVotes'),where('n','==',n)),q=>{kv={};q.forEach(d=>kv[d.id]=d.data());if($('sKo').classList.contains('on'))kRender();renderKoBanner()})}
+  if(me)kAuto();if($('sKo').classList.contains('on'))kRender();renderKoBanner()},()=>{});
+function renderKoBanner(){const el=$('koBan');if(!el)return;const s=me&&kSide();if(!s){el.innerHTML='';return}const S=ko.sides[s],v=kv[ko.n+'_'+s+'_'+me];
+  el.innerHTML=`<div class="fh">⚔️ ${esc(ko.name+' '+ko.round)}</div><div class="fg" id="koGo"><div><div style="font-weight:800;font-size:18px">${S.cols.map(c=>`<i style="display:inline-block;width:10px;height:10px;background:${KC[c][1]}"></i> ${esc(S.names[c])}`).join('　')}</div></div><span class="s ${ko.phase!=='judge'?'lock':v?'done':'todo'}">${ko.phase!=='judge'?'結果':v?'✅ '+KC[v.v][0]:'まだ'}</span></div>`;
+  $('koGo').onclick=()=>{show('sKo');kRender()}}
+function kAsk(c){const s=kSide();if(!s||ko.phase!=='judge')return;const S=ko.sides[s],v=kv[ko.n+'_'+s+'_'+me];if(v&&v.v===c)return;kPick=c;
+  $('mkT').innerHTML=`<span style="color:${KC[c][1]}">${KC[c][0]}</span>　${esc(S.names[c])}`;$('mkG').textContent=ko.name+' '+ko.round+'　/　'+me+' 先生';$('mKo').classList.add('on')}
+$('kR').onclick=()=>kAsk('R');$('kB').onclick=()=>kAsk('B');$('kY').onclick=()=>kAsk('Y');$('mkNg').onclick=()=>$('mKo').classList.remove('on');
+$('mkOk').onclick=async()=>{const s=kSide();if(!s)return;const n=ko.n;$('mkOk').disabled=true;
+  try{await setDoc(doc(db,'koVotes',n+'_'+s+'_'+me),{n,s,j:me,v:kPick,at:serverTimestamp()});$('mKo').classList.remove('on')}
+  catch(e){alert(ko&&ko.phase!=='judge'?'結果が出たので送れませんでした':'送れませんでした。電波を確認してもう一度押してください')}
+  $('mkOk').disabled=false};
+$('kBack').onclick=()=>{show('sList');renderList()};
+
 $('logoutBtn').onclick=()=>{me='';localStorage.removeItem('sb_judge');show('sLogin');renderLogin()};
 $('backBtn').onclick=()=>{show('sList');renderList()};
 function orderArr(){const n=need(cur),o=[];for(let r=1;r<=n;r++)o.push(whoHas(r));return o}
