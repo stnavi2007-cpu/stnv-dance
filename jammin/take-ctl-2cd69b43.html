@@ -53,6 +53,8 @@ button,select,input,textarea{font:inherit;color:inherit;touch-action:manipulatio
 .lb{font-size:13px;color:#bbb;margin-top:8px;font-weight:800}
 select,input,textarea{width:100%;margin-top:4px;background:#1b1b1b;border:2px solid #333;border-radius:8px;padding:11px;font-size:17px}
 textarea{min-height:120px}
+input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;margin:0}
+.vl{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;font-weight:800;color:#ccc}.vl input{flex:1}.vl b{width:46px;text-align:right;color:#e8ff00}
 .tt .r{display:flex;gap:10px;align-items:center;padding:12px 6px;border-bottom:1px solid #1f1f1f}
 .tt .r .tm{width:46px;font-size:14px;color:#aaa;font-weight:800;flex:none}
 .tt .r .x{flex:1;min-width:0}.tt .r .x small{display:block;font-size:11px;color:#888}.tt .r .x b{font-size:16px}
@@ -76,6 +78,7 @@ textarea{min-height:120px}
   <div class="g2"><button class="bt big" data-k="bBack">◀ 戻る</button><button class="bt big go" data-k="bGo">進む ▶</button></div>
   <div class="g2"><button class="bt big play" data-k="bPlay" id="xPlay">▶ 再生</button><button class="bt big stop" data-k="bStop">■ 停止</button></div>
   <div class="g2"><button class="bt" data-k="bFade">フェードアウト</button><button class="bt" data-k="bBlack" id="xBlack">暗転</button></div>
+  <div class="vl"><span>🔊 音量</span><input type="range" class="rng" id="xVol" data-set="vol" min="0" max="100" value="100"><b id="xVolT">100%</b></div>
   <div class="md" id="media"></div>
   <div class="warn" id="warn"></div>
   <div id="cards"></div>
@@ -107,6 +110,7 @@ function onAck(a){if(!pend||!a||a.id!==pend.id)return;const p=pend;pend=null;cle
 document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;
   if(b.dataset.a==='toggle')return send({a:'toggle',k:b.dataset.k},b);
   send({a:'click',k:b.dataset.k,text:b.dataset.tx||''},b)});
+$('xVol').addEventListener('input',()=>$('xVolT').textContent=$('xVol').value+'%');
 document.addEventListener('change',e=>{const f=e.target.closest('[data-set]');if(!f)return;send({a:'set',k:f.dataset.set,v:f.value},null)});
 /* 画面 */
 function item(x){
@@ -125,6 +129,7 @@ function busyInput(){const a=document.activeElement;return a&&['INPUT','TEXTAREA
 function render(){if(!S)return;
   $('sub').textContent=S.sub||'';$('now').textContent=S.now||'';$('next').textContent='つぎ：'+(S.next||'');$('plan').textContent=S.plan||'';
   $('media').textContent=S.media||'';$('warn').textContent=S.warn||'';
+  if(document.activeElement!==$('xVol')&&S.vol!=null){$('xVol').value=S.vol;$('xVolT').textContent=S.vol+'%'}
   $('xPlay').classList.toggle('on',!!S.playing);$('xPlay').textContent=S.playing?'▶ 再生中':'▶ 再生';$('xBlack').classList.toggle('on',!!S.black);
   if(!busyInput())$('cards').innerHTML=(S.stage?'':`<div class="card"><div class="t scst">⚠️ Mac の本番画面が開いていません（Mac で「① 本番画面を開く」）</div></div>`)+S.cards.map(card).join('');
   renderTT(false);onAck(S.ack)}
