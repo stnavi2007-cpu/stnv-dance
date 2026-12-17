@@ -112,8 +112,13 @@ function onAck(a){if(!pend||!a||a.id!==pend.id)return;const p=pend;pend=null;cle
 document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;
   if(b.dataset.a==='toggle')return send({a:'toggle',k:b.dataset.k},b);
   send({a:'click',k:b.dataset.k,text:b.dataset.tx||''},b)});
-$('xVol').addEventListener('input',()=>$('xVolT').textContent=$('xVol').value+'%');
-document.addEventListener('change',e=>{const f=e.target.closest('[data-set]');if(!f)return;send({a:'set',k:f.dataset.set,v:f.value},null)});
+/* 2026-12-18 運営「フェーダーを動かしてもリアルタイムで反映されない」：動かしている途中も0.12秒ごとに送る。動かしている間は Mac からの値で指の位置を戻さない */
+let volDrag=false,volT=0,volLast='',volTm=null;
+const volSend=()=>{const v=$('xVol').value;if(v===volLast)return;volLast=v;volT=Date.now();send({a:'set',k:'vol',v},null)};
+$('xVol').addEventListener('input',()=>{$('xVolT').textContent=$('xVol').value+'%';clearTimeout(volTm);const w=120-(Date.now()-volT);if(w<=0)volSend();else volTm=setTimeout(volSend,w)});
+['pointerdown','touchstart'].forEach(ev=>$('xVol').addEventListener(ev,()=>{volDrag=true},{passive:true}));
+['pointerup','touchend','touchcancel'].forEach(ev=>$('xVol').addEventListener(ev,()=>{clearTimeout(volTm);volSend();setTimeout(()=>volDrag=false,800)},{passive:true}));
+document.addEventListener('change',e=>{const f=e.target.closest('[data-set]');if(!f||f.id==='xVol')return;send({a:'set',k:f.dataset.set,v:f.value},null)});
 /* 画面 */
 function item(x){
   if(x.h!=null)return `<h3>${esc(x.h)}</h3>`;
@@ -131,7 +136,7 @@ function busyInput(){const a=document.activeElement;return a&&['INPUT','TEXTAREA
 function render(){if(!S)return;
   $('sub').textContent=S.sub||'';$('now').textContent=S.now||'';$('next').textContent='つぎ：'+(S.next||'');$('plan').textContent=S.plan||'';{const l=S.lag||['',''];$('lag').textContent=l[0];$('lag').className='lag '+l[1]}
   $('media').textContent=S.media||'';$('warn').textContent=S.warn||'';
-  if(document.activeElement!==$('xVol')&&S.vol!=null){$('xVol').value=S.vol;$('xVolT').textContent=S.vol+'%'}
+  if(!volDrag&&document.activeElement!==$('xVol')&&S.vol!=null){$('xVol').value=S.vol;$('xVolT').textContent=S.vol+'%'}
   $('xPlay').classList.toggle('on',!!S.playing);$('xPlay').textContent=S.playing?'▶ 再生中':'▶ 再生';$('xBlack').classList.toggle('on',!!S.black);
   if(!busyInput())$('cards').innerHTML=(S.stage?'':`<div class="card"><div class="t scst">⚠️ Mac の本番画面が開いていません（Mac で「① 本番画面を開く」）</div></div>`)+S.cards.map(card).join('');
   renderTT(false);onAck(S.ack)}
