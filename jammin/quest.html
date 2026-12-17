@@ -1521,6 +1521,8 @@ const QE=(()=>{
   const sid=(r,g)=>r+"_"+g+"_"+dev;
   const played=(r,g)=>L("jq_p_"+r+"_"+g);
   try{me=JSON.parse(L("jq_me")||"null")}catch(e){}
+  /* 2026-12-18 運営「休憩になったら自動で変われ・QRいちいち読ますな」：まとめページ（jammin/）の中で開いているとき、休憩の状態を親に知らせる */
+  const post=()=>{try{if(parent!==window)parent.postMessage({jam:'game',g:st.g,r:st.r,playing:!!cur},location.origin)}catch(e){}};
   const box=h=>{document.body.classList.remove("inGame");app.innerHTML=`<div class="jq">${h}</div>`;scrollTo(0,0)};
   function reg(){
     box(`<div class="jqTop"><div class="jqEv">WINTER JAMMIN' 2026</div><h1>休憩ゲーム</h1><div class="jqSub">休憩ごとに1ゲーム・全4回！</div></div>
@@ -1543,9 +1545,9 @@ const QE=(()=>{
   async function start(g){if(busy||!FB)return;const G=GAMES[g],r=st.r;if(st.g!==g||played(r,g))return lobby();busy=true;
     try{await FB.setDoc(FB.doc(FB.db,"qScores",sid(r,g)),{r,g,d:dev,n:me.n,s:0,st:"play",at:Date.now()})}catch(e){busy=false;
       if(/permission/i.test(e&&e.message||""))box(`<div class="card jqWait"><b>このゲームはもう終わりました</b><button class="pri" onclick="QE.lobby()" style="margin-top:12px">もどる</button></div>`);else{box(`<div class="card jqWait"><b>つながりませんでした</b><small>電波のよいところで、もう一度おしてください。</small><button class="pri" onclick="QE.lobby()" style="margin-top:12px">もどる</button></div>`)}return}
-    L("jq_p_"+r+"_"+g,"1");cur={r,g};busy=false;
+    L("jq_p_"+r+"_"+g,"1");cur={r,g};busy=false;post();
     if(G.nt){NT.open();NT.play(G.k,"ev")}else{MG={i:-1,id:G.k,gk:G.k,lv:1,home:true,score:0,t:0,timers:[]};mgStart()}}
-  async function done(pts){const c=cur;cur=null;MG=null;document.getElementById("ipop")?.remove();document.body.classList.remove("inGame");if(!c)return lobby();
+  async function done(pts){const c=cur;cur=null;post();MG=null;document.getElementById("ipop")?.remove();document.body.classList.remove("inGame");if(!c)return lobby();
     L("jq_s_"+c.r+"_"+c.g,String(pts));
     box(`<div class="card jqRes"><div class="jqK">${GAMES[c.g].n}</div><div class="jqPts">${pts.toLocaleString()}<small>点</small></div><div id="jqSend" class="jqSub">送信しています…</div></div>`);
     let ok=false;for(let i=0;i<6&&!ok;i++){try{await FB.updateDoc(FB.doc(FB.db,"qScores",sid(c.r,c.g)),{s:pts,st:"done",at2:Date.now()});ok=true}catch(e){await new Promise(r=>setTimeout(r,1500))}}
@@ -1563,7 +1565,7 @@ const QE=(()=>{
     try{const A=await import("https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js");const F=await import("https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js");
       const app0=A.initializeApp({apiKey:"AIzaSyAwEDo3jiR8Gcju5LFHvd1hQbhdonKm7dM",authDomain:"jammin-game.firebaseapp.com",projectId:"jammin-game",storageBucket:"jammin-game.firebasestorage.app",messagingSenderId:"1096728277771",appId:"1:1096728277771:web:164478df028809c752a80e"});
       FB=Object.assign({db:F.getFirestore(app0)},F)}catch(e){setTimeout(boot,5000);return}
-    FB.onSnapshot(FB.doc(FB.db,"qState","main"),s=>{const x=s.exists()?s.data():{g:0,r:1};const ch=x.g!==st.g||x.r!==st.r||(x.m||0)!==st.m;st={g:x.g||0,r:x.r||1,m:x.m||0};
+    FB.onSnapshot(FB.doc(FB.db,"qState","main"),s=>{const x=s.exists()?s.data():{g:0,r:1};const ch=x.g!==st.g||x.r!==st.r||(x.m||0)!==st.m;st={g:x.g||0,r:x.r||1,m:x.m||0};post();
       if(ch&&!cur&&!MG&&!document.getElementById("jqRL")&&!document.getElementById("ntW"))lobby()},()=>{});
     lobby()}
   return {_rec:{},lobby,reg,done,boot,rank,games:GAMES,_st:()=>st};

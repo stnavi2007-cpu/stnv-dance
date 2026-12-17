@@ -11,7 +11,7 @@
 html,body{height:100%;background:#0b0b0b;color:#fff;font-family:-apple-system,"Hiragino Sans",sans-serif;overflow:hidden}
 .bar{position:fixed;left:0;right:0;top:0;z-index:5;background:#0b0b0b;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;border-bottom:1px solid #222}
 .tabs{display:flex;gap:8px}
-.tab{flex:1;position:relative;border:2px solid #333;background:#151515;color:#bbb;border-radius:8px;padding:11px 6px;font-size:16px;font-weight:900;touch-action:manipulation}
+.tab{flex:1;position:relative;border:2px solid #333;background:#151515;color:#bbb;border-radius:8px;padding:11px 4px;font-size:16px;font-weight:900;white-space:nowrap;touch-action:manipulation}
 .tab.on{background:#e8ff00;border-color:#e8ff00;color:#000}
 .tab .bd{display:none;position:absolute;top:-7px;right:-4px;background:#ff2d55;color:#fff;font-size:11px;font-weight:900;padding:2px 7px;border-radius:10px;animation:pl 1s infinite}
 .tab.live .bd{display:block}
@@ -23,22 +23,33 @@ html,body{height:100%;background:#0b0b0b;color:#fff;font-family:-apple-system,"H
 <body>
 <div class="bar" id="bar"><div class="tabs">
   <button class="tab on" id="tNow">📍 いまのステージ</button>
-  <button class="tab" id="tVote">❤️ 採点・投票<span class="bd">受付中</span></button>
+  <button class="tab" id="tVote"><span id="tVoteL">❤️ 採点・投票</span><span class="bd" id="tVoteB">受付中</span></button>
 </div></div>
 <iframe class="pane on" id="pNow" src="now.html" title="いまのステージ"></iframe>
 <iframe class="pane" id="pVote" src="like.html" title="採点・投票"></iframe>
+<iframe class="pane" id="pGame" src="quest.html" title="休憩ゲーム"></iframe>
 <script>
 const $=id=>document.getElementById(id);
-function fit(){const h=$('bar').offsetHeight;['pNow','pVote'].forEach(i=>{$(i).style.top=h+'px';$(i).style.height=(innerHeight-h)+'px'})}
+/* 2026-12-18 運営「採点の投票のページが自動でゲームに変われよ」：2つめのタブは、休憩ゲームが開いている間（と遊んでいる間）だけ「🎮 休憩ゲーム」になる */
+let tab='now',gameOn=false,playing=false,hold=false,voteLive=false,lastK='',lastG='';
+const slotGame=()=>gameOn||playing||hold;
+function fit(){const h=$('bar').offsetHeight;['pNow','pVote','pGame'].forEach(p=>{$(p).style.top=h+'px';$(p).style.height=(innerHeight-h)+'px'})}
 addEventListener('resize',fit);fit();
-function go(t){const v=t==='vote';$('tNow').classList.toggle('on',!v);$('tVote').classList.toggle('on',v);$('pNow').classList.toggle('on',!v);$('pVote').classList.toggle('on',v);try{history.replaceState(null,'',v?'?tab=vote':location.pathname)}catch(e){}}
-$('tNow').onclick=()=>{go('now');try{$('pNow').contentWindow.__freshen&&$('pNow').contentWindow.__freshen()}catch(e){}};$('tVote').onclick=()=>go('vote');
-if(new URLSearchParams(location.search).get('tab')==='vote')go('vote');
-/* 採点・投票の受付が始まったら、自動でそちらを開く（同じ受付では1回だけ） */
-let lastK='';
-addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data;if(!d||d.jam!=='vote')return;
-  $('tVote').classList.toggle('live',!!d.open);
-  if(d.open&&d.k&&d.k!==lastK){lastK=d.k;go('vote')}});
+function paint(){const g=slotGame();$('tVoteL').textContent=g?'🎮 休憩ゲーム':'❤️ 採点・投票';$('tVoteB').textContent=g?'開催中':'受付中';
+  $('tVote').classList.toggle('live',g?gameOn:voteLive);
+  $('tNow').classList.toggle('on',tab==='now');$('tVote').classList.toggle('on',tab==='vote');
+  $('pNow').classList.toggle('on',tab==='now');$('pVote').classList.toggle('on',tab==='vote'&&!g);$('pGame').classList.toggle('on',tab==='vote'&&g)}
+function go(t){tab=t;paint();try{history.replaceState(null,'',t==='now'?location.pathname:'?tab=vote')}catch(e){}}
+$('tNow').onclick=()=>{hold=false;go('now');try{$('pNow').contentWindow.__freshen&&$('pNow').contentWindow.__freshen()}catch(e){}};$('tVote').onclick=()=>{if(tab==='vote')hold=false;go('vote')};
+{const q=new URLSearchParams(location.search).get('tab');if(q==='vote'||q==='game')go('vote')}
+addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data;if(!d)return;
+  if(d.jam==='vote'){voteLive=!!d.open;if(d.open&&d.k&&d.k!==lastK){lastK=d.k;if(!playing){hold=false;tab='vote'}}paint()}
+  if(d.jam==='game'){const was=slotGame(),playing0=playing;playing=!!d.playing;gameOn=d.g>0;const k=d.r+'_'+d.g;
+    if(gameOn&&k!==lastG){lastG=k;tab='vote'}
+    /* 休憩が終わったら：遊んでいない人はステージへ戻す。休憩が終わってから遊び終えた人は、結果の画面をそのまま見せる */
+    const endPlay=!d.playing&&playing0&&!gameOn;if(endPlay&&tab==='vote')hold=true;
+    if(!gameOn){lastG='';if(was&&!slotGame()&&tab==='vote')tab='now'}
+    paint()}});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 </script>
 </body>
