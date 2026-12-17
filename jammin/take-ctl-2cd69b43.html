@@ -15,6 +15,7 @@ button,select,input,textarea{font:inherit;color:inherit;touch-action:manipulatio
 .cn{display:flex;align-items:center;gap:6px;font-size:12px;color:#aaa;font-weight:700}
 .cn .d{width:9px;height:9px;border-radius:50%;background:#555}.cn .d.ok{background:#22d36b}.cn .d.ng{background:#ff2d55}
 .cn .pl{margin-left:auto;color:#e8ff00}
+.lag{text-align:right;font-size:16px;font-weight:900;margin-top:2px}.lag:empty{display:none}.lag.late{color:#ff4d63}.lag.early{color:#7ef9ff}.lag.ok{color:#3ddc84}
 .nw{margin-top:4px}.nw small{display:block;font-size:12px;color:#e8ff00;font-weight:800}
 .nw b{display:block;font-size:24px;font-weight:900;line-height:1.2}
 .nx{font-size:13px;color:#999;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -70,6 +71,7 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
 <body>
 <div class="hd">
   <div class="cn"><span class="d" id="dot"></span><span id="cst">つないでいます…</span><span class="pl" id="plan"></span></div>
+  <div class="lag" id="lag"></div>
   <div class="nw"><small id="sub"></small><b id="now">—</b></div>
   <div class="nx" id="next"></div>
   <div class="tabs"><button class="tab on" id="tOp">🎛 操作</button><button class="tab" id="tTt">📋 タイムテーブル</button></div>
@@ -127,7 +129,7 @@ function card(c){let h='',row=[],chips=[];const flush=()=>{if(row.length){h+=`<d
   return `<div class="card">${h}</div>`}
 function busyInput(){const a=document.activeElement;return a&&['INPUT','TEXTAREA','SELECT'].includes(a.tagName)}
 function render(){if(!S)return;
-  $('sub').textContent=S.sub||'';$('now').textContent=S.now||'';$('next').textContent='つぎ：'+(S.next||'');$('plan').textContent=S.plan||'';
+  $('sub').textContent=S.sub||'';$('now').textContent=S.now||'';$('next').textContent='つぎ：'+(S.next||'');$('plan').textContent=S.plan||'';{const l=S.lag||['',''];$('lag').textContent=l[0];$('lag').className='lag '+l[1]}
   $('media').textContent=S.media||'';$('warn').textContent=S.warn||'';
   if(document.activeElement!==$('xVol')&&S.vol!=null){$('xVol').value=S.vol;$('xVolT').textContent=S.vol+'%'}
   $('xPlay').classList.toggle('on',!!S.playing);$('xPlay').textContent=S.playing?'▶ 再生中':'▶ 再生';$('xBlack').classList.toggle('on',!!S.black);
