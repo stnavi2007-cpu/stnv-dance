@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0b0b">
+<title>進行（スマホ操作）｜WINTER JAMMIN' 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:#0b0b0b;color:#fff;font-family:-apple-system,"Hiragino Sans",sans-serif}
+body{padding-bottom:calc(env(safe-area-inset-bottom) + 30px)}
+button,select,input,textarea{font:inherit;color:inherit;touch-action:manipulation}
+.hd{position:sticky;top:0;z-index:5;background:#0b0b0b;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;border-bottom:1px solid #262626}
+.cn{display:flex;align-items:center;gap:6px;font-size:12px;color:#aaa;font-weight:700}
+.cn .d{width:9px;height:9px;border-radius:50%;background:#555}.cn .d.ok{background:#22d36b}.cn .d.ng{background:#ff2d55}
+.cn .pl{margin-left:auto;color:#e8ff00}
+.nw{margin-top:4px}.nw small{display:block;font-size:12px;color:#e8ff00;font-weight:800}
+.nw b{display:block;font-size:24px;font-weight:900;line-height:1.2}
+.nx{font-size:13px;color:#999;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:8px;margin-top:8px}
+.tab{flex:1;border:2px solid #333;background:#151515;color:#bbb;border-radius:8px;padding:9px 4px;font-size:15px;font-weight:900}
+.tab.on{background:#e8ff00;border-color:#e8ff00;color:#000}
+.pg{padding:10px 12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.bt{border:2px solid #333;background:#1b1b1b;border-radius:10px;padding:14px 6px;font-size:17px;font-weight:900;width:100%;position:relative}
+.bt:active{transform:scale(.97)}
+.bt.big{padding:20px 6px;font-size:21px}
+.bt.go{background:#e8ff00;border-color:#e8ff00;color:#000}
+.bt.play{background:#0f9d58;border-color:#0f9d58}
+.bt.play.on{box-shadow:0 0 0 3px #7dffb8}
+.bt.stop{background:#3a0f16;border-color:#ff2d55}
+.bt.on{background:#fff;color:#000}
+.bt.gold{background:#ffc928;border-color:#ffc928;color:#000}
+.bt.red{background:#5a1020;border-color:#8a1a30}
+.bt.pink{background:#ff2d8a;border-color:#ff2d8a}
+.bt:disabled{opacity:.35}
+.bt.wait::after{content:"";position:absolute;inset:-2px;border-radius:10px;border:2px solid #fff;animation:bl .6s infinite}
+@keyframes bl{50%{opacity:.15}}
+.md{font-size:13px;color:#bbb;margin-top:8px}
+.warn{color:#ff6b7a;font-size:14px;font-weight:800;margin-top:6px}
+.card{border:2px solid #2a2a2a;border-radius:12px;padding:10px;margin-top:12px;background:#121212}
+.card h3{font-size:16px;margin-bottom:6px}
+.card .t{font-size:15px;color:#fff;margin-top:6px;white-space:pre-wrap;line-height:1.5}
+.card .t.scst{color:#e8ff00;font-weight:800}
+.card .t.nm{font-weight:900;font-size:16px;border-top:1px solid #2a2a2a;padding-top:8px;margin-top:10px}
+.card .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.card .row .bt{flex:1 1 45%;font-size:16px;padding:13px 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:15px;font-weight:800;padding:8px 13px;border-radius:99px;background:#3a2d1a;color:#ffcf8a;border:0}
+.chip.ok{background:#0f5a3a;color:#9ff5c8}
+.sum{display:block;width:100%;text-align:left;background:none;border:0;color:#7ef9ff;font-size:15px;font-weight:800;padding:10px 0 4px}
+.lb{font-size:13px;color:#bbb;margin-top:8px;font-weight:800}
+select,input,textarea{width:100%;margin-top:4px;background:#1b1b1b;border:2px solid #333;border-radius:8px;padding:11px;font-size:17px}
+textarea{min-height:120px}
+.tt .r{display:flex;gap:10px;align-items:center;padding:12px 6px;border-bottom:1px solid #1f1f1f}
+.tt .r .tm{width:46px;font-size:14px;color:#aaa;font-weight:800;flex:none}
+.tt .r .x{flex:1;min-width:0}.tt .r .x small{display:block;font-size:11px;color:#888}.tt .r .x b{font-size:16px}
+.tt .r.done{opacity:.4}
+.tt .r.cur{background:#e8ff00;color:#000;border-radius:8px}.tt .r.cur .tm,.tt .r.cur small{color:#000}
+.tt .r.wait{animation:bl .6s infinite}
+.k-show .x b::before{content:"❤️ "}.k-solo .x b::before{content:"⚖️ "}.k-gt .x b::before{content:"⭐ "}.k-break .x b::before{content:"🎮 "}.k-result .x b::before{content:"🏆 "}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:20;background:#fff;color:#000;border-radius:12px;padding:14px;font-size:15px;font-weight:800;white-space:pre-wrap;box-shadow:0 6px 30px #000;display:none}
+.toast.on{display:block}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="hd">
+  <div class="cn"><span class="d" id="dot"></span><span id="cst">つないでいます…</span><span class="pl" id="plan"></span></div>
+  <div class="nw"><small id="sub"></small><b id="now">—</b></div>
+  <div class="nx" id="next"></div>
+  <div class="tabs"><button class="tab on" id="tOp">🎛 操作</button><button class="tab" id="tTt">📋 タイムテーブル</button></div>
+</div>
+<div class="pg" id="pOp">
+  <div class="g2"><button class="bt big" data-k="bBack">◀ 戻る</button><button class="bt big go" data-k="bGo">進む ▶</button></div>
+  <div class="g2"><button class="bt big play" data-k="bPlay" id="xPlay">▶ 再生</button><button class="bt big stop" data-k="bStop">■ 停止</button></div>
+  <div class="g2"><button class="bt" data-k="bFade">フェードアウト</button><button class="bt" data-k="bBlack" id="xBlack">暗転</button></div>
+  <div class="md" id="media"></div>
+  <div class="warn" id="warn"></div>
+  <div id="cards"></div>
+</div>
+<div class="pg tt hide" id="pTt"></div>
+<div class="toast" id="toast"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyAwEDo3jiR8Gcju5LFHvd1hQbhdonKm7dM",authDomain:"jammin-game.firebaseapp.com",projectId:"jammin-game",storageBucket:"jammin-game.firebasestorage.app",messagingSenderId:"1096728277771",appId:"1:1096728277771:web:164478df028809c752a80e"});
+const db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S=null,at=0,tab='op',pend=null,ttCur=-1;
+/* タブ */
+function go(t){tab=t;$('tOp').classList.toggle('on',t==='op');$('tTt').classList.toggle('on',t==='tt');$('pOp').classList.toggle('hide',t!=='op');$('pTt').classList.toggle('hide',t!=='tt');
+  if(t==='tt'){renderTT(true)}scrollTo(0,0);if(t==='tt')setTimeout(()=>{const c=$('pTt').querySelector('.cur');if(c)c.scrollIntoView({block:'center'})},30)}
+$('tOp').onclick=()=>go('op');$('tTt').onclick=()=>go('tt');
+/* 指示を送る */
+let toastT=null;function toast(m,ms){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms||4000)}
+$('toast').onclick=()=>$('toast').classList.remove('on');
+async function send(c,el){c.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);c.at=Date.now();
+  if(pend&&pend.el)pend.el.classList.remove('wait');pend={id:c.id,el,c,t:setTimeout(()=>{if(pend&&pend.id===c.id){if(el)el.classList.remove('wait');pend=null;toast('Mac から返事がありません。Mac の進行HTMLが開いているか確かめてください。')}},7000)};
+  if(el)el.classList.add('wait');
+  try{await setDoc(doc(db,'remote','cmd'),c)}catch(e){if(el)el.classList.remove('wait');clearTimeout(pend.t);pend=null;toast('送れませんでした。電波を確かめてください。')}}
+function onAck(a){if(!pend||!a||a.id!==pend.id)return;const p=pend;pend=null;clearTimeout(p.t);if(p.el)p.el.classList.remove('wait');
+  if(a.ask){if(confirm(a.ask))send(Object.assign({},p.c,{force:true}),p.el);return}
+  if(a.note)toast(a.note)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;
+  if(b.dataset.a==='toggle')return send({a:'toggle',k:b.dataset.k},b);
+  send({a:'click',k:b.dataset.k,text:b.dataset.tx||''},b)});
+document.addEventListener('change',e=>{const f=e.target.closest('[data-set]');if(!f)return;send({a:'set',k:f.dataset.set,v:f.value},null)});
+/* 画面 */
+function item(x){
+  if(x.h!=null)return `<h3>${esc(x.h)}</h3>`;
+  if(x.sum!=null)return `<button class="sum" data-k="${esc(x.k)}" data-a="toggle">${x.open?'▼':'▶'} ${esc(x.sum)}</button>`;
+  if(x.b!=null)return `<button class="bt ${esc(x.c||'')}" data-k="${esc(x.k)}" data-tx="${esc(x.b)}" ${x.d?'disabled':''}>${esc(x.b)}</button>`;
+  if(x.sel!=null)return `<select data-set="${esc(x.sel)}">${x.o.map(([v,t])=>`<option value="${esc(v)}" ${v===x.v?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
+  if(x.inp!=null)return x.ty==='area'?`<textarea data-set="${esc(x.inp)}" placeholder="${esc(x.ph)}">${esc(x.v)}</textarea>`:`<input type="${x.ty==='time'?'time':'text'}" data-set="${esc(x.inp)}" value="${esc(x.v)}" placeholder="${esc(x.ph)}">`;
+  if(x.lb!=null)return `<div class="lb">${esc(x.lb)}</div>`;
+  if(x.t!=null){if(x.cl==='ok'||x.cl==='ng')return `<button class="chip ${x.cl}" ${x.k?`data-k="${esc(x.k)}" data-tx="${esc(x.t)}"`:''}>${esc(x.t)}</button>`;return `<div class="t ${esc(x.cl||'')}">${esc(x.t)}</div>`}
+  return ''}
+function card(c){let h='',row=[],chips=[];const flush=()=>{if(row.length){h+=`<div class="row">${row.join('')}</div>`;row=[]}if(chips.length){h+=`<div class="chips">${chips.join('')}</div>`;chips=[]}};
+  c.items.forEach(x=>{const s=item(x);if(!s)return;if(x.b!=null){if(chips.length)flush();row.push(s)}else if(x.t!=null&&(x.cl==='ok'||x.cl==='ng')){if(row.length)flush();chips.push(s)}else{flush();h+=s}});flush();
+  return `<div class="card">${h}</div>`}
+function busyInput(){const a=document.activeElement;return a&&['INPUT','TEXTAREA','SELECT'].includes(a.tagName)}
+function render(){if(!S)return;
+  $('sub').textContent=S.sub||'';$('now').textContent=S.now||'';$('next').textContent='つぎ：'+(S.next||'');$('plan').textContent=S.plan||'';
+  $('media').textContent=S.media||'';$('warn').textContent=S.warn||'';
+  $('xPlay').classList.toggle('on',!!S.playing);$('xPlay').textContent=S.playing?'▶ 再生中':'▶ 再生';$('xBlack').classList.toggle('on',!!S.black);
+  if(!busyInput())$('cards').innerHTML=(S.stage?'':`<div class="card"><div class="t scst">⚠️ Mac の本番画面が開いていません（Mac で「① 本番画面を開く」）</div></div>`)+S.cards.map(card).join('');
+  renderTT(false);onAck(S.ack)}
+function renderTT(force){if(!S)return;if(!force&&tab!=='tt'&&ttCur===S.cur)return;const was=ttCur;ttCur=S.cur;
+  $('pTt').innerHTML=S.list.map(([tm,k,sub,t],i)=>`<div class="r k-${k} ${i===S.cur?'cur':i<S.cur?'done':''}" data-i="${i}"><span class="tm">${esc(tm)}</span><span class="x"><small>${esc(sub)}</small><b>${esc(t)}</b></span></div>`).join('');
+  if(tab==='tt'&&was!==S.cur){const c=$('pTt').querySelector('.cur');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})}}
+$('pTt').addEventListener('click',e=>{const r=e.target.closest('[data-i]');if(!r)return;send({a:'goto',i:+r.dataset.i},r)});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!busyInput())render()},50));
+/* つながり */
+function conn(){const ok=S&&Date.now()-at<95000;$('dot').className='d '+(S?(ok?'ok':'ng'):'');$('cst').textContent=!S?'つないでいます…':ok?'Mac とつながっています':'Mac から知らせが来ていません（Mac の進行HTMLを確かめて）'}
+setInterval(conn,3000);
+onSnapshot(doc(db,'remote','state'),s=>{const d=s.exists()?s.data():null;if(!d)return;try{S=JSON.parse(d.j);at=d.at||0}catch(e){return}conn();render()},()=>{conn()});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+</script>
+</body>
+</html>
