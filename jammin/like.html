@@ -141,7 +141,7 @@ function render(){
     $('msg').innerHTML=st.stage==='closed'?(m!=null?`受付終了<br>あなたの評価：${m}点`:'受付終了<br>次のチームも応援してね'):'もうすぐ受付スタート';
   }
 }
-onSnapshot(doc(db,'scState','main'),s=>{st=s.data()||null;if(st)countdown();render();},e=>{$('msg').textContent='つながりません。電波を確認してね';});
+onSnapshot(doc(db,'scState','main'),s=>{st=s.data()||null;if(st)countdown();render();hubPost();},e=>{$('msg').textContent='つながりません。電波を確認してね';});
 function burst(n){
   const mid=$('mid');
   for(let i=0;i<4+n*4;i++){const f=document.createElement('div');f.className='fly';f.textContent=n?['💛','💛','🤍','✨'][i%4]:'🤍';
@@ -173,7 +173,9 @@ function fRender(){const a=fn&&fn.aud,d=a&&a.show&&fn.divs&&fn.divs[a.g];$('fin'
   $('fCd').textContent=a.st==='ending'&&fLeft()>0?`⏱ あと ${fLeft()} 秒で締切`:'';
   $('fMsg').innerHTML=m?`投票しました：<b style="color:${m==='R'?'#ff4d63':'#5b8cff'}">${m==='R'?'赤':'青'}</b><br>結果はステージで発表！`:fCan()?'勝ったと思う方をタップ！':a.st==='wait'?'もうすぐ受付スタート':'受付終了<br>結果はステージで発表！';
   if(!fCan())$('fc').classList.remove('on')}
-onSnapshot(doc(db,'fnState','main'),s=>{fn=s.data()||null;fRender()},()=>{});
+onSnapshot(doc(db,'fnState','main'),s=>{fn=s.data()||null;fRender();hubPost()},()=>{});
+/* まとめページ（jammin/）の中で開いているとき、受付が始まったことを親に知らせる（2026-12-17） */
+function hubPost(){if(parent===window)return;const sc=!!(st&&st.phase!=='result'&&st.current>=0&&(st.stage==='open'||st.stage==='ending'));const fo=!!(fn&&fn.aud&&fn.aud.show&&(fn.aud.st==='open'||fn.aud.st==='ending'));try{parent.postMessage({jam:'vote',open:sc||fo,k:(sc?'s'+st.round+'_'+st.current:'')+(fo?'f'+fn.aud.g+'_'+fn.aud.r:'')},location.origin)}catch(e){}}
 setInterval(()=>{if(fn&&fn.aud&&fn.aud.st==='ending')fRender()},500);
 function fAsk(c){if(!fCan()||fMine())return;const d=fn.divs[fn.aud.g];fPick=c;
   $('fcT').innerHTML=`<span style="color:${c==='R'?'#ff4d63':'#5b8cff'}">${c==='R'?'赤':'青'}</span>　${esc(c==='R'?(d.rg||d.red):(d.bg||d.blue))}<br>に投票しますか？`;$('fc').classList.add('on')}
