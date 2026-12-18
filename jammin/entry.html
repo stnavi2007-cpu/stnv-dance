@@ -91,10 +91,6 @@
       <label>入場の区分</label>
       <button type="button" class="catbtn" id="cat-g"><div class="t">一般</div><div class="d">出演者のご家族・ご友人など、<br>A対象以外の方はこちら</div></button>
       <button type="button" class="catbtn" id="cat-a"><div class="t">A対象（優先入場 12:30〜12:35）</div><div class="d">チャイルド部門の出演者／<br>たけ・なな・ふうた先生の<br>キッズクラスの保護者</div></button>
-      <div id="performer-block" class="hidden">
-        <label for="performer">出演者（お子さま）のお名前</label>
-        <input type="text" id="performer" placeholder="例）山田 花子">
-      </div>
       <label>同行者の人数（ご本人は含みません）</label>
       <div class="pills" id="pills"></div>
       <button class="cta" id="submit">申し込む</button>
@@ -242,7 +238,6 @@ function setCategory(c) {
   category = c;
   $('cat-g').classList.toggle('on', c === 'G');
   $('cat-a').classList.toggle('on', c === 'A');
-  $('performer-block').classList.toggle('hidden', c !== 'A');
 }
 $('cat-g').onclick = function(){ setCategory('G'); };
 $('cat-a').onclick = function(){ setCategory('A'); };
@@ -280,7 +275,7 @@ function renderPass(pass) {
     show('view-pass');
   } else {
     $('done-name').textContent = pass.name + ' 様（' + pass.people + '名）';
-    $('done-detail').textContent = (pass.category === 'A' ? 'A対象（出演者：' + (pass.performer || '') + '）／' : '一般／') + '合計' + pass.people + '名';
+    $('done-detail').textContent = (pass.category === 'A' ? 'A対象／' : '一般／') + '合計' + pass.people + '名';
     $('edit-open').style.display = canEdit ? '' : 'none';
     show('view-done');
   }
@@ -293,7 +288,6 @@ function openForm(m) {
     $('form-intro').textContent = '直したいところを変更して「訂正する」を押してください。';
     $('name').value = currentPass.name || '';
     setCategory(currentPass.category === 'A' ? 'A' : 'G');
-    $('performer').value = currentPass.performer || '';
     setCompanions(currentPass.companions || 0);
     $('submit').textContent = '訂正する';
     $('form-back').classList.remove('hidden');
@@ -356,7 +350,7 @@ function loadState() {
   } else if (DEMO === 'pass') {
     applyState({ open: true, beforeOpen: false, afterClose: false,
       openAt: '2026-12-19T20:00:00+09:00',
-      pass: { assigned: true, group: 'A', time: '12:30〜12:35', name: '山田 花子', category: 'A', performer: '山田 花子', companions: 3, people: 4, cancelled: false } });
+      pass: { assigned: true, group: 'A', time: '12:30〜12:35', name: '山田 花子', category: 'A', performer: '', companions: 3, people: 4, cancelled: false } });
   } else if (DEMO === 'before') {
     applyState({ open: false, beforeOpen: true, afterClose: false,
       openAt: '2026-12-19T20:00:00+09:00', pass: null });
@@ -368,12 +362,11 @@ function loadState() {
 
 $('submit').onclick = function(){
   var name = $('name').value.replace(/\s+/g, ' ').trim();
-  var performer = $('performer').value.replace(/\s+/g, ' ').trim();
+  var performer = '';  /* 2026-12-18 たけさん決定：出演者名の入力は廃止（空で送る） */
   var err = $('form-err');
   err.textContent = '';
   if (!name) { err.textContent = 'お名前を入れてください。'; return; }
   if (!category) { err.textContent = '入場の区分を選んでください。'; return; }
-  if (category === 'A' && !performer) { err.textContent = '出演者（お子さま）のお名前を入れてください。'; return; }
   var btn = $('submit');
   btn.disabled = true;
   btn.textContent = '送信中…';
@@ -398,7 +391,6 @@ $('submit').onclick = function(){
   function errMsg(e) {
     return e === 'not_open' ? '受付はまだ始まっていません。' :
            e === 'closed' ? '受付は終了しました。' :
-           e === 'performer_required' ? '出演者（お子さま）のお名前を入れてください。' :
            '送信できませんでした。もう一度お試しください。';
   }
   function send() {
@@ -457,9 +449,7 @@ $('reapply').onclick = function(){
   currentPass = null;
   try { localStorage.removeItem('jammin_entry_token'); localStorage.removeItem('jammin_entry_pending'); } catch (e) {}
   $('name').value = '';
-  $('performer').value = '';
   setCategory(null);
-  $('performer-block').classList.add('hidden');
   setCompanions(0);
   loadState();
 };
