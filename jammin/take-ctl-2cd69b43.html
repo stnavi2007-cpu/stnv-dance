@@ -93,7 +93,7 @@ const app=initializeApp({apiKey:"AIzaSyAwEDo3jiR8Gcju5LFHvd1hQbhdonKm7dM",authDo
 const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let S=null,at=0,tab='op',pend=null,ttCur=-1;
+let S=null,at=0,tab='op',ttCur=-1;
 /* タブ */
 function go(t){tab=t;$('tOp').classList.toggle('on',t==='op');$('tTt').classList.toggle('on',t==='tt');$('pOp').classList.toggle('hide',t!=='op');$('pTt').classList.toggle('hide',t!=='tt');
   if(t==='tt'){renderTT(true)}scrollTo(0,0);if(t==='tt')setTimeout(()=>{const c=$('pTt').querySelector('.cur');if(c)c.scrollIntoView({block:'center'})},30)}
@@ -101,13 +101,19 @@ $('tOp').onclick=()=>go('op');$('tTt').onclick=()=>go('tt');
 /* 指示を送る */
 let toastT=null;function toast(m,ms){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms||4000)}
 $('toast').onclick=()=>$('toast').classList.remove('on');
-async function send(c,el){c.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);c.at=Date.now();
-  if(pend&&pend.el)pend.el.classList.remove('wait');pend={id:c.id,el,c,t:setTimeout(()=>{if(pend&&pend.id===c.id){if(el)el.classList.remove('wait');pend=null;toast('Mac から返事がありません。Mac の進行HTMLが開いているか確かめてください。')}},7000)};
-  if(el)el.classList.add('wait');
-  try{await setDoc(doc(db,'remote','cmd'),c)}catch(e){if(el)el.classList.remove('wait');clearTimeout(pend.t);pend=null;toast('送れませんでした。電波を確かめてください。')}}
-function onAck(a){if(!pend||!a||a.id!==pend.id)return;const p=pend;pend=null;clearTimeout(p.t);if(p.el)p.el.classList.remove('wait');
-  if(a.ask){if(confirm(a.ask))send(Object.assign({},p.c,{force:true}),p.el);return}
-  if(a.note)toast(a.note)}
+/* 2026-12-19 運営「次の組のボタンの反応が悪い」：連打しても1回も消えないよう、指示は直近10件を並べて送る（Mac は見ていない分を順に全部実行）。返事待ちでも次を送れる */
+let cmdList=[];const pend=new Map();
+function send(c,el){c.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);c.at=Date.now();
+  if(c.a==='set'&&c.k==='vol')cmdList=cmdList.filter(x=>!(x.a==='set'&&x.k==='vol'));
+  cmdList.push(c);if(cmdList.length>10)cmdList=cmdList.slice(-10);
+  if(el){el.classList.add('wait');const p={el,c,k:el.dataset.k||null,t:setTimeout(()=>{if(pend.has(c.id)){pend.delete(c.id);unwait(p);toast('Mac から返事がありません。Mac の進行HTMLが開いているか確かめてください。')}},7000)};pend.set(c.id,p)}
+  setDoc(doc(db,'remote','cmd'),{list:cmdList}).catch(()=>{const p=pend.get(c.id);if(p){clearTimeout(p.t);pend.delete(c.id);unwait(p)}toast('送れませんでした。電波を確かめてください。')})}
+function unwait(p){if(p.el)p.el.classList.remove('wait');if(p.k){const e=document.querySelector(`[data-k="${CSS.escape(p.k)}"]`);if(e)e.classList.remove('wait')}}
+function onAck(list){if(!Array.isArray(list))list=list?[list]:[];
+  for(const a of list){const p=pend.get(a.id);if(!p)continue;pend.delete(a.id);clearTimeout(p.t);unwait(p);
+    if(a.ask){if(confirm(a.ask))send(Object.assign({},p.c,{force:true}),p.el);continue}
+    if(a.note)toast(a.note)}
+  for(const p of pend.values())if(p.k){const e=document.querySelector(`[data-k="${CSS.escape(p.k)}"]`);if(e)e.classList.add('wait')}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;
   if(b.dataset.a==='toggle')return send({a:'toggle',k:b.dataset.k},b);
   send({a:'click',k:b.dataset.k,text:b.dataset.tx||''},b)});
@@ -132,17 +138,21 @@ function card(c){let h='',row=[],chips=[];const flush=()=>{if(row.length){h+=`<d
   c.items.forEach(x=>{const s=item(x);if(!s)return;if(x.b!=null){if(chips.length)flush();row.push(s)}else if(x.t!=null&&(x.cl==='ok'||x.cl==='ng')){if(row.length)flush();chips.push(s)}else{flush();h+=s}});flush();
   return `<div class="card">${h}</div>`}
 function busyInput(){const a=document.activeElement;return a&&['INPUT','TEXTAREA','SELECT'].includes(a.tagName)}
+let lastCards='',fingerDown=false,needRender=false;
 function render(){if(!S)return;
   $('sub').textContent=S.sub||'';$('now').textContent=S.now||'';$('next').textContent='つぎ：'+(S.next||'');$('plan').textContent=S.plan||'';{const l=S.lag||['',''];$('lag').textContent=l[0];$('lag').className='lag '+l[1]}
   $('warn').textContent=S.warn||'';
   if(!volDrag&&document.activeElement!==$('xVol')&&S.vol!=null){$('xVol').value=S.vol;$('xVolT').textContent=S.vol+'%'}
   $('xPlay').classList.toggle('on',!!S.playing);$('xPlay').textContent=S.playing?'▶ 再生中':'▶ 再生';$('xBlack').classList.toggle('on',!!S.black);
-  if(!busyInput())$('cards').innerHTML=S.cards.map(card).join('')+(S.stage?'':`<div class="card"><div class="t scst">⚠️ Mac の本番画面が開いていません（Mac で「① 本番画面を開く」）</div></div>`);
+  {const h=S.cards.map(card).join('')+(S.stage?'':`<div class="card"><div class="t scst">⚠️ Mac の本番画面が開いていません（Mac で「① 本番画面を開く」）</div></div>`);
+    if(fingerDown)needRender=true;else if(!busyInput()&&h!==lastCards){lastCards=h;$('cards').innerHTML=h}}
   renderTT(false);onAck(S.ack)}
 function renderTT(force){if(!S)return;if(!force&&tab!=='tt'&&ttCur===S.cur)return;const was=ttCur;ttCur=S.cur;
   $('pTt').innerHTML=S.list.map(([tm,k,sub,t],i)=>`<div class="r k-${k} ${i===S.cur?'cur':i<S.cur?'done':''}" data-i="${i}"><span class="tm">${esc(tm)}</span><span class="x"><small>${esc(sub)}</small><b>${esc(t)}</b></span></div>`).join('');
   if(tab==='tt'&&was!==S.cur){const c=$('pTt').querySelector('.cur');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})}}
 $('pTt').addEventListener('click',e=>{const r=e.target.closest('[data-i]');if(!r)return;send({a:'goto',i:+r.dataset.i},r)});
+['pointerdown','touchstart'].forEach(ev=>$('cards').addEventListener(ev,()=>{fingerDown=true},{passive:true}));
+['pointerup','pointercancel','touchend','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>{if(!fingerDown)return;setTimeout(()=>{fingerDown=false;if(needRender){needRender=false;render()}},30)},{passive:true}));
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!busyInput())render()},50));
 /* つながり */
 function conn(){const ok=S&&Date.now()-at<95000;$('dot').className='d '+(S?(ok?'ok':'ng'):'');$('cst').textContent=!S?'つないでいます…':ok?'Mac とつながっています':'Mac から知らせが来ていません（Mac の進行HTMLを確かめて）'}
