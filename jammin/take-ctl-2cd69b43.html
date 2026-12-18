@@ -8,7 +8,7 @@
 <title>進行（スマホ操作）｜WINTER JAMMIN' 2026</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{background:#0b0b0b;color:#fff;font-family:-apple-system,"Hiragino Sans",sans-serif}
+html,body{overscroll-behavior-x:none;background:#0b0b0b;color:#fff;font-family:-apple-system,"Hiragino Sans",sans-serif}
 body{padding-bottom:calc(env(safe-area-inset-bottom) + 30px)}
 button,select,input,textarea{font:inherit;color:inherit;touch-action:manipulation}
 .hd{position:sticky;top:0;z-index:5;background:#0b0b0b;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;border-bottom:1px solid #262626}
@@ -66,6 +66,17 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
 .toast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:20;background:#fff;color:#000;border-radius:12px;padding:14px;font-size:15px;font-weight:800;white-space:pre-wrap;box-shadow:0 6px 30px #000;display:none}
 .toast.on{display:block}
 .hide{display:none!important}
+/* 2026-12-19 スワイプで モニター ／ 操作 ／ サンプラー */
+.sw{display:flex;justify-content:center;gap:14px;margin-top:6px;font-size:11px;color:#666;font-weight:800}.sw span.on{color:#e8ff00}
+.slide-l{animation:sl .18s ease-out}.slide-r{animation:sr .18s ease-out}@keyframes sl{from{transform:translateX(40px);opacity:.3}}@keyframes sr{from{transform:translateX(-40px);opacity:.3}}
+.bt small.rm{display:block;font-size:12px;font-weight:800;opacity:.9;margin-top:2px}
+.monw{position:relative;width:100%;background:#000;border:2px solid #333;border-radius:8px;overflow:hidden}
+.monw iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;background:#000}
+.monmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#888;font-size:14px;font-weight:800;text-align:center;padding:10px}
+.rg{border-top:1px solid #2a2a2a;padding:8px 0}.rg b{font-size:15px;color:#ffcf8a}.rg.on{background:#2a2a00;border-radius:8px;padding:8px}.rg.on b{color:#e8ff00}
+.rg .ns{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:17px;font-weight:800}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sg .bt{padding:26px 6px;font-size:18px;background:#1d1640;border-color:#5b4bd6}
 </style>
 </head>
 <body>
@@ -74,7 +85,8 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
   <div class="lag" id="lag"></div>
   <div class="nw"><small id="sub"></small><b id="now">—</b></div>
   <div class="nx" id="next"></div>
-  <div class="tabs"><button class="tab on" id="tOp">🎛 操作</button><button class="tab" id="tTt">📋 タイムテーブル</button></div>
+  <div class="tabs" id="tabs"><button class="tab on" id="tOp">🎛 操作</button><button class="tab" id="tTt">📋 タイムテーブル</button></div>
+  <div class="sw"><span id="swMon">◀ モニター</span><span id="swMain" class="on">操作</span><span id="swSamp">サンプラー ▶</span></div>
 </div>
 <div class="pg" id="pOp">
   <div class="g2"><button class="bt big" data-k="bBack">◀ 戻る</button><button class="bt big go" data-k="bGo">進む ▶</button></div>
@@ -85,6 +97,8 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
   <div id="cards"></div>
 </div>
 <div class="pg tt hide" id="pTt"></div>
+<div class="pg hide" id="pMon"><div class="monw" id="monW"><iframe id="monF" srcdoc="<!DOCTYPE html><html><head></head><body></body></html>"></iframe><div class="monmsg" id="monMsg">つないでいます…</div></div><div id="roll"></div></div>
+<div class="pg hide" id="pSamp"><div class="sg" id="sg"></div><div class="g2" style="margin-top:14px"><button class="bt stop" id="sStop" style="grid-column:1/3">■ サンプラーを止める</button></div></div>
 <div class="toast" id="toast"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
@@ -95,7 +109,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S=null,at=0,tab='op',ttCur=-1;
 /* タブ */
-function go(t){tab=t;$('tOp').classList.toggle('on',t==='op');$('tTt').classList.toggle('on',t==='tt');$('pOp').classList.toggle('hide',t!=='op');$('pTt').classList.toggle('hide',t!=='tt');
+function go(t){tab=t;if(mode!=='main')return;$('tOp').classList.toggle('on',t==='op');$('tTt').classList.toggle('on',t==='tt');$('pOp').classList.toggle('hide',t!=='op');$('pTt').classList.toggle('hide',t!=='tt');
   if(t==='tt'){renderTT(true)}scrollTo(0,0);if(t==='tt')setTimeout(()=>{const c=$('pTt').querySelector('.cur');if(c)c.scrollIntoView({block:'center'})},30)}
 $('tOp').onclick=()=>go('op');$('tTt').onclick=()=>go('tt');
 /* 指示を送る */
@@ -143,10 +157,10 @@ function render(){if(!S)return;
   $('sub').textContent=S.sub||'';$('now').textContent=S.now||'';$('next').textContent='つぎ：'+(S.next||'');$('plan').textContent=S.plan||'';{const l=S.lag||['',''];$('lag').textContent=l[0];$('lag').className='lag '+l[1]}
   $('warn').textContent=S.warn||'';
   if(!volDrag&&document.activeElement!==$('xVol')&&S.vol!=null){$('xVol').value=S.vol;$('xVolT').textContent=S.vol+'%'}
-  $('xPlay').classList.toggle('on',!!S.playing);$('xPlay').textContent=S.playing?'▶ 再生中':'▶ 再生';$('xBlack').classList.toggle('on',!!S.black);
+  $('xPlay').classList.toggle('on',!!S.playing);updPlay();$('xBlack').classList.toggle('on',!!S.black);
   {const h=S.cards.map(card).join('')+(S.stage?'':`<div class="card"><div class="t scst">⚠️ Mac の本番画面が開いていません（Mac で「① 本番画面を開く」）</div></div>`);
     if(fingerDown)needRender=true;else if(!busyInput()&&h!==lastCards){lastCards=h;$('cards').innerHTML=h}}
-  renderTT(false);onAck(S.ack)}
+  renderTT(false);renderRoll();renderSamp();onAck(S.ack)}
 function renderTT(force){if(!S)return;if(!force&&tab!=='tt'&&ttCur===S.cur)return;const was=ttCur;ttCur=S.cur;
   $('pTt').innerHTML=S.list.map(([tm,k,sub,t],i)=>`<div class="r k-${k} ${i===S.cur?'cur':i<S.cur?'done':''}" data-i="${i}"><span class="tm">${esc(tm)}</span><span class="x"><small>${esc(sub)}</small><b>${esc(t)}</b></span></div>`).join('');
   if(tab==='tt'&&was!==S.cur){const c=$('pTt').querySelector('.cur');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})}}
@@ -154,6 +168,49 @@ $('pTt').addEventListener('click',e=>{const r=e.target.closest('[data-i]');if(!r
 ['pointerdown','touchstart'].forEach(ev=>$('cards').addEventListener(ev,()=>{fingerDown=true},{passive:true}));
 ['pointerup','pointercancel','touchend','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>{if(!fingerDown)return;setTimeout(()=>{fingerDown=false;if(needRender){needRender=false;render()}},30)},{passive:true}));
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!busyInput())render()},50));
+/* 2026-12-19 再生ボタンに残り時間 */
+const mmss=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+function updPlay(){if(!S)return;const b=$('xPlay');let h='▶ 再生';if(S.playing){h='▶ 再生中';if(S.end)h+=`<small class="rm">残り ${mmss((S.end-Date.now())/1000)}</small>`}if(b.innerHTML!==h)b.innerHTML=h}
+setInterval(updPlay,250);
+/* 2026-12-19 スワイプ：右→左＝サンプラー、左→右＝モニター */
+let mode='main';const ORDER=['mon','main','samp'];
+function setMode(m,dir){if(m===mode)return;mode=m;
+  $('tabs').classList.toggle('hide',m!=='main');$('pOp').classList.toggle('hide',m!=='main'||tab!=='op');$('pTt').classList.toggle('hide',m!=='main'||tab!=='tt');
+  $('pMon').classList.toggle('hide',m!=='mon');$('pSamp').classList.toggle('hide',m!=='samp');
+  ['Mon','Main','Samp'].forEach(k=>$('sw'+k).classList.toggle('on',k.toLowerCase()===m));
+  const el=m==='main'?$(tab==='op'?'pOp':'pTt'):$(m==='mon'?'pMon':'pSamp');el.classList.remove('slide-l','slide-r');void el.offsetWidth;el.classList.add(dir>0?'slide-l':'slide-r');
+  scrollTo(0,0);monWatch(m==='mon');if(m==='mon')monFit()}
+$('swMon').onclick=()=>setMode('mon',-1);$('swMain').onclick=()=>setMode('main',mode==='mon'?1:-1);$('swSamp').onclick=()=>setMode('samp',1);
+let sx=0,sy=0,st0=0,sOk=false;
+document.addEventListener('touchstart',e=>{const t=e.touches[0];const tg=e.target;sOk=e.touches.length===1&&!tg.closest('input,select,textarea');sx=t.clientX;sy=t.clientY;st0=Date.now()},{passive:true});
+document.addEventListener('touchend',e=>{if(!sOk)return;sOk=false;const t=e.changedTouches[0];const dx=t.clientX-sx,dy=t.clientY-sy;
+  if(Date.now()-st0>700||Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.8)return;
+  const i=ORDER.indexOf(mode)+(dx<0?1:-1);if(i<0||i>=ORDER.length)return;setMode(ORDER[i],dx<0?1:-1)},{passive:true});
+/* サンプラー */
+let sampKey='';
+function renderSamp(){const l=(S&&S.samp)||[];const k=JSON.stringify(l);if(k===sampKey)return;sampKey=k;
+  $('sg').innerHTML=(l.length?l:Array(8).fill('')).map((n,i)=>`<button class="bt" data-samp="${i}" ${n?'':'disabled'}>${n?esc(n):'（空き）'}</button>`).join('')}
+$('sg').addEventListener('click',e=>{const b=e.target.closest('[data-samp]');if(!b||b.disabled)return;send({a:'samp',i:+b.dataset.samp},b)});
+$('sStop').onclick=()=>send({a:'sampStop'},$('sStop'));
+/* 点呼（ソロバトル予選のときだけ） */
+let rollKey='';
+function renderRoll(){const r=S&&S.roll;const k=JSON.stringify(r||null);if(k===rollKey)return;rollKey=k;
+  if(!r){$('roll').innerHTML='';return}const L='ABCDEFGHIJKLMN';
+  $('roll').innerHTML=`<div class="card"><h3>📣 点呼：${esc(r.div)}（左→右）</h3>`+r.g.map((ns,i)=>`<div class="rg ${r.k>=0&&(r.k>>1)===i?'on':''}"><b>${L[i]}組（${ns.length}人）${r.k>=0&&(r.k>>1)===i?'　◀ いま':''}</b><div class="ns">${ns.map(n=>`<span>${esc(n)}</span>`).join('')}</div></div>`).join('')+'</div>'}
+/* モニター：見ている間だけ Mac に「見ています」と知らせ、本番画面の中身を受け取る */
+let monUn=[],monHb=null,monCss=null,monW0=1280,monH0=720;
+function monWatch(on){monUn.forEach(f=>f());monUn=[];clearInterval(monHb);
+  if(!on){setDoc(doc(db,'remote','mon'),{at:0}).catch(()=>{});return}
+  const hb=()=>setDoc(doc(db,'remote','mon'),{at:Date.now()}).catch(()=>{});hb();monHb=setInterval(hb,20000);
+  monUn.push(onSnapshot(doc(db,'remote','stagecss'),s=>{const d=s.exists()?s.data():null;if(!d)return;monW0=d.w||1280;monH0=d.hgt||720;
+    const D=$('monF').contentDocument;if(D&&D.head)D.head.innerHTML=d.h+'<style>html,body{overflow:hidden!important}</style>';monFit()},()=>{}));
+  monUn.push(onSnapshot(doc(db,'remote','stage'),s=>{const d=s.exists()?s.data():null;const D=$('monF').contentDocument;
+    if(!d||!d.b){$('monMsg').textContent=d?'Mac の本番画面が開いていません':'つないでいます…';$('monMsg').classList.remove('hide');return}
+    const nb=new DOMParser().parseFromString('<!DOCTYPE html><html><head></head>'+d.b+'</html>','text/html').body;
+    if(D&&D.body){D.body.replaceWith(D.importNode(nb,true));$('monMsg').classList.add('hide')}},()=>{}))}
+function monFit(){const W=$('monW').clientWidth||360;const sc=W/monW0;const f=$('monF');f.style.width=monW0+'px';f.style.height=monH0+'px';f.style.transform=`scale(${sc})`;$('monW').style.height=Math.round(monH0*sc)+'px'}
+addEventListener('resize',()=>{if(mode==='mon')monFit()});
+document.addEventListener('visibilitychange',()=>{if(mode==='mon')monWatch(document.visibilityState==='visible')});
 /* つながり */
 function conn(){const ok=S&&Date.now()-at<95000;$('dot').className='d '+(S?(ok?'ok':'ng'):'');$('cst').textContent=!S?'つないでいます…':ok?'Mac とつながっています':'Mac から知らせが来ていません（Mac の進行HTMLを確かめて）'}
 setInterval(conn,3000);
