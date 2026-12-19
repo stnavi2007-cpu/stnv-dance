@@ -174,7 +174,7 @@ function fRender(){const a=fn&&fn.aud,d=a&&a.show&&fn.divs&&fn.divs[a.g];$('fin'
   const m=fMine(),can=fCan()&&!m;
   ['R','Y','B'].forEach(c=>{const b=$('v'+c);b.style.display=cand.includes(c)?'block':'none';b.disabled=!can&&m!==c;b.classList.toggle('me',m===c)});
   $('fCd').textContent=a.st==='ending'&&fLeft()>0?`⏱ あと ${fLeft()} 秒で締切`:'';
-  $('fMsg').innerHTML=m?`投票しました：<b style="color:${{R:'#ff4d63',Y:'#ffd400',B:'#5b8cff'}[m]}">${{R:'赤',Y:'黄',B:'青'}[m]}</b><br>結果はステージで発表！`:fCan()?'勝ったと思う方をタップ！':a.st==='wait'?'もうすぐ受付スタート':'受付終了<br>結果はステージで発表！';
+  $('fMsg').innerHTML=m?`投票しました：<b style="color:${{R:'#ff4d63',Y:'#ffd400',B:'#5b8cff'}[m]}">${{R:'赤',Y:'黄',B:'青'}[m]}</b><br>結果はステージで発表！`:fCan()?'グッときた方をタップ！':a.st==='wait'?'もうすぐ受付スタート':'受付終了<br>結果はステージで発表！';
   if(!fCan())$('fc').classList.remove('on')}
 onSnapshot(doc(db,'fnState','main'),s=>{fn=s.data()||null;fRender();hubPost()},()=>{});
 /* まとめページ（jammin/）の中で開いているとき、受付が始まったことを親に知らせる（2026-12-17） */
