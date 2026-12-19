@@ -92,6 +92,7 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
   <div class="g2"><button class="bt big" data-k="bBack">◀ 戻る</button><button class="bt big go" data-k="bGo">進む ▶</button></div>
   <div class="g2"><button class="bt big play" data-k="bPlay" id="xPlay">▶ 再生</button><button class="bt big stop" data-k="bStop">■ 停止</button></div>
   <div class="g2"><button class="bt" data-k="bFade">フェードアウト</button><button class="bt" data-k="bBlack" id="xBlack">暗転</button></div>
+  <div class="vl" id="seekRow"><span>⏩ 位置</span><input type="range" class="rng" id="xSeek" min="0" max="1000" value="0" disabled><b id="xSeekT">--:--</b></div>
   <div class="vl"><span>🔊 音量</span><input type="range" class="rng" id="xVol" data-set="vol" min="0" max="100" value="100"><b id="xVolT">100%</b></div>
   <div class="warn" id="warn"></div>
   <div id="cards"></div>
@@ -168,6 +169,16 @@ $('pTt').addEventListener('click',e=>{const r=e.target.closest('[data-i]');if(!r
 ['pointerdown','touchstart'].forEach(ev=>$('cards').addEventListener(ev,()=>{fingerDown=true},{passive:true}));
 ['pointerup','pointercancel','touchend','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>{if(!fingerDown)return;setTimeout(()=>{fingerDown=false;if(needRender){needRender=false;render()}},30)},{passive:true}));
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!busyInput())render()},50));
+/* 2026-12-19 運営「スマホにも曲を飛ばせる再生位置のフェーダー。音量の上に」 */
+let skDrag=false,skT=0,skTm=null,skMoved=false;
+function skPos(){if(!S||!S.dur)return null;if(S.playing&&S.end)return Math.max(0,Math.min(S.dur,S.dur-(S.end-Date.now())/1000));return S.pos!=null?S.pos:null}
+function skShow(){const r=$('xSeek'),p=skPos();r.disabled=!(S&&S.dur);if(skDrag)return;
+  if(p==null||!S.dur){r.value=0;$('xSeekT').textContent='--:--';return}r.value=Math.round(p/S.dur*1000);$('xSeekT').textContent=mmss(p)}
+setInterval(skShow,250);
+const skSend=()=>{if(!S||!S.dur)return;skT=Date.now();send({a:'seek',t:$('xSeek').value/1000*S.dur},null)};
+$('xSeek').addEventListener('input',()=>{if(!S||!S.dur)return;skMoved=true;$('xSeekT').textContent=mmss($('xSeek').value/1000*S.dur);clearTimeout(skTm);const w=250-(Date.now()-skT);if(w<=0)skSend();else skTm=setTimeout(skSend,w)});
+['pointerdown','touchstart'].forEach(ev=>$('xSeek').addEventListener(ev,()=>{skDrag=true;skMoved=false},{passive:true}));
+['pointerup','touchend','touchcancel'].forEach(ev=>$('xSeek').addEventListener(ev,()=>{clearTimeout(skTm);if(skMoved)skSend();skMoved=false;setTimeout(()=>skDrag=false,1200)},{passive:true}));
 /* 2026-12-19 再生ボタンに残り時間 */
 const mmss=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 function updPlay(){if(!S)return;const b=$('xPlay');let h='▶ 再生';if(S.playing){h='▶ 再生中';if(S.end)h+=`<small class="rm">残り ${mmss((S.end-Date.now())/1000)}</small>`}if(b.innerHTML!==h)b.innerHTML=h}
