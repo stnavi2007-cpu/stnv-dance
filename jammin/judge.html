@@ -94,6 +94,14 @@ h1{font-size:22px;font-weight:900}
 .fres .w{margin-top:8px;font-size:22px;font-weight:900}
 .fres .w b{color:#e8ff00;font-family:Anton,sans-serif;letter-spacing:.06em;margin-right:6px}
 .dlive{font-size:12px;font-weight:900;color:#000;background:#e8ff00;padding:2px 7px;border-radius:3px;margin-left:6px;vertical-align:2px}
+/* 2026-12-20 運営「◎○の画面にメモボタン。白紙に手書きで落書き。やり直す・全部消す・保存・戻る。画面いっぱい」 */
+#pad{position:fixed;inset:0;z-index:30;background:#fff;display:none;flex-direction:column}#pad.on{display:flex}
+#pad .tb{display:flex;gap:6px;align-items:center;padding:calc(env(safe-area-inset-top) + 6px) 8px 6px;background:#111;flex-wrap:wrap}
+#pad .tb button{border:0;border-radius:8px;padding:10px 12px;font-size:15px;font-weight:900;background:#333;color:#fff}
+#pad .tb .sv{background:#e8ff00;color:#000;margin-left:auto}#pad .tb .pc{width:34px;height:34px;padding:0;border:3px solid #555}#pad .tb .pc.on{border-color:#e8ff00}
+#pad .tb button:disabled{opacity:.35}#pad .nm{color:#fff;font-weight:900;font-size:14px;max-width:30vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#pad canvas{flex:1;width:100%;touch-action:none;display:block;background:#fff}
+.bx .hw{position:absolute;right:3px;bottom:2px;font-size:11px}.bx{position:relative}
 </style>
 </head>
 <body>
@@ -158,11 +166,15 @@ h1{font-size:22px;font-weight:900}
   <button class="btn" id="mfOk">この判定で送る</button>
   <button class="btn gray" id="mfNg">もどる</button>
 </div></div>
+<div id="pad"><div class="tb"><button id="pdBack">‹ 戻る</button><span class="nm" id="pdName"></span>
+  <button class="pc on" data-c="#111" style="background:#111"></button><button class="pc" data-c="#e0182d" style="background:#e0182d"></button><button class="pc" data-c="#1a5cff" style="background:#1a5cff"></button>
+  <button id="pdUndo">↶ 戻す</button><button id="pdRedo">↷ やり直す</button><button id="pdClr">全部消す</button><button class="sv" id="pdSave">保存</button></div><canvas id="pdC"></canvas></div>
 <div class="modal" id="mPick"><div class="box">
   <div style="font-size:13px;color:#aaa" id="pPos"></div>
   <h1 id="pName" style="margin-top:2px"></h1>
   <div class="mlab">メモ（自分だけに見えます・何度でも変えられます）</div>
   <div class="mks" id="mks"></div>
+  <button class="btn gray" id="drawBtn" style="margin-top:8px;background:#2a3a5a;color:#fff">✏️ 手書きメモ</button>
   <div class="mlab">順位（決まったら）</div>
   <div class="rb" id="rb"></div>
   <button class="btn gray" id="unBtn">順位を外す</button>
@@ -242,7 +254,7 @@ function renderRank(){
   const gs=g.groups||[],L='ABCDEFGHIJKLMN',lv=liveG(g);
   if(gs.length){let i0=0;$('eList').innerHTML='<div class="sec">ステージを客席から見た並び（左→右）</div>'+gs.map((n,gi)=>{const ids=[...Array(n)].map((_,k)=>i0+k);i0+=n;
       return `<div class="grp ${lv&&lv.g===gi?'live':''}" id="grp${gi}"><div class="gh"><b>${L[gi]}組</b><span>${n}人</span>${lv&&lv.g===gi?`<em>いま踊っている（${lv.r?'2回目':'1回目'}）</em>`:''}</div>
-        <div class="row ${lv&&lv.g===gi?'lv':''}" style="grid-template-columns:repeat(${n},1fr);--fs:${n>5?14:16}px">${ids.map((i,k)=>{const r=ranks[i],on=lv&&lv.g===gi,f=on&&isFront(n,k,lv.r);return `<button class="bx ${r?'r':''} ${r===1?'r1':''} ${on?(f?'fr':'bk'):''}" data-i="${i}"><span class="rk">${r?r+'位':'□'}</span><span class="pos">${on?(f?'FRONT':'BACK'):''}</span><span class="mk">${mSvg(memo(g.id,i))}</span><span class="sn">${esc(sur(g,i))}</span><span class="gv">${esc(giv(g,i))}</span></button>`}).join('')}</div></div>`}).join('');}
+        <div class="row ${lv&&lv.g===gi?'lv':''}" style="grid-template-columns:repeat(${n},1fr);--fs:${n>5?14:16}px">${ids.map((i,k)=>{const r=ranks[i],on=lv&&lv.g===gi,f=on&&isFront(n,k,lv.r);return `<button class="bx ${r?'r':''} ${r===1?'r1':''} ${on?(f?'fr':'bk'):''}" data-i="${i}"><span class="rk">${r?r+'位':'□'}</span><span class="pos">${on?(f?'FRONT':'BACK'):''}</span><span class="mk">${mSvg(memo(g.id,i))}</span><span class="sn">${esc(sur(g,i))}</span><span class="gv">${esc(giv(g,i))}</span>${hwHas(g.id,g.entries[i])?'<span class="hw">✏️</span>':''}</button>`}).join('')}</div></div>`}).join('');}
   else $('eList').innerHTML=g.entries.map((e,i)=>{const r=ranks[i];return `<button class="e ${r?'r':''} ${r===1?'r1':''}" data-i="${i}"><span class="rk">${r?r+'位':''}</span><span><span class="no">No.${i+1}</span><br>${esc(e)}</span></button>`}).join('');
   $('eList').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(lk)return;openPick(+b.dataset.i)});
   $('prog').textContent=lk?'締切済み':(filled<n?`あと${n-filled}つ（${filled}/${n}）`:'全部の順位が入りました！');
@@ -255,7 +267,33 @@ function openPick(i){pickI=i;$('pName').textContent=cur.entries[i];
   $('mks').querySelectorAll('button').forEach(b=>b.onclick=()=>{setMemo(cur.id,pickI,b.dataset.m);closePick()});const n=need(cur);let h='';
   for(let r=1;r<=n;r++){const o=whoHas(r);const mine=o===i;h+=`<button data-r="${r}" class="${mine?'cur':''}" ${o>=0&&!mine?'disabled':''}>${r}位<small>${o>=0&&!mine?esc(cur.entries[o]):(mine?'いまここ':'')}</small></button>`}
   $('rb').innerHTML=h;$('rb').querySelectorAll('button').forEach(b=>b.onclick=()=>{ranks[pickI]=+b.dataset.r;saveDraft();closePick()});
-  $('unBtn').style.display=ranks[i]?'block':'none';$('mPick').classList.add('on')}
+  $('unBtn').style.display=ranks[i]?'block':'none';$('drawBtn').textContent=hwHas(cur.id,cur.entries[i])?'✏️ 手書きメモ（あり）':'✏️ 手書きメモ';$('mPick').classList.add('on')}
+/* ---- 手書きメモ（講師ごと・部門ごと・名前ごとにこのスマホの中だけに保存。線のデータで持つ） ---- */
+const hwKey=()=>'sb_draw_'+me;
+function hwAll(){try{return JSON.parse(localStorage.getItem(hwKey())||'{}')}catch(e){return {}}}
+const hwId=(gid,name)=>gid+'|'+name;
+const hwHas=(gid,name)=>!!(hwAll()[hwId(gid,name)]||[]).length;
+let pdStrokes=[],pdRedo=[],pdCol='#111',pdCur=null,pdDirty=false,pdId='';
+const pdC=$('pdC'),pdX=pdC.getContext('2d');
+function pdFit(){const r=pdC.getBoundingClientRect(),d=window.devicePixelRatio||1;pdC.width=Math.round(r.width*d);pdC.height=Math.round(r.height*d);pdDraw()}
+function pdLine(st){const W=pdC.width,H=pdC.height,lw=Math.max(2,Math.min(W,H)*0.006)*(st.w||1);pdX.strokeStyle=st.c;pdX.lineWidth=lw;pdX.lineCap='round';pdX.lineJoin='round';pdX.beginPath();
+  st.p.forEach((q,k)=>{const x=q[0]*W,y=q[1]*H;k?pdX.lineTo(x,y):pdX.moveTo(x,y)});if(st.p.length===1){pdX.lineTo(st.p[0][0]*W+0.1,st.p[0][1]*H)}pdX.stroke()}
+function pdDraw(){pdX.clearRect(0,0,pdC.width,pdC.height);pdStrokes.forEach(pdLine);if(pdCur)pdLine(pdCur);$('pdUndo').disabled=!pdStrokes.length;$('pdRedo').disabled=!pdRedo.length}
+function pdPt(e){const r=pdC.getBoundingClientRect();return [Math.round((e.clientX-r.left)/r.width*10000)/10000,Math.round((e.clientY-r.top)/r.height*10000)/10000]}
+pdC.addEventListener('pointerdown',e=>{e.preventDefault();pdC.setPointerCapture(e.pointerId);pdCur={c:pdCol,p:[pdPt(e)]};pdDraw()});
+pdC.addEventListener('pointermove',e=>{if(!pdCur)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];evs.forEach(v=>pdCur.p.push(pdPt(v)));pdDraw()});
+const pdEnd=()=>{if(!pdCur)return;pdStrokes.push(pdCur);pdCur=null;pdRedo=[];pdDirty=true;pdDraw()};
+pdC.addEventListener('pointerup',pdEnd);pdC.addEventListener('pointercancel',pdEnd);
+document.querySelectorAll('#pad .pc').forEach(b=>b.onclick=()=>{pdCol=b.dataset.c;document.querySelectorAll('#pad .pc').forEach(x=>x.classList.toggle('on',x===b))});
+$('pdUndo').onclick=()=>{if(pdStrokes.length){pdRedo.push(pdStrokes.pop());pdDirty=true;pdDraw()}};
+$('pdRedo').onclick=()=>{if(pdRedo.length){pdStrokes.push(pdRedo.pop());pdDirty=true;pdDraw()}};
+$('pdClr').onclick=()=>{if(!pdStrokes.length)return;if(confirm('この子の手書きメモを全部消しますか？')){pdRedo=[];pdStrokes=[];pdDirty=true;pdDraw()}};
+function pdOpen(){const name=cur.entries[pickI];pdId=hwId(cur.id,name);pdStrokes=(hwAll()[pdId]||[]).slice();pdRedo=[];pdDirty=false;$('pdName').textContent=name;$('pad').classList.add('on');requestAnimationFrame(pdFit)}
+function pdSave(){const A=hwAll();if(pdStrokes.length)A[pdId]=pdStrokes;else delete A[pdId];try{localStorage.setItem(hwKey(),JSON.stringify(A));pdDirty=false;return true}catch(e){alert('保存できませんでした（スマホの空きが足りません）');return false}}
+$('pdSave').onclick=()=>{if(pdSave()){$('pad').classList.remove('on');openPick(pickI)}};
+$('pdBack').onclick=()=>{if(pdDirty&&!confirm('保存していない手書きがあります。保存せずに戻りますか？'))return;$('pad').classList.remove('on');openPick(pickI)};
+$('drawBtn').onclick=()=>{$('mPick').classList.remove('on');pdOpen()};
+addEventListener('resize',()=>{if($('pad').classList.contains('on'))pdFit()});
 function closePick(){$('mPick').classList.remove('on');renderRank()}
 $('unBtn').onclick=()=>{delete ranks[pickI];saveDraft();closePick()};
 $('pClose').onclick=closePick;
