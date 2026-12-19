@@ -1519,7 +1519,7 @@ const QE=(()=>{
     const NGX=["しね","しぬ","かす","ごみ","はげ","でぶ","ぶす","えろ","ちょん","ero","die","kill","aho"];
     const ngNorm=t=>String(t).normalize("NFKC").toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[^\p{L}\p{N}]/gu,"").replace(/ー/g,"");
     const NG={test:n=>{const t=ngNorm(n);return NGW.some(w=>t.includes(ngNorm(w)))||NGX.some(w=>t===ngNorm(w))}};
-  let FB=null,st={g:0,r:1,m:0},me=null,busy=false,cur=null,unsubR=null;
+  let FB=null,st={g:0,r:1,m:0,cl:0},me=null,busy=false,cur=null,unsubR=null;
   const L=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
   const dev=(()=>{let d=L("jq_dev");if(!d){d=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);L("jq_dev",d)}return d})();
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1544,10 +1544,12 @@ const QE=(()=>{
     if(!FB)main=`<div class="card jqWait">つないでいます…</div>`;
     else if(!g)main=`<div class="card jqWait"><b>${st.m?"次の休憩で、次のゲームが開きます":"休憩になったらゲームが開きます"}</b><small>この画面のまま待っていてください。開いたら自動で切りかわります。</small></div>`;
     else if(played(st.r,g))main=`<div class="card jqWait"><b>${G.n}はプレイ済みです</b><small>次の休憩で、次のゲームが開きます。</small><button class="sec" id="jqRk" style="margin-top:10px">ランキングを見る</button></div>`;
+    /* 2026-12-20 運営「ゲーム終了でその時点で新規受付終了。やってる人は最後までやり切らせる」 */
+    else if(st.cl===g)main=`<div class="card jqWait"><b>${G.n}は受付終了しました</b><small>次の休憩で、次のゲームが開きます。</small><button class="sec" id="jqRk" style="margin-top:10px">ランキングを見る</button></div>`;
     else main=`<div class="card jqOpen"><div class="jqK">休憩ゲーム ${g}／4・${G.kind}</div><h2>${G.n}</h2><div class="jqRule">${G.rule}</div><div class="jqOnce">チャンスは1回だけ。始めたらやり直しはできません。</div><button class="pri jqPlay" id="jqPlay">あそぶ ▶</button></div>`;
     box(`<div class="jqTop"><div class="jqEv">WINTER JAMMIN' 2026</div><h1>休憩ゲーム</h1><div class="jqMe">${esc(me.n)}<button class="jqCh" id="jqCh">変更</button></div></div>${main}<div class="card"><div class="jqLt">全4ゲーム</div>${list}</div>`);
     const b=$("#jqPlay");if(b)b.onclick=()=>start(g);const c=$("#jqCh");if(c)c.onclick=reg;const k=$("#jqRk");if(k)k.onclick=()=>rank(g)}
-  async function start(g){if(busy||!FB)return;const G=GAMES[g],r=st.r;if(st.g!==g||played(r,g))return lobby();busy=true;
+  async function start(g){if(busy||!FB)return;const G=GAMES[g],r=st.r;if(st.g!==g||st.cl===g||played(r,g))return lobby();busy=true;
     try{await FB.setDoc(FB.doc(FB.db,"qScores",sid(r,g)),{r,g,d:dev,n:me.n,s:0,st:"play",at:Date.now()})}catch(e){busy=false;
       if(/permission/i.test(e&&e.message||""))box(`<div class="card jqWait"><b>このゲームはもう終わりました</b><button class="pri" onclick="QE.lobby()" style="margin-top:12px">もどる</button></div>`);else{box(`<div class="card jqWait"><b>つながりませんでした</b><small>電波のよいところで、もう一度おしてください。</small><button class="pri" onclick="QE.lobby()" style="margin-top:12px">もどる</button></div>`)}return}
     L("jq_p_"+r+"_"+g,"1");cur={r,g};busy=false;post();
@@ -1570,7 +1572,7 @@ const QE=(()=>{
     try{const A=await import("https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js");const F=await import("https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js");
       const app0=A.initializeApp({apiKey:"AIzaSyAwEDo3jiR8Gcju5LFHvd1hQbhdonKm7dM",authDomain:"jammin-game.firebaseapp.com",projectId:"jammin-game",storageBucket:"jammin-game.firebasestorage.app",messagingSenderId:"1096728277771",appId:"1:1096728277771:web:164478df028809c752a80e"});
       FB=Object.assign({db:F.getFirestore(app0)},F)}catch(e){setTimeout(boot,5000);return}
-    FB.onSnapshot(FB.doc(FB.db,"qState","main"),s=>{const x=s.exists()?s.data():{g:0,r:1};const ch=x.g!==st.g||x.r!==st.r||(x.m||0)!==st.m;st={g:x.g||0,r:x.r||1,m:x.m||0};post();
+    FB.onSnapshot(FB.doc(FB.db,"qState","main"),s=>{const x=s.exists()?s.data():{g:0,r:1};const ch=x.g!==st.g||x.r!==st.r||(x.m||0)!==st.m||(x.cl||0)!==st.cl;st={g:x.g||0,r:x.r||1,m:x.m||0,cl:x.cl||0};post();
       if(ch&&!cur&&!MG&&!document.getElementById("jqRL")&&!document.getElementById("ntW"))lobby()},()=>{});
     lobby()}
   return {_rec:{},lobby,reg,done,boot,rank,games:GAMES,_st:()=>st};
