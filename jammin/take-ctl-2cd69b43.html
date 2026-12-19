@@ -115,6 +115,11 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
 .lft .lag{text-align:left;font-size:13px}
 .lft .nw b{font-size:17px;word-break:break-all}.lft .nx{white-space:normal;font-size:11px;line-height:1.3}
 .top .mini{width:100%;height:auto;aspect-ratio:4/3;align-self:end;flex:none}
+/* ふりがな付きの名前ボタン */
+.nms{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:flex-end}
+.nmb{background:#1b1b1b;border:1px solid #444;border-radius:8px;padding:2px 8px 5px;font-size:16px;font-weight:900;color:#fff}
+.nmb rt{font-size:10px;color:#ffcf8a;font-weight:700}.nms .lr{font-size:11px;color:#888;margin-left:2px}
+.rg rt{font-size:10px;color:#ffcf8a}
 </style>
 </head>
 <body>
@@ -138,6 +143,7 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
   <div id="cards"></div>
 </div>
 <div class="pg tt hide" id="pTt"></div>
+<div class="sheet hide" id="yomiSh"><div class="in"><div style="font-size:20px;font-weight:900" id="yomiNm"></div><input id="yomiTx" placeholder="ふりがな（ひらがな）" autocomplete="off" style="width:100%;margin-top:8px;background:#0b0b0b;color:#fff;border:1px solid #444;border-radius:10px;font-size:18px;padding:12px"><div class="g2"><button class="bt" id="yomiNo">閉じる</button><button class="bt go" id="yomiOk">保存</button></div></div></div>
 <div class="sheet hide" id="memoSh"><div class="in"><select id="memoSel"></select><textarea id="memoTx" placeholder="この場面で伝えること"></textarea><div class="g3"><button class="bt" id="memoDel">消す</button><button class="bt" id="memoNo">閉じる</button><button class="bt go" id="memoOk">保存</button></div></div></div>
 <div class="pg hide" id="pMon"><div class="monw" id="monW"><iframe id="monF" srcdoc="<!DOCTYPE html><html><head></head><body></body></html>"></iframe><div class="monmsg" id="monMsg">つないでいます…</div></div><div id="roll"></div></div>
 <div class="pg hide" id="pSamp"><div class="sg" id="sg"></div><div class="g2" style="margin-top:14px"><button class="bt stop" id="sStop" style="grid-column:1/3">■ サンプラーを止める</button></div></div>
@@ -191,7 +197,7 @@ function item(x){
   if(x.t!=null){if(x.cl==='ok'||x.cl==='ng')return `<button class="chip ${x.cl}" ${x.k?`data-k="${esc(x.k)}" data-tx="${esc(x.t)}"`:''}>${esc(x.t)}</button>`;return `<div class="t ${esc(x.cl||'')}">${esc(x.t)}</div>`}
   return ''}
 function card(c){let h='',row=[],chips=[];const flush=()=>{if(row.length){h+=`<div class="row">${row.join('')}</div>`;row=[]}if(chips.length){h+=`<div class="chips">${chips.join('')}</div>`;chips=[]}};
-  c.items.forEach(x=>{const s=item(x);if(!s)return;if(x.b!=null){if(chips.length)flush();row.push(s)}else if(x.t!=null&&(x.cl==='ok'||x.cl==='ng')){if(row.length)flush();chips.push(s)}else{flush();h+=s}});flush();
+  c.items.forEach(x=>{if(c.id==='grpCard'&&x.t!=null&&/（左→右）$/.test(x.t)&&S.roll&&S.roll.k>=0){flush();h+=namesHTML();return}const s=item(x);if(!s)return;if(x.b!=null){if(chips.length)flush();row.push(s)}else if(x.t!=null&&(x.cl==='ok'||x.cl==='ng')){if(row.length)flush();chips.push(s)}else{flush();h+=s}});flush();
   return `<div class="card">${h}</div>`}
 function busyInput(){const a=document.activeElement;return a&&['INPUT','TEXTAREA','SELECT'].includes(a.tagName)}
 let lastCards='',fingerDown=false,needRender=false;
@@ -210,6 +216,20 @@ $('pTt').addEventListener('click',e=>{const r=e.target.closest('[data-i]');if(!r
 ['pointerdown','touchstart'].forEach(ev=>$('cards').addEventListener(ev,()=>{fingerDown=true},{passive:true}));
 ['pointerup','pointercancel','touchend','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>{if(!fingerDown)return;setTimeout(()=>{fingerDown=false;if(needRender){needRender=false;render()}},30)},{passive:true}));
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!busyInput())render()},50));
+/* 2026-12-20 運営「今踊る組の名前をタップしたらふりがなを打てるように」：読みはサーバーの remote/yomi。名簿の「よみ」欄にあった分は最初から入れておく */
+const YOMI0={"飴谷橙矢": "あめたにとうや", "長末絆愛": "ながすえりあん", "桑原光": "くわはらひかる", "安川茉子乃": "やすかわみこの", "井上陽葵": "いのうえひなた", "白﨑紡季": "しらさきつむぎ", "陣祐明咲": "じんすけめいさ", "飴谷乙葉": "あめたにおとは", "水上結月": "みずかみゆづき", "鷲竹杏柚": "わしたけあんず", "山原優乃": "やまはらゆの", "橋本燈人": "はしもととうり", "橋本衣都": "はしもといと", "鹿野悠人": "かのゆうと", "堀田紡希": "ほりたつむぎ", "中島彩衣里": "なかじまあいり", "吉松真尋": "よしまつまひろ", "谷坊明音": "たにぼうあかね", "松本結葵": "まつもとゆうき", "橋本杏莉": "はしもとあんり", "岩田蒼真": "いわたそうま", "室谷莉湖": "むろやりこ"};
+let YOMI={};const yomiOf=n=>(YOMI[n]!=null?YOMI[n]:(YOMI0[n]||''));
+function namesHTML(){const r=S.roll;const g=r.g[r.k>>1]||[];
+  return '<div class="nms">'+g.map(n=>`<button class="nmb" data-nm="${esc(n)}"><ruby>${esc(n)}<rt>${esc(yomiOf(n))||'＋よみ'}</rt></ruby></button>`).join('')+'<span class="lr">左→右</span></div>'}
+let yomiName='';
+function yomiOpen(n){yomiName=n;$('yomiNm').textContent=n;$('yomiTx').value=yomiOf(n);$('yomiSh').classList.remove('hide');setTimeout(()=>$('yomiTx').focus(),50)}
+function yomiSave(){const v=$('yomiTx').value.trim();const m=Object.assign({},YOMI);m[yomiName]=v;YOMI=m;
+  setDoc(doc(db,'remote','yomi'),{m,at:Date.now()}).then(()=>toast('ふりがなを保存しました')).catch(()=>toast('保存できませんでした。電波を確かめてください。'));
+  $('yomiSh').classList.add('hide');$('yomiTx').blur();lastCards='';rollKey='';render()}
+document.addEventListener('click',e=>{const b=e.target.closest('.nmb');if(b){e.stopPropagation();yomiOpen(b.dataset.nm)}},true);
+$('yomiOk').onclick=yomiSave;$('yomiNo').onclick=()=>{$('yomiSh').classList.add('hide');$('yomiTx').blur()};
+$('yomiTx').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();yomiSave()}});
+onSnapshot(doc(db,'remote','yomi'),s=>{const d=s.exists()?s.data():null;YOMI=d&&d.m||{};lastCards='';rollKey='';if(S)render()},()=>{});
 /* 2026-12-19 運営「フェードアウト・暗転の横にメモ。書いてあれば点滅。俺が編集できるように」：場面ごとのメモ（サーバーの remote/memo） */
 let MEMO={};const mkey=(sub,t)=>(sub||'')+'｜'+(t||'');const memoOf=(sub,t)=>(MEMO[mkey(sub,t)]||'').trim();
 function memoBtn(){if(!S)return;const has=!!memoOf(S.sub,S.now);$('xMemo').classList.toggle('has',has);$('xMemo').textContent=has?'📝 メモあり':'📝 メモ'}
@@ -258,7 +278,7 @@ $('sStop').onclick=()=>send({a:'sampStop'},$('sStop'));
 let rollKey='';
 function renderRoll(){const r=S&&S.roll;const k=JSON.stringify(r||null);if(k===rollKey)return;rollKey=k;
   if(!r){$('roll').innerHTML='';return}const L='ABCDEFGHIJKLMN';
-  $('roll').innerHTML=`<div class="card"><h3>📣 点呼：${esc(r.div)}（左→右）</h3>`+r.g.map((ns,i)=>`<div class="rg ${r.k>=0&&(r.k>>1)===i?'on':''}"><b>${L[i]}組（${ns.length}人）${r.k>=0&&(r.k>>1)===i?'　◀ いま':''}</b><div class="ns">${ns.map(n=>`<span>${esc(n)}</span>`).join('')}</div></div>`).join('')+'</div>'}
+  $('roll').innerHTML=`<div class="card"><h3>📣 点呼：${esc(r.div)}（左→右）</h3>`+r.g.map((ns,i)=>`<div class="rg ${r.k>=0&&(r.k>>1)===i?'on':''}"><b>${L[i]}組（${ns.length}人）${r.k>=0&&(r.k>>1)===i?'　◀ いま':''}</b><div class="ns">${ns.map(n=>`<span><ruby>${esc(n)}<rt>${esc(yomiOf(n))}</rt></ruby></span>`).join('')}</div></div>`).join('')+'</div>'}
 /* モニター：見ている間だけ Mac に「見ています」と知らせ、本番画面の中身を受け取る */
 let monUn=[],monHb=null,monCss=null,monW0=1280,monH0=720;
 const MONF=['monF','miniF'];
