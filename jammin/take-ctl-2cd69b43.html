@@ -252,7 +252,8 @@ $('xSeek').addEventListener('input',()=>{if(!S||!S.dur)return;skMoved=true;$('xS
 ['pointerup','touchend','touchcancel'].forEach(ev=>$('xSeek').addEventListener(ev,()=>{clearTimeout(skTm);if(skMoved)skSend();skMoved=false;setTimeout(()=>skDrag=false,1200)},{passive:true}));
 /* 2026-12-19 再生ボタンに残り時間 */
 const mmss=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
-function updPlay(){if(!S)return;const b=$('xPlay');let h='▶ 再生';if(S.playing){h='▶ 再生中';if(S.end)h+=`<small class="rm">残り ${mmss((S.end-Date.now())/1000)}</small>`}if(b.innerHTML!==h)b.innerHTML=h}
+/* 2026-12-20 運営「再生ボタンに残り時間出るのもういらない」 */
+function updPlay(){if(!S)return;const b=$('xPlay');const h=S.playing?'▶ 再生中':'▶ 再生';if(b.innerHTML!==h)b.innerHTML=h}
 setInterval(updPlay,250);
 /* 2026-12-19 スワイプ：右→左＝サンプラー、左→右＝モニター */
 let mode='main';const ORDER=['mon','main','samp'];
