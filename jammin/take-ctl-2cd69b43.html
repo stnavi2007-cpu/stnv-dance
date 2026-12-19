@@ -109,14 +109,23 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
 .card .row{gap:6px;margin-top:6px}.card .row .bt{font-size:14px;padding:9px 4px}
 .chip{font-size:13px;padding:6px 10px}
 .mini{flex-basis:96px;width:96px;height:72px}
+/* 2026-12-20 運営「コーナー名は折り返していい。モニターをでかく。タイムテーブルのボタンギリギリまで」 */
+.top{display:grid;grid-template-columns:1fr 52%;gap:8px;align-items:stretch}
+.lft{min-width:0}.lft .cn{font-size:11px}.pl2{font-size:11px;color:#e8ff00;font-weight:800;margin-top:1px}
+.lft .lag{text-align:left;font-size:13px}
+.lft .nw b{font-size:17px;word-break:break-all}.lft .nx{white-space:normal;font-size:11px;line-height:1.3}
+.top .mini{width:100%;height:auto;aspect-ratio:4/3;align-self:end;flex:none}
 </style>
 </head>
 <body>
 <div class="hd">
-  <div class="cn"><span class="d" id="dot"></span><span id="cst">つないでいます…</span><span class="pl" id="plan"></span></div>
-  <div class="lag" id="lag"></div>
-  <div class="nwrow"><div class="nw"><small id="sub"></small><b id="now">—</b></div><div class="mini" id="miniW"><iframe id="miniF" srcdoc="<!DOCTYPE html><html><head></head><body></body></html>"></iframe></div></div>
-  <div class="nx" id="next"></div>
+  <div class="top"><div class="lft">
+    <div class="cn"><span class="d" id="dot"></span><span id="cst">つないでいます…</span></div>
+    <div class="pl2" id="plan"></div>
+    <div class="lag" id="lag"></div>
+    <div class="nw"><small id="sub"></small><b id="now">—</b></div>
+    <div class="nx" id="next"></div>
+  </div><div class="mini" id="miniW"><iframe id="miniF" srcdoc="<!DOCTYPE html><html><head></head><body></body></html>"></iframe></div></div>
   <div class="tabs" id="tabs"><button class="tab on" id="tOp">🎛 操作</button><button class="tab" id="tTt">📋 タイムテーブル</button></div>
   <div class="sw"><span id="swMon">◀ モニター</span><span id="swMain" class="on">操作</span><span id="swSamp">サンプラー ▶</span></div>
 </div>
