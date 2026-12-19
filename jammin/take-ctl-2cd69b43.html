@@ -121,6 +121,8 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
 .nmb rt{font-size:10px;color:#ffcf8a;font-weight:700}.nms .lr{font-size:11px;color:#888;margin-left:2px}
 .rg rt{font-size:10px;color:#ffcf8a}
 #now ruby rt{font-size:10px;color:#ffcf8a;font-weight:700}#now .ty{font-size:10px;color:#ffcf8a;margin-left:4px;font-weight:700;vertical-align:middle}
+.mpend{position:absolute;inset:0;z-index:3;background:rgba(0,0,0,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:15px;padding:6px;line-height:1.25}
+.mpend small{font-size:9px;color:#e8ff00;display:block;margin-bottom:2px}#now.pend{opacity:.7}
 </style>
 </head>
 <body>
@@ -131,7 +133,7 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
     <div class="lag" id="lag"></div>
     <div class="nw"><small id="sub"></small><b id="now">—</b></div>
     <div class="nx" id="next"></div>
-  </div><div class="mini" id="miniW"><iframe id="miniF" srcdoc="<!DOCTYPE html><html><head></head><body></body></html>"></iframe></div></div>
+  </div><div class="mini" id="miniW"><div class="mpend hide" id="mPend"></div><iframe id="miniF" srcdoc="<!DOCTYPE html><html><head></head><body></body></html>"></iframe></div></div>
   <div class="tabs" id="tabs"><button class="tab on" id="tOp">🎛 操作</button><button class="tab" id="tTt">📋 タイムテーブル</button></div>
   <div class="sw"><span id="swMon">◀ モニター</span><span id="swMain" class="on">操作</span><span id="swSamp">サンプラー ▶</span></div>
 </div>
@@ -174,7 +176,7 @@ function send(c,el){c.id=Date.now().toString(36)+Math.random().toString(36).slic
 function unwait(p){if(p.el)p.el.classList.remove('wait');if(p.k){const e=document.querySelector(`[data-k="${CSS.escape(p.k)}"]`);if(e)e.classList.remove('wait')}}
 function onAck(list){if(!Array.isArray(list))list=list?[list]:[];
   for(const a of list){const p=pend.get(a.id);if(!p)continue;pend.delete(a.id);clearTimeout(p.t);unwait(p);
-    if(a.ask){if(confirm(a.ask))send(Object.assign({},p.c,{force:true}),p.el);continue}
+    if(a.ask){if(pred){pred=null;$('mPend').classList.add('hide');nowRender()}if(confirm(a.ask))send(Object.assign({},p.c,{force:true}),p.el);continue}
     if(a.note)toast(a.note)}
   for(const p of pend.values())if(p.k){const e=document.querySelector(`[data-k="${CSS.escape(p.k)}"]`);if(e)e.classList.add('wait')}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;
@@ -203,7 +205,7 @@ function card(c){let h='',row=[],chips=[];const flush=()=>{if(row.length){h+=`<d
 function busyInput(){const a=document.activeElement;return a&&['INPUT','TEXTAREA','SELECT'].includes(a.tagName)}
 let lastCards='',fingerDown=false,needRender=false;
 function render(){if(!S)return;
-  $('sub').textContent=S.sub||'';nowRender();$('next').textContent='つぎ：'+(S.next||'');$('plan').textContent=S.plan||'';{const l=S.lag||['',''];$('lag').textContent=l[0];$('lag').className='lag '+l[1]}
+  nowRender();$('next').textContent='つぎ：'+(S.next||'');$('plan').textContent=S.plan||'';{const l=S.lag||['',''];$('lag').textContent=l[0];$('lag').className='lag '+l[1]}
   $('warn').textContent=S.warn||'';
   if(!volDrag&&document.activeElement!==$('xVol')&&S.vol!=null){$('xVol').value=S.vol;$('xVolT').textContent=S.vol+'%'}
   $('xPlay').classList.toggle('on',!!S.playing);updPlay();$('xBlack').classList.toggle('on',!!S.black);
@@ -222,9 +224,15 @@ const YOMI0={"飴谷橙矢": "あめたにとうや", "長末絆愛": "ながす
 let YOMI={};const yomiOf=n=>(YOMI[n]!=null?YOMI[n]:(YOMI0[n]||''));
 function namesHTML(){const r=S.roll;const g=r.g[r.k>>1]||[];
   return '<div class="nms">'+g.map(n=>`<button class="nmb" data-nm="${esc(n)}"><ruby>${esc(n)}<rt>${esc(yomiOf(n))||'＋よみ'}</rt></ruby></button>`).join('')+'<span class="lr">左→右</span></div>'}
+/* 2026-12-20 「まだ遅い」：進む／戻るを押した瞬間に、次の場面名をスマホにすぐ出す（Macの返事を待たない） */
+let pred=null;
+function predict(k){if(!S||!S.list)return;const base=pred?pred.i:S.cur;const i=base+(k==='bGo'?1:-1);pred={base:S.cur,i,t:Date.now()};const r=S.list[i];if(!r)return;
+  $('sub').textContent=r[2]||'';$('now').textContent=r[3];$('now').classList.add('pend');const m=$('mPend');m.innerHTML=`<small>${esc(r[2]||'')}</small>${esc(r[3])}`;m.classList.remove('hide');
+  clearTimeout(predict.t);predict.t=setTimeout(()=>{pred=null;m.classList.add('hide');nowRender()},5000)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-k="bGo"],[data-k="bBack"]');if(b)predict(b.dataset.k)},true);
 /* 2026-12-20 運営「チーム名もタップでふりがな」：上のコーナー名（チーム名）をタップ→読みを入れる。読みは名前と同じ remote/yomi */
 const isTeam=()=>!!S&&/SHOWCASE|GOT TALENT|なんでも/.test(S.sub||'');
-function nowRender(){const n=S.now||'';const y=yomiOf(n);const el=$('now');
+function nowRender(){if(pred){if(S.cur!==pred.i&&Date.now()-pred.t<5000)return;pred=null;setTimeout(()=>$('mPend').classList.add('hide'),1500)}$('sub').textContent=S.sub||'';$('now').classList.remove('pend');const n=S.now||'';const y=yomiOf(n);const el=$('now');
   const h=y?`<ruby>${esc(n)}<rt>${esc(y)}</rt></ruby>`:esc(n)+(isTeam()?'<span class="ty">＋よみ</span>':'');if(el.innerHTML!==h)el.innerHTML=h}
 $('now').addEventListener('click',()=>{if(S&&S.now&&(isTeam()||yomiOf(S.now)))yomiOpen(S.now)});
 let yomiName='';
@@ -294,10 +302,11 @@ function monWatch(on){monUn.forEach(f=>f());monUn=[];clearInterval(monHb);
   const hb=()=>setDoc(doc(db,'remote','mon'),{at:Date.now()}).catch(()=>{});hb();monHb=setInterval(hb,20000);
   monUn.push(onSnapshot(doc(db,'remote','stagecss'),s=>{const d=s.exists()?s.data():null;if(!d)return;monW0=d.w||1280;monH0=d.hgt||720;monLogo=d.logo||'';
     MONF.forEach(id=>{const D=$(id).contentDocument;if(D&&D.head)D.head.innerHTML=d.h+'<style>html,body{overflow:hidden!important}</style>'});monFit()},()=>{}));
-  monUn.push(onSnapshot(doc(db,'remote','stage'),s=>{const d=s.exists()?s.data():null;
+  let seqNow=0;const onStage=s=>{const d=s.exists()?s.data():null;if(d&&d.seq!=null){if(d.seq<=seqNow)return;seqNow=d.seq}else return;
     if(!d||!d.b){$('monMsg').textContent=d?'Mac の本番画面が開いていません':'つないでいます…';$('monMsg').classList.remove('hide');MONF.forEach(id=>{const D=$(id).contentDocument;if(D&&D.body)D.body.innerHTML=''});return}
     const nb0=new DOMParser().parseFromString('<!DOCTYPE html><html><head></head>'+d.b+'</html>','text/html').body;if(monLogo)nb0.querySelectorAll('img[data-logo]').forEach(im=>im.src=monLogo);
-    MONF.forEach(id=>{const D=$(id).contentDocument;if(!D||!D.body)return;D.body.replaceWith(D.importNode(nb0,true))});$('monMsg').classList.add('hide')},()=>{}))}
+    MONF.forEach(id=>{const D=$(id).contentDocument;if(!D||!D.body)return;D.body.replaceWith(D.importNode(nb0,true))});$('monMsg').classList.add('hide');if(!pred)$('mPend').classList.add('hide')};
+  [0,1,2].forEach(k=>monUn.push(onSnapshot(doc(db,'remote','stage'+k),onStage,()=>{})))}
 function monFit(){[['monW','monF'],['miniW','miniF']].forEach(([w,id])=>{const box=$(w);if(!box.clientWidth&&w==='monW')return;const W=box.clientWidth||108;const sc=Math.min(W/monW0,(w==='miniW'?box.clientHeight/monH0:9));const f=$(id);f.style.width=monW0+'px';f.style.height=monH0+'px';f.style.transform=`scale(${sc})`;f.style.left=Math.round((W-monW0*sc)/2)+'px';if(w==='monW')box.style.height=Math.round(monH0*sc)+'px'})}
 addEventListener('resize',monFit);
 document.addEventListener('visibilitychange',()=>monWatch(document.visibilityState==='visible'));
