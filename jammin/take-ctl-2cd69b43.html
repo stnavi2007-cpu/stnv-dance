@@ -123,6 +123,7 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
 #now ruby rt{font-size:10px;color:#ffcf8a;font-weight:700}#now .ty{font-size:10px;color:#ffcf8a;margin-left:4px;font-weight:700;vertical-align:middle}
 .mpend{position:absolute;inset:0;z-index:3;background:rgba(0,0,0,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:15px;padding:6px;line-height:1.25}
 .mpend small{font-size:9px;color:#e8ff00;display:block;margin-bottom:2px}#now.pend{opacity:.7}
+.bt.play.game{background:#3b5bff;border-color:#3b5bff}
 </style>
 </head>
 <body>
@@ -267,7 +268,7 @@ $('xSeek').addEventListener('input',()=>{if(!S||!S.dur)return;skMoved=true;$('xS
 /* 2026-12-19 再生ボタンに残り時間 */
 const mmss=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 /* 2026-12-20 運営「再生ボタンに残り時間出るのもういらない」 */
-function updPlay(){if(!S)return;const b=$('xPlay');const h=S.playing?'▶ 再生中':'▶ 再生';if(b.innerHTML!==h)b.innerHTML=h}
+function updPlay(){if(!S)return;const b=$('xPlay');const h=S.brk?(S.qzOn?'🎮 ゲーム中':'🎮 ゲーム'):(S.playing?'▶ 再生中':'▶ 再生');if(b.innerHTML!==h)b.innerHTML=h;b.classList.toggle('game',!!S.brk)}
 setInterval(updPlay,250);
 /* 2026-12-19 スワイプ：右→左＝サンプラー、左→右＝モニター */
 let mode='main';const ORDER=['mon','main','samp'];
