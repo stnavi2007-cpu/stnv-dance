@@ -120,6 +120,7 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
 .nmb{background:#1b1b1b;border:1px solid #444;border-radius:8px;padding:2px 8px 5px;font-size:16px;font-weight:900;color:#fff}
 .nmb rt{font-size:10px;color:#ffcf8a;font-weight:700}.nms .lr{font-size:11px;color:#888;margin-left:2px}
 .rg rt{font-size:10px;color:#ffcf8a}
+#now ruby rt{font-size:10px;color:#ffcf8a;font-weight:700}#now .ty{font-size:10px;color:#ffcf8a;margin-left:4px;font-weight:700;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -202,7 +203,7 @@ function card(c){let h='',row=[],chips=[];const flush=()=>{if(row.length){h+=`<d
 function busyInput(){const a=document.activeElement;return a&&['INPUT','TEXTAREA','SELECT'].includes(a.tagName)}
 let lastCards='',fingerDown=false,needRender=false;
 function render(){if(!S)return;
-  $('sub').textContent=S.sub||'';$('now').textContent=S.now||'';$('next').textContent='つぎ：'+(S.next||'');$('plan').textContent=S.plan||'';{const l=S.lag||['',''];$('lag').textContent=l[0];$('lag').className='lag '+l[1]}
+  $('sub').textContent=S.sub||'';nowRender();$('next').textContent='つぎ：'+(S.next||'');$('plan').textContent=S.plan||'';{const l=S.lag||['',''];$('lag').textContent=l[0];$('lag').className='lag '+l[1]}
   $('warn').textContent=S.warn||'';
   if(!volDrag&&document.activeElement!==$('xVol')&&S.vol!=null){$('xVol').value=S.vol;$('xVolT').textContent=S.vol+'%'}
   $('xPlay').classList.toggle('on',!!S.playing);updPlay();$('xBlack').classList.toggle('on',!!S.black);
@@ -221,11 +222,16 @@ const YOMI0={"飴谷橙矢": "あめたにとうや", "長末絆愛": "ながす
 let YOMI={};const yomiOf=n=>(YOMI[n]!=null?YOMI[n]:(YOMI0[n]||''));
 function namesHTML(){const r=S.roll;const g=r.g[r.k>>1]||[];
   return '<div class="nms">'+g.map(n=>`<button class="nmb" data-nm="${esc(n)}"><ruby>${esc(n)}<rt>${esc(yomiOf(n))||'＋よみ'}</rt></ruby></button>`).join('')+'<span class="lr">左→右</span></div>'}
+/* 2026-12-20 運営「チーム名もタップでふりがな」：上のコーナー名（チーム名）をタップ→読みを入れる。読みは名前と同じ remote/yomi */
+const isTeam=()=>!!S&&/SHOWCASE|GOT TALENT|なんでも/.test(S.sub||'');
+function nowRender(){const n=S.now||'';const y=yomiOf(n);const el=$('now');
+  const h=y?`<ruby>${esc(n)}<rt>${esc(y)}</rt></ruby>`:esc(n)+(isTeam()?'<span class="ty">＋よみ</span>':'');if(el.innerHTML!==h)el.innerHTML=h}
+$('now').addEventListener('click',()=>{if(S&&S.now&&(isTeam()||yomiOf(S.now)))yomiOpen(S.now)});
 let yomiName='';
 function yomiOpen(n){yomiName=n;$('yomiNm').textContent=n;$('yomiTx').value=yomiOf(n);$('yomiSh').classList.remove('hide');setTimeout(()=>$('yomiTx').focus(),50)}
 function yomiSave(){const v=$('yomiTx').value.trim();const m=Object.assign({},YOMI);m[yomiName]=v;YOMI=m;
   setDoc(doc(db,'remote','yomi'),{m,at:Date.now()}).then(()=>toast('ふりがなを保存しました')).catch(()=>toast('保存できませんでした。電波を確かめてください。'));
-  $('yomiSh').classList.add('hide');$('yomiTx').blur();lastCards='';rollKey='';render()}
+  $('yomiSh').classList.add('hide');$('yomiTx').blur();lastCards='';rollKey='';render();nowRender()}
 document.addEventListener('click',e=>{const b=e.target.closest('.nmb');if(b){e.stopPropagation();yomiOpen(b.dataset.nm)}},true);
 $('yomiOk').onclick=yomiSave;$('yomiNo').onclick=()=>{$('yomiSh').classList.add('hide');$('yomiTx').blur()};
 $('yomiTx').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();yomiSave()}});
