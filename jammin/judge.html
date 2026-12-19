@@ -278,10 +278,15 @@ let pdStrokes=[],pdRedo=[],pdCol='#111',pdCur=null,pdDirty=false,pdId='';
 let pdS=1,pdOX=0,pdOY=0;const pdP=new Map();let pdPin=null,pdHold=false;
 const pdC=$('pdC'),pdX=pdC.getContext('2d');
 function pdFit(){const r=pdC.getBoundingClientRect(),d=window.devicePixelRatio||1;pdC.width=Math.round(r.width*d);pdC.height=Math.round(r.height*d);pdClamp();pdDraw()}
-function pdClamp(){const r=pdC.getBoundingClientRect();pdS=Math.min(5,Math.max(1,pdS));pdOX=Math.min(0,Math.max(r.width-r.width*pdS,pdOX));pdOY=Math.min(0,Math.max(r.height-r.height*pdS,pdOY));$('pdZ').style.display=pdS>1.01?'':'none';$('pdZ').textContent='🔍 '+pdS.toFixed(1)+'倍 → 戻す'}
+/* 2026-12-20 運営「最初の状態からズームアウトもできるように」：0.3倍まで縮小。縮小中は周りの余白にも書ける */
+const PD_MIN=0.3,PD_MAX=5;
+function pdClamp(){const r=pdC.getBoundingClientRect(),W=r.width,H=r.height;pdS=Math.min(PD_MAX,Math.max(PD_MIN,pdS));
+  if(pdS>=1){pdOX=Math.min(0,Math.max(W-W*pdS,pdOX));pdOY=Math.min(0,Math.max(H-H*pdS,pdOY))}else{pdOX=Math.min(W*(1-pdS)+W*pdS*0.5,Math.max(-W*pdS*0.5,pdOX));pdOY=Math.min(H*(1-pdS)+H*pdS*0.5,Math.max(-H*pdS*0.5,pdOY))}
+  $('pdZ').style.display=Math.abs(pdS-1)>0.01?'':'none';$('pdZ').textContent='🔍 '+pdS.toFixed(1)+'倍 → 戻す'}
 function pdLine(st){const r=pdC.getBoundingClientRect(),W=r.width,H=r.height,lw=Math.max(1.2,Math.min(W,H)*0.006)*(st.w||1);pdX.strokeStyle=st.c;pdX.lineWidth=lw;pdX.lineCap='round';pdX.lineJoin='round';pdX.beginPath();
   st.p.forEach((q,k)=>{const x=q[0]*W,y=q[1]*H;k?pdX.lineTo(x,y):pdX.moveTo(x,y)});if(st.p.length===1){pdX.lineTo(st.p[0][0]*W+0.1,st.p[0][1]*H)}pdX.stroke()}
 function pdDraw(){const d=window.devicePixelRatio||1;pdX.setTransform(1,0,0,1,0,0);pdX.clearRect(0,0,pdC.width,pdC.height);pdX.setTransform(d*pdS,0,0,d*pdS,d*pdOX,d*pdOY);
+  if(pdS<0.99){const r=pdC.getBoundingClientRect();pdX.save();pdX.strokeStyle='#bbb';pdX.setLineDash([8/pdS,6/pdS]);pdX.lineWidth=1.5/pdS;pdX.strokeRect(0,0,r.width,r.height);pdX.restore()}
   pdStrokes.forEach(pdLine);if(pdCur)pdLine(pdCur);$('pdUndo').disabled=!pdStrokes.length;$('pdRedo').disabled=!pdRedo.length}
 function pdPt(e){const r=pdC.getBoundingClientRect();const x=((e.clientX-r.left)-pdOX)/pdS/r.width,y=((e.clientY-r.top)-pdOY)/pdS/r.height;return [Math.round(x*10000)/10000,Math.round(y*10000)/10000]}
 function pdPinInfo(){const a=[...pdP.values()],r=pdC.getBoundingClientRect();return {d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,mx:(a[0].x+a[1].x)/2-r.left,my:(a[0].y+a[1].y)/2-r.top}}
@@ -289,7 +294,7 @@ pdC.addEventListener('pointerdown',e=>{e.preventDefault();try{pdC.setPointerCapt
   if(pdP.size>=2){if(pdCur){pdCur=null;pdDraw()}pdHold=true;const i=pdPinInfo();pdPin={d0:i.d,mx0:i.mx,my0:i.my,s0:pdS,ox0:pdOX,oy0:pdOY};return}
   if(pdHold)return;pdCur={c:pdCol,w:1/pdS,p:[pdPt(e)]};pdDraw()});
 pdC.addEventListener('pointermove',e=>{if(!pdP.has(e.pointerId))return;e.preventDefault();pdP.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pdPin&&pdP.size>=2){const i=pdPinInfo();const s=Math.min(5,Math.max(1,pdPin.s0*i.d/pdPin.d0));const k=s/pdPin.s0;pdS=s;pdOX=i.mx-(pdPin.mx0-pdPin.ox0)*k;pdOY=i.my-(pdPin.my0-pdPin.oy0)*k;pdClamp();pdDraw();return}
+  if(pdPin&&pdP.size>=2){const i=pdPinInfo();const s=Math.min(PD_MAX,Math.max(PD_MIN,pdPin.s0*i.d/pdPin.d0));const k=s/pdPin.s0;pdS=s;pdOX=i.mx-(pdPin.mx0-pdPin.ox0)*k;pdOY=i.my-(pdPin.my0-pdPin.oy0)*k;pdClamp();pdDraw();return}
   if(!pdCur)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];evs.forEach(v=>pdCur.p.push(pdPt(v)));pdDraw()});
 const pdEnd=e=>{pdP.delete(e.pointerId);if(pdP.size<2)pdPin=null;if(!pdP.size)pdHold=false;if(!pdCur)return;pdStrokes.push(pdCur);pdCur=null;pdRedo=[];pdDirty=true;pdDraw()};
 pdC.addEventListener('pointerup',pdEnd);pdC.addEventListener('pointercancel',pdEnd);
