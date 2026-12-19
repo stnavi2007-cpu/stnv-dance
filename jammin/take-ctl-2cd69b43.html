@@ -82,6 +82,9 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
 .sw{display:flex;justify-content:center;gap:14px;margin-top:6px;font-size:11px;color:#666;font-weight:800}.sw span.on{color:#e8ff00}
 .slide-l{animation:sl .18s ease-out}.slide-r{animation:sr .18s ease-out}@keyframes sl{from{transform:translateX(40px);opacity:.3}}@keyframes sr{from{transform:translateX(-40px);opacity:.3}}
 .bt small.rm{display:block;font-size:12px;font-weight:800;opacity:.9;margin-top:2px}
+/* 2026-12-20 運営「スワイプしたらモニターとか名前出るのやめて、観客の見えてる画面にしろ」 */
+.audw{display:flex;flex-direction:column;gap:4px}.audh{font-size:12px;font-weight:900;color:#e8ff00}
+#audF{width:100%;border:2px solid #333;border-radius:14px;background:#0b0b0b;pointer-events:none;display:block}
 .monw{position:relative;width:100%;background:#000;border:2px solid #333;border-radius:8px;overflow:hidden}
 .monw iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;background:#000}
 .monmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#888;font-size:14px;font-weight:800;text-align:center;padding:10px}
@@ -136,7 +139,7 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
     <div class="nx" id="next"></div>
   </div><div class="mini" id="miniW"><div class="mpend hide" id="mPend"></div><iframe id="miniF" srcdoc="<!DOCTYPE html><html><head></head><body></body></html>"></iframe></div></div>
   <div class="tabs" id="tabs"><button class="tab on" id="tOp">🎛 操作</button><button class="tab" id="tTt">📋 タイムテーブル</button></div>
-  <div class="sw"><span id="swMon">◀ モニター</span><span id="swMain" class="on">操作</span><span id="swSamp">サンプラー ▶</span></div>
+  <div class="sw"><span id="swMon">◀ 観客の画面</span><span id="swMain" class="on">操作</span><span id="swSamp">サンプラー ▶</span></div>
 </div>
 <div class="pg" id="pOp">
   <div class="g4"><button class="bt big" data-k="bBack">◀ 戻る</button><button class="bt big go" data-k="bGo">進む ▶</button><button class="bt big play" data-k="bPlay" id="xPlay">▶ 再生</button><button class="bt big stop" data-k="bStop">■ 停止</button></div>
@@ -149,7 +152,7 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
 <div class="pg tt hide" id="pTt"></div>
 <div class="sheet hide" id="yomiSh"><div class="in"><div style="font-size:20px;font-weight:900" id="yomiNm"></div><input id="yomiTx" placeholder="ふりがな（ひらがな）" autocomplete="off" style="width:100%;margin-top:8px;background:#0b0b0b;color:#fff;border:1px solid #444;border-radius:10px;font-size:18px;padding:12px"><div class="g2"><button class="bt" id="yomiNo">閉じる</button><button class="bt go" id="yomiOk">保存</button></div></div></div>
 <div class="sheet hide" id="memoSh"><div class="in"><select id="memoSel"></select><textarea id="memoTx" placeholder="この場面で伝えること"></textarea><div class="g3"><button class="bt" id="memoDel">消す</button><button class="bt" id="memoNo">閉じる</button><button class="bt go" id="memoOk">保存</button></div></div></div>
-<div class="pg hide" id="pMon"><div class="monw" id="monW"><iframe id="monF" srcdoc="<!DOCTYPE html><html><head></head><body></body></html>"></iframe><div class="monmsg" id="monMsg">つないでいます…</div></div><div id="roll"></div></div>
+<div class="pg hide" id="pMon"><div class="hide"><div class="monw" id="monW"><iframe id="monF" srcdoc="<!DOCTYPE html><html><head></head><body></body></html>"></iframe><div class="monmsg" id="monMsg">つないでいます…</div></div><div id="roll"></div></div><div class="audw"><div class="audh">👀 観客のスマホに見えている画面</div><iframe id="audF" title="観客の画面"></iframe></div></div>
 <div class="pg hide" id="pSamp"><div class="sg" id="sg"></div><div class="g2" style="margin-top:14px"><button class="bt stop" id="sStop" style="grid-column:1/3">■ サンプラーを止める</button></div></div>
 <div class="toast" id="toast"></div>
 <script type="module">
@@ -270,11 +273,11 @@ const mmss=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%6
 /* 2026-12-20 運営「再生ボタンに残り時間出るのもういらない」 */
 function updPlay(){if(!S)return;const b=$('xPlay');const h=S.brk?(S.qzOn?'🎮 ゲーム中':'🎮 ゲーム'):(S.playing?'▶ 再生中':'▶ 再生');if(b.innerHTML!==h)b.innerHTML=h;b.classList.toggle('game',!!S.brk)}
 setInterval(updPlay,250);
-/* 2026-12-19 スワイプ：右→左＝サンプラー、左→右＝モニター */
+/* 2026-12-19 スワイプ：右→左＝サンプラー、左→右＝観客の画面（2026-12-20 変更） */
 let mode='main';const ORDER=['mon','main','samp'];
 function setMode(m,dir){if(m===mode)return;mode=m;
   $('tabs').classList.toggle('hide',m!=='main');$('pOp').classList.toggle('hide',m!=='main'||tab!=='op');$('pTt').classList.toggle('hide',m!=='main'||tab!=='tt');
-  $('pMon').classList.toggle('hide',m!=='mon');$('pSamp').classList.toggle('hide',m!=='samp');
+  $('pMon').classList.toggle('hide',m!=='mon');if(m==='mon')audOpen();$('pSamp').classList.toggle('hide',m!=='samp');
   ['Mon','Main','Samp'].forEach(k=>$('sw'+k).classList.toggle('on',k.toLowerCase()===m));
   const el=m==='main'?$(tab==='op'?'pOp':'pTt'):$(m==='mon'?'pMon':'pSamp');el.classList.remove('slide-l','slide-r');void el.offsetWidth;el.classList.add(dir>0?'slide-l':'slide-r');
   scrollTo(0,0);monFit()}
@@ -297,7 +300,8 @@ function renderRoll(){const r=S&&S.roll;const k=JSON.stringify(r||null);if(k===r
   $('roll').innerHTML=`<div class="card"><h3>📣 点呼：${esc(r.div)}（左→右）</h3>`+r.g.map((ns,i)=>`<div class="rg ${r.k>=0&&(r.k>>1)===i?'on':''}"><b>${L[i]}組（${ns.length}人）${r.k>=0&&(r.k>>1)===i?'　◀ いま':''}</b><div class="ns">${ns.map(n=>`<span><ruby>${esc(n)}<rt>${esc(yomiOf(n))}</rt></ruby></span>`).join('')}</div></div>`).join('')+'</div>'}
 /* モニター：見ている間だけ Mac に「見ています」と知らせ、本番画面の中身を受け取る */
 let monUn=[],monHb=null,monCss=null,monW0=1280,monH0=720,monLogo='';
-const MONF=['monF','miniF'];
+const MONF=['miniF'];
+function audOpen(){const f=$('audF');if(!f.src)f.src='./?v='+Date.now();requestAnimationFrame(()=>{const t=f.getBoundingClientRect().top;f.style.height=Math.max(300,Math.round(innerHeight-t-12))+'px'})}
 function monWatch(on){monUn.forEach(f=>f());monUn=[];clearInterval(monHb);
   if(!on){setDoc(doc(db,'remote','mon'),{at:0}).catch(()=>{});return}
   const hb=()=>setDoc(doc(db,'remote','mon'),{at:Date.now()}).catch(()=>{});hb();monHb=setInterval(hb,20000);
