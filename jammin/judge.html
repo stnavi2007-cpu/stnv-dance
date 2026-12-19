@@ -168,7 +168,7 @@ h1{font-size:22px;font-weight:900}
 </div></div>
 <div id="pad"><div class="tb"><button id="pdBack">‹ 戻る</button><span class="nm" id="pdName"></span>
   <button class="pc on" data-c="#111" style="background:#111"></button><button class="pc" data-c="#e0182d" style="background:#e0182d"></button><button class="pc" data-c="#1a5cff" style="background:#1a5cff"></button>
-  <button id="pdUndo">↶ 戻す</button><button id="pdRedo">↷ やり直す</button><button id="pdClr">全部消す</button><button class="sv" id="pdSave">保存</button></div><canvas id="pdC"></canvas></div>
+  <button id="pdUndo">↶ 戻す</button><button id="pdRedo">↷ やり直す</button><button id="pdClr">全部消す</button><button class="sv" id="pdSave">保存</button></div><div style="position:relative;flex:1;display:flex"><canvas id="pdC"></canvas><button id="pdZ" style="display:none;position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);border:0;border-radius:20px;padding:9px 14px;font-size:14px;font-weight:900;background:rgba(0,0,0,.75);color:#fff">🔍</button></div></div>
 <div class="modal" id="mPick"><div class="box">
   <div style="font-size:13px;color:#aaa" id="pPos"></div>
   <h1 id="pName" style="margin-top:2px"></h1>
@@ -274,21 +274,32 @@ function hwAll(){try{return JSON.parse(localStorage.getItem(hwKey())||'{}')}catc
 const hwId=(gid,name)=>gid+'|'+name;
 const hwHas=(gid,name)=>!!(hwAll()[hwId(gid,name)]||[]).length;
 let pdStrokes=[],pdRedo=[],pdCol='#111',pdCur=null,pdDirty=false,pdId='';
+/* 2026-12-20 運営「メモ帳はピンチできたりズームできたりもしろ」：1本指＝書く、2本指＝拡大・縮小・移動 */
+let pdS=1,pdOX=0,pdOY=0;const pdP=new Map();let pdPin=null,pdHold=false;
 const pdC=$('pdC'),pdX=pdC.getContext('2d');
-function pdFit(){const r=pdC.getBoundingClientRect(),d=window.devicePixelRatio||1;pdC.width=Math.round(r.width*d);pdC.height=Math.round(r.height*d);pdDraw()}
-function pdLine(st){const W=pdC.width,H=pdC.height,lw=Math.max(2,Math.min(W,H)*0.006)*(st.w||1);pdX.strokeStyle=st.c;pdX.lineWidth=lw;pdX.lineCap='round';pdX.lineJoin='round';pdX.beginPath();
+function pdFit(){const r=pdC.getBoundingClientRect(),d=window.devicePixelRatio||1;pdC.width=Math.round(r.width*d);pdC.height=Math.round(r.height*d);pdClamp();pdDraw()}
+function pdClamp(){const r=pdC.getBoundingClientRect();pdS=Math.min(5,Math.max(1,pdS));pdOX=Math.min(0,Math.max(r.width-r.width*pdS,pdOX));pdOY=Math.min(0,Math.max(r.height-r.height*pdS,pdOY));$('pdZ').style.display=pdS>1.01?'':'none';$('pdZ').textContent='🔍 '+pdS.toFixed(1)+'倍 → 戻す'}
+function pdLine(st){const r=pdC.getBoundingClientRect(),W=r.width,H=r.height,lw=Math.max(1.2,Math.min(W,H)*0.006)*(st.w||1);pdX.strokeStyle=st.c;pdX.lineWidth=lw;pdX.lineCap='round';pdX.lineJoin='round';pdX.beginPath();
   st.p.forEach((q,k)=>{const x=q[0]*W,y=q[1]*H;k?pdX.lineTo(x,y):pdX.moveTo(x,y)});if(st.p.length===1){pdX.lineTo(st.p[0][0]*W+0.1,st.p[0][1]*H)}pdX.stroke()}
-function pdDraw(){pdX.clearRect(0,0,pdC.width,pdC.height);pdStrokes.forEach(pdLine);if(pdCur)pdLine(pdCur);$('pdUndo').disabled=!pdStrokes.length;$('pdRedo').disabled=!pdRedo.length}
-function pdPt(e){const r=pdC.getBoundingClientRect();return [Math.round((e.clientX-r.left)/r.width*10000)/10000,Math.round((e.clientY-r.top)/r.height*10000)/10000]}
-pdC.addEventListener('pointerdown',e=>{e.preventDefault();pdC.setPointerCapture(e.pointerId);pdCur={c:pdCol,p:[pdPt(e)]};pdDraw()});
-pdC.addEventListener('pointermove',e=>{if(!pdCur)return;e.preventDefault();const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];evs.forEach(v=>pdCur.p.push(pdPt(v)));pdDraw()});
-const pdEnd=()=>{if(!pdCur)return;pdStrokes.push(pdCur);pdCur=null;pdRedo=[];pdDirty=true;pdDraw()};
+function pdDraw(){const d=window.devicePixelRatio||1;pdX.setTransform(1,0,0,1,0,0);pdX.clearRect(0,0,pdC.width,pdC.height);pdX.setTransform(d*pdS,0,0,d*pdS,d*pdOX,d*pdOY);
+  pdStrokes.forEach(pdLine);if(pdCur)pdLine(pdCur);$('pdUndo').disabled=!pdStrokes.length;$('pdRedo').disabled=!pdRedo.length}
+function pdPt(e){const r=pdC.getBoundingClientRect();const x=((e.clientX-r.left)-pdOX)/pdS/r.width,y=((e.clientY-r.top)-pdOY)/pdS/r.height;return [Math.round(x*10000)/10000,Math.round(y*10000)/10000]}
+function pdPinInfo(){const a=[...pdP.values()],r=pdC.getBoundingClientRect();return {d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1,mx:(a[0].x+a[1].x)/2-r.left,my:(a[0].y+a[1].y)/2-r.top}}
+pdC.addEventListener('pointerdown',e=>{e.preventDefault();try{pdC.setPointerCapture(e.pointerId)}catch(_){}pdP.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pdP.size>=2){if(pdCur){pdCur=null;pdDraw()}pdHold=true;const i=pdPinInfo();pdPin={d0:i.d,mx0:i.mx,my0:i.my,s0:pdS,ox0:pdOX,oy0:pdOY};return}
+  if(pdHold)return;pdCur={c:pdCol,w:1/pdS,p:[pdPt(e)]};pdDraw()});
+pdC.addEventListener('pointermove',e=>{if(!pdP.has(e.pointerId))return;e.preventDefault();pdP.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pdPin&&pdP.size>=2){const i=pdPinInfo();const s=Math.min(5,Math.max(1,pdPin.s0*i.d/pdPin.d0));const k=s/pdPin.s0;pdS=s;pdOX=i.mx-(pdPin.mx0-pdPin.ox0)*k;pdOY=i.my-(pdPin.my0-pdPin.oy0)*k;pdClamp();pdDraw();return}
+  if(!pdCur)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];evs.forEach(v=>pdCur.p.push(pdPt(v)));pdDraw()});
+const pdEnd=e=>{pdP.delete(e.pointerId);if(pdP.size<2)pdPin=null;if(!pdP.size)pdHold=false;if(!pdCur)return;pdStrokes.push(pdCur);pdCur=null;pdRedo=[];pdDirty=true;pdDraw()};
 pdC.addEventListener('pointerup',pdEnd);pdC.addEventListener('pointercancel',pdEnd);
+['gesturestart','gesturechange'].forEach(ev=>$('pad').addEventListener(ev,e=>e.preventDefault()));
 document.querySelectorAll('#pad .pc').forEach(b=>b.onclick=()=>{pdCol=b.dataset.c;document.querySelectorAll('#pad .pc').forEach(x=>x.classList.toggle('on',x===b))});
+$('pdZ').onclick=()=>{pdS=1;pdOX=0;pdOY=0;pdClamp();pdDraw()};
 $('pdUndo').onclick=()=>{if(pdStrokes.length){pdRedo.push(pdStrokes.pop());pdDirty=true;pdDraw()}};
 $('pdRedo').onclick=()=>{if(pdRedo.length){pdStrokes.push(pdRedo.pop());pdDirty=true;pdDraw()}};
 $('pdClr').onclick=()=>{if(!pdStrokes.length)return;if(confirm('この子の手書きメモを全部消しますか？')){pdRedo=[];pdStrokes=[];pdDirty=true;pdDraw()}};
-function pdOpen(){const name=cur.entries[pickI];pdId=hwId(cur.id,name);pdStrokes=(hwAll()[pdId]||[]).slice();pdRedo=[];pdDirty=false;$('pdName').textContent=name;$('pad').classList.add('on');requestAnimationFrame(pdFit)}
+function pdOpen(){const name=cur.entries[pickI];pdId=hwId(cur.id,name);pdStrokes=(hwAll()[pdId]||[]).slice();pdRedo=[];pdDirty=false;pdS=1;pdOX=0;pdOY=0;pdP.clear();pdPin=null;pdHold=false;pdCur=null;$('pdName').textContent=name;$('pad').classList.add('on');requestAnimationFrame(pdFit)}
 function pdSave(){const A=hwAll();if(pdStrokes.length)A[pdId]=pdStrokes;else delete A[pdId];try{localStorage.setItem(hwKey(),JSON.stringify(A));pdDirty=false;return true}catch(e){alert('保存できませんでした（スマホの空きが足りません）');return false}}
 $('pdSave').onclick=()=>{if(pdSave()){$('pad').classList.remove('on');openPick(pickI)}};
 $('pdBack').onclick=()=>{if(pdDirty&&!confirm('保存していない手書きがあります。保存せずに戻りますか？'))return;$('pad').classList.remove('on');openPick(pickI)};
