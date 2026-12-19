@@ -24,6 +24,14 @@ button,select,input,textarea{font:inherit;color:inherit;touch-action:manipulatio
 .tab.on{background:#e8ff00;border-color:#e8ff00;color:#000}
 .pg{padding:10px 12px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}.g3 .bt{font-size:15px;padding-left:2px;padding-right:2px;white-space:nowrap}
+/* 2026-12-19 メモ：その場面にメモがあれば点滅 */
+.bt.memo.has{background:#ffcf00;color:#000;border-color:#ffcf00;animation:mb 1s steps(2,start) infinite}@keyframes mb{to{background:#3a2f00;color:#ffcf00}}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:50;display:flex;align-items:flex-end}
+.sheet .in{background:#161616;border-top:3px solid #ffcf00;border-radius:16px 16px 0 0;width:100%;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+.sheet select,.sheet textarea{width:100%;box-sizing:border-box;background:#0b0b0b;color:#fff;border:1px solid #444;border-radius:10px;font-size:16px;padding:10px}
+.sheet textarea{height:38vh;margin-top:8px;line-height:1.5}
+.r .mm{color:#ffcf00;margin-left:4px}
 .bt{border:2px solid #333;background:#1b1b1b;border-radius:10px;padding:14px 6px;font-size:17px;font-weight:900;width:100%;position:relative}
 .bt:active{transform:scale(.97)}
 .bt.big{padding:20px 6px;font-size:21px}
@@ -91,13 +99,14 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
 <div class="pg" id="pOp">
   <div class="g2"><button class="bt big" data-k="bBack">◀ 戻る</button><button class="bt big go" data-k="bGo">進む ▶</button></div>
   <div class="g2"><button class="bt big play" data-k="bPlay" id="xPlay">▶ 再生</button><button class="bt big stop" data-k="bStop">■ 停止</button></div>
-  <div class="g2"><button class="bt" data-k="bFade">フェードアウト</button><button class="bt" data-k="bBlack" id="xBlack">暗転</button></div>
+  <div class="g3"><button class="bt" data-k="bFade">フェードアウト</button><button class="bt" data-k="bBlack" id="xBlack">暗転</button><button class="bt memo" id="xMemo">📝 メモ</button></div>
   <div class="vl" id="seekRow"><span>⏩ 位置</span><input type="range" class="rng" id="xSeek" min="0" max="1000" value="0" disabled><b id="xSeekT">--:--</b></div>
   <div class="vl"><span>🔊 音量</span><input type="range" class="rng" id="xVol" data-set="vol" min="0" max="100" value="100"><b id="xVolT">100%</b></div>
   <div class="warn" id="warn"></div>
   <div id="cards"></div>
 </div>
 <div class="pg tt hide" id="pTt"></div>
+<div class="sheet hide" id="memoSh"><div class="in"><select id="memoSel"></select><textarea id="memoTx" placeholder="この場面で伝えること"></textarea><div class="g3"><button class="bt" id="memoDel">消す</button><button class="bt" id="memoNo">閉じる</button><button class="bt go" id="memoOk">保存</button></div></div></div>
 <div class="pg hide" id="pMon"><div class="monw" id="monW"><iframe id="monF" srcdoc="<!DOCTYPE html><html><head></head><body></body></html>"></iframe><div class="monmsg" id="monMsg">つないでいます…</div></div><div id="roll"></div></div>
 <div class="pg hide" id="pSamp"><div class="sg" id="sg"></div><div class="g2" style="margin-top:14px"><button class="bt stop" id="sStop" style="grid-column:1/3">■ サンプラーを止める</button></div></div>
 <div class="toast" id="toast"></div>
@@ -161,14 +170,24 @@ function render(){if(!S)return;
   $('xPlay').classList.toggle('on',!!S.playing);updPlay();$('xBlack').classList.toggle('on',!!S.black);
   {const h=S.cards.map(card).join('')+(S.stage?'':`<div class="card"><div class="t scst">⚠️ Mac の本番画面が開いていません（Mac で「① 本番画面を開く」）</div></div>`);
     if(fingerDown)needRender=true;else if(!busyInput()&&h!==lastCards){lastCards=h;$('cards').innerHTML=h}}
-  renderTT(false);renderRoll();renderSamp();onAck(S.ack)}
+  renderTT(false);renderRoll();renderSamp();memoBtn();onAck(S.ack)}
 function renderTT(force){if(!S)return;if(!force&&tab!=='tt'&&ttCur===S.cur)return;const was=ttCur;ttCur=S.cur;
-  $('pTt').innerHTML=S.list.map(([tm,k,sub,t],i)=>`<div class="r k-${k} ${i===S.cur?'cur':i<S.cur?'done':''}" data-i="${i}"><span class="tm">${esc(tm)}</span><span class="x"><small>${esc(sub)}</small><b>${esc(t)}</b></span></div>`).join('');
+  $('pTt').innerHTML=S.list.map(([tm,k,sub,t],i)=>`<div class="r k-${k} ${i===S.cur?'cur':i<S.cur?'done':''}" data-i="${i}"><span class="tm">${esc(tm)}</span><span class="x"><small>${esc(sub)}</small><b>${esc(t)}${memoOf(sub,t)?'<span class="mm">📝</span>':''}</b></span></div>`).join('');
   if(tab==='tt'&&was!==S.cur){const c=$('pTt').querySelector('.cur');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})}}
 $('pTt').addEventListener('click',e=>{const r=e.target.closest('[data-i]');if(!r)return;send({a:'goto',i:+r.dataset.i},r)});
 ['pointerdown','touchstart'].forEach(ev=>$('cards').addEventListener(ev,()=>{fingerDown=true},{passive:true}));
 ['pointerup','pointercancel','touchend','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>{if(!fingerDown)return;setTimeout(()=>{fingerDown=false;if(needRender){needRender=false;render()}},30)},{passive:true}));
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!busyInput())render()},50));
+/* 2026-12-19 運営「フェードアウト・暗転の横にメモ。書いてあれば点滅。俺が編集できるように」：場面ごとのメモ（サーバーの remote/memo） */
+let MEMO={};const mkey=(sub,t)=>(sub||'')+'｜'+(t||'');const memoOf=(sub,t)=>(MEMO[mkey(sub,t)]||'').trim();
+function memoBtn(){if(!S)return;const has=!!memoOf(S.sub,S.now);$('xMemo').classList.toggle('has',has);$('xMemo').textContent=has?'📝 メモあり':'📝 メモ'}
+function memoOpen(){if(!S)return;$('memoSel').innerHTML=S.list.map(([tm,k,sub,t],i)=>`<option value="${i}" ${i===S.cur?'selected':''}>${esc(tm)}　${esc(sub?sub+' ':'')}${esc(t)}${memoOf(sub,t)?' 📝':''}</option>`).join('');memoLoad();$('memoSh').classList.remove('hide')}
+function memoLoad(){const r=S.list[+$('memoSel').value];$('memoTx').value=r?memoOf(r[2],r[3]):''}
+function memoSave(txt){const r=S.list[+$('memoSel').value];if(!r)return;const k=mkey(r[2],r[3]);const m=Object.assign({},MEMO);if(txt.trim())m[k]=txt;else delete m[k];MEMO=m;
+  setDoc(doc(db,'remote','memo'),{m,at:Date.now()}).then(()=>toast(txt.trim()?'メモを保存しました':'メモを消しました')).catch(()=>toast('保存できませんでした。電波を確かめてください。'));memoBtn();renderTT(true);$('memoSh').classList.add('hide')}
+$('xMemo').onclick=memoOpen;$('memoSel').onchange=memoLoad;$('memoNo').onclick=()=>$('memoSh').classList.add('hide');
+$('memoOk').onclick=()=>memoSave($('memoTx').value);$('memoDel').onclick=()=>{if(confirm('この場面のメモを消しますか？'))memoSave('')};
+onSnapshot(doc(db,'remote','memo'),s=>{const d=s.exists()?s.data():null;MEMO=d&&d.m||{};memoBtn();renderTT(true)},()=>{});
 /* 2026-12-19 運営「スマホにも曲を飛ばせる再生位置のフェーダー。音量の上に」 */
 let skDrag=false,skT=0,skTm=null,skMoved=false;
 function skPos(){if(!S||!S.dur)return null;if(S.playing&&S.end)return Math.max(0,Math.min(S.dur,S.dur-(S.end-Date.now())/1000));return S.pos!=null?S.pos:null}
