@@ -74,6 +74,10 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
 .toast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:20;background:#fff;color:#000;border-radius:12px;padding:14px;font-size:15px;font-weight:800;white-space:pre-wrap;box-shadow:0 6px 30px #000;display:none}
 .toast.on{display:block}
 .hide{display:none!important}
+/* 2026-12-20 運営「右上の小さいスペースでいいしモニター出して」 */
+.nwrow{display:flex;align-items:flex-end;gap:8px}.nwrow .nw{flex:1;min-width:0}
+.mini{position:relative;flex:0 0 108px;width:108px;height:81px;background:#000;border:1px solid #444;border-radius:6px;overflow:hidden}
+.mini iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;background:#000}
 /* 2026-12-19 スワイプで モニター ／ 操作 ／ サンプラー */
 .sw{display:flex;justify-content:center;gap:14px;margin-top:6px;font-size:11px;color:#666;font-weight:800}.sw span.on{color:#e8ff00}
 .slide-l{animation:sl .18s ease-out}.slide-r{animation:sr .18s ease-out}@keyframes sl{from{transform:translateX(40px);opacity:.3}}@keyframes sr{from{transform:translateX(-40px);opacity:.3}}
@@ -91,7 +95,7 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
 <div class="hd">
   <div class="cn"><span class="d" id="dot"></span><span id="cst">つないでいます…</span><span class="pl" id="plan"></span></div>
   <div class="lag" id="lag"></div>
-  <div class="nw"><small id="sub"></small><b id="now">—</b></div>
+  <div class="nwrow"><div class="nw"><small id="sub"></small><b id="now">—</b></div><div class="mini" id="miniW"><iframe id="miniF" srcdoc="<!DOCTYPE html><html><head></head><body></body></html>"></iframe></div></div>
   <div class="nx" id="next"></div>
   <div class="tabs" id="tabs"><button class="tab on" id="tOp">🎛 操作</button><button class="tab" id="tTt">📋 タイムテーブル</button></div>
   <div class="sw"><span id="swMon">◀ モニター</span><span id="swMain" class="on">操作</span><span id="swSamp">サンプラー ▶</span></div>
@@ -209,7 +213,7 @@ function setMode(m,dir){if(m===mode)return;mode=m;
   $('pMon').classList.toggle('hide',m!=='mon');$('pSamp').classList.toggle('hide',m!=='samp');
   ['Mon','Main','Samp'].forEach(k=>$('sw'+k).classList.toggle('on',k.toLowerCase()===m));
   const el=m==='main'?$(tab==='op'?'pOp':'pTt'):$(m==='mon'?'pMon':'pSamp');el.classList.remove('slide-l','slide-r');void el.offsetWidth;el.classList.add(dir>0?'slide-l':'slide-r');
-  scrollTo(0,0);monWatch(m==='mon');if(m==='mon')monFit()}
+  scrollTo(0,0);monFit()}
 $('swMon').onclick=()=>setMode('mon',-1);$('swMain').onclick=()=>setMode('main',mode==='mon'?1:-1);$('swSamp').onclick=()=>setMode('samp',1);
 let sx=0,sy=0,st0=0,sOk=false;
 document.addEventListener('touchstart',e=>{const t=e.touches[0];const tg=e.target;sOk=e.touches.length===1&&!tg.closest('input,select,textarea');sx=t.clientX;sy=t.clientY;st0=Date.now()},{passive:true});
@@ -229,18 +233,19 @@ function renderRoll(){const r=S&&S.roll;const k=JSON.stringify(r||null);if(k===r
   $('roll').innerHTML=`<div class="card"><h3>📣 点呼：${esc(r.div)}（左→右）</h3>`+r.g.map((ns,i)=>`<div class="rg ${r.k>=0&&(r.k>>1)===i?'on':''}"><b>${L[i]}組（${ns.length}人）${r.k>=0&&(r.k>>1)===i?'　◀ いま':''}</b><div class="ns">${ns.map(n=>`<span>${esc(n)}</span>`).join('')}</div></div>`).join('')+'</div>'}
 /* モニター：見ている間だけ Mac に「見ています」と知らせ、本番画面の中身を受け取る */
 let monUn=[],monHb=null,monCss=null,monW0=1280,monH0=720;
+const MONF=['monF','miniF'];
 function monWatch(on){monUn.forEach(f=>f());monUn=[];clearInterval(monHb);
   if(!on){setDoc(doc(db,'remote','mon'),{at:0}).catch(()=>{});return}
   const hb=()=>setDoc(doc(db,'remote','mon'),{at:Date.now()}).catch(()=>{});hb();monHb=setInterval(hb,20000);
   monUn.push(onSnapshot(doc(db,'remote','stagecss'),s=>{const d=s.exists()?s.data():null;if(!d)return;monW0=d.w||1280;monH0=d.hgt||720;
-    const D=$('monF').contentDocument;if(D&&D.head)D.head.innerHTML=d.h+'<style>html,body{overflow:hidden!important}</style>';monFit()},()=>{}));
-  monUn.push(onSnapshot(doc(db,'remote','stage'),s=>{const d=s.exists()?s.data():null;const D=$('monF').contentDocument;
-    if(!d||!d.b){$('monMsg').textContent=d?'Mac の本番画面が開いていません':'つないでいます…';$('monMsg').classList.remove('hide');return}
-    const nb=new DOMParser().parseFromString('<!DOCTYPE html><html><head></head>'+d.b+'</html>','text/html').body;
-    if(D&&D.body){D.body.replaceWith(D.importNode(nb,true));$('monMsg').classList.add('hide')}},()=>{}))}
-function monFit(){const W=$('monW').clientWidth||360;const sc=W/monW0;const f=$('monF');f.style.width=monW0+'px';f.style.height=monH0+'px';f.style.transform=`scale(${sc})`;$('monW').style.height=Math.round(monH0*sc)+'px'}
-addEventListener('resize',()=>{if(mode==='mon')monFit()});
-document.addEventListener('visibilitychange',()=>{if(mode==='mon')monWatch(document.visibilityState==='visible')});
+    MONF.forEach(id=>{const D=$(id).contentDocument;if(D&&D.head)D.head.innerHTML=d.h+'<style>html,body{overflow:hidden!important}</style>'});monFit()},()=>{}));
+  monUn.push(onSnapshot(doc(db,'remote','stage'),s=>{const d=s.exists()?s.data():null;
+    if(!d||!d.b){$('monMsg').textContent=d?'Mac の本番画面が開いていません':'つないでいます…';$('monMsg').classList.remove('hide');MONF.forEach(id=>{const D=$(id).contentDocument;if(D&&D.body)D.body.innerHTML=''});return}
+    MONF.forEach(id=>{const D=$(id).contentDocument;if(!D||!D.body)return;const nb=new DOMParser().parseFromString('<!DOCTYPE html><html><head></head>'+d.b+'</html>','text/html').body;D.body.replaceWith(D.importNode(nb,true))});$('monMsg').classList.add('hide')},()=>{}))}
+function monFit(){[['monW','monF'],['miniW','miniF']].forEach(([w,id])=>{const box=$(w);if(!box.clientWidth&&w==='monW')return;const W=box.clientWidth||108;const sc=Math.min(W/monW0,(w==='miniW'?box.clientHeight/monH0:9));const f=$(id);f.style.width=monW0+'px';f.style.height=monH0+'px';f.style.transform=`scale(${sc})`;f.style.left=Math.round((W-monW0*sc)/2)+'px';if(w==='monW')box.style.height=Math.round(monH0*sc)+'px'})}
+addEventListener('resize',monFit);
+document.addEventListener('visibilitychange',()=>monWatch(document.visibilityState==='visible'));
+monWatch(true);
 /* つながり */
 function conn(){const ok=S&&Date.now()-at<95000;$('dot').className='d '+(S?(ok?'ok':'ng'):'');$('cst').textContent=!S?'つないでいます…':ok?'Mac とつながっています':'Mac から知らせが来ていません（Mac の進行HTMLを確かめて）'}
 setInterval(conn,3000);
