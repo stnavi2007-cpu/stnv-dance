@@ -89,6 +89,26 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
 .rg .ns{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px;font-size:17px;font-weight:800}
 .sg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sg .bt{padding:26px 6px;font-size:18px;background:#1d1640;border-color:#5b4bd6}
+/* 2026-12-20 運営「UIもっとぎゅっと。ボタン小さくていいから上に詰めて」 */
+.hd{padding:calc(env(safe-area-inset-top) + 4px) 10px 4px}
+.lag{font-size:14px;margin-top:0;line-height:1.1}
+.nw{margin-top:2px}.nw b{font-size:19px;line-height:1.15}.nw small{font-size:11px}
+.nx{font-size:12px;margin-top:1px}
+.tabs{margin-top:5px;gap:6px}.tab{padding:6px 4px;font-size:13px;border-radius:7px}
+.sw{margin-top:3px;font-size:10px}
+.pg{padding:6px 10px}
+.g4{display:grid;grid-template-columns:.85fr 1.15fr 1fr .85fr;gap:6px}
+.g2,.g3{gap:6px;margin-top:6px}
+.bt{padding:9px 4px;font-size:15px;border-radius:8px}
+.bt.big{padding:13px 2px;font-size:16px}
+.g3 .bt{font-size:13px;padding:7px 2px}
+.bt small.rm{font-size:10px;margin-top:1px}
+.vl{margin-top:6px;gap:8px;font-size:12px}.vl b{width:42px}
+.card{padding:8px;margin-top:8px;border-radius:10px}.card h3{font-size:14px;margin-bottom:4px}
+.card .t{font-size:14px;margin-top:4px;line-height:1.4}.card .t.nm{font-size:15px;padding-top:6px;margin-top:6px}
+.card .row{gap:6px;margin-top:6px}.card .row .bt{font-size:14px;padding:9px 4px}
+.chip{font-size:13px;padding:6px 10px}
+.mini{flex-basis:96px;width:96px;height:72px}
 </style>
 </head>
 <body>
@@ -101,8 +121,7 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
   <div class="sw"><span id="swMon">◀ モニター</span><span id="swMain" class="on">操作</span><span id="swSamp">サンプラー ▶</span></div>
 </div>
 <div class="pg" id="pOp">
-  <div class="g2"><button class="bt big" data-k="bBack">◀ 戻る</button><button class="bt big go" data-k="bGo">進む ▶</button></div>
-  <div class="g2"><button class="bt big play" data-k="bPlay" id="xPlay">▶ 再生</button><button class="bt big stop" data-k="bStop">■ 停止</button></div>
+  <div class="g4"><button class="bt big" data-k="bBack">◀ 戻る</button><button class="bt big go" data-k="bGo">進む ▶</button><button class="bt big play" data-k="bPlay" id="xPlay">▶ 再生</button><button class="bt big stop" data-k="bStop">■ 停止</button></div>
   <div class="g3"><button class="bt" data-k="bFade">フェードアウト</button><button class="bt" data-k="bBlack" id="xBlack">暗転</button><button class="bt memo" id="xMemo">📝 メモ</button></div>
   <div class="vl" id="seekRow"><span>⏩ 位置</span><input type="range" class="rng" id="xSeek" min="0" max="1000" value="0" disabled><b id="xSeekT">--:--</b></div>
   <div class="vl"><span>🔊 音量</span><input type="range" class="rng" id="xVol" data-set="vol" min="0" max="100" value="100"><b id="xVolT">100%</b></div>
