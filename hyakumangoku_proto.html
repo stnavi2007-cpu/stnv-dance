@@ -2134,7 +2134,7 @@ function register(){abar.className="abar";
     <input id="age" inputmode="numeric" maxlength="3" value="${S.ageGo?"":(S.age||"")}">
     <div class="mute" style="margin-top:6px;font-size:12px">年齢を書きたくない人は、年代だけ選べます</div><div class="seg ageGs">${AGEG.map(g=>`<button class="${S.ageGo&&ageG(S.age).id===g.id?"on":""}" onclick="ageGPick('${g.id}')">${g.n}<br><small>${g.max<200?g.min+"〜"+g.max+"歳":g.min+"歳以上"}</small></button>`).join("")}</div>
     <div id="ageInfo" class="ageinfo">${ageInfo(S.age)}</div>
-    <button class="pri" style="margin-top:14px" onclick="regNext()">${REG.fin?"参戦する":"つぎへ"}</button></div>`;
+    <button class="pri" style="margin-top:14px" onclick="regNext()">${REG.fin?"参戦する":"つぎへ"}</button><div class="mute" style="margin-top:8px;font-size:min(12px,3.3vw);text-align:center;white-space:nowrap">📱 記録はこのスマホのこのブラウザだけに残ります</div></div>`;/* 2026-12-16 MUSE第208回：記録は端末・ブラウザごと（localStorage）。別のスマホへは引きつげないことを1行で */
     $("#nm").addEventListener("input",e=>S.name=e.target.value);
     $("#age").addEventListener("input",e=>{const a=parseInt(e.target.value.replace(/\D/g,""))||0;const prev=ageArt(S.age||30);S.age=a;S.ageGo=0;document.querySelectorAll(".ageGs button").forEach(b=>b.classList.remove("on"));$("#ageInfo").innerHTML=ageInfo(a);if(a&&ageArt(a)!==prev){S.a=ageArt(a);$("#avPrev").innerHTML=avatar(S.g,S.a,0)}});return}
   if(REG.step===2){
