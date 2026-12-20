@@ -303,7 +303,7 @@ function renderRoll(){const r=S&&S.roll;const k=JSON.stringify(r||null);if(k===r
 /* モニター：見ている間だけ Mac に「見ています」と知らせ、本番画面の中身を受け取る */
 let monUn=[],monHb=null,monCss=null,monW0=1280,monH0=720,monLogo='';
 const MONF=['miniF'];
-function audOpen(){const f=$('audF');if(!f.src)f.src='./?v='+Date.now();requestAnimationFrame(()=>{const t=f.getBoundingClientRect().top;f.style.height=Math.max(300,Math.round(innerHeight-t-12))+'px'})}
+function audOpen(){const f=$('audF');if(!f.src)f.src='./?live=1&v='+Date.now();requestAnimationFrame(()=>{const t=f.getBoundingClientRect().top;f.style.height=Math.max(300,Math.round(innerHeight-t-12))+'px'})}
 function monWatch(on){monUn.forEach(f=>f());monUn=[];clearInterval(monHb);
   if(!on){setDoc(doc(db,'remote','mon'),{at:0}).catch(()=>{});return}
   const hb=()=>setDoc(doc(db,'remote','mon'),{at:Date.now()}).catch(()=>{});hb();monHb=setInterval(hb,20000);

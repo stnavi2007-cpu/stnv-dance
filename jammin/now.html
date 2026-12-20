@@ -110,13 +110,14 @@ function people(){const m=[];if(!S||!S.divisions)return m;
     if(g){g.forEach((n,gi)=>{for(let x=0;x<n;x++){m.push({name:d.entries[k],div:d.name,g:gi,gn:g.length});k++}})}
     else d.entries.forEach(n=>m.push({name:n,div:d.name,g:-1}))});return m}
 const L8='ABCDEFGHIJKLMN';
+const PRE=Date.now()<Date.UTC(2026,11,27,3,0)&&!/[?&]live=1/.test(location.search+((parent!==window)?(()=>{try{return parent.location.search}catch(e){return ''}})():''));
 function render(){
   if(!P||!P.list){$('nowBox').innerHTML='<div class="wait">タイムテーブルを準備中です</div>';$('list').innerHTML='';return}
-  const L=P.list,c=Math.min(P.cur||0,L.length-1),E=est(),sc=sched(),now=Date.now();
+  const L=P.list,sc=sched(),now=Date.now(),c=PRE?0:Math.min(P.cur||0,L.length-1),E=PRE?L.map((y,i)=>({t:sc[i]})):est();
   /* いま */
   const x=L[c];let h='';
   if(c===0){const left=Math.round(sc[1]-jstMin(now));
-    h=`<div class="wait"><span class="lab w">COMING SOON</span><div style="font-size:20px;font-weight:900;margin-top:12px">まもなく開演</div><div class="c">${hm(sc[1])}</div><div style="font-size:13px;color:#999;margin-top:4px">${left>0&&left<600?'開演まで あと '+left+' 分':'開演予定'}</div></div>`}
+    h=PRE?`<div class="wait"><span class="lab w">COMING SOON</span><div style="font-size:20px;font-weight:900;margin-top:12px">2026年12月27日（日）</div><div class="c">${hm(sc[1])} 開演</div><div style="font-size:13px;color:#999;margin-top:4px">石川県立音楽堂 交流ホール</div></div>`:`<div class="wait"><span class="lab w">COMING SOON</span><div style="font-size:20px;font-weight:900;margin-top:12px">まもなく開演</div><div class="c">${hm(sc[1])}</div><div style="font-size:13px;color:#999;margin-top:4px">${left>0&&left<600?'開演まで あと '+left+' 分':'開演予定'}</div></div>`}
   else{
     const lb=LAB[x.k]||['',''];const st=logAt(c);const el=st?Math.max(0,Math.floor((now-st)/60000)):null;
     let grp='';
@@ -137,7 +138,7 @@ function render(){
   search();
 }
 function search(){const q=$('q').value.trim();const r=$('res');if(!q||!P||!P.list){r.innerHTML='';return}
-  const L=P.list,c=P.cur||0,E=est(),out=[];const nq=q.toLowerCase();
+  const L=P.list,c=PRE?0:(P.cur||0),E=PRE?L.map((y,i)=>({t:sched()[i]})):est(),out=[];const nq=q.toLowerCase();
   L.forEach((y,i)=>{if(i&&(y.k==='show'||y.k==='gt')&&y.t.toLowerCase().includes(nq))out.push({n:y.t,w:[[i,'']]})});
   people().filter(p=>p.name&&p.name.includes(q)).slice(0,12).forEach(p=>{const w=[];
     L.forEach((y,i)=>{if(y.k==='solo'&&y.t.startsWith(p.div+'　'))w.push([i,/予選/.test(y.t)&&p.g>=0?L8[p.g]+'組':''])});
