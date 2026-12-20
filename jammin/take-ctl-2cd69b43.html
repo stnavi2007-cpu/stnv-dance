@@ -305,8 +305,9 @@ let monUn=[],monHb=null,monCss=null,monW0=1280,monH0=720,monLogo='';
 const MONF=['miniF'];
 function audOpen(){const f=$('audF');if(!f.src)f.src='./?live=1&v='+Date.now();requestAnimationFrame(()=>{const t=f.getBoundingClientRect().top;f.style.height=Math.max(300,Math.round(innerHeight-t-12))+'px'})}
 function monWatch(on){monUn.forEach(f=>f());monUn=[];clearInterval(monHb);
-  if(!on){setDoc(doc(db,'remote','mon'),{at:0}).catch(()=>{});return}
-  const hb=()=>setDoc(doc(db,'remote','mon'),{at:Date.now()}).catch(()=>{});hb();monHb=setInterval(hb,20000);
+  /* 2026-12-20 運営「スマホのモニターが反応しない・遅い・変わらない」：どれか1台が画面を閉じると「見ていない」と書いてMacが送るのを止めていた（他のスマホが見ていても最大20秒止まる）→ 止める合図は書かない。見ている間だけ10秒ごとに合図、来なくなったらMacが自分で止める */
+  if(!on)return;
+  const hb=()=>setDoc(doc(db,'remote','mon'),{at:Date.now()}).catch(()=>{});hb();monHb=setInterval(hb,10000);
   monUn.push(onSnapshot(doc(db,'remote','stagecss'),s=>{const d=s.exists()?s.data():null;if(!d)return;monW0=d.w||1280;monH0=d.hgt||720;monLogo=d.logo||'';
     MONF.forEach(id=>{const D=$(id).contentDocument;if(D&&D.head)D.head.innerHTML=d.h+'<style>html,body{overflow:hidden!important}</style>'});monFit()},()=>{}));
   let seqNow=0;const onStage=s=>{const d=s.exists()?s.data():null;if(d&&d.seq!=null){if(d.seq<=seqNow)return;seqNow=d.seq}else return;
