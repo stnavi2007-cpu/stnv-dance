@@ -25,6 +25,7 @@ h1{font-size:20px;font-weight:900;margin:6px 0 2px}
 .sh .nm{font-size:24px;font-weight:900}.sh input{width:100%;margin-top:10px;padding:14px;font-size:20px;border-radius:10px;border:2px solid #444;background:#0b0b0b}
 .sh .row{display:flex;gap:8px;margin-top:12px}.sh .row button{flex:1;padding:14px 0;font-size:18px;font-weight:900;border-radius:10px;border:2px solid #333;background:#1b1b1b}.sh .row .go{background:#e8ff00;border-color:#e8ff00;color:#000}
 .hide{display:none!important}
+.rdiv{width:100%;font-size:18px;font-weight:900;padding:12px;border-radius:10px;background:#1b1b1b;border:2px solid #e8ff00;color:#e8ff00;margin-top:6px}
 .now{position:sticky;top:0;z-index:5;background:#0b0b0b;padding:8px 0 6px;border-bottom:1px solid #222}.now small{display:block;font-size:12px;color:#aaa}.now b{font-size:22px;font-weight:900;line-height:1.25}.now .nx{font-size:13px;color:#ccc;margin-top:2px}.now .lag{font-size:14px;font-weight:900;margin-top:2px}.lag.late{color:#ff4d63}.lag.early{color:#7ef9ff}.lag.ok{color:#3ddc84}
 .tabs{display:flex;gap:8px;margin:10px 0 4px}.tabs button{flex:1;padding:12px 0;font-size:16px;font-weight:900;border-radius:10px;border:2px solid #333;background:#1b1b1b}.tabs button.on{background:#e8ff00;border-color:#e8ff00;color:#000}
 .tt .r{display:flex;gap:10px;align-items:center;padding:11px 6px;border-bottom:1px solid #1f1f1f}.tt .r .tm{width:46px;font-size:14px;color:#aaa;font-weight:800;flex:none}.tt .r .x{flex:1;min-width:0}.tt .r .x small{display:block;font-size:11px;color:#888}.tt .r .x b{font-size:16px}
@@ -58,12 +59,16 @@ function renderTT(){if(!S||!S.list)return;const was=ttCur;ttCur=S.cur;
   if(tab==='tt'&&was!==S.cur){const c=$('pTt').querySelector('.cur');if(c)c.scrollIntoView({block:'center',behavior:was<0?'auto':'smooth'})}}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));$('pTt').classList.toggle('hide',tab!=='tt');$('main').classList.toggle('hide',tab!=='nm');
   if(tab==='tt'){const c=$('pTt').querySelector('.cur');if(c)c.scrollIntoView({block:'center'})}else scrollTo(0,0)});
-function render(){head();renderTT();const r=S&&S.roll;if(!r){$('main').innerHTML=`<div class="none">${S?'このあとに予選はありません':'Mac の進行がまだ開いていません'}</div>`;return}
+let rdiv='';
+document.addEventListener('change',e=>{const t=e.target.closest('[data-rdiv]');if(!t)return;rdiv=(S&&S.roll&&t.value===S.roll.div)?'':t.value;t.blur();render()});
+function render(){head();renderTT();let r=S&&S.roll;if(!r){$('main').innerHTML=`<div class="none">${S?'予選の名簿がありません':'Mac の進行がまだ開いていません'}</div>`;return}
+  const r0=r;{const d=rdiv&&r0.all&&r0.all.find(x=>x.div===rdiv);if(d&&d.div!==r0.div)r={div:d.div,g:d.g,k:-1,next:false}}
+  const dsel=r0.all?`<select class="rdiv" data-rdiv>${r0.all.map(d=>`<option value="${esc(d.div)}" ${d.div===r.div?'selected':''}>${esc(d.div)}${d.div===r0.div&&!r0.done?(r0.next?'（次の予選）':'（いま）'):''}</option>`).join('')}</select>`:`<div class="dv">${esc(r.div)}</div>`;
   const cg=r.k>=0?r.k>>1:-1,k=r.div+'|'+r.k;if(auto!==k){auto=k;sel=Math.min(r.g.length-1,cg>=0?cg+1:0)}const i=Math.max(0,Math.min(r.g.length-1,sel)),ns=r.g[i],n=ns.length,L='ABCDEFGHIJKLMN';
   const all=[].concat(...r.g),ok=all.filter(yOk).length,r2=cg===i?(r.k&1):0;let c='';
   for(let j=0;j<n;j++){const kk=n-1-j,front=(kk%2===0)!==!!r2;c+=`<div style="grid-column:${j+1};grid-row:${front?2:1};min-width:0">${nb(ns[j])}</div>`}
-  $('main').innerHTML=`<div class="dv">${esc(r.div)}${r.next?'（次の予選）':''}</div><div class="sub">名前をタップ → 読みを入力。確認した子に ✓（全体 ${ok}/${all.length}人）</div>
-  <div class="card"><div class="rsel"><button data-rs="-1" ${i<=0?'disabled':''}>◀</button><b>${L[i]}組（${n}人）${cg===i?' ◀ いま':cg+1===i?' 次':cg>i?' 済':''}<small>${ns.filter(yOk).length}/${n} ✓</small></b><button data-rs="1" ${i>=r.g.length-1?'disabled':''}>▶</button></div>
+  $('main').innerHTML=`${dsel}<div class="sub">名前をタップ → 読みを入力。確認した子に ✓（この部門 ${ok}/${all.length}人）</div>
+  <div class="card"><div class="rsel"><button data-rs="-1" ${i<=0?'disabled':''}>◀</button><b>${L[i]}組（${n}人）${cg===i?' ◀ いま':(r===r0&&!r0.done&&cg+1===i)?' 次':cg>i?' 済':''}<small>${ns.filter(yOk).length}/${n} ✓</small></b><button data-rs="1" ${i>=r.g.length-1?'disabled':''}>▶</button></div>
   <div class="fh"><span>後ろ</span><span>${r2?'2回目':'1回目'}</span></div><div class="fg" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${c}</div><div class="fh"><span>前（客席側）</span><span>客席から見て 左 → 右</span></div></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rs]');if(b){sel+=+b.dataset.rs;render();return}const m=e.target.closest('[data-nm]');if(m){edit=m.dataset.nm;$('shNm').textContent=edit;$('shTx').value=yOf(edit);$('sh').classList.remove('hide');setTimeout(()=>$('shTx').focus(),50)}});
 const close=()=>{$('sh').classList.add('hide');$('shTx').blur()};

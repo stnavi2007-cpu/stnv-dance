@@ -125,7 +125,7 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
 .nmb{background:#1b1b1b;border:1px solid #444;border-radius:8px;padding:2px 8px 5px;font-size:16px;font-weight:900;color:#fff}
 .nmb rt{font-size:10px;color:#ffcf8a;font-weight:700}
 .nmb{position:relative;width:100%;padding:2px 1px 5px;font-size:14px;line-height:1.25;white-space:nowrap;letter-spacing:-.04em;overflow:hidden}.nmb.ok{border-color:#e8ff00;background:#232300}.nmb i{position:absolute;top:-6px;right:-4px;font-style:normal;font-size:11px;background:#e8ff00;color:#000;border-radius:9px;padding:0 4px}
-.nmb small,.nmb b{display:block;overflow:hidden;text-overflow:clip}.nmb small{font-size:9px;color:#ffcf8a;font-weight:700;letter-spacing:-.06em}.fl2{margin:4px 0 2px}.fg{display:grid;gap:5px 4px;grid-template-rows:auto auto}.fh{display:flex;justify-content:space-between;font-size:10px;color:#888;margin:2px 1px}.fc{min-width:0}.rgs{font-size:12px;color:#aaa;margin:-4px 0 6px}.rsel{display:flex;align-items:center;gap:8px;margin:4px 0}.rsel .bt{flex:none;width:64px;padding:10px 0;font-size:18px}.rsel b{flex:1;text-align:center;font-size:17px;color:#e8ff00}.rsel b small{display:block;font-size:11px;color:#aaa}.nms .lr{font-size:11px;color:#888;margin-left:2px}
+.nmb small,.nmb b{display:block;overflow:hidden;text-overflow:clip}.nmb small{font-size:9px;color:#ffcf8a;font-weight:700;letter-spacing:-.06em}.fl2{margin:4px 0 2px}.fg{display:grid;gap:5px 4px;grid-template-rows:auto auto}.fh{display:flex;justify-content:space-between;font-size:10px;color:#888;margin:2px 1px}.fc{min-width:0}.rgs{font-size:12px;color:#aaa;margin:6px 0 6px}.rdiv{width:100%;font-size:17px;font-weight:900;padding:10px;border-radius:10px;background:#1b1b1b;border:2px solid #e8ff00;color:#e8ff00}.rsel{display:flex;align-items:center;gap:8px;margin:4px 0}.rsel .bt{flex:none;width:64px;padding:10px 0;font-size:18px}.rsel b{flex:1;text-align:center;font-size:17px;color:#e8ff00}.rsel b small{display:block;font-size:11px;color:#aaa}.nms .lr{font-size:11px;color:#888;margin-left:2px}
 .rg rt{font-size:10px;color:#ffcf8a}
 #now ruby rt{font-size:10px;color:#ffcf8a;font-weight:700}#now .ty{font-size:10px;color:#ffcf8a;margin-left:4px;font-weight:700;vertical-align:middle}
 .mpend{position:absolute;inset:0;z-index:3;background:rgba(0,0,0,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:15px;padding:6px;line-height:1.25}
@@ -308,15 +308,19 @@ $('sStop').onclick=()=>send({a:'sampStop'},$('sStop'));
 /* 点呼（ソロバトル予選のときだけ） */
 let rollKey='';
 let ROLLH='';
-function renderRoll(){const r=S&&S.roll;const k=JSON.stringify(r||null);if(k===rollKey)return;rollKey=k;
-  if(!r){ROLLH='';return}const L='ABCDEFGHIJKLMN';const all=[].concat(...r.g),ok=all.filter(yomiOk).length;const cg=r.k>=0?r.k>>1:-1;
+function renderRoll(){let r=S&&S.roll;const k=JSON.stringify(r||null);if(k===rollKey)return;rollKey=k;
+  if(!r){ROLLH='';return}const r0=r;/* 2026-12-20 運営「名前チェックは元からできるように」：部門を選べる（最初は次の予選） */
+  {const d=rollDiv&&r0.all&&r0.all.find(x=>x.div===rollDiv);if(d&&d.div!==r0.div)r={div:d.div,g:d.g,k:-1,next:false}}
+  const L='ABCDEFGHIJKLMN';const all=[].concat(...r.g),ok=all.filter(yomiOk).length;const cg=r.k>=0?r.k>>1:-1;
+  const dsel=r0.all?`<select class="rdiv" data-rdiv>${r0.all.map(d=>`<option value="${esc(d.div)}" ${d.div===r.div?'selected':''}>${esc(d.div)}${d.div===r0.div&&!r0.done?(r0.next?'（次の予選）':'（いま）'):''}</option>`).join('')}</select>`:'';
   /* 2026-12-20 運営「袖で待っている子に名前を聞いて、俺が入力できるように」：次の予選（または今の予選）の全組。名前をタップ→読みを入れる。入れた子は ✓ */
   /* 2026-12-20 運営「ずらずら ABCD と並べるな。一つだけにしろ」：1組だけ出す。最初は袖で待っている次の組（始まる前はA組）。◀ ▶ で切り替え */
   const key=r.div+'|'+r.k;if(rollAuto!==key){rollAuto=key;rollSel=Math.min(r.g.length-1,cg>=0?cg+1:0)}const i=Math.max(0,Math.min(r.g.length-1,rollSel)),ns=r.g[i];
-  ROLLH=`<div class="card"><h3>📣 名前の確認：${esc(r.div)}${r.next?'（次の予選）':''}</h3><div class="rgs">名前をタップ → 読みを入力。確認した子に ✓（全体 ${ok}/${all.length}人）</div>
-    <div class="rsel"><button class="bt" data-rs="-1" ${i<=0?'disabled':''}>◀</button><b>${L[i]}組（${ns.length}人）${cg===i?' ◀ いま':cg+1===i?' 次':cg>i?' 済':''}<small>${ns.filter(yomiOk).length}/${ns.length} ✓</small></b><button class="bt" data-rs="1" ${i>=r.g.length-1?'disabled':''}>▶</button></div>
+  ROLLH=`<div class="card"><h3>📣 名前の確認</h3>${dsel||`<div class="t scst">${esc(r.div)}</div>`}<div class="rgs">名前をタップ → 読みを入力。確認した子に ✓（この部門 ${ok}/${all.length}人）</div>
+    <div class="rsel"><button class="bt" data-rs="-1" ${i<=0?'disabled':''}>◀</button><b>${L[i]}組（${ns.length}人）${cg===i?' ◀ いま':(r===r0&&!r0.done&&cg+1===i)?' 次':cg>i?' 済':''}<small>${ns.filter(yomiOk).length}/${ns.length} ✓</small></b><button class="bt" data-rs="1" ${i>=r.g.length-1?'disabled':''}>▶</button></div>
     <div class="rg">${floorHTML(ns,cg===i?(r.k&1):0)}</div></div>`}
-let rollSel=0,rollAuto='';
+let rollSel=0,rollAuto='',rollDiv='';
+document.addEventListener('change',e=>{const t=e.target.closest('[data-rdiv]');if(!t)return;rollDiv=(S&&S.roll&&t.value===S.roll.div)?'':t.value;t.blur();rollKey='';lastCards='';render()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rs]');if(!b)return;e.stopPropagation();rollSel+=+b.dataset.rs;rollKey='';lastCards='';render()},true);
 /* モニター：見ている間だけ Mac に「見ています」と知らせ、本番画面の中身を受け取る */
 let monUn=[],monHb=null,monCss=null,monW0=1280,monH0=720,monLogo='';
