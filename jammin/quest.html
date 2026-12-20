@@ -1147,9 +1147,11 @@ const NT=(()=>{
  function later(fn,ms){const g=G;setTimeout(()=>{if(G===g&&g&&!g.end)fn()},ms)}
  const el=()=>(now()-G.t0)/1000,busy=()=>!G||G.end||G.lock;
  function setPt(v){G.pt=Math.max(0,v)}
- function good(v){G.hit++;setPt(G.pt+v);snd(1);const p=$("#pme");if(p){p.classList.remove("pp");void p.offsetWidth;p.classList.add("pp")}}
- function bad(){G.miss++;setPt(G.pt-100);snd(0);const s=$("#stage");s.classList.remove("ng");void s.offsetWidth;s.classList.add("ng")}/* 2026-12-15 運営「たたたたたん！って押したい・0.05秒でも反応」→ まちがえても止めない（点を引いて赤く光るだけ） *//* まちがえたときに止まる時間：0.5秒→0.25秒（2026-12-15 運営「反応しない時間があってストレス」） */
- function miss(){G.miss++;setPt(G.pt-100);snd(0);const s=$("#stage");s.classList.remove("ng");void s.offsetWidth;s.classList.add("ng")}
+ /* 2026-12-20 運営「時間も採点に反映されてんのか？正解とミスだけだと差がつかない」：脳トレ（向きはじき・忍者寺など）も速さ点を足す。
+    前の答え（または開始）から速く答えるほど高い：ふつうの問題は2.5秒以内、なぞる問題（300点）は6秒以内で、速いほど最大で同じ点を上乗せ */
+ function good(v){G.hit++;const t=now(),dt=t-(G.lt||G.t0||t);G.lt=t;const bonus=Math.round(v*Math.max(0,1-dt/(v>=300?6000:2500)));setPt(G.pt+v+bonus);snd(1);const p=$("#pme");if(p){p.classList.remove("pp");void p.offsetWidth;p.classList.add("pp")}}
+ function bad(){G.miss++;G.lt=now();setPt(G.pt-100);snd(0);const s=$("#stage");s.classList.remove("ng");void s.offsetWidth;s.classList.add("ng")}/* 2026-12-15 運営「たたたたたん！って押したい・0.05秒でも反応」→ まちがえても止めない（点を引いて赤く光るだけ） *//* まちがえたときに止まる時間：0.5秒→0.25秒（2026-12-15 運営「反応しない時間があってストレス」） */
+ function miss(){G.miss++;G.lt=now();setPt(G.pt-100);snd(0);const s=$("#stage");s.classList.remove("ng");void s.offsetWidth;s.classList.add("ng")}
  const ri=(R,a,b)=>a+Math.floor(R()*(b-a+1));
  const COL=["#ef4444","#3b82f6","#22c55e","#eab308","#a855f7","#f97316"],CNM=["あか","あお","みどり","きいろ","むらさき"],SH=["●","▲","■","♥","★","◆"];
  const SHC=k=>`<i style="color:${COL[k]}">${SH[k]}</i>`;
