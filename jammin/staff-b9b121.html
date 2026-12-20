@@ -31,6 +31,14 @@ h1{font-size:20px;font-weight:900;margin:6px 0 2px}
 .tt .r{display:flex;gap:10px;align-items:center;padding:11px 6px;border-bottom:1px solid #1f1f1f}.tt .r .tm{width:46px;font-size:14px;color:#aaa;font-weight:800;flex:none}.tt .r .x{flex:1;min-width:0}.tt .r .x small{display:block;font-size:11px;color:#888}.tt .r .x b{font-size:16px}
 .tt .r.done{opacity:.4}.tt .r.cur{background:#e8ff00;color:#000;border-radius:8px}.tt .r.cur .tm,.tt .r.cur small{color:#000}
 .tt .r.k-break b{color:#ffd99f}.tt .r.k-result b{color:#ff9be9}.tt .r.cur b{color:#000}
+.tt .r .kp{flex:none;font-size:13px;font-weight:900;padding:7px 9px;border-radius:9px;background:#2ee57a;color:#000;border:0;white-space:nowrap}.tt .r .kp.part{background:#333;color:#ddd}
+.km{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:10;display:flex;align-items:flex-start;justify-content:center;padding:10vh 10px 20px;overflow:auto}.km.hide{display:none}
+.km .in{background:#141414;border:2px solid #2ee57a;border-radius:14px;padding:14px;width:100%;max-width:440px}
+.km h2{font-size:19px;font-weight:900;margin-bottom:4px}.km .st{margin-top:12px}.km .st>small{display:block;font-size:12px;color:#aaa;font-weight:800;margin-bottom:6px}
+.km .sd{display:flex;gap:6px;align-items:stretch;margin-top:6px}.km .sd .lr{flex:none;width:26px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#e8ff00}
+.km .p{flex:1;min-width:0;border-radius:10px;padding:8px 6px;text-align:center}.km .p small{display:block;font-size:12px;font-weight:800;opacity:.9}.km .p b{display:block;font-size:20px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.km .p i{display:block;font-style:normal;font-size:11px;font-weight:900;opacity:.85}
+.km .p.R{background:#5a0f1c;border:2px solid #ff4d6d}.km .p.B{background:#0f2a5a;border:2px solid #4d8dff}.km .p.Y{background:#5a4a0f;border:2px solid #ffd24d}.km .p.u{opacity:.45}
+.km .cl{width:100%;margin-top:14px;padding:13px 0;font-size:17px;font-weight:900;border-radius:10px;border:2px solid #333;background:#1b1b1b}
 .toast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);background:#fff;color:#000;font-weight:800;border-radius:12px;padding:14px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
 </style></head><body>
 <div class="hd"><span><span class="dot" id="dot"></span><span id="conn">つないでいます…</span></span><span>スタッフ用</span></div>
@@ -39,6 +47,7 @@ h1{font-size:20px;font-weight:900;margin:6px 0 2px}
 <div id="pTt" class="tt"><div class="none">読み込んでいます…</div></div>
 <div id="main" class="hide"><div class="none">読み込んでいます…</div></div>
 <div class="sh hide" id="sh"><div class="in"><div class="nm" id="shNm"></div><input id="shTx" placeholder="読み（ひらがな）" autocomplete="off"><div class="row"><button id="shNo">閉じる</button><button class="go" id="shOk">保存</button></div></div></div>
+<div class="km hide" id="km"><div class="in" id="kmIn"></div></div>
 <div class="toast" id="toast"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
@@ -51,10 +60,21 @@ const YOMI0={"飴谷橙矢": "あめたにとうや", "長末絆愛": "ながす
 let YOMI={},S=null,at=0,sel=0,auto='',edit='';
 const yOf=n=>(YOMI[n]!=null?YOMI[n]:(YOMI0[n]||'')),yOk=n=>YOMI[n]!=null&&YOMI[n]!=='';
 function nb(n){const L=[...n].length;return `<button class="nmb ${yOk(n)?'ok':''}" data-nm="${esc(n)}"><small>${esc(yOf(n))||'＋よみ'}</small><b style="font-size:${L>=6?9:L>=5?10.5:L>=4?12.5:14}px">${esc(n)}</b></button>`}
-let tab='tt',ttCur=-1;
+let tab='tt',ttCur=-1,KP={};
 function head(){if(!S)return;$('nSub').textContent=S.sub||'';$('nNow').textContent=S.now||'—';$('nNext').textContent='つぎ：'+(S.next||'');const l=S.lag||['',''];$('nLag').textContent=l[0];$('nLag').className='lag '+l[1]}
+/* 2026-12-21 運営「準々決勝・準決勝・決勝のメンバーが確定したら見れるように。タップしたら組み合わせと名前（ふりがな）」 */
+function kpNames(x){return x.sets.flatMap(st=>Object.values(st.sides).flat())}
+function kpBadge(i){const x=KP[i];if(!x)return '';const L=kpNames(x),n=L.filter(Boolean).length;if(!n)return '';return `<button class="kp ${n<L.length?'part':''}" data-kp="${i}">${n<L.length?'一部決定':'👥 組み合わせ'}</button>`}
+const KC={R:'赤',B:'青',Y:'黄'},cols=n=>n===3?['R','Y','B']:['R','B'];
+function kpOpen(i){const x=KP[i];if(!x)return;let h=`<h2>${esc(x.name)}　${esc(x.round)}</h2>`;
+  x.sets.forEach((st,si)=>{h+=`<div class="st">${x.sets.length>1||st.lb?`<small>${esc(st.lb||((si+1)+'組目'))}</small>`:''}`;
+    for(const sd of ['L','C','R']){const ns=st.sides[sd];if(!ns)continue;const cs=cols(ns.length);
+      h+=`<div class="sd">${sd==='C'?'':`<span class="lr">${sd==='L'?'左':'右'}</span>`}${ns.map((n,j)=>`<div class="p ${cs[j]} ${n?'':'u'}"><i>${KC[cs[j]]}</i>${n?`<small>${esc(yOf(n))||'　'}</small><b>${esc(n)}</b>`:'<b>（未定）</b>'}</div>`).join('')}</div>`}
+    h+='</div>'});
+  h+='<button class="cl" id="kmClose">閉じる</button>';$('kmIn').innerHTML=h;$('km').classList.remove('hide');$('km').dataset.i=i;$('kmClose').onclick=()=>$('km').classList.add('hide')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-kp]');if(b){e.stopPropagation();kpOpen(+b.dataset.kp);return}if(e.target.id==='km')$('km').classList.add('hide')});
 function renderTT(){if(!S||!S.list)return;const was=ttCur;ttCur=S.cur;
-  const h=S.list.map(([tm,k,sub,t],i)=>`<div class="r k-${k} ${i===S.cur?'cur':i<S.cur?'done':''}"><span class="tm">${esc(tm)}</span><span class="x"><small>${esc(sub)}</small><b>${esc(t)}</b></span></div>`).join('');
+  const h=S.list.map(([tm,k,sub,t],i)=>`<div class="r k-${k} ${i===S.cur?'cur':i<S.cur?'done':''}"><span class="tm">${esc(tm)}</span><span class="x"><small>${esc(sub)}</small><b>${esc(t)}</b></span>${kpBadge(i)}</div>`).join('');
   if($('pTt').__h!==h){$('pTt').__h=h;$('pTt').innerHTML=h}
   if(tab==='tt'&&was!==S.cur){const c=$('pTt').querySelector('.cur');if(c)c.scrollIntoView({block:'center',behavior:was<0?'auto':'smooth'})}}
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));$('pTt').classList.toggle('hide',tab!=='tt');$('main').classList.toggle('hide',tab!=='nm');
@@ -76,6 +96,7 @@ function save(){const v=$('shTx').value.trim(),nm=edit;YOMI=Object.assign({},YOM
   setDoc(doc(db,'remote','yomi'),{m:{[nm]:v},at:Date.now(),by:'staff',last:nm},{merge:true}).then(()=>toast('保存しました：'+nm)).catch(()=>toast('保存できませんでした。電波を確かめてください'))}
 $('shOk').onclick=save;$('shNo').onclick=close;$('shTx').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)save()});
 const conn=()=>{const ok=Date.now()-at<90000;$('dot').className='dot '+(ok?'ok':'');$('conn').textContent=ok?'つながっています':'Mac の進行を待っています'};setInterval(conn,5000);
+onSnapshot(doc(db,'remote','kplan'),s=>{const d=s.exists()?s.data():null;KP=d&&d.m||{};$('pTt').__h='';renderTT();const k=$('km');if(!k.classList.contains('hide'))kpOpen(+k.dataset.i)},()=>{});
 onSnapshot(doc(db,'remote','yomi'),s=>{const d=s.exists()?s.data():null;YOMI=d&&d.m||{};if($('sh').classList.contains('hide'))render()},()=>{});
 onSnapshot(doc(db,'remote','state'),s=>{const d=s.exists()?s.data():null;if(!d)return;try{S=JSON.parse(d.j);at=d.at||0}catch(e){return}conn();if($('sh').classList.contains('hide'))render()},()=>conn());
 document.addEventListener('gesturestart',e=>e.preventDefault());
