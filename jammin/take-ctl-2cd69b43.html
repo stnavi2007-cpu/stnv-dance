@@ -123,7 +123,9 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
 /* ふりがな付きの名前ボタン */
 .nms{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:flex-end}
 .nmb{background:#1b1b1b;border:1px solid #444;border-radius:8px;padding:2px 8px 5px;font-size:16px;font-weight:900;color:#fff}
-.nmb rt{font-size:10px;color:#ffcf8a;font-weight:700}.nms .lr{font-size:11px;color:#888;margin-left:2px}
+.nmb rt{font-size:10px;color:#ffcf8a;font-weight:700}
+.nmb{position:relative;width:100%;padding:2px 1px 5px;font-size:14px;line-height:1.25;white-space:nowrap;letter-spacing:-.04em;overflow:hidden}.nmb.ok{border-color:#e8ff00;background:#232300}.nmb i{position:absolute;top:-6px;right:-4px;font-style:normal;font-size:11px;background:#e8ff00;color:#000;border-radius:9px;padding:0 4px}
+.nmb small,.nmb b{display:block;overflow:hidden;text-overflow:clip}.nmb small{font-size:9px;color:#ffcf8a;font-weight:700;letter-spacing:-.06em}.fl2{margin:4px 0 2px}.fg{display:grid;gap:5px 4px;grid-template-rows:auto auto}.fh{display:flex;justify-content:space-between;font-size:10px;color:#888;margin:2px 1px}.fc{min-width:0}.rgs{font-size:12px;color:#aaa;margin:-4px 0 6px}.nms .lr{font-size:11px;color:#888;margin-left:2px}
 .rg rt{font-size:10px;color:#ffcf8a}
 #now ruby rt{font-size:10px;color:#ffcf8a;font-weight:700}#now .ty{font-size:10px;color:#ffcf8a;margin-left:4px;font-weight:700;vertical-align:middle}
 .mpend{position:absolute;inset:0;z-index:3;background:rgba(0,0,0,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:15px;padding:6px;line-height:1.25}
@@ -150,6 +152,7 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
   <div class="vl"><span>🔊 音量</span><input type="range" class="rng" id="xVol" data-set="vol" min="0" max="100" value="100"><b id="xVolT">100%</b></div>
   <div class="warn" id="warn"></div>
   <div id="cards"></div>
+  <div id="roll2"></div>
 </div>
 <div class="pg tt hide" id="pTt"></div>
 <div class="sheet hide" id="yomiSh"><div class="in"><div style="font-size:20px;font-weight:900" id="yomiNm"></div><input id="yomiTx" placeholder="ふりがな（ひらがな）" autocomplete="off" style="width:100%;margin-top:8px;background:#0b0b0b;color:#fff;border:1px solid #444;border-radius:10px;font-size:18px;padding:12px"><div class="g2"><button class="bt" id="yomiNo">閉じる</button><button class="bt go" id="yomiOk">保存</button></div></div></div>
@@ -228,8 +231,13 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(!busyInput())render(
 /* 2026-12-20 運営「今踊る組の名前をタップしたらふりがなを打てるように」：読みはサーバーの remote/yomi。名簿の「よみ」欄にあった分は最初から入れておく */
 const YOMI0={"飴谷橙矢": "あめたにとうや", "長末絆愛": "ながすえりあん", "桑原光": "くわはらひかる", "安川茉子乃": "やすかわみこの", "井上陽葵": "いのうえひなた", "白﨑紡季": "しらさきつむぎ", "陣祐明咲": "じんすけめいさ", "飴谷乙葉": "あめたにおとは", "水上結月": "みずかみゆづき", "鷲竹杏柚": "わしたけあんず", "山原優乃": "やまはらゆの", "橋本燈人": "はしもととうり", "橋本衣都": "はしもといと", "鹿野悠人": "かのゆうと", "堀田紡希": "ほりたつむぎ", "中島彩衣里": "なかじまあいり", "吉松真尋": "よしまつまひろ", "谷坊明音": "たにぼうあかね", "松本結葵": "まつもとゆうき", "橋本杏莉": "はしもとあんり", "岩田蒼真": "いわたそうま", "室谷莉湖": "むろやりこ"};
 let YOMI={};const yomiOf=n=>(YOMI[n]!=null?YOMI[n]:(YOMI0[n]||''));
-function namesHTML(){const r=S.roll;const g=r.g[r.k>>1]||[];
-  return '<div class="nms">'+g.map(n=>`<button class="nmb" data-nm="${esc(n)}"><ruby>${esc(n)}<rt>${esc(yomiOf(n))||'＋よみ'}</rt></ruby></button>`).join('')+'<span class="lr">左→右</span></div>'}
+/* 2026-12-20 運営「今踊る組の名前、並び順にしてくれ。ぐちゃぐちゃ」：ステージの立ち位置どおり（客席から見て左→右、上の段＝後ろ、下の段＝前）。2回目は前後が入れ替わる */
+const yomiOk=n=>YOMI[n]!=null&&YOMI[n]!=='';
+function nmBtn(n){const L=[...n].length;return `<button class="nmb ${yomiOk(n)?'ok':''}" data-nm="${esc(n)}" ><small>${esc(yomiOf(n))||'＋よみ'}</small><b style="font-size:${L>=6?9:L>=5?10.5:L>=4?12.5:14}px">${esc(n)}</b>${yomiOk(n)?'<i>✓</i>':''}</button>`}
+function floorHTML(g,r2){const n=g.length;const cell=(i,row)=>`<div class="fc" style="grid-column:${i+1};grid-row:${row}">${nmBtn(g[i])}</div>`;let h='';
+  for(let i=0;i<n;i++){const kk=n-1-i,front=(kk%2===0)!==!!r2;h+=cell(i,front?2:1)}
+  return `<div class="fl2"><div class="fh"><span>後ろ</span><span>${r2?'2回目':'1回目'}</span></div><div class="fg" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${h}</div><div class="fh"><span>前（客席側）</span><span>客席から見て 左 → 右</span></div></div>`}
+function namesHTML(){const r=S.roll;const g=r.g[r.k>>1]||[];return floorHTML(g,r.k&1)}
 /* 2026-12-20 「まだ遅い」：進む／戻るを押した瞬間に、次の場面名をスマホにすぐ出す（Macの返事を待たない） */
 let pred=null;
 function predict(k){if(!S||!S.list)return;const base=pred?pred.i:S.cur;const i=base+(k==='bGo'?1:-1);pred={base:S.cur,i,t:Date.now()};const r=S.list[i];if(!r)return;
@@ -298,8 +306,9 @@ $('sStop').onclick=()=>send({a:'sampStop'},$('sStop'));
 /* 点呼（ソロバトル予選のときだけ） */
 let rollKey='';
 function renderRoll(){const r=S&&S.roll;const k=JSON.stringify(r||null);if(k===rollKey)return;rollKey=k;
-  if(!r){$('roll').innerHTML='';return}const L='ABCDEFGHIJKLMN';
-  $('roll').innerHTML=`<div class="card"><h3>📣 点呼：${esc(r.div)}（左→右）</h3>`+r.g.map((ns,i)=>`<div class="rg ${r.k>=0&&(r.k>>1)===i?'on':''}"><b>${L[i]}組（${ns.length}人）${r.k>=0&&(r.k>>1)===i?'　◀ いま':''}</b><div class="ns">${ns.map(n=>`<span><ruby>${esc(n)}<rt>${esc(yomiOf(n))}</rt></ruby></span>`).join('')}</div></div>`).join('')+'</div>'}
+  if(!r){$('roll2').innerHTML='';return}const L='ABCDEFGHIJKLMN';const all=[].concat(...r.g),ok=all.filter(yomiOk).length;const cg=r.k>=0?r.k>>1:-1;
+  /* 2026-12-20 運営「袖で待っている子に名前を聞いて、俺が入力できるように」：次の予選（または今の予選）の全組。名前をタップ→読みを入れる。入れた子は ✓ */
+  $('roll2').innerHTML=`<div class="card"><h3>📣 名前の確認：${esc(r.div)}${r.next?'（次の予選）':''}</h3><div class="rgs">名前をタップ → 読みを入力。確認した子に ✓（${ok}/${all.length}人）</div>`+r.g.map((ns,i)=>`<div class="rg ${cg===i?'on':''}"><b>${L[i]}組（${ns.length}人）${cg===i?'　◀ いま':cg>i?'　済':''}</b>${floorHTML(ns,cg===i?(r.k&1):0)}</div>`).join('')+'</div>'}
 /* モニター：見ている間だけ Mac に「見ています」と知らせ、本番画面の中身を受け取る */
 let monUn=[],monHb=null,monCss=null,monW0=1280,monH0=720,monLogo='';
 const MONF=['miniF'];
