@@ -1064,7 +1064,7 @@ body.nhOn{overflow:hidden}
 .jqErr{color:#ff8a7a;font-size:14px;margin-top:8px;min-height:1em}.jqMe{font-size:14px;color:var(--mute)}.jqCh{font-size:12px;padding:3px 8px;margin-left:6px}
 .jqWait{text-align:center;padding:22px 14px}.jqWait b{display:block;font-size:18px}.jqWait small{display:block;color:var(--mute);margin-top:6px;line-height:1.6}
 .jqOpen{border:2px solid var(--gold)}.jqK{font-size:12px;color:var(--gold);font-weight:700}.jqOpen h2{font-size:26px;margin:4px 0 8px}.jqRule{font-size:15px;line-height:1.7}
-.jqOnce{font-size:13px;color:#ffb36b;margin-top:10px}.jqPlay{font-size:22px;padding:16px;margin-top:12px}
+.jqOnce{font-size:13px;color:#ffb36b;margin-top:10px}.jqDemo svg{display:block;width:100%;height:auto;border-radius:12px}.jqCap{font-size:18px;white-space:nowrap;font-weight:900;line-height:1.5;margin-top:10px;text-align:center}.jqCap b{color:var(--gold)}.jqMore{margin-top:8px;font-size:13px;color:#aaa}.jqMore summary{cursor:pointer}.jqMore .jqRule{font-size:14px;color:#ddd;margin-top:6px}.jqPlay{font-size:22px;padding:16px;margin-top:12px}
 .jqLt{font-size:13px;color:var(--mute);margin-bottom:4px}.jqRow{display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid var(--line)}
 .jqRow div{flex:1}.jqRow small{display:block;font-size:11px;color:var(--mute)}.jqRow.now{background:rgba(216,180,90,.12)}
 .jqNo{width:26px;height:26px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font-weight:800}.jqRow.now .jqNo{background:var(--gold);color:#1b1711}
@@ -1508,7 +1508,67 @@ function mgEnd0(ratio){const M0=MG;if(!M0||M0._fin)return;M0._fin=1;mgClear();co
   if((ratio>=1||MG.allDone)&&MG.t>0)p+=MG.t*(SB_LEFT[k]??5);QE.done(Math.max(0,Math.round(p)))}
 
 const QE=(()=>{
-  const GAMES=[null,
+  /* 2026-12-20 運営「ゲームの説明、1枚で簡単でわかりやすいのを。文章じゃわからん」：休憩ゲーム4つの「見本の動き」（3〜4秒でくり返す）。スマホのゲーム前の画面と、本番画面で使う */
+const DEMO_CAP={flick:'<b>青</b>はその向き・<b>赤</b>は<b>逆</b>へはじく',koen:'同じ野菜を<b>2枚</b>そろえる',ninja:'穴をおぼえて<b>入口→出口</b>へなぞる',hashigo:'丸を動かして玉を<b>まん中</b>に'};
+function demoSVG(k){
+  const F=(x,y,cls)=>`<g class="${cls}"><g transform="translate(${x},${y})"><circle r="15" fill="rgba(255,255,255,.35)"/><path d="M-4,-2 L-4,-20 Q-4,-26 1,-26 Q6,-26 6,-20 L6,-6 L14,-5 Q22,-4 21,4 L18,22 L-2,22 L-12,6 Q-15,1 -10,0 Z" fill="#fff" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/></g></g>`;
+  const S=css=>`<style>${css}</style>`;
+  if(k==='flick'){/* 0-48%：青い↑を上へはじく／50-98%：赤い→を左（逆）へはじく */
+    return `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">${S(`
+      .a1{animation:a1 4s infinite}.a2{animation:a2 4s infinite}.f1{animation:f1 4s infinite}.f2{animation:f2 4s infinite}.l1{animation:l1 4s infinite}.l2{animation:l2 4s infinite}
+      @keyframes a1{0%,8%{opacity:1;transform:translate(0,0)}30%{opacity:1;transform:translate(0,-70px)}36%,100%{opacity:0;transform:translate(0,-90px)}}
+      @keyframes a2{0%,50%{opacity:0;transform:translate(0,0)}52%,58%{opacity:1;transform:translate(0,0)}80%{opacity:1;transform:translate(-80px,0)}86%,100%{opacity:0;transform:translate(-100px,0)}}
+      @keyframes f1{0%,10%{opacity:0;transform:translate(0,40px)}14%{opacity:1;transform:translate(0,40px)}30%{opacity:1;transform:translate(0,-30px)}38%,100%{opacity:0;transform:translate(0,-30px)}}
+      @keyframes f2{0%,58%{opacity:0;transform:translate(40px,0)}62%{opacity:1;transform:translate(40px,0)}80%{opacity:1;transform:translate(-40px,0)}88%,100%{opacity:0;transform:translate(-40px,0)}}
+      @keyframes l1{0%,46%{opacity:1}48%,100%{opacity:0}}@keyframes l2{0%,48%{opacity:0}50%,98%{opacity:1}100%{opacity:0}}`)}
+      <rect width="300" height="200" rx="14" fill="#111"/>
+      <g class="a1" style="transform-origin:150px 100px"><path d="M150,52 L184,96 L164,96 L164,140 L136,140 L136,96 L116,96 Z" fill="#2f7bff"/></g>
+      <g class="a2"><path d="M198,100 L154,66 L154,86 L104,86 L104,114 L154,114 L154,134 Z" fill="#ff3b3b"/></g>
+      ${F(150,120,'f1')}${F(150,118,'f2')}
+      <g class="l1"><text x="150" y="190" text-anchor="middle" font-size="17" font-weight="900" fill="#7fb2ff">青 → 同じ向きへ</text></g>
+      <g class="l2"><text x="150" y="190" text-anchor="middle" font-size="17" font-weight="900" fill="#ff8a8a">赤 → 逆の向きへ</text></g></svg>`}
+  if(k==='koen'){/* 2枚めくって同じ野菜→そろった */
+    const xs=[38,118,198],ys=[22,104];let c='';xs.forEach((x,i)=>ys.forEach((y,j)=>{const id=j*3+i;c+=`<g><rect x="${x}" y="${y}" width="64" height="74" rx="8" fill="#2a4d2a" stroke="#6fbf6f" stroke-width="2"/><text x="${x+32}" y="${y+46}" text-anchor="middle" font-size="20" fill="#6fbf6f">？</text></g>`;
+      if(id===0||id===5)c+=`<g class="o${id}"><rect x="${x}" y="${y}" width="64" height="74" rx="8" fill="#fff8e6" stroke="#ffc928" stroke-width="3"/><text x="${x+32}" y="${y+50}" text-anchor="middle" font-size="34">🍠</text></g>`}));
+    return `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">${S(`
+      .o0{animation:o0 4s infinite}.o5{animation:o5 4s infinite}.ok{animation:ok 4s infinite}.fa{animation:fa 4s infinite}
+      @keyframes o0{0%,18%{opacity:0}22%,88%{opacity:1}92%,100%{opacity:0}}@keyframes o5{0%,46%{opacity:0}50%,88%{opacity:1}92%,100%{opacity:0}}
+      @keyframes ok{0%,55%{opacity:0;transform:scale(.6)}62%,86%{opacity:1;transform:scale(1)}92%,100%{opacity:0}}
+      @keyframes fa{0%{transform:translate(140px,150px);opacity:0}8%{opacity:1}16%{transform:translate(70px,62px)}20%{transform:translate(70px,66px)}24%{transform:translate(70px,62px)}40%{transform:translate(230px,142px)}46%{transform:translate(230px,146px)}50%{transform:translate(230px,142px)}60%,100%{transform:translate(230px,142px);opacity:0}}`)}
+      <rect width="300" height="200" rx="14" fill="#111"/>${c}
+      <g class="fa"><g transform="translate(-150,-100)">${F(150,100,'')}</g></g>
+      <g class="ok" style="transform-origin:150px 100px"><rect x="78" y="78" width="144" height="44" rx="22" fill="#ffc928"/><text x="150" y="108" text-anchor="middle" font-size="20" font-weight="900" fill="#000">そろった！</text></g></svg>`}
+  if(k==='ninja'){/* 穴を見せる→消える→入口から出口までなぞる */
+    const N=4,s=40,x0=70,y0=18;let c='';for(let r=0;r<N;r++)for(let q=0;q<N;q++)c+=`<rect x="${x0+q*s}" y="${y0+r*s}" width="${s-4}" height="${s-4}" rx="6" fill="#3a2a18" stroke="#7a5a30" stroke-width="1.5"/>`;
+    const holes=[[1,0],[2,1],[0,2],[2,3],[3,1]];const h=holes.map(([q,r])=>`<circle cx="${x0+q*s+18}" cy="${y0+r*s+18}" r="12" fill="#000" stroke="#ff3b3b" stroke-width="2"/>`).join('');
+    const path=[[0,3],[1,3],[1,2],[1,1],[0,1],[0,0]];const P=path.map(([q,r])=>`${x0+q*s+18},${y0+r*s+18}`).join(' ');
+    return `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">${S(`
+      .hs{animation:hs 5s infinite}.pl{stroke-dasharray:240;animation:pl 5s infinite}.fn{animation:fn 5s infinite}.t1{animation:t1 5s infinite}.t2{animation:t2 5s infinite}
+      @keyframes hs{0%,28%{opacity:1}34%,100%{opacity:0}}@keyframes pl{0%,36%{stroke-dashoffset:240}80%,92%{stroke-dashoffset:0}96%,100%{stroke-dashoffset:240}}
+      @keyframes fn{0%,34%{opacity:0;transform:translate(88px,156px)}38%{opacity:1;transform:translate(88px,156px)}46%{transform:translate(128px,156px)}54%{transform:translate(128px,116px)}62%{transform:translate(128px,76px)}70%{transform:translate(88px,76px)}80%{transform:translate(88px,36px);opacity:1}88%,100%{opacity:0;transform:translate(88px,36px)}}
+      @keyframes t1{0%,30%{opacity:1}34%,100%{opacity:0}}@keyframes t2{0%,34%{opacity:0}38%,94%{opacity:1}98%,100%{opacity:0}}`)}
+      <rect width="300" height="200" rx="14" fill="#111"/>${c}<g class="hs">${h}</g>
+      <text x="${x0-6}" y="${y0+3*s+24}" text-anchor="end" font-size="13" font-weight="900" fill="#7dffb8">入口</text><text x="${x0-6}" y="${y0+24}" text-anchor="end" font-size="13" font-weight="900" fill="#ffc928">出口</text>
+      <polyline class="pl" points="${P}" fill="none" stroke="#7dffb8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <g class="fn"><g transform="translate(-150,-100)">${F(150,100,'')}</g></g>
+      <g class="t1"><text x="${x0+N*s+8}" y="104" font-size="16" font-weight="900" fill="#ff8a8a">穴を</text><text x="${x0+N*s+8}" y="124" font-size="16" font-weight="900" fill="#ff8a8a">おぼえる</text></g>
+      <g class="t2"><text x="${x0+N*s+8}" y="104" font-size="16" font-weight="900" fill="#7dffb8">なぞって</text><text x="${x0+N*s+8}" y="124" font-size="16" font-weight="900" fill="#7dffb8">ぬける</text></g></svg>`}
+  if(k==='hashigo'){/* 玉が右へずれる→下の丸を左へ→まん中に戻る（逆も） */
+    return `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg">${S(`
+      .bl{animation:bl 4s infinite}.kn{animation:kn 4s infinite}.fk{animation:fk 4s infinite}
+      @keyframes bl{0%{transform:translate(0,0)}20%{transform:translate(38px,-6px)}40%{transform:translate(0,0)}50%{transform:translate(0,0)}70%{transform:translate(-38px,6px)}90%,100%{transform:translate(0,0)}}
+      @keyframes kn{0%,18%{transform:translate(0,0)}30%{transform:translate(-40px,0)}44%,68%{transform:translate(0,0)}80%{transform:translate(40px,0)}94%,100%{transform:translate(0,0)}}
+      @keyframes fk{0%,18%{transform:translate(150px,178px)}30%{transform:translate(110px,178px)}44%,68%{transform:translate(150px,178px)}80%{transform:translate(190px,178px)}94%,100%{transform:translate(150px,178px)}}`)}
+      <rect width="300" height="200" rx="14" fill="#111"/>
+      <line x1="150" y1="10" x2="150" y2="128" stroke="#8a5a2a" stroke-width="10"/><line x1="128" y1="10" x2="128" y2="128" stroke="#8a5a2a" stroke-width="5"/><line x1="172" y1="10" x2="172" y2="128" stroke="#8a5a2a" stroke-width="5"/>
+      <circle cx="150" cy="70" r="46" fill="none" stroke="#ffc928" stroke-width="4"/><circle cx="150" cy="70" r="18" fill="none" stroke="#7dffb8" stroke-width="3" stroke-dasharray="5 4"/>
+      <g class="bl"><circle cx="150" cy="70" r="12" fill="#ff3b3b" stroke="#fff" stroke-width="3"/></g>
+      <line x1="80" y1="158" x2="220" y2="158" stroke="#444" stroke-width="6" stroke-linecap="round"/>
+      <g class="kn"><circle cx="150" cy="158" r="16" fill="#e8ff00" stroke="#000" stroke-width="2"/></g>
+      <g class="fk"><g transform="translate(-150,-100)">${F(150,100,'')}</g></g></svg>`}
+  return ''}
+
+    const GAMES=[null,
     {k:"flick",nt:1,n:"向きはじき",kind:"脳トレ",rule:"<b>青</b>い矢印はその向きへ、<b>赤</b>い矢印は<b>逆</b>の向きへ、指ではじく。30秒で何こできるか！"},
     {k:"koen",n:"加賀野菜あわせ",kind:"オリジナル",rule:"同じ加賀野菜の札を2枚そろえる。はじめの2秒で場所をおぼえよう。全10面・150秒。<b>めくりまちがいは減点</b>、早くそろえるほど高い点。"},
     {k:"ninja",nt:1,n:"忍者寺の抜け道",kind:"脳トレ",rule:"落とし穴の場所をおぼえて、入口から出口まで指でなぞる。30秒で何回ぬけられるか！"},
@@ -1546,7 +1606,7 @@ const QE=(()=>{
     else if(played(st.r,g))main=`<div class="card jqWait"><b>${G.n}はプレイ済みです</b><small>次の休憩で、次のゲームが開きます。</small><button class="sec" id="jqRk" style="margin-top:10px">ランキングを見る</button></div>`;
     /* 2026-12-20 運営「ゲーム終了でその時点で新規受付終了。やってる人は最後までやり切らせる」 */
     else if(st.cl===g)main=`<div class="card jqWait"><b>${G.n}は受付終了しました</b><small>次の休憩で、次のゲームが開きます。</small><button class="sec" id="jqRk" style="margin-top:10px">ランキングを見る</button></div>`;
-    else main=`<div class="card jqOpen"><div class="jqK">休憩ゲーム ${g}／4・${G.kind}</div><h2>${G.n}</h2><div class="jqRule">${G.rule}</div><div class="jqOnce">チャンスは1回だけ。始めたらやり直しはできません。</div><button class="pri jqPlay" id="jqPlay">あそぶ ▶</button></div>`;
+    else main=`<div class="card jqOpen"><div class="jqK">休憩ゲーム ${g}／4・${G.kind}</div><h2>${G.n}</h2><div class="jqDemo">${demoSVG(G.k)}</div><div class="jqCap">👆 ${DEMO_CAP[G.k]||""}</div><details class="jqMore"><summary>くわしいルール</summary><div class="jqRule">${G.rule}</div></details><div class="jqOnce">チャンスは1回だけ。始めたらやり直しはできません。</div><button class="pri jqPlay" id="jqPlay">あそぶ ▶</button></div>`;
     box(`<div class="jqTop"><div class="jqEv">WINTER JAMMIN' 2026</div><h1>休憩ゲーム</h1><div class="jqMe">${esc(me.n)}<button class="jqCh" id="jqCh">変更</button></div></div>${main}<div class="card"><div class="jqLt">全4ゲーム</div>${list}</div>`);
     const b=$("#jqPlay");if(b)b.onclick=()=>start(g);const c=$("#jqCh");if(c)c.onclick=reg;const k=$("#jqRk");if(k)k.onclick=()=>rank(g)}
   async function start(g){if(busy||!FB)return;const G=GAMES[g],r=st.r;if(st.g!==g||st.cl===g||played(r,g))return lobby();busy=true;
