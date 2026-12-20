@@ -1147,9 +1147,9 @@ const NT=(()=>{
  function later(fn,ms){const g=G;setTimeout(()=>{if(G===g&&g&&!g.end)fn()},ms)}
  const el=()=>(now()-G.t0)/1000,busy=()=>!G||G.end||G.lock;
  function setPt(v){G.pt=Math.max(0,v)}
- /* 2026-12-20 運営「時間も採点に反映されてんのか？正解とミスだけだと差がつかない」：脳トレ（向きはじき・忍者寺など）も速さ点を足す。
-    前の答え（または開始）から速く答えるほど高い：ふつうの問題は2.5秒以内、なぞる問題（300点）は6秒以内で、速いほど最大で同じ点を上乗せ */
- function good(v){G.hit++;const t=now(),dt=t-(G.lt||G.t0||t);G.lt=t;const bonus=Math.round(v*Math.max(0,1-dt/(v>=300?6000:2500)));setPt(G.pt+v+bonus);snd(1);const p=$("#pme");if(p){p.classList.remove("pp");void p.offsetWidth;p.classList.add("pp")}}
+ /* 2026-12-20 運営「時間も採点に反映」「0.05秒単位で点数化しろ。じゃないと差が出ない」：前の答え（または開始）からの時間を0.05秒きざみで数え、
+    1きざみ遅いごとに必ず点が下がる（区切り・上限なし）。速さ点＝基本点×200÷（0.05秒の数＋10）。例：100点の問題で 0.00秒=2000・0.50秒=1000・1.00秒=667・2.50秒=333・5.00秒=182 */
+ function good(v){G.hit++;const t=now(),dt=t-(G.lt||G.t0||t);G.lt=t;const st=Math.floor(dt/50);const bonus=Math.round(v*200/(st+10));setPt(G.pt+v+bonus);snd(1);const p=$("#pme");if(p){p.classList.remove("pp");void p.offsetWidth;p.classList.add("pp")}}
  function bad(){G.miss++;G.lt=now();setPt(G.pt-100);snd(0);const s=$("#stage");s.classList.remove("ng");void s.offsetWidth;s.classList.add("ng")}/* 2026-12-15 運営「たたたたたん！って押したい・0.05秒でも反応」→ まちがえても止めない（点を引いて赤く光るだけ） *//* まちがえたときに止まる時間：0.5秒→0.25秒（2026-12-15 運営「反応しない時間があってストレス」） */
  function miss(){G.miss++;G.lt=now();setPt(G.pt-100);snd(0);const s=$("#stage");s.classList.remove("ng");void s.offsetWidth;s.classList.add("ng")}
  const ri=(R,a,b)=>a+Math.floor(R()*(b-a+1));
@@ -1384,7 +1384,7 @@ function awBoard(){const lv=MG.lv,P=4;const V=shuffle(KAGA).slice(0,P);MG.cards=
   {const m=MG;m.lock=true;document.querySelectorAll(".awC").forEach(e=>e.classList.add("up"));mgPeek(2000,()=>{if(MG!==m)return;document.querySelectorAll(".awC").forEach(e=>e.classList.remove("up"));m.lock=false;sbT0()})}}
 function awShut(){const m=MG;if(!m||!m.bad)return;clearTimeout(m.badT);m.bad.forEach(x=>$("#aw"+x)?.classList.remove("up"));m.bad=null;m.open=[]}
 function awTap(k){if(!MG||MG.lock)return;const el=$("#aw"+k);if(!el)return;if(MG.bad){if(MG.bad.includes(k))return;awShut()}if(el.classList.contains("up")||el.classList.contains("done"))return;el.classList.add("up");SE("flip");MG.open.push(k);
-  if(MG.open.length===2){const[a,b]=MG.open;if(MG.cards[a].v[0]===MG.cards[b].v[0]){MG.got++;MG.gotAll++;sbOk(18,14,.4,7)/* 速さ点：2秒以内で満点・7秒で0点（めくって探す時間を考えて広げた 2026-12-02） */;SE("ok");[a,b].forEach(x=>$("#aw"+x).classList.add("done"));MG.open=[];$("#awG").textContent=MG.gotAll;if(MG.got===MG.P){MG.lock=true;const m=MG;setTimeout(()=>{if(MG!==m||m.ended)return;m.bd<AW_N?awBoard():(m.allDone=1,mgEnd(1-m.miss*.03))},500)}}
+  if(MG.open.length===2){const[a,b]=MG.open;if(MG.cards[a].v[0]===MG.cards[b].v[0]){MG.got++;MG.gotAll++;sbOk(18,14,.4,7,undefined,1)/* 速さ点：2秒以内で満点・7秒で0点（めくって探す時間を考えて広げた 2026-12-02） */;SE("ok");[a,b].forEach(x=>$("#aw"+x).classList.add("done"));MG.open=[];$("#awG").textContent=MG.gotAll;if(MG.got===MG.P){MG.lock=true;const m=MG;setTimeout(()=>{if(MG!==m||m.ended)return;m.bd<AW_N?awBoard():(m.allDone=1,mgEnd(1-m.miss*.03))},500)}}
     else{MG.miss++;sbAdd(-6);SE("ng");$("#awM").textContent=MG.miss;toast("ちがう！ 減点");const m=MG;m.bad=[a,b];m.badT=setTimeout(()=>{if(MG===m)awShut()},800)}}}
 const IMGQ=(IMGP("x").match(/\?v=[^"]*/)||[""])[0];
 function mgCanvas(id,W,H){const c=$("#"+id),r=Math.min(window.devicePixelRatio||1,2);c.width=W*r;c.height=H*r;const x=c.getContext("2d");x.setTransform(r,0,0,r,0,0);return x}
@@ -1468,7 +1468,8 @@ let SB_LAST=0;
 const sbNow=()=>(SB_LAST=Math.max(SB_LAST,performance.now(),Date.now()-SB_D0));
 const sbS=(rtMs,fast,slow,mx)=>mx*Math.max(0,Math.min(1,(slow*1000-rtMs)/((slow-fast)*1000)));
 function sbT0(){if(MG)MG.t0=sbNow()}
-function sbOk(base,mx,fast,slow,since){if(!MG)return;const rt=sbNow()-(since!=null?since:(MG.t0||sbNow()));MG.pts=(MG.pts||0)+base+sbS(rt,fast,slow,mx);MG.t0=sbNow()}
+/* 2026-12-20 運営「0.05秒単位で点数化」：h=1 のときは区切り・上限なしで、0.05秒遅いごとに必ず下がる（速さ点＝mx×10÷（0.05秒の数＋10）） */
+function sbOk(base,mx,fast,slow,since,h){if(!MG)return;const rt=sbNow()-(since!=null?since:(MG.t0||sbNow()));MG.pts=(MG.pts||0)+base+(h?mx*10/(Math.floor(rt/50)+10):sbS(rt,fast,slow,mx));MG.t0=sbNow()}
 function sbAdd(p){if(MG)MG.pts=(MG.pts||0)+p}
 const SB_LEFT={koen:4,bijutsukan:2,kenroku:0};
 (()=>{let y0=0,tg=null;
@@ -1507,7 +1508,7 @@ function gain(){}
 function mgGoDeco(){return '<i class="gVig"></i>'}
 const NEN=[],MG_FN={koen:mgAwase,hashigo:mnHashigo};
 function mgEnd0(ratio){const M0=MG;if(!M0||M0._fin)return;M0._fin=1;mgClear();const k=MG.gk||MG.id;let p=MG.pts||0;
-  if((ratio>=1||MG.allDone)&&MG.t>0)p+=MG.t*(SB_LEFT[k]??5);QE.done(Math.max(0,Math.round(p)))}
+  if((ratio>=1||MG.allDone)&&MG.t>0)p+=MG.t*(SB_LEFT[k]??5);if(k==='koen')p*=10;/* 小数の差（0.05秒ぶん）を消さないよう10倍してから整数に */QE.done(Math.max(0,Math.round(p)))}
 
 const QE=(()=>{
   /* 2026-12-20 運営「ゲームの説明、1枚で簡単でわかりやすいのを。文章じゃわからん」：休憩ゲーム4つの「見本の動き」（3〜4秒でくり返す）。スマホのゲーム前の画面と、本番画面で使う */
