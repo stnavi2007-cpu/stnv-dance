@@ -319,6 +319,10 @@ $('mPick').onclick=e=>{if(e.target.id==='mPick')closePick()};
 /* 2026-12-20 運営「名前のふりがなは審査員の採点にも、小さくてもいいから入れて」：読みは remote/yomi（スマホ・スタッフが入れたもの）＋名簿の「よみ」 */
 const YOMI0={"飴谷橙矢": "あめたにとうや", "長末絆愛": "ながすえりあん", "桑原光": "くわはらひかる", "安川茉子乃": "やすかわみこの", "井上陽葵": "いのうえひなた", "白﨑紡季": "しらさきつむぎ", "陣祐明咲": "じんすけめいさ", "飴谷乙葉": "あめたにおとは", "水上結月": "みずかみゆづき", "鷲竹杏柚": "わしたけあんず", "山原優乃": "やまはらゆの", "橋本燈人": "はしもととうり", "橋本衣都": "はしもといと", "鹿野悠人": "かのゆうと", "堀田紡希": "ほりたつむぎ", "中島彩衣里": "なかじまあいり", "吉松真尋": "よしまつまひろ", "谷坊明音": "たにぼうあかね", "松本結葵": "まつもとゆうき", "橋本杏莉": "はしもとあんり", "岩田蒼真": "いわたそうま", "室谷莉湖": "むろやりこ"};
 let YOMI={};const yomiOf=n=>(YOMI[n]!=null&&YOMI[n]!==''?YOMI[n]:(YOMI0[n]||''));
+/* 2026-12-20 運営「点数も講師の○やチェックもメモも全部白紙。完全にスタート状態」：運営が白紙にしたら、このスマホの中の○・下書き・手書きメモも消す */
+onSnapshot(doc(db,'remote','wipe'),s=>{const a=s.exists()&&s.data().at;if(!a)return;let seen='';try{seen=localStorage.getItem('sb_wipe_seen')||''}catch(e){}if(String(a)===seen)return;
+  try{Object.keys(localStorage).filter(k=>/^sb_(memo|draft|draw)_/.test(k)).forEach(k=>localStorage.removeItem(k));localStorage.setItem('sb_wipe_seen',String(a))}catch(e){}
+  MEMO={};ranks={};setTimeout(()=>location.reload(),300)},()=>{});
 onSnapshot(doc(db,'remote','yomi'),s=>{const d=s.exists()?s.data():null;YOMI=d&&d.m||{};if(cur&&$('sRank').classList.contains('on'))renderRank()},()=>{});
 onSnapshot(doc(db,'sbState','main'),s=>{st=s.data()||null;if(!st){show('sLogin');renderLogin();return}
   if(me&&!allJudges().includes(me)){me='';localStorage.removeItem('sb_judge')}
