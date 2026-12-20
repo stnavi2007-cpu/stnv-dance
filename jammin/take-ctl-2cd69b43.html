@@ -254,12 +254,12 @@ $('now').addEventListener('click',()=>{if(S&&S.now&&(isTeam()||yomiOf(S.now)))yo
 let yomiName='';
 function yomiOpen(n){yomiName=n;$('yomiNm').textContent=n;$('yomiTx').value=yomiOf(n);$('yomiSh').classList.remove('hide');setTimeout(()=>$('yomiTx').focus(),50)}
 function yomiSave(){const v=$('yomiTx').value.trim();const m=Object.assign({},YOMI);m[yomiName]=v;YOMI=m;
-  setDoc(doc(db,'remote','yomi'),{m,at:Date.now()}).then(()=>toast('ふりがなを保存しました')).catch(()=>toast('保存できませんでした。電波を確かめてください。'));
+  /* スタッフも同時に入れるので、自分の1人分だけ書き足す（上書きしない） */setDoc(doc(db,'remote','yomi'),{m:{[yomiName]:v},at:Date.now(),by:'take',last:yomiName},{merge:true}).then(()=>toast('ふりがなを保存しました')).catch(()=>toast('保存できませんでした。電波を確かめてください。'));
   $('yomiSh').classList.add('hide');$('yomiTx').blur();lastCards='';rollKey='';render();nowRender()}
 document.addEventListener('click',e=>{const b=e.target.closest('.nmb');if(b){e.stopPropagation();yomiOpen(b.dataset.nm)}},true);
 $('yomiOk').onclick=yomiSave;$('yomiNo').onclick=()=>{$('yomiSh').classList.add('hide');$('yomiTx').blur()};
 $('yomiTx').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();yomiSave()}});
-onSnapshot(doc(db,'remote','yomi'),s=>{const d=s.exists()?s.data():null;YOMI=d&&d.m||{};lastCards='';rollKey='';if(S)render()},()=>{});
+let yomiSeen=0,yomiFirst=true;onSnapshot(doc(db,'remote','yomi'),s=>{const d=s.exists()?s.data():null;YOMI=d&&d.m||{};/* スタッフが入れたら知らせる */if(d&&d.by==='staff'&&d.at>yomiSeen&&!yomiFirst&&!(s.metadata&&s.metadata.hasPendingWrites))toast('📣 スタッフが読みを入れました：'+d.last+'（'+(YOMI[d.last]||'')+'）');if(d&&d.at)yomiSeen=Math.max(yomiSeen,d.at);yomiFirst=false;lastCards='';rollKey='';if(S)render()},()=>{});
 /* 2026-12-19 運営「フェードアウト・暗転の横にメモ。書いてあれば点滅。俺が編集できるように」：場面ごとのメモ（サーバーの remote/memo） */
 let MEMO={};const mkey=(sub,t)=>(sub||'')+'｜'+(t||'');const memoOf=(sub,t)=>(MEMO[mkey(sub,t)]||'').trim();
 function memoBtn(){if(!S)return;const has=!!memoOf(S.sub,S.now);$('xMemo').classList.toggle('has',has);$('xMemo').textContent=has?'📝 メモあり':'📝 メモ'}

@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="robots" content="noindex,nofollow">
+<title>進行（スタッフ）｜WINTER JAMMIN' 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0b0b0b;color:#fff;font-family:-apple-system,"Hiragino Sans",sans-serif;-webkit-text-size-adjust:100%}
+body{padding:12px 12px calc(env(safe-area-inset-bottom) + 40px)}
+button,input{font:inherit;color:inherit;touch-action:manipulation}
+.hd{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#888}.hd .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#666;margin-right:5px}.hd .dot.ok{background:#2ee57a}
+h1{font-size:20px;font-weight:900;margin:6px 0 2px}
+.dv{font-size:17px;font-weight:900;color:#e8ff00}
+.sub{font-size:12px;color:#aaa;margin-top:2px}
+.card{border:2px solid #e8ff00;border-radius:12px;padding:10px;margin-top:12px;background:#121212}
+.rsel{display:flex;align-items:center;gap:8px}
+.rsel button{flex:none;width:72px;padding:14px 0;font-size:20px;font-weight:900;background:#1b1b1b;border:2px solid #333;border-radius:10px}
+.rsel button:disabled{opacity:.3}
+.rsel b{flex:1;text-align:center;font-size:22px;color:#e8ff00}.rsel b small{display:block;font-size:12px;color:#aaa;font-weight:700}
+.fh{display:flex;justify-content:space-between;font-size:11px;color:#888;margin:8px 1px 3px}
+.fg{display:grid;gap:8px 5px;grid-template-rows:auto auto}
+.nmb{position:relative;width:100%;min-width:0;background:#1b1b1b;border:1px solid #444;border-radius:9px;padding:5px 1px 8px;white-space:nowrap;overflow:hidden;letter-spacing:-.04em}
+.nmb.ok{border-color:#e8ff00;background:#232300}.nmb small,.nmb b{display:block;overflow:hidden}.nmb small{font-size:10px;color:#ffcf8a;font-weight:700}.nmb b{font-weight:900}
+.nmb i{position:absolute;top:1px;right:2px;font-style:normal;font-size:10px;background:#e8ff00;color:#000;border-radius:9px;padding:0 4px}
+.none{font-size:16px;color:#aaa;text-align:center;padding:30px 0}
+.sh{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:flex-start;justify-content:center;padding-top:16vh;z-index:9}.sh.hide{display:none}
+.sh .in{background:#1b1b1b;border:2px solid #e8ff00;border-radius:14px;padding:16px;width:92%;max-width:420px}
+.sh .nm{font-size:24px;font-weight:900}.sh input{width:100%;margin-top:10px;padding:14px;font-size:20px;border-radius:10px;border:2px solid #444;background:#0b0b0b}
+.sh .row{display:flex;gap:8px;margin-top:12px}.sh .row button{flex:1;padding:14px 0;font-size:18px;font-weight:900;border-radius:10px;border:2px solid #333;background:#1b1b1b}.sh .row .go{background:#e8ff00;border-color:#e8ff00;color:#000}
+.hide{display:none!important}
+.now{position:sticky;top:0;z-index:5;background:#0b0b0b;padding:8px 0 6px;border-bottom:1px solid #222}.now small{display:block;font-size:12px;color:#aaa}.now b{font-size:22px;font-weight:900;line-height:1.25}.now .nx{font-size:13px;color:#ccc;margin-top:2px}.now .lag{font-size:14px;font-weight:900;margin-top:2px}.lag.late{color:#ff4d63}.lag.early{color:#7ef9ff}.lag.ok{color:#3ddc84}
+.tabs{display:flex;gap:8px;margin:10px 0 4px}.tabs button{flex:1;padding:12px 0;font-size:16px;font-weight:900;border-radius:10px;border:2px solid #333;background:#1b1b1b}.tabs button.on{background:#e8ff00;border-color:#e8ff00;color:#000}
+.tt .r{display:flex;gap:10px;align-items:center;padding:11px 6px;border-bottom:1px solid #1f1f1f}.tt .r .tm{width:46px;font-size:14px;color:#aaa;font-weight:800;flex:none}.tt .r .x{flex:1;min-width:0}.tt .r .x small{display:block;font-size:11px;color:#888}.tt .r .x b{font-size:16px}
+.tt .r.done{opacity:.4}.tt .r.cur{background:#e8ff00;color:#000;border-radius:8px}.tt .r.cur .tm,.tt .r.cur small{color:#000}
+.tt .r.k-break b{color:#ffd99f}.tt .r.k-result b{color:#ff9be9}.tt .r.cur b{color:#000}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);background:#fff;color:#000;font-weight:800;border-radius:12px;padding:14px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+</style></head><body>
+<div class="hd"><span><span class="dot" id="dot"></span><span id="conn">つないでいます…</span></span><span>スタッフ用</span></div>
+<div class="now"><small id="nSub"></small><b id="nNow">—</b><div class="nx" id="nNext"></div><div class="lag" id="nLag"></div></div>
+<div class="tabs"><button data-tab="tt" class="on">📋 進行表</button><button data-tab="nm">📣 名前チェック</button></div>
+<div id="pTt" class="tt"><div class="none">読み込んでいます…</div></div>
+<div id="main" class="hide"><div class="none">読み込んでいます…</div></div>
+<div class="sh hide" id="sh"><div class="in"><div class="nm" id="shNm"></div><input id="shTx" placeholder="読み（ひらがな）" autocomplete="off"><div class="row"><button id="shNo">閉じる</button><button class="go" id="shOk">保存</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyAwEDo3jiR8Gcju5LFHvd1hQbhdonKm7dM",authDomain:"jammin-game.firebaseapp.com",projectId:"jammin-game",storageBucket:"jammin-game.firebasestorage.app",messagingSenderId:"1096728277771",appId:"1:1096728277771:web:164478df028809c752a80e"});
+const db=getFirestore(app);const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tT=null;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),2500)};
+const YOMI0={"飴谷橙矢": "あめたにとうや", "長末絆愛": "ながすえりあん", "桑原光": "くわはらひかる", "安川茉子乃": "やすかわみこの", "井上陽葵": "いのうえひなた", "白﨑紡季": "しらさきつむぎ", "陣祐明咲": "じんすけめいさ", "飴谷乙葉": "あめたにおとは", "水上結月": "みずかみゆづき", "鷲竹杏柚": "わしたけあんず", "山原優乃": "やまはらゆの", "橋本燈人": "はしもととうり", "橋本衣都": "はしもといと", "鹿野悠人": "かのゆうと", "堀田紡希": "ほりたつむぎ", "中島彩衣里": "なかじまあいり", "吉松真尋": "よしまつまひろ", "谷坊明音": "たにぼうあかね", "松本結葵": "まつもとゆうき", "橋本杏莉": "はしもとあんり", "岩田蒼真": "いわたそうま", "室谷莉湖": "むろやりこ"};
+let YOMI={},S=null,at=0,sel=0,auto='',edit='';
+const yOf=n=>(YOMI[n]!=null?YOMI[n]:(YOMI0[n]||'')),yOk=n=>YOMI[n]!=null&&YOMI[n]!=='';
+function nb(n){const L=[...n].length;return `<button class="nmb ${yOk(n)?'ok':''}" data-nm="${esc(n)}"><small>${esc(yOf(n))||'＋よみ'}</small><b style="font-size:${L>=6?9:L>=5?10.5:L>=4?12.5:14}px">${esc(n)}</b>${yOk(n)?'<i>✓</i>':''}</button>`}
+let tab='tt',ttCur=-1;
+function head(){if(!S)return;$('nSub').textContent=S.sub||'';$('nNow').textContent=S.now||'—';$('nNext').textContent='つぎ：'+(S.next||'');const l=S.lag||['',''];$('nLag').textContent=l[0];$('nLag').className='lag '+l[1]}
+function renderTT(){if(!S||!S.list)return;const was=ttCur;ttCur=S.cur;
+  const h=S.list.map(([tm,k,sub,t],i)=>`<div class="r k-${k} ${i===S.cur?'cur':i<S.cur?'done':''}"><span class="tm">${esc(tm)}</span><span class="x"><small>${esc(sub)}</small><b>${esc(t)}</b></span></div>`).join('');
+  if($('pTt').__h!==h){$('pTt').__h=h;$('pTt').innerHTML=h}
+  if(tab==='tt'&&was!==S.cur){const c=$('pTt').querySelector('.cur');if(c)c.scrollIntoView({block:'center',behavior:was<0?'auto':'smooth'})}}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));$('pTt').classList.toggle('hide',tab!=='tt');$('main').classList.toggle('hide',tab!=='nm');
+  if(tab==='tt'){const c=$('pTt').querySelector('.cur');if(c)c.scrollIntoView({block:'center'})}else scrollTo(0,0)});
+function render(){head();renderTT();const r=S&&S.roll;if(!r){$('main').innerHTML=`<div class="none">${S?'このあとに予選はありません':'Mac の進行がまだ開いていません'}</div>`;return}
+  const cg=r.k>=0?r.k>>1:-1,k=r.div+'|'+r.k;if(auto!==k){auto=k;sel=Math.min(r.g.length-1,cg>=0?cg+1:0)}const i=Math.max(0,Math.min(r.g.length-1,sel)),ns=r.g[i],n=ns.length,L='ABCDEFGHIJKLMN';
+  const all=[].concat(...r.g),ok=all.filter(yOk).length,r2=cg===i?(r.k&1):0;let c='';
+  for(let j=0;j<n;j++){const kk=n-1-j,front=(kk%2===0)!==!!r2;c+=`<div style="grid-column:${j+1};grid-row:${front?2:1};min-width:0">${nb(ns[j])}</div>`}
+  $('main').innerHTML=`<div class="dv">${esc(r.div)}${r.next?'（次の予選）':''}</div><div class="sub">名前をタップ → 読みを入力。確認した子に ✓（全体 ${ok}/${all.length}人）</div>
+  <div class="card"><div class="rsel"><button data-rs="-1" ${i<=0?'disabled':''}>◀</button><b>${L[i]}組（${n}人）${cg===i?' ◀ いま':cg+1===i?' 次':cg>i?' 済':''}<small>${ns.filter(yOk).length}/${n} ✓</small></b><button data-rs="1" ${i>=r.g.length-1?'disabled':''}>▶</button></div>
+  <div class="fh"><span>後ろ</span><span>${r2?'2回目':'1回目'}</span></div><div class="fg" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${c}</div><div class="fh"><span>前（客席側）</span><span>客席から見て 左 → 右</span></div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rs]');if(b){sel+=+b.dataset.rs;render();return}const m=e.target.closest('[data-nm]');if(m){edit=m.dataset.nm;$('shNm').textContent=edit;$('shTx').value=yOf(edit);$('sh').classList.remove('hide');setTimeout(()=>$('shTx').focus(),50)}});
+const close=()=>{$('sh').classList.add('hide');$('shTx').blur()};
+function save(){const v=$('shTx').value.trim(),nm=edit;YOMI=Object.assign({},YOMI,{[nm]:v});close();render();
+  setDoc(doc(db,'remote','yomi'),{m:{[nm]:v},at:Date.now(),by:'staff',last:nm},{merge:true}).then(()=>toast('保存しました：'+nm)).catch(()=>toast('保存できませんでした。電波を確かめてください'))}
+$('shOk').onclick=save;$('shNo').onclick=close;$('shTx').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)save()});
+const conn=()=>{const ok=Date.now()-at<90000;$('dot').className='dot '+(ok?'ok':'');$('conn').textContent=ok?'つながっています':'Mac の進行を待っています'};setInterval(conn,5000);
+onSnapshot(doc(db,'remote','yomi'),s=>{const d=s.exists()?s.data():null;YOMI=d&&d.m||{};if($('sh').classList.contains('hide'))render()},()=>{});
+onSnapshot(doc(db,'remote','state'),s=>{const d=s.exists()?s.data():null;if(!d)return;try{S=JSON.parse(d.j);at=d.at||0}catch(e){return}conn();if($('sh').classList.contains('hide'))render()},()=>conn());
+document.addEventListener('gesturestart',e=>e.preventDefault());
+</script></body></html>
