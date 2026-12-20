@@ -102,7 +102,7 @@ const KN={show:'なんでもショーケース',solo:'振付ソロバトル',gt:
 let P=null,S=null,live=null,scrolled=false;
 const jstMin=ms=>((ms/60000+540)%1440+1440)%1440;
 const jstDay=ms=>Math.floor((ms/60000+540)/1440);
-const hm=m=>{m=Math.round(m);m=((m%1440)+1440)%1440;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+const hm=m=>{m=Math.floor(m+1e-6);m=((m%1440)+1440)%1440;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
 function sched(){if(!P||!P.list)return[];const [h,mm]=(P.start||'13:00').split(':').map(Number);let t=h*60+mm;return P.list.map((c,i)=>{if(i===0)return null;const s=t;t+=c.m;return s})}
 function logAt(i){const v=P&&P.log&&P.log[i];return v&&P.at&&jstDay(v)===jstDay(P.at)?v:null}
 /* 見込み時刻：いまの場面の開始＋予定の長さ（長引いていれば今から） */
