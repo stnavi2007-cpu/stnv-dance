@@ -66,6 +66,7 @@ h1{font-size:22px;font-weight:900}
 .bx .pos{font-family:Archivo,sans-serif;font-size:8px;letter-spacing:.08em;color:#888;height:10px;margin-top:1px}
 .bx .rk{display:block;height:24px;line-height:24px;font-family:Anton,"Hiragino Sans",sans-serif;font-size:17px;color:#444;align-self:stretch}
 .bx .mk{display:flex;align-items:center;justify-content:center;height:30px;font-size:24px;color:#e8ff00}
+.bx .yo{display:block;font-size:9px;color:#ffcf8a;font-weight:700;line-height:1.15;margin-top:1px;white-space:normal;word-break:break-all;max-width:100%;padding:0 2px;letter-spacing:-.06em;min-height:21px}.slot .syo{display:block;font-size:10px;color:#ffcf8a;font-weight:700}
 .bx .sn{display:block;font-size:11px;color:#999;font-weight:700;line-height:1.2;margin-top:2px;white-space:nowrap;letter-spacing:-.04em}
 .bx .gv{display:block;margin-top:1px;font-size:var(--fs,15px);letter-spacing:-.04em;white-space:nowrap;font-weight:900;line-height:1.2;word-break:keep-all;overflow-wrap:anywhere}
 .bx.r{border-color:#e8ff00}.bx.r .rk{background:#e8ff00;color:#000;border-radius:3px;margin:0 3px}
@@ -249,18 +250,18 @@ function renderRank(){
   const g=cur, lk=st.locked&&st.locked[g.id], n=need(g), filled=Object.keys(ranks).length;
   $('gName').textContent=g.name;
   $('gHow').textContent=lk?'審査員の審査がそろったので締め切りました（見るだけ）':`1位〜${n}位を全部つけてください（1位=${MAXR}点 … ${n}位=${pts(n)}点）`;
-  let sl='';for(let r=1;r<=n;r++){const i=whoHas(r);sl+=`<div class="slot ${i>=0?'f':''}"><b>${r}位</b>${i>=0?esc(g.entries[i]):'<span class="x">—</span>'}</div>`}
+  let sl='';for(let r=1;r<=n;r++){const i=whoHas(r);sl+=`<div class="slot ${i>=0?'f':''}"><b>${r}位</b>${i>=0?esc(g.entries[i])+(yomiOf(g.entries[i])?`<small class="syo">${esc(yomiOf(g.entries[i]))}</small>`:''):'<span class="x">—</span>'}</div>`}
   $('slots').innerHTML=sl;
   const gs=g.groups||[],L='ABCDEFGHIJKLMN',lv=liveG(g);
   if(gs.length){let i0=0;$('eList').innerHTML='<div class="sec">ステージを客席から見た並び（左→右）</div>'+gs.map((n,gi)=>{const ids=[...Array(n)].map((_,k)=>i0+k);i0+=n;
       return `<div class="grp ${lv&&lv.g===gi?'live':''}" id="grp${gi}"><div class="gh"><b>${L[gi]}組</b><span>${n}人</span>${lv&&lv.g===gi?`<em>いま踊っている（${lv.r?'2回目':'1回目'}）</em>`:''}</div>
-        <div class="row ${lv&&lv.g===gi?'lv':''}" style="grid-template-columns:repeat(${n},1fr);--fs:${n>5?14:16}px">${ids.map((i,k)=>{const r=ranks[i],on=lv&&lv.g===gi,f=on&&isFront(n,k,lv.r);return `<button class="bx ${r?'r':''} ${r===1?'r1':''} ${on?(f?'fr':'bk'):''}" data-i="${i}"><span class="rk">${r?r+'位':'□'}</span><span class="pos">${on?(f?'FRONT':'BACK'):''}</span><span class="mk">${mSvg(memo(g.id,i))}</span><span class="sn">${esc(sur(g,i))}</span><span class="gv">${esc(giv(g,i))}</span>${hwHas(g.id,g.entries[i])?'<span class="hw">✏️</span>':''}</button>`}).join('')}</div></div>`}).join('');}
+        <div class="row ${lv&&lv.g===gi?'lv':''}" style="grid-template-columns:repeat(${n},1fr);--fs:${n>5?14:16}px">${ids.map((i,k)=>{const r=ranks[i],on=lv&&lv.g===gi,f=on&&isFront(n,k,lv.r);return `<button class="bx ${r?'r':''} ${r===1?'r1':''} ${on?(f?'fr':'bk'):''}" data-i="${i}"><span class="rk">${r?r+'位':'□'}</span><span class="pos">${on?(f?'FRONT':'BACK'):''}</span><span class="mk">${mSvg(memo(g.id,i))}</span><span class="yo">${esc(yomiOf(g.entries[i]))}</span><span class="sn">${esc(sur(g,i))}</span><span class="gv">${esc(giv(g,i))}</span>${hwHas(g.id,g.entries[i])?'<span class="hw">✏️</span>':''}</button>`}).join('')}</div></div>`}).join('');}
   else $('eList').innerHTML=g.entries.map((e,i)=>{const r=ranks[i];return `<button class="e ${r?'r':''} ${r===1?'r1':''}" data-i="${i}"><span class="rk">${r?r+'位':''}</span><span><span class="no">No.${i+1}</span><br>${esc(e)}</span></button>`}).join('');
   $('eList').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(lk)return;openPick(+b.dataset.i)});
   $('prog').textContent=lk?'締切済み':(filled<n?`あと${n-filled}つ（${filled}/${n}）`:'全部の順位が入りました！');
   $('sendBtn').disabled=lk||filled<n;
 }
-function openPick(i){pickI=i;$('pName').textContent=cur.entries[i];
+function openPick(i){pickI=i;$('pName').innerHTML=esc(cur.entries[i])+(yomiOf(cur.entries[i])?`<small style="display:block;font-size:14px;color:#ffcf8a;font-weight:700">${esc(yomiOf(cur.entries[i]))}</small>`:'');
   const gs=cur.groups||[];let a=0,gi=0;while(gi<gs.length&&i>=a+gs[gi]){a+=gs[gi];gi++}
   $('pPos').textContent=gs.length?'ABCDEFGHIJKLMN'[gi]+'組・ステージの左から'+(i-a+1)+'番目':'';
   const cm=memo(cur.id,i);$('mks').innerHTML=MARKS.map(m=>`<button data-m="${m}" class="${cm===m?'cur':''}">${mSvg(m)}</button>`).join('');
@@ -314,6 +315,10 @@ function closePick(){$('mPick').classList.remove('on');renderRank()}
 $('unBtn').onclick=()=>{delete ranks[pickI];saveDraft();closePick()};
 $('pClose').onclick=closePick;
 $('mPick').onclick=e=>{if(e.target.id==='mPick')closePick()};
+/* 2026-12-20 運営「名前のふりがなは審査員の採点にも、小さくてもいいから入れて」：読みは remote/yomi（スマホ・スタッフが入れたもの）＋名簿の「よみ」 */
+const YOMI0={"飴谷橙矢": "あめたにとうや", "長末絆愛": "ながすえりあん", "桑原光": "くわはらひかる", "安川茉子乃": "やすかわみこの", "井上陽葵": "いのうえひなた", "白﨑紡季": "しらさきつむぎ", "陣祐明咲": "じんすけめいさ", "飴谷乙葉": "あめたにおとは", "水上結月": "みずかみゆづき", "鷲竹杏柚": "わしたけあんず", "山原優乃": "やまはらゆの", "橋本燈人": "はしもととうり", "橋本衣都": "はしもといと", "鹿野悠人": "かのゆうと", "堀田紡希": "ほりたつむぎ", "中島彩衣里": "なかじまあいり", "吉松真尋": "よしまつまひろ", "谷坊明音": "たにぼうあかね", "松本結葵": "まつもとゆうき", "橋本杏莉": "はしもとあんり", "岩田蒼真": "いわたそうま", "室谷莉湖": "むろやりこ"};
+let YOMI={};const yomiOf=n=>(YOMI[n]!=null&&YOMI[n]!==''?YOMI[n]:(YOMI0[n]||''));
+onSnapshot(doc(db,'remote','yomi'),s=>{const d=s.exists()?s.data():null;YOMI=d&&d.m||{};if(cur&&$('sRank').classList.contains('on'))renderRank()},()=>{});
 onSnapshot(doc(db,'sbState','main'),s=>{st=s.data()||null;if(!st){show('sLogin');renderLogin();return}
   if(me&&!allJudges().includes(me)){me='';localStorage.removeItem('sb_judge')}
   if(!me){show('sLogin');renderLogin();return}
