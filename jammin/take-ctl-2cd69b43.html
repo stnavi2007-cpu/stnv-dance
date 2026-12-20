@@ -284,7 +284,7 @@ $('xSeek').addEventListener('input',()=>{if(!S||!S.dur)return;skMoved=true;$('xS
 /* 2026-12-19 再生ボタンに残り時間 */
 const mmss=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 /* 2026-12-20 運営「再生ボタンに残り時間出るのもういらない」 */
-function updPlay(){if(!S)return;const b=$('xPlay');const h=S.brk?(S.qzEnd?'🏁 終了しました':S.qzOn?'🏁 ゲーム終了':S.qzHow?'🎮 ゲームスタート':'📖 ゲームの説明'):(S.act||(S.playing?'▶ 再生中':'▶ 再生'));/* 2026-12-20 再生ボタン＝いまやるべき次の1手（Mac が判断） */if(b.innerHTML!==h)b.innerHTML=h;b.classList.toggle('game',!!S.brk);b.classList.toggle('act',!!S.act&&!/^▶ 再生/.test(S.act));/* ソロ予選：最初の組を出すまでは押せない */const np=!!S.noPlay;if(b.disabled!==np)b.disabled=np}
+function updPlay(){if(!S)return;const b=$('xPlay');const h=S.brk?(S.qzEnd?'🔁 もう一度（説明から）':S.qzOn?'🏁 ゲーム終了':S.qzHow?'🎮 ゲームスタート':'📖 ゲームの説明'):(S.act||(S.playing?'▶ 再生中':'▶ 再生'));/* 2026-12-20 再生ボタン＝いまやるべき次の1手（Mac が判断） */if(b.innerHTML!==h)b.innerHTML=h;b.classList.toggle('game',!!S.brk);b.classList.toggle('act',!!S.act&&!/^▶ 再生/.test(S.act));/* ソロ予選：最初の組を出すまでは押せない */const np=!!S.noPlay;if(b.disabled!==np)b.disabled=np}
 setInterval(updPlay,250);
 /* 2026-12-19 スワイプ：右→左＝サンプラー、左→右＝観客の画面（2026-12-20 変更） */
 let mode='main';const ORDER=['mon','main','samp'];
