@@ -46,8 +46,18 @@ h2{font-family:Anton,sans-serif;font-weight:400;font-size:18px;letter-spacing:.0
 .it.cur{background:#e8ff00;color:#000;border-bottom:none}
 .it.cur .tm,.it.cur .k,.it.cur .tm small{color:#000}
 .it.hit{outline:2px solid #fff;outline-offset:-2px}
-.it.brk .t{color:#9ad}
+.it.brk .t{color:#cfcfcf}
 .it.cur.brk .t{color:#000}
+/* 2026-12-20 運営「タイムテーブルのPDFみたいに色入れて」 */
+.tg{display:inline-block;font-family:Anton,sans-serif;font-size:11px;letter-spacing:.12em;padding:3px 8px 2px;border-radius:4px;line-height:1.1}
+.tg.show{border:1.5px solid #fff;color:#fff;padding:2px 7px 1px}.tg.solo{background:#e8ff00;color:#000}.tg.gt{background:#ff2d8a;color:#fff}
+.tg.result{background:linear-gradient(90deg,#ffd84f,#ff9f1c);color:#2a1800}.tg.sys,.tg.pre{border:1.5px solid #777;color:#bbb;padding:2px 7px 1px}.tg.break{background:#333;color:#aaa}
+.it .k{margin:0 0 4px}
+.it.result .t{color:#ffd84f}
+.rd{font-style:normal;display:inline-block;margin-left:8px;font-size:12px;padding:1px 7px 2px;border:1.5px solid #e8ff00;color:#e8ff00;border-radius:4px;vertical-align:2px;font-weight:900}
+.rd.fin{background:#e8ff00;color:#000}
+.it.brk{background:repeating-linear-gradient(135deg,#171717 0 10px,#202020 10px 20px)}
+.it.cur .tg.show,.it.cur .tg.sys{border-color:#000;color:#000}.it.cur .tg.solo{background:#000;color:#e8ff00}.it.cur .rd{border-color:#000;color:#000}.it.cur .rd.fin{background:#000;color:#e8ff00}.it.cur.result .t{color:#000}.it.cur.brk{background:#e8ff00}
 .srch{margin-top:16px}
 .srch input{width:100%;font-size:16px;padding:13px 12px;border-radius:4px;border:2px solid #333;background:#141414;color:#fff;outline:none}
 .srch input:focus{border-color:#e8ff00}
@@ -111,6 +121,8 @@ function people(){const m=[];if(!S||!S.divisions)return m;
     else d.entries.forEach(n=>m.push({name:n,div:d.name,g:-1}))});return m}
 const L8='ABCDEFGHIJKLMN';
 const PRE=Date.now()<Date.UTC(2026,11,27,3,0)&&!/[?&]live=1/.test(location.search+((parent!==window)?(()=>{try{return parent.location.search}catch(e){return ''}})():''));
+function tagH(y){const l=(LAB[y.k]||[''])[0];return l?`<div class="k"><span class="tg ${y.k}">${l}</span></div>`:''}
+function ttlH(y){if(y.k==='solo'){const i=y.t.indexOf('　');if(i>0){const r=y.t.slice(i+1);return esc(y.t.slice(0,i))+`<em class="rd${r==='決勝'?' fin':''}">${esc(r)}</em>`}}return esc(y.t)}
 function render(){
   if(!P||!P.list){$('nowBox').innerHTML='<div class="wait">タイムテーブルを準備中です</div>';$('list').innerHTML='';return}
   const L=P.list,sc=sched(),now=Date.now(),c=PRE?0:Math.min(P.cur||0,L.length-1),E=PRE?L.map((y,i)=>({t:sc[i]})):est();
@@ -130,11 +142,11 @@ function render(){
       <div class="ttl">${esc(x.t)}</div>${x.s&&x.s!==KN[x.k]?'<div class="sub">'+esc(x.s)+'</div>':(KN[x.k]?'<div class="sub">'+esc(KN[x.k])+'</div>':'')}
       ${grp}${el!=null?'<div class="el">'+hm(E[c].t)+' スタート（'+el+'分経過）</div>':''}</div>
       <div class="dl ${late>=3?'late':'ok'}">${late>=3?'⏱ 予定より 約'+late+'分 おくれています':late<=-3?'⏱ 予定より 約'+(-late)+'分 早く進んでいます':'⏱ ほぼ予定どおり進んでいます'}</div>`;
-    const nx=L.slice(c+1,c+4).map((y,j)=>{const i=c+1+j;return `<div class="it${y.k==='break'?' brk':''}" data-i="${i}"><div class="tm">${hm(E[i].t)}<small>ごろ</small></div><div class="bd"><div class="t">${esc(y.t)}</div><div class="k">${(LAB[y.k]||[''])[0]}</div></div></div>`}).join('');
+    const nx=L.slice(c+1,c+4).map((y,j)=>{const i=c+1+j;return `<div class="it ${y.k}${y.k==='break'?' brk':''}" data-i="${i}"><div class="tm">${hm(E[i].t)}<small>ごろ</small></div><div class="bd">${tagH(y)}<div class="t">${ttlH(y)}</div></div></div>`}).join('');
     if(nx)h+='<h2>NEXT</h2>'+nx}
   $('nowBox').innerHTML=h;
   /* 一覧 */
-  $('list').innerHTML=L.map((y,i)=>i===0?'':`<div class="it ${i<c?'done':i===c?'cur':''}${y.k==='break'?' brk':''}" id="it${i}"><div class="tm">${hm(E[i].t)}${i>c?'<small>ごろ</small>':''}</div><div class="bd"><div class="t">${i===c?'▶ ':''}${esc(y.t)}</div><div class="k">${(LAB[y.k]||[''])[0]}${y.k==='result'&&y.s?'・'+esc(y.s):''}</div></div></div>`).join('');
+  $('list').innerHTML=L.map((y,i)=>i===0?'':`<div class="it ${y.k} ${i<c?'done':i===c?'cur':''}${y.k==='break'?' brk':''}" id="it${i}"><div class="tm">${hm(E[i].t)}${i>c?'<small>ごろ</small>':''}</div><div class="bd">${tagH(y)}<div class="t">${i===c?'▶ ':''}${ttlH(y)}${y.k==='result'&&y.s==='結果発表＆表彰'?'　結果発表＆表彰':''}</div></div></div>`).join('');
   search();
 }
 function search(){const q=$('q').value.trim();const r=$('res');if(!q||!P||!P.list){r.innerHTML='';return}
