@@ -191,6 +191,10 @@ h1{font-size:22px;font-weight:900}
   <button class="btn gray" id="ngBtn">もどる</button>
 </div></div>
 <script type="module">
+/* 2026-12-20 運営「講師また白紙になってない」：スマホが古いページを覚えたままだと直しが届かない。新しい版が出ていたら自動で読み直す */
+const BUILD='20261220181442';async function verCheck(){try{const h=await fetch(location.pathname+'?n='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!/^\/\*/.test(BUILD))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
+verCheck();setInterval(verCheck,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, query, where, getCountFromServer, serverTimestamp, getDocs, deleteDoc, getDocFromServer, enableNetwork, disableNetwork } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 const app = initializeApp({
