@@ -17,7 +17,7 @@ h1{font-size:20px;font-weight:900;margin:6px 0 2px}
 .fh{display:flex;justify-content:space-between;font-size:11px;color:#888;margin:8px 1px 3px}
 .fg{display:grid;gap:8px 5px;grid-template-rows:auto auto}
 .nmb{position:relative;width:100%;min-width:0;background:#1b1b1b;border:1px solid #444;border-radius:9px;padding:5px 1px 8px;white-space:nowrap;overflow:hidden;letter-spacing:-.04em}
-.nmb.ok{border-color:#e8ff00;background:#232300}.nmb small,.nmb b{display:block;overflow:hidden}.nmb small{font-size:10px;color:#ffcf8a;font-weight:700}.nmb b{font-weight:900}
+.nmb small,.nmb b{display:block;overflow:hidden}.nmb small{font-size:10px;color:#ffcf8a;font-weight:700}.nmb b{font-weight:900}
 .nmb i{position:absolute;top:1px;right:2px;font-style:normal;font-size:10px;background:#e8ff00;color:#000;border-radius:9px;padding:0 4px}
 .none{font-size:16px;color:#aaa;text-align:center;padding:30px 0}
 .sh{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:flex-start;justify-content:center;padding-top:16vh;z-index:9}.sh.hide{display:none}
@@ -50,7 +50,7 @@ let tT=null;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('
 const YOMI0={"飴谷橙矢": "あめたにとうや", "長末絆愛": "ながすえりあん", "桑原光": "くわはらひかる", "安川茉子乃": "やすかわみこの", "井上陽葵": "いのうえひなた", "白﨑紡季": "しらさきつむぎ", "陣祐明咲": "じんすけめいさ", "飴谷乙葉": "あめたにおとは", "水上結月": "みずかみゆづき", "鷲竹杏柚": "わしたけあんず", "山原優乃": "やまはらゆの", "橋本燈人": "はしもととうり", "橋本衣都": "はしもといと", "鹿野悠人": "かのゆうと", "堀田紡希": "ほりたつむぎ", "中島彩衣里": "なかじまあいり", "吉松真尋": "よしまつまひろ", "谷坊明音": "たにぼうあかね", "松本結葵": "まつもとゆうき", "橋本杏莉": "はしもとあんり", "岩田蒼真": "いわたそうま", "室谷莉湖": "むろやりこ"};
 let YOMI={},S=null,at=0,sel=0,auto='',edit='';
 const yOf=n=>(YOMI[n]!=null?YOMI[n]:(YOMI0[n]||'')),yOk=n=>YOMI[n]!=null&&YOMI[n]!=='';
-function nb(n){const L=[...n].length;return `<button class="nmb ${yOk(n)?'ok':''}" data-nm="${esc(n)}"><small>${esc(yOf(n))||'＋よみ'}</small><b style="font-size:${L>=6?9:L>=5?10.5:L>=4?12.5:14}px">${esc(n)}</b>${yOk(n)?'<i>✓</i>':''}</button>`}
+function nb(n){const L=[...n].length;return `<button class="nmb ${yOk(n)?'ok':''}" data-nm="${esc(n)}"><small>${esc(yOf(n))||'＋よみ'}</small><b style="font-size:${L>=6?9:L>=5?10.5:L>=4?12.5:14}px">${esc(n)}</b></button>`}
 let tab='tt',ttCur=-1;
 function head(){if(!S)return;$('nSub').textContent=S.sub||'';$('nNow').textContent=S.now||'—';$('nNext').textContent='つぎ：'+(S.next||'');const l=S.lag||['',''];$('nLag').textContent=l[0];$('nLag').className='lag '+l[1]}
 function renderTT(){if(!S||!S.list)return;const was=ttCur;ttCur=S.cur;
@@ -67,8 +67,8 @@ function render(){head();renderTT();let r=S&&S.roll;if(!r){$('main').innerHTML=`
   const cg=r.k>=0?r.k>>1:-1,k=r.div+'|'+r.k;if(auto!==k){auto=k;sel=Math.min(r.g.length-1,cg>=0?cg+1:0)}const i=Math.max(0,Math.min(r.g.length-1,sel)),ns=r.g[i],n=ns.length,L='ABCDEFGHIJKLMN';
   const all=[].concat(...r.g),ok=all.filter(yOk).length,r2=cg===i?(r.k&1):0;let c='';
   for(let j=0;j<n;j++){const kk=n-1-j,front=(kk%2===0)!==!!r2;c+=`<div style="grid-column:${j+1};grid-row:${front?2:1};min-width:0">${nb(ns[j])}</div>`}
-  $('main').innerHTML=`${dsel}<div class="sub">名前をタップ → 読みを入力。確認した子に ✓（この部門 ${ok}/${all.length}人）</div>
-  <div class="card"><div class="rsel"><button data-rs="-1" ${i<=0?'disabled':''}>◀</button><b>${L[i]}組（${n}人）${cg===i?' ◀ いま':(r===r0&&!r0.done&&cg+1===i)?' 次':cg>i?' 済':''}<small>${ns.filter(yOk).length}/${n} ✓</small></b><button data-rs="1" ${i>=r.g.length-1?'disabled':''}>▶</button></div>
+  $('main').innerHTML=`${dsel}<div class="sub">名前をタップ → 読みを入力（この部門の入力済み ${ok}/${all.length}人）</div>
+  <div class="card"><div class="rsel"><button data-rs="-1" ${i<=0?'disabled':''}>◀</button><b>${L[i]}組（${n}人）${cg===i?' ◀ いま':(r===r0&&!r0.done&&cg+1===i)?' 次':cg>i?' 済':''}<small>${ns.filter(yOk).length}/${n}人 入力済み</small></b><button data-rs="1" ${i>=r.g.length-1?'disabled':''}>▶</button></div>
   <div class="fh"><span>後ろ</span><span>${r2?'2回目':'1回目'}</span></div><div class="fg" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${c}</div><div class="fh"><span>前（客席側）</span><span>客席から見て 左 → 右</span></div></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rs]');if(b){sel+=+b.dataset.rs;render();return}const m=e.target.closest('[data-nm]');if(m){edit=m.dataset.nm;$('shNm').textContent=edit;$('shTx').value=yOf(edit);$('sh').classList.remove('hide');setTimeout(()=>$('shTx').focus(),50)}});
 const close=()=>{$('sh').classList.add('hide');$('shTx').blur()};
