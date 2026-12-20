@@ -365,7 +365,12 @@ $('mfOk').onclick=async()=>{const g=fCur,c=fPick;$('mfOk').disabled=true;
   $('mfOk').disabled=false};
 $('fUndo').onclick=async()=>{if(!confirm('判定を取り消しますか？'))return;try{await deleteDoc(doc(db,'fnVotes',fCur+'__'+me))}catch(e){alert('取り消せませんでした（締め切られた可能性があります）')}};
 $('fBack').onclick=()=>{show('sList');renderList()};
-onSnapshot(doc(db,'fnState','main'),s=>{fn=s.data()||null;renderFList();if($('sFin').classList.contains('on'))renderFin()});
+onSnapshot(doc(db,'fnState','main'),s=>{fn=s.data()||null;renderFList();if($('sFin').classList.contains('on'))renderFin();renderAns()});
+/* 2026-12-20 運営「7部門いっぺん。ドーンで講師が手を上げる」：🏆が押されたら、各部門の「上げる手」を講師のスマホにだけ出す */
+function renderAns(){const a=fn&&fn.all,el=$('ansBox');if(!a||!a.ids||a.st==='done'&&Date.now()-(a.at||0)>10*60*1000){el.classList.remove('on');return}
+  el.innerHTML='<div class="ah">🙌 ドーンで勝者の手を上げる'+(a.st==='done'?'（発表ずみ）':'')+'</div>'+a.ids.map((g,i)=>{const d=fn.divs&&fn.divs[g]||{},R=d.res||{},w=R.win;const nm=(a.names||[])[i]||'';
+    return `<div class="ar"><b>${esc(nm)}</b>${w?`<span class="${w}">${w==='R'?'🔴 赤':'🔵 青'}：${esc(w==='R'?d.red:d.blue)}</span>`:'<span class="tie">同点（たけさんが決める）</span>'}</div>`}).join('')+'<button id="ansX">閉じる</button>';
+  el.classList.add('on');$('ansX').onclick=()=>el.classList.remove('on')}
 onSnapshot(collection(db,'fnVotes'),s=>{fv={};s.forEach(d=>fv[d.id]=d.data());renderFList();if($('sFin').classList.contains('on'))renderFin()});
 setInterval(()=>{const a=fn&&fn.aud;if(a&&a.st==='ending'){renderFList();if($('sFin').classList.contains('on'))renderFin()}},1000);
 
@@ -417,5 +422,7 @@ $('okBtn').onclick=async()=>{
   $('okBtn').disabled=false;
 };
 </script>
+<div id="ansBox"></div>
+<style>#ansBox{display:none;position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#111;border:3px solid #e8ff00;border-radius:12px;padding:10px;box-shadow:0 8px 30px rgba(0,0,0,.7)}#ansBox.on{display:block}#ansBox .ah{font-size:17px;font-weight:900;color:#e8ff00;margin-bottom:6px}#ansBox .ar{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid #333;font-size:14px}#ansBox .ar b{color:#aaa;font-size:12px}#ansBox .ar span{font-weight:900;font-size:16px}#ansBox .R{color:#ff5a72}#ansBox .B{color:#6d93ff}#ansBox .tie{color:#ffcf8a}#ansBox button{width:100%;margin-top:8px;padding:10px;border-radius:8px;border:2px solid #333;background:#1b1b1b;color:#fff;font-weight:900}</style>
 </body>
 </html>
