@@ -1590,7 +1590,7 @@ function demoSVG(k){
   const played=(r,g)=>L("jq_p_"+r+"_"+g);
   try{me=JSON.parse(L("jq_me")||"null")}catch(e){}
   /* 2026-12-18 運営「休憩になったら自動で変われ・QRいちいち読ますな」：まとめページ（jammin/）の中で開いているとき、休憩の状態を親に知らせる */
-  const post=()=>{try{if(parent!==window)parent.postMessage({jam:'game',g:st.g,r:st.r,playing:!!cur},location.origin)}catch(e){}};
+  const post=()=>{try{if(parent!==window)parent.postMessage({jam:'game',g:st.g,r:st.r,cl:st.cl||0,playing:!!cur},location.origin)}catch(e){}};
   const box=h=>{document.body.classList.remove("inGame");app.innerHTML=`<div class="jq">${h}</div>`;scrollTo(0,0)};
   function reg(){
     box(`<div class="jqTop"><div class="jqEv">WINTER JAMMIN' 2026</div><h1>休憩ゲーム</h1><div class="jqSub">休憩ごとに1ゲーム・全4回！</div></div>
