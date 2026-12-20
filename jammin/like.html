@@ -165,7 +165,11 @@ $('sc').addEventListener('click',async e=>{
 let fn=null,fPick='',fBusy=false;
 const fKey=()=>'fn_v_'+fn.aud.g+'_'+fn.aud.r;
 const fMine=()=>{try{return localStorage.getItem(fKey())||''}catch(e){return''}};
-const fLeft=()=>fn&&fn.aud&&fn.aud.st==='ending'?Math.max(0,Math.ceil((fn.aud.end-Date.now())/1000)):0;
+/* 2026-12-20 運営「決勝の投票のカウントダウンおかしい」：締切の時刻は Mac の時計で決まる。スマホの時計がずれていると秒数が狂うので、
+   締切の合図を受け取った時刻から10秒で数える（ショーケースの投票と同じ） */
+let fEndK='',fEndL=0;
+const fEnd=()=>{const a=fn&&fn.aud;if(!a||a.st!=='ending')return 0;const k=a.g+'_'+a.r+'_'+a.end;if(fEndK!==k){fEndK=k;fEndL=Date.now()+10000-300}return fEndL};/* スマホの時計は使わず、合図を受け取ってから10秒（締切そのものは Mac が決める） */
+const fLeft=()=>fn&&fn.aud&&fn.aud.st==='ending'?Math.max(0,Math.ceil((fEnd()-Date.now())/1000)):0;
 const fCan=()=>fn&&fn.aud&&(fn.aud.st==='open'||(fn.aud.st==='ending'&&fLeft()>0));
 function fRender(){const a=fn&&fn.aud,d=a&&a.show&&fn.divs&&fn.divs[a.g];$('fin').classList.toggle('on',!!d);if(!d){$('fc').classList.remove('on');return}
   /* 2026-12-18：準決勝などの同点のときは、同点の人だけ（黄もある） */const cand=d.cand||['R','B'];
