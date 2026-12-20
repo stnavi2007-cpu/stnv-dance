@@ -220,7 +220,8 @@ function render(){if(!S)return;
   $('xPlay').classList.toggle('on',!!S.playing);updPlay();$('xBlack').classList.toggle('on',!!S.black);
   renderRoll();
   /* 2026-12-20 運営「名前の確認は重要。BGMより上に」：名前の確認の枠は BGM の枠のすぐ上（BGMの枠が無いときは最後） */
-  {let rp=false;const h=S.cards.map(c=>{const pre=c.id==='bgmCard'&&!rp?(rp=true,ROLLH):'';return pre+card(c)}).join('')+(rp?'':ROLLH)+(S.stage?'':`<div class="card"><div class="t scst">⚠️ Mac の本番画面が開いていません（Mac で「① 本番画面を開く」）</div></div>`);
+  /* 2026-12-20 運営「名前確認はスタッフがやるから、俺のスマホでは一番下に」 */
+  {const h=S.cards.map(card).join('')+ROLLH+(S.stage?'':`<div class="card"><div class="t scst">⚠️ Mac の本番画面が開いていません（Mac で「① 本番画面を開く」）</div></div>`);
     if(fingerDown)needRender=true;else if(!busyInput()&&h!==lastCards){lastCards=h;$('cards').innerHTML=h}}
   renderTT(false);renderSamp();memoBtn();onAck(S.ack)}
 function renderTT(force){if(!S)return;if(!force&&tab!=='tt'&&ttCur===S.cur)return;const was=ttCur;ttCur=S.cur;
