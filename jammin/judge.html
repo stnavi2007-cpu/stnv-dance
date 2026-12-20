@@ -115,6 +115,7 @@ h1{font-size:22px;font-weight:900}
   <h1 id="hello"></h1>
   <div id="koBan"></div>
   <div id="fList"></div>
+  <div id="fAll"></div>
   <div class="fh" id="gHead" style="display:none">予選の順位</div>
   <div class="sub">審査する部門を押してください</div>
   <div id="gList"></div>
@@ -341,7 +342,20 @@ function fResult(g){const d=fnD(g);if(!d||!d.lock)return null;if(fAudOn(g))retur
   if(r&&r.k===k)return r.R!=null?r:{wait:2};fRes[g]={k};fCalc(g).then(x=>{fRes[g]=Object.assign(x,{k});renderFList();if(fCur===g)renderFin()}).catch(()=>{delete fRes[g]});return{wait:2}}
 function resHTML(g){const d=fnD(g),r=fResult(g);if(!r)return'';if(r.wait)return'<div class="fres"><div class="w" style="font-size:16px">集計中…</div></div>';
   return `<div class="fres"><div style="font-size:13px;color:#aaa;font-weight:800">結果（講師${(fn.judges||[]).length}名＋観客）</div><div class="sc"><span class="r">赤 ${r.R}</span><small>−</small><span class="b">${r.B} 青</span></div><div class="w">${r.win?'<b>WINNER</b>'+(r.win==='R'?'赤 '+esc(d.red):'青 '+esc(d.blue)):'同点（たけさんが決めます）'}</div></div>`}
-function renderFList(){const el=$('fList');if(!el)return;const ds=fn&&fn.divs?Object.entries(fn.divs).filter(([g,d])=>!d.ko).sort((a,b)=>a[1].ar-b[1].ar):[];
+/* 2026-12-20 運営「講師の入力が終わった時点で、講師のスマホに全部門の結果。誰がどっちに入れたか、オーディエンスはどっちだったかも」 */
+let fAC={};
+function audOf(g){const d=fnD(g);if(!d)return null;if(fAudOn(g))return{open:1};const k=g+'_'+d.ar+'_'+(fn.aud&&fn.aud.st);const c=fAC[g];if(c&&c.k===k)return c.v?c:{wait:1};
+  fAC[g]={k};const q=v=>getCountFromServer(query(collection(db,'fnAud'),where('g','==',g),where('r','==',d.ar),where('v','==',v))).then(x=>x.data().count);
+  Promise.all([q('R'),q('B')]).then(([r,b])=>{fAC[g]={k,v:1,r,b};renderAll()}).catch(()=>{delete fAC[g]});return{wait:1}}
+function renderAll(){const el=$('fAll');if(!el)return;const ds=fn&&fn.divs?Object.entries(fn.divs).filter(([g,d])=>!d.ko).sort((a,b)=>a[1].ar-b[1].ar):[];const JS=fn&&fn.judges||[];
+  if(!ds.length){el.innerHTML='';return}
+  el.innerHTML='<div class="fh">🏆 決勝の結果（全部門）</div>'+ds.map(([g,d])=>{const J=fJ(g),N=JS.length;
+    if(J.length<N)return `<div class="fa"><div class="fan">${esc(d.name)}</div><div class="fwt">講師 ${J.length}/${N}人 入力中…</div></div>`;
+    const jr=J.filter(x=>x.v==='R').length,jb=J.length-jr,a=audOf(g);const aw=a&&a.v?(a.r>a.b?'R':a.b>a.r?'B':''):'';const R=jr+(aw==='R'?1:0),B=jb+(aw==='B'?1:0),w=a&&a.v?(R>B?'R':B>R?'B':''):'';
+    const chips=JS.map(j=>{const x=J.find(y=>y.j===j);return `<span class="fc ${x?x.v:''}">${esc(j)} ${x?(x.v==='R'?'🔴':'🔵'):'—'}</span>`}).join('');
+    const au=!a?'':a.open?'観客：投票中…':a.wait?'観客：集計中…':`観客：赤 ${a.r}票・青 ${a.b}票 → ${aw==='R'?'🔴 赤':aw==='B'?'🔵 青':'同数'}`;
+    return `<div class="fa"><div class="fan">${esc(d.name)}</div><div class="fw">${w?(w==='R'?'🔴 赤 '+esc(d.red):'🔵 青 '+esc(d.blue))+' の勝ち':a&&a.v?'同点（たけさんが決める）':'講師 赤'+jr+'：青'+jb}</div><div class="fsc">講師 赤${jr}：青${jb}${a&&a.v?'　合計 赤'+R+'：青'+B:''}</div><div class="fcs">${chips}</div><div class="fau">${au}</div></div>`}).join('')}
+function renderFList(){renderAll();const el=$('fList');if(!el)return;const ds=fn&&fn.divs?Object.entries(fn.divs).filter(([g,d])=>!d.ko).sort((a,b)=>a[1].ar-b[1].ar):[];
   $('gHead').style.display=ds.length&&isFJ()?'block':'none';
   if(!ds.length||!isFJ()){el.innerHTML='';return}
   el.innerHTML='<div class="fh">🏆 決勝（赤か青を選ぶ）</div>'+ds.map(([g,d])=>{const v=fv[g+'__'+me],n=fJ(g).length,N=(fn.judges||[]).length,r=d.lock?fResult(g):null;
@@ -423,6 +437,7 @@ $('okBtn').onclick=async()=>{
 };
 </script>
 <div id="ansBox"></div>
-<style>#ansBox{display:none;position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#111;border:3px solid #e8ff00;border-radius:12px;padding:10px;box-shadow:0 8px 30px rgba(0,0,0,.7)}#ansBox.on{display:block}#ansBox .ah{font-size:17px;font-weight:900;color:#e8ff00;margin-bottom:6px}#ansBox .ar{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid #333;font-size:14px}#ansBox .ar b{color:#aaa;font-size:12px}#ansBox .ar span{font-weight:900;font-size:16px}#ansBox .R{color:#ff5a72}#ansBox .B{color:#6d93ff}#ansBox .tie{color:#ffcf8a}#ansBox button{width:100%;margin-top:8px;padding:10px;border-radius:8px;border:2px solid #333;background:#1b1b1b;color:#fff;font-weight:900}</style>
+<style>#ansBox{display:none;position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#111;border:3px solid #e8ff00;border-radius:12px;padding:10px;box-shadow:0 8px 30px rgba(0,0,0,.7)}#ansBox.on{display:block}#ansBox .ah{font-size:17px;font-weight:900;color:#e8ff00;margin-bottom:6px}#ansBox .ar{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid #333;font-size:14px}#ansBox .ar b{color:#aaa;font-size:12px}#ansBox .ar span{font-weight:900;font-size:16px}#ansBox .R{color:#ff5a72}#ansBox .B{color:#6d93ff}#ansBox .tie{color:#ffcf8a}#ansBox button{width:100%;margin-top:8px;padding:10px;border-radius:8px;border:2px solid #333;background:#1b1b1b;color:#fff;font-weight:900}.fa{background:#121212;border:1px solid #333;border-radius:10px;padding:10px;margin-top:8px}.fa .fan{font-size:13px;color:#e8ff00;font-weight:800}.fa .fw{font-size:18px;font-weight:900;margin-top:2px}.fa .fwt{font-size:14px;color:#aaa;margin-top:4px}.fa .fsc{font-size:12px;color:#aaa;margin-top:2px}.fa .fcs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.fa .fc{font-size:12px;font-weight:800;padding:3px 7px;border-radius:99px;background:#222;color:#ccc}.fa .fc.R{background:#3a0d16;color:#ff8a9c}.fa .fc.B{background:#0d1a3a;color:#8fb0ff}.fa .fau{font-size:13px;margin-top:6px;color:#ddd;font-weight:700}
+</style>
 </body>
 </html>
