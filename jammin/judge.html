@@ -192,7 +192,7 @@ h1{font-size:22px;font-weight:900}
 </div></div>
 <script type="module">
 /* 2026-12-20 運営「講師また白紙になってない」：スマホが古いページを覚えたままだと直しが届かない。新しい版が出ていたら自動で読み直す */
-const BUILD='20261220181442';async function verCheck(){try{const h=await fetch(location.pathname+'?n='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!/^\/\*/.test(BUILD))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
+const BUILD='20261221023411';async function verCheck(){try{const h=await fetch(location.pathname+'?n='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!/^\/\*/.test(BUILD))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 verCheck();setInterval(verCheck,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
@@ -387,7 +387,11 @@ $('mfOk').onclick=async()=>{const g=fCur,c=fPick;$('mfOk').disabled=true;
   $('mfOk').disabled=false};
 $('fUndo').onclick=async()=>{if(!confirm('判定を取り消しますか？'))return;try{await deleteDoc(doc(db,'fnVotes',fCur+'__'+me))}catch(e){alert('取り消せませんでした（締め切られた可能性があります）')}};
 $('fBack').onclick=()=>{show('sList');renderList()};
-onSnapshot(doc(db,'fnState','main'),s=>{fn=s.data()||null;renderFList();if($('sFin').classList.contains('on'))renderFin();renderAns()});
+/* 2026-12-21 運営「気づかんのか」：決勝が登録されたら、講師のスマホも自動でその決勝の判定画面に切り替える（準々決勝・準決勝と同じ） */
+let fShownK='';function fAuto(){if(!fn||!fn.divs||!me||!(fn.judges||[]).includes(me))return;if($('sRank').classList.contains('on'))return;
+  const L=Object.entries(fn.divs).filter(([g,d])=>!d.ko&&!d.lock).sort((a,b)=>b[1].ar-a[1].ar);if(!L.length)return;const [g,d]=L[0],k=g+'_'+d.ar;if(k===fShownK)return;fShownK=k;
+  if(fv[g+'__'+me])return;fCur=g;renderFin();show('sFin')}
+onSnapshot(doc(db,'fnState','main'),s=>{fn=s.data()||null;renderFList();if($('sFin').classList.contains('on'))renderFin();renderAns();fAuto()});
 /* 2026-12-20 運営「7部門いっぺん。ドーンで講師が手を上げる」：🏆が押されたら、各部門の「上げる手」を講師のスマホにだけ出す */
 function renderAns(){const a=fn&&fn.all,el=$('ansBox');if(!a||!a.ids||a.st==='done'&&Date.now()-(a.at||0)>10*60*1000){el.classList.remove('on');return}
   el.innerHTML='<div class="ah">🙌 ドーンで勝者の手を上げる'+(a.st==='done'?'（発表ずみ）':'')+'</div>'+a.ids.map((g,i)=>{const d=fn.divs&&fn.divs[g]||{},R=d.res||{},w=R.win;const nm=(a.names||[])[i]||'';
