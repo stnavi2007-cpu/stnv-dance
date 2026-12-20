@@ -2,9 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>運営｜なんでもショーケース採点</title>
+<title>運営｜なんでもショーケース投票</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{background:#0b0714;color:#fff;font-family:-apple-system,"Hiragino Sans",sans-serif;font-size:16px;padding:calc(env(safe-area-inset-top) + 12px) 14px 60px}
@@ -35,7 +34,7 @@ a{color:#7ef9ff}
 </style>
 </head>
 <body>
-<h1>🎛 運営｜なんでもショーケース採点（0〜3点）</h1>
+<h1>🎛 運営｜なんでもショーケース投票（0〜3点）</h1>
 <div class="small">この画面のURLは配らないでください</div>
 
 <h2>① いまの状態</h2>
@@ -43,7 +42,7 @@ a{color:#7ef9ff}
   <div id="phase" class="small"></div>
   <div class="now" id="now">—</div>
   <div><span class="badge offb" id="openB">受付前</span></div>
-  <button class="pink" id="openBtn" style="font-size:19px;padding:18px">▶ 演技スタート（採点受付ON）</button>
+  <button class="pink" id="openBtn" style="font-size:19px;padding:18px">▶ 演技スタート（投票受付ON）</button>
   <button class="gold" id="endBtn2" style="font-size:19px;padding:18px">⏹ 演技おわり（10秒後に締切）</button>
   <button class="cyan" id="nextBtn">⏭ 次のチームへ（まだ受付しない）</button>
 </div>
@@ -80,13 +79,13 @@ AN²K
 BUCK＄
 mizuki</textarea>
   <button class="cyan" id="saveBtn">💾 保存</button>
-  <button class="red" id="resetBtn">🗑 採点を全部リセット（テストの後に）</button>
+  <button class="red" id="resetBtn">🗑 投票を全部リセット（テストの後に）</button>
   <div class="small" id="links"></div>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, query, where, getCountFromServer, serverTimestamp, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, query, where, getCountFromServer, serverTimestamp, getDocs, deleteDoc, getDocFromServer, enableNetwork, disableNetwork } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 const app = initializeApp({
   apiKey: "AIzaSyAwEDo3jiR8Gcju5LFHvd1hQbhdonKm7dM",
   authDomain: "jammin-game.firebaseapp.com",
@@ -108,7 +107,7 @@ function render(){
   const t=st.current;
   $('phase').textContent=st.phase==='result'?'🏆 結果発表中':'ライブ中';
   $('now').textContent=(t!=null&&t>=0&&st.teams[t])?`No.${t+1} ${st.teams[t]}`:'（チーム未選択）';
-  const lb={open:'❤️ 採点受付中',ending:'⏱ 10秒後に締切',closed:'受付終了'}[st.stage]||'受付前';
+  const lb={open:'❤️ 投票受付中',ending:'⏱ 10秒後に締切',closed:'受付終了'}[st.stage]||'受付前';
   $('openB').textContent=lb;$('openB').className='badge '+(st.stage==='open'||st.stage==='ending'?'on':'offb');
   const sc=$('showC').checked;
   $('teams').innerHTML=st.teams.map((n,i)=>`<div class="team ${i===t?'cur':''}"><div class="n">No.${i+1}</div><div class="nm">${n.replace(/</g,'&lt;')}</div><div class="c">${sc&&counts[i]!=null?counts[i]+'点':''}</div><button class="pink" data-i="${i}">切替</button></div>`).join('');
@@ -128,9 +127,9 @@ onSnapshot(ref,s=>{st=s.exists()?s.data():null;autoClose();render()});
 let endTimer=null;
 function autoClose(){clearTimeout(endTimer);if(st&&st.stage==='ending'){const id=st.endId;endTimer=setTimeout(async()=>{const x=(await getDoc(ref)).data();if(x&&x.stage==='ending'&&x.endId===id)up({stage:'closed'})},10800)}}
 $('openBtn').onclick=()=>{if(st.current==null||st.current<0){alert('先にチームを選んでください');return}up({stage:'open'})};
-$('endBtn2').onclick=()=>{if(st.stage!=='open'){alert('採点受付中ではありません');return}up({stage:'ending',endId:Date.now()})};
+$('endBtn2').onclick=()=>{if(st.stage!=='open'){alert('投票受付中ではありません');return}up({stage:'ending',endId:Date.now()})};
 $('nextBtn').onclick=()=>{const n=(st.current==null?-1:st.current)+1;if(n>=st.teams.length){alert('最後のチームでした。結果発表へ');return}up({current:n,stage:'wait',phase:'live'})};
-$('resBtn').onclick=()=>{if(confirm('採点を締め切って結果発表を始めますか？'))up({stage:'closed',phase:'result',rstep:0})};
+$('resBtn').onclick=()=>{if(confirm('投票を締め切って結果発表を始めますか？'))up({stage:'closed',phase:'result',rstep:0})};
 $('stepBtn').onclick=()=>{if(st.phase!=='result'){alert('先に「結果発表スタート」を押してください');return}up({rstep:(st.rstep||0)+1})};
 $('endBtn').onclick=()=>up({phase:'live'});
 $('saveBtn').onclick=async()=>{
