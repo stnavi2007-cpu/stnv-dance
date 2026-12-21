@@ -3141,12 +3141,15 @@ const qNow=()=>(typeof performance!=="undefined"&&performance.now)?performance.n
 function qEl(ts){return QX&&QX.p0!=null?Math.max(0,qNow()-QX.p0):Math.max(0,Date.now()-(ts||Date.now()))}
 /* light=1：軽いクイズ（試しの一問・すごろく・物語・防災・めぐりあわせ・復習・札の問題・きょうの一問）は、時間切れも離れたときの不正解も付けない。コピー禁止だけ残す。
    石が付くものも含めて、これが決めた形（2026-12-11 運営から任されて決定。人と点を競う十問・一問入魂・検定・10問クイズだけ1問30秒） */
-function qtArm(open,timeUp,leave,ts,light){QX={p0:qNow()-Math.max(0,Date.now()-(ts||Date.now())),open,timeUp,leave:leave||timeUp,light:!!light};
-  const opt=document.querySelector(".opt:not([disabled])"),box=opt&&(opt.closest(".qCard,.card,.sgM,#ipop .ipb,#ipop")||opt.parentElement);
+/* 2026-12-21 MUSE第210回B1：問題文＋選択肢が長い問題は、読む時間のぶん制限時間をのばす（100字をこえた8字ごとに+1秒・最大45秒）。全員同じ問題なので公平。ふりがなの字は数えない */
+function qSecOf(box){if(!box)return Q_SEC;const t=el=>{if(!el)return 0;let n=el.textContent.length;el.querySelectorAll(".frt").forEach(r=>n-=r.textContent.length);return n};
+  const len=t(box.querySelector(".q"))+[...box.querySelectorAll(".opt")].reduce((a,b)=>a+t(b),0);return Math.min(45,Q_SEC+Math.max(0,Math.ceil((len-100)/8)))}
+function qtArm(open,timeUp,leave,ts,light){QX={p0:qNow()-Math.max(0,Date.now()-(ts||Date.now())),open,timeUp,leave:leave||timeUp,light:!!light,sec:Q_SEC};
+  const opt=document.querySelector(".opt:not([disabled])"),box=opt&&(opt.closest(".qCard,.card,.sgM,#ipop .ipb,#ipop")||opt.parentElement);QX.sec=qSecOf(box);
   if(box){box.classList.add("noCopy","qGuard");if(!box.classList.contains("qCard")&&!box.closest("#ipop"))box.classList.add("qCard");
-    if(!light&&!box.querySelector(".qtBar")){const b=document.createElement("div");b.className="qtBar";b.innerHTML='<i id="qtI"></i><b id="qtN">'+Q_SEC+'</b>';const q=box.querySelector(".q");q?q.before(b):box.prepend(b)}}}
-setInterval(()=>{if(!QX)return;if(!QX.open()){QX=null;return}if(QX.light)return;const left=Q_SEC-(qNow()-QX.p0)/1000,i=document.getElementById("qtI"),n=document.getElementById("qtN");
-  if(i)i.style.width=Math.max(0,left/Q_SEC*100)+"%";if(n)n.textContent=Math.max(0,Math.ceil(left));if(left<=0){const x=QX;QX=null;x.timeUp()}},100);
+    if(!light&&!box.querySelector(".qtBar")){const b=document.createElement("div");b.className="qtBar";b.innerHTML='<i id="qtI"></i><b id="qtN">'+QX.sec+'</b>';const q=box.querySelector(".q");q?q.before(b):box.prepend(b)}}}
+setInterval(()=>{if(!QX)return;if(!QX.open()){QX=null;return}if(QX.light)return;const S0=QX.sec||Q_SEC,left=S0-(qNow()-QX.p0)/1000,i=document.getElementById("qtI"),n=document.getElementById("qtN");
+  if(i)i.style.width=Math.max(0,left/S0*100)+"%";if(n)n.textContent=Math.max(0,Math.ceil(left));if(left<=0){const x=QX;QX=null;x.timeUp()}},100);
 let QBC=null;try{QBC=new BroadcastChannel("hmq_quiz");QBC.onmessage=e=>{if(e.data&&e.data.tab!==QTAB&&document.querySelector(".qGuard,.qCard"))qLeave()}}catch(e){}
 setInterval(()=>{if(QBC&&document.querySelector(".qGuard,.qCard"))try{QBC.postMessage({tab:QTAB})}catch(e){}},700);
 ["copy","cut","contextmenu","selectstart","dragstart"].forEach(t=>document.addEventListener(t,e=>{if(e.target&&e.target.closest&&e.target.closest(".qGuard,.qCard"))e.preventDefault()},true));
@@ -3171,11 +3174,13 @@ function qNext(){if(!Q||Q.open||(Q.a||0)<=Q.i)return;/* 2回押しで問題を�
 /* ---------- 一問入魂 ---------- */
 /* 一問入魂のインチキ防止（2026-11-20 運営）：問題中に画面を離れたら不正解・コピー不可・開いたあと閉じたら不正解 */
 let NYO=0;
-function nyukon(){const r0=dayRec();if(r0.ny)return home();const q=nyQ(),ord=shuffle([0,1,2,3]);abar.className="abar";const re=!!r0.nyOpen;r0.nyOpen=1;save();NYO=1;
+/* 2026-12-21 MUSE第209回：開いた問題と日付をおぼえ、0時をまたいで答えても、開いた問題・開いた日の分で判定・記録する */
+let NYC=null;
+function nyukon(){const r0=dayRec();if(r0.ny)return home();const q=nyQ();NYC={q,d:today()};const ord=shuffle([0,1,2,3]);abar.className="abar";const re=!!r0.nyOpen;r0.nyOpen=1;save();NYO=1;
   app.innerHTML=`<div class="card qCard nyCard noCopy" oncopy="return false" oncontextmenu="return false"><h2>${IC("mato")} 一問入魂</h2><div class="mute">1回きり。よく考えて。</div><div class="mute" style="font-size:11px;text-wrap:balance">${LEAVE_MSG}。</div>${kzHelpChip(kzHelper(QB.indexOf(q)))}<div class="q">${q.q}</div>${ord.map(j=>`<button class="opt" data-j="${j}" onclick="nyAns(${j})">${q.o[j]}</button>`).join("")}${waza("chiryaku",0)?`<button class="gold" id="mnk" style="width:100%;margin-top:8px" onclick="minuki()">${IC("gunbai")} 技「見抜き」：まちがいを1つ消す</button>`:""}</div>`;if(re)return nyAns(-1,1);qtArm(()=>NYO,()=>nyAns(-1,2),()=>nyAns(-1,1))}
-function minuki(){const q=nyQ(),bs=[...document.querySelectorAll(".opt")].filter(b=>+b.dataset.j!==q.a&&!b.disabled);if(!bs.length)return;const b=bs[Math.floor(Math.random()*bs.length)];b.disabled=true;b.style.opacity=.3;b.style.textDecoration="line-through";$("#mnk").remove();toast("見抜いた！")}
-function nyAns(j,left){if(!NYO)return;NYO=0;const q=nyQ(),ok=j===q.a;document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const k=+b.dataset.j;if(k===q.a)b.classList.add("ok");else if(k===j)b.classList.add("ng")});
-  if(!ok){S.miss=S.miss||{};S.miss[QB.indexOf(q)]=today()}const hp=ok&&kzHelper(QB.indexOf(q)),got=ok?addKoku(PT.nyukon,"一問入魂","nyukon")+(hp?addKoku(hp.v,"助っ人 "+KZM[hp.id].n):0):0;dayRec().ny={ok,koku:got};save();const up=ok?abUp(ABG[q.g],.5):null;
+function minuki(){const q=NYC?NYC.q:nyQ(),bs=[...document.querySelectorAll(".opt")].filter(b=>+b.dataset.j!==q.a&&!b.disabled);if(!bs.length)return;const b=bs[Math.floor(Math.random()*bs.length)];b.disabled=true;b.style.opacity=.3;b.style.textDecoration="line-through";$("#mnk").remove();toast("見抜いた！")}
+function nyAns(j,left){if(!NYO)return;NYO=0;const q=NYC?NYC.q:nyQ(),nd=NYC?NYC.d:today(),ok=j===q.a;document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const k=+b.dataset.j;if(k===q.a)b.classList.add("ok");else if(k===j)b.classList.add("ng")});
+  if(!ok){S.miss=S.miss||{};S.miss[QB.indexOf(q)]=today()}const hp=ok&&kzHelper(QB.indexOf(q)),got=ok?addKoku(PT.nyukon,"一問入魂","nyukon")+(hp?addKoku(hp.v,"助っ人 "+KZM[hp.id].n):0):0;(S.days[nd]||(S.days[nd]={})).ny={ok,koku:got};save();const up=ok?abUp(ABG[q.g],.5):null;
   SE(ok?"ok":"ng");abar.className="abar on";abar.innerHTML=`<div class="res">${ok?IC("iwai")+" 正解！ +"+f1(got)+"石":IC("batsu")+(left===2?" 時間切れ（不正解）":left?" 画面を離れたので不正解":" 不正解")} <span class="mute">正解「${q.o[q.a]}」</span></div><div class="mute" style="margin-bottom:2px">${q.e}</div>${srcLine(q)}${abTxt(up)}<button class="pri" style="margin-top:6px" onclick="home()">ホームへ</button>`}
 
 /* ---------- はぐれ問題 ---------- */
@@ -6295,7 +6300,7 @@ function hsStart(code){if(!qClockOk(()=>hsStart(code)))return;const p=hsCheck(hs
   if(sv&&sv.id===p.id){HS={code,p,...sv};if(HS.open){hsShow(1);return hsAns(-1,1)}if(HS.ans.length>HS.i)return hsNext();return hsShow()}
   hsSt().vs[p.u]=today();HS={code,p,id:p.id,i:0,ans:[],tl:[],open:0};hsSave();hsShow()}
 /* ルールを1枚（タップですぐ次へ）（2026-11-21 運営） */
-function hsRules(){app.innerHTML=`<button class="hsReady hsRules" onclick="hsShow()"><span class="hsReadyT">ルール</span><ul><li>問題は<b>全部で10問</b></li><li><b>早く答えるほど点数が高い</b>（1問 最高100点）</li><li>まちがえると、その問題は0点</li><li>1問${Q_SEC}秒で時間切れ（不正解）</li><li>問題の途中で${LEAVE_GRACE/1000}秒より長くほかの画面を見ると不正解</li><li>点数の高いほうが勝ち</li></ul><span class="hsReadyB">タップではじめる</span></button>`}
+function hsRules(){app.innerHTML=`<button class="hsReady hsRules" onclick="hsShow()"><span class="hsReadyT">ルール</span><ul><li>問題は<b>全部で10問</b></li><li><b>早く答えるほど点数が高い</b>（1問 最高100点）</li><li>まちがえると、その問題は0点</li><li>1問${Q_SEC}秒で時間切れ（不正解）。長い問題は最大45秒</li><li>問題の途中で${LEAVE_GRACE/1000}秒より長くほかの画面を見ると不正解</li><li>点数の高いほうが勝ち</li></ul><span class="hsReadyB">タップではじめる</span></button>`}
 /* いきなり始めず、ロゴを出してタップでスタート（2026-11-21 運営） */
 function hsReady(){abar.className="abar";app.innerHTML=`<button class="hsReady" onclick="hsRules()"><img src="hyakumangoku_img/logo_full.webp" alt="百万石クエスト"><span class="hsReadyT">10問クイズ</span><span class="mute">${hsDono(HS.p)}から</span><span class="hsReadyB">タップでスタート</span></button>`}
 function hsSave(){S.hsRun={id:HS.id,i:HS.i,ans:HS.ans,tl:HS.tl,open:HS.open};save()}
