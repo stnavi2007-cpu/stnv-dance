@@ -2005,7 +2005,43 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 function dayRec(){return S.days[today()]||(S.days[today()]={})}
 
 /* ---------- デモ用の参加状況（本番はFirebase） ---------- */
-function demo(){
+/* ===================== サーバー（2026-12-23 運営「サーバー作るぞ」）=====================
+   Cloudflare Workers（hmq-server）に、全員の今季の石高・クイズ番付・札バトル番付・検定・きょうの勝負の点を集める。
+   SRV が空のあいだは、これまでどおり見本（デモ）で出す。SRV が入ったら見本は使わず、サーバーの本物（＋まだ届かない分は最後に受け取った分）で出す。
+   uid＝人の番号（果たし状のリンクに入る）／skey＝本人だけの合言葉（このスマホの中だけ。記録を書きかえるときに要る） */
+const SRV="";
+const srvOn=()=>!!SRV;
+const srvKey=()=>{if(!S.skey){const a=new Uint8Array(18);(crypto.getRandomValues?crypto.getRandomValues(a):a.forEach((_,i)=>a[i]=Math.random()*256|0));S.skey=[...a].map(x=>x.toString(16).padStart(2,"0")).join("");save()}return S.skey};
+const srvAuth=()=>({uid:myUid(),key:srvKey()});
+async function srvCall(p,body,ms){if(!SRV)return null;const c=typeof AbortController!=="undefined"?new AbortController():null;const t=setTimeout(()=>c&&c.abort(),ms||7000);
+  try{const r=await fetch(SRV+"/api/"+p,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:c&&c.signal}:{signal:c&&c.signal});return await r.json()}catch(e){return null}finally{clearTimeout(t)}}
+let SRV_RANK=null;try{const c=JSON.parse(localStorage.getItem("hmq_rank")||"null");if(c&&c.ok)SRV_RANK=c}catch(e){}
+const srvRankOk=()=>srvOn()&&SRV_RANK&&SRV_RANK.season===SEASON_ID;
+async function srvTime(){const t0=Date.now(),r=await srvCall("time",null,5000);if(r&&r.now){const rtt=Date.now()-t0;if(rtt<4000){TSKEW=Math.round(r.now+rtt/2-Date.now());try{localStorage.setItem("hmq_skew",String(TSKEW))}catch(e){}}}}
+async function srvReg(){if(!srvOn()||!S.name||!S.lock)return null;const r=await srvCall("reg",{...srvAuth(),name:S.name,kouka:kF(),age:S.age||0,g:S.g||"",invBy:S.invBy||""});
+  if(r&&r.ok){S.srvReg=S.name+"|"+kF();save()}return r}
+async function srvSync(){if(!srvOn()||!S.lock||!S.name)return;if(S.srvReg!==S.name+"|"+kF()){const r=await srvReg();if(!r||!r.ok)return}
+  const h=hsSt(),fb=fbSt(),koku=Math.round((S.koku||0)*10)/10,quiz=(h.rec.w||0)+(h.def.w||0),battle=(fb.rec.w||0)+(fb.def.w||0);
+  const r=await srvCall("sync",{...srvAuth(),season:SEASON_ID,day:today(),koku,quiz,battle,kouka:kF()});if(r&&r.ok){S.srvSent={s:SEASON_ID,koku,quiz,battle};save()}}
+async function srvRank(){const r=await srvCall("rank?season="+encodeURIComponent(SEASON_ID)+"&uid="+encodeURIComponent(myUid())+"&kouka="+encodeURIComponent(kF()||"")+"&kdate="+today()+"&sday="+shobuYday());
+  if(r&&r.ok){SRV_RANK={...r,at:Date.now(),kdate:today()};try{localStorage.setItem("hmq_rank",JSON.stringify(SRV_RANK))}catch(e){}}return r}
+async function srvInbox(){const r=await srvCall("inbox",srvAuth());if(!r||!r.ok||!r.msgs||!r.msgs.length)return;
+  for(const m of r.msgs){try{if(m.kind==="hs")hsReceive(m.body);else if(m.kind==="fb")fbReceive(m.body);else if(m.kind==="inv")inviteArrived()}catch(e){}}}
+/* ホームを開いたときなどに呼ぶ：時刻は1回、記録の送信と番付の受け取りは2分に1回まで。画面は書きかえない（次に開いたときに反映：画面が勝手に動かないように） */
+let SRV_T=0,SRV_TIME=0,SRV_BUSY=0;
+async function srvTick(force){if(!srvOn()||SRV_BUSY)return;const now=Date.now();if(!force&&now-SRV_T<120000)return;SRV_BUSY=1;SRV_T=now;
+  try{if(!SRV_TIME){SRV_TIME=1;await srvTime()}await srvSync();await srvRank();if(S.lock)await srvInbox()}finally{SRV_BUSY=0}}
+if(typeof document!=="undefined")document.addEventListener("visibilitychange",()=>{if(!document.hidden)srvTick()});
+/* 名前のかぶり（登録のとき）：サーバーに聞く。届かないときは通す（あとで reg で弾かれたら名前を変えてもらう） */
+async function srvNameTaken(n){if(!srvOn())return false;const r=await srvCall("name?name="+encodeURIComponent(n)+"&uid="+encodeURIComponent(myUid()),null,5000);return !!(r&&r.taken)}
+
+/* サーバーがあるときの校下の石高（本物）：自分の分は、サーバーに届いた分を今の石に差しかえる */
+function srvDemo(){const R=srvRankOk()?SRV_RANK:null,K={};(R&&R.kouka||[]).forEach(x=>K[x.kouka]=x);
+  const row=(k,mu)=>({k,...(mu?{mu:1}:{}),m:(K[k]||{}).n||0,koku:Math.round((K[k]||{}).sum||0)});
+  const list=KOUKA.map(k=>row(k));(typeof IK_CITY!=="undefined"?IK_CITY:[]).filter(c=>c!=="金沢市").forEach(c=>list.push(row(c,1)));
+  const me=list.find(x=>x.k===kF());if(me&&S.lock){const mine=R&&R.me&&R.me.koku;if(mine){me.koku=Math.max(0,Math.round(me.koku-mine.v+(S.koku||0)))}else{me.m+=1;me.koku+=Math.round(S.koku||0)}}
+  return list}
+function demo(){if(srvOn())return srvDemo();
   const elapsed=Math.min(SEASON_DAYS,Math.max(1,dBetween(SEASON_START,today())+1));
   const list=KOUKA.map(k=>{const h=hash(k+SEASON_ID);const m=[0,0,0,0,1,1,1,2][h%8];return {k,m,koku:Math.round(m*AVG_DAY*ACTIVE*elapsed*(.6+(h%80)/100))}});
   (typeof IK_CITY!=="undefined"?IK_CITY:[]).filter(c=>c!=="金沢市").forEach(c=>{const h=hash(c+SEASON_ID+"mu");const m=[0,0,0,1,1,2][h%6];list.push({k:c,mu:1,m,koku:Math.round(m*AVG_DAY*ACTIVE*elapsed*(.6+(h%80)/100))})});
@@ -2018,10 +2054,11 @@ function ranking(){return demo().slice().sort((a,b)=>b.koku-a.koku)}
    勝った数＝自分から挑んで勝った数＋挑まれて返り討ちにした数 */
 function srTrophy(){const nm=k=>SB_NM[hash(SEASON_ID+k+"srn")%SB_NM.length],kk=k=>{const L=kzOnly();return tN(L[hash(SEASON_ID+k+"srk")%L.length])},dv=(k,a,b)=>a+hash(SEASON_ID+k+"srv")%(b-a+1);
   const h=hsSt(),fb=fbSt(),qW=(h.rec.w||0)+(h.def.w||0),bW=(fb.rec.w||0)+(fb.def.w||0),me=kName();
-  const T=[["koku","石高番付","m03",dv("koku",3800,5200),Math.round(S.koku*10)/10,v=>f1(v)+"石","この季に集めた石の多さを、一人ずつ比べます"],
-    ["quiz","クイズ番付","m01",dv("quiz",40,90),qW,v=>v+"勝","10問クイズの果たし状で勝った数です（自分から挑んで勝った数＋挑まれて返り討ちにした数）"],
-    ["battle","札バトル番付","m02",dv("battle",60,150),bW,v=>v+"勝","札バトルの果たし状で勝った数です（自分から挑んで勝った数＋挑まれて返り討ちにした数）"]];
-  return T.map(([k,lab,id,dem,my,fm,d])=>{const mine=my>dem;return {id,lab,c:MSM[id],me:mine,nm:mine?S.name:nm(k),kk:mine?me:kk(k),v:fm(mine?my:dem),my:fm(my),d}})}
+  const sT=k=>srvRankOk()&&SRV_RANK[k]&&SRV_RANK[k][0]||null,sv=(k,d)=>srvOn()?((sT(k)||{}).v||0):d;
+  const T=[["koku","石高番付","m03",sv("koku",dv("koku",3800,5200)),Math.round(S.koku*10)/10,v=>f1(v)+"石","この季に集めた石の多さを、一人ずつ比べます"],
+    ["quiz","クイズ番付","m01",sv("quiz",dv("quiz",40,90)),qW,v=>v+"勝","10問クイズの果たし状で勝った数です（自分から挑んで勝った数＋挑まれて返り討ちにした数）"],
+    ["battle","札バトル番付","m02",sv("battle",dv("battle",60,150)),bW,v=>v+"勝","札バトルの果たし状で勝った数です（自分から挑んで勝った数＋挑まれて返り討ちにした数）"]];
+  return T.map(([k,lab,id,dem,my,fm,d])=>{const t=sT(k),mine=srvOn()?(my>0&&my>=dem):my>dem;return {id,lab,c:MSM[id],me:mine,nm:mine?S.name:(srvOn()?(t?t.name:"—"):nm(k)),kk:mine?me:(srvOn()?(t?tN({k:t.kouka,mu:!KOUKA.includes(t.kouka)}):""):kk(k)),v:fm(mine?my:dem),my:fm(my),d}})}
 /* ===== 季の結果発表（2026-12-12 運営「季の結果発表の画面 作れ」）=====
    校下の順位はいまは見本（デモ）。サーバーにつないだら本物の結果に替わる */
 function seasonResult(){VIEW="home";abar.className="abar";window.scrollTo(0,0);
@@ -2166,7 +2203,7 @@ const nmNorm=s=>String(s||"").normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]
 const nameTaken=n=>false;  /* サーバーができたら：ほかの人が使っている名前なら true */
 function nameNG(s){const n=nmNorm(s);if(!n)return "";if(NG_SUB.some(w=>n.includes(nmNorm(w))))return "使えない言葉が入っています";if(NG_EQ.some(w=>n===nmNorm(w)))return "その名前は使えません";if(nameTaken(String(s).trim()))return "その名前は、もうほかの人が使っています";return ""}
 function regNext(){S.name=$('#nm').value.trim();const a=S.ageGo&&!$('#age').value?S.age:(parseInt(($('#age').value||"").replace(/\D/g,""))||0);
-  if(!S.name)return toast('なまえを入れてください');{const ng=nameNG(S.name);if(ng){S.name='';return toast(ng+'。別の名前にしてください')}}if(a<1||a>120)return toast('年齢を入れてください');S.age=a;S.a=ageArt(a);if(REG.fin&&S.lock){REG.fin=0;save();return home()}REG.step=2;register()}
+  if(!S.name)return toast('なまえを入れてください');{const ng=nameNG(S.name);if(ng){S.name='';return toast(ng+'。別の名前にしてください')}}if(a<1||a>120)return toast('年齢を入れてください');if(srvOn()&&REG.nmOk!==S.name){const nm=S.name;srvNameTaken(nm).then(t=>{if(t){toast('その名前は、もうほかの人が使っています。別の名前にしてください')}else{REG.nmOk=nm;regNext()}});return}S.age=a;S.a=ageArt(a);if(REG.fin&&S.lock){REG.fin=0;save();return home()}REG.step=2;register()}
 function zipGo(silent){const z=($("#zip").value||"").replace(/\D/g,"");REG.zip=z;
   if(z.length!==7){if(!silent)toast("7桁で入れてください");return}
   REG.sort=REG.sort||"many";
@@ -2678,10 +2715,10 @@ function nhCard(o){/* 絵を大きく見せるカード */
    いまは集計の仕組み（サーバー）が無いので、勝負の番付と同じく見本の仲間＋自分。TODO サーバーをつないだら本物の同じ校下の人に差しかえる。名前は呼び名だけ */
 const KG_NM=["じーま","まつ","ひでお","はるな","こうた","さち","りん","げん","みお","そう","ゆい","たく","かえで","しん","あおい","けい","なな","りく","ほのか","だい","もも","しょう","さくら","ゆう","あや","はやと","こはる","れん","まな","とし","ちひろ","かい","ひなた","じん","つむぎ"];
 /* 番付の数字とそろえる：人数＝その校下の参加人数（自分をふくむ）、仲間の石の合計＝校下の石高−自分の石 */
-function kgMates(){const k=kF(),x=ranking().find(y=>y.k===k)||{m:1,koku:0},mine=Math.round(S.koku||0),n=Math.max(0,(x.m||1)-1),rest=Math.max(0,x.koku-mine),r=rng(hash(k+SEASON_ID+"km")),o=hash(k+"kmo")%KG_NM.length;
+function kgMates(){if(srvOn()){const L=((srvRankOk()&&SRV_RANK.mates)||[]).map(x=>({nm:x.name,p:Math.round(x.v)}));L.push({nm:S.name||"あなた",p:Math.round(S.koku||0),me:1});return L.sort((a,b)=>b.p-a.p)}const k=kF(),x=ranking().find(y=>y.k===k)||{m:1,koku:0},mine=Math.round(S.koku||0),n=Math.max(0,(x.m||1)-1),rest=Math.max(0,x.koku-mine),r=rng(hash(k+SEASON_ID+"km")),o=hash(k+"kmo")%KG_NM.length;
   const w=[...Array(n)].map(()=>.3+r()),sw=w.reduce((a,b)=>a+b,0)||1;const L=w.map((v,i)=>({nm:KG_NM[(o+i)%KG_NM.length],p:Math.round(rest*v/sw)}));L.push({nm:S.name||"あなた",p:mine,me:1});return L.sort((a,b)=>b.p-a.p)}
 function kgPop(){const L=kgMates(),i=L.findIndex(x=>x.me),row=(v,j)=>`<div class="ouR ${v.me?"me":""}"><span>${j+1}位　${escH(v.nm)}${v.me?"（あなた）":""}</span><b>${fmt(v.p)}石</b></div>`;
-  infoPop({title:`${kName()}の中の番付`,body:`<div class="mute" style="font-size:12px;margin-bottom:6px">このシーズンに集めた石の順（${L.length}人・デモ）</div>${L.slice(0,10).map(row).join("")}${i>=10?`<div class="mute center">…</div>${row(L[i],i)}`:""}`})}
+  infoPop({title:`${kName()}の中の番付`,body:`<div class="mute" style="font-size:12px;margin-bottom:6px">このシーズンに集めた石の順（${L.length}人${srvOn()?"":"・デモ"}）</div>${L.slice(0,10).map(row).join("")}${i>=10?`<div class="mute center">…</div>${row(L[i],i)}`:""}`})}
 function homeNew(){
  const r=dayRec(),lv=RL(),nx=TITLES[lv+1],t=S.total||0,rk=ranking(),me=kF(),myI=rk.findIndex(x=>x.k===me),my=rk[myI]||{koku:0,m:0},up=myI>0?rk[myI-1]:null,dn=rk[myI+1],tt=totals();
  const D=nhDaily(),nDone=D.filter(x=>x.done).length,rec=D.find(x=>!x.done),all=!rec,got=!!r.nhPrize;
@@ -2775,7 +2812,7 @@ function nhPrize(){const r=dayRec();if(r.nhPrize){toast("きょうの御褒美�
  r.nhPrize=1;const g="+"+f1(addKoku(15,"きょうの御褒美",0,1))+"石"/* 倍率をかけず15石ちょうど *//* 2026-12-09 運営：50→15石 */;save();hd();try{SE("win")}catch(e){}
  infoPop({title:"きょうの御褒美",body:`<div class="nhPzBig"></div><p style="text-align:center;font-size:22px;font-weight:900;color:#ffd76a">${g}</p><p class="mute" style="text-align:center">6つ全部 遊びました。またあした！</p>`});homeNew()}
 
-function home(){if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQuit==="function"&&document.getElementById("sohoW"))sohoQuit(true);if(typeof hsBonusGive==="function")setTimeout(hsBonusGive,400);if(typeof fbPendPop==="function")setTimeout(fbPendPop,900);if(typeof shobuResPop==="function")setTimeout(shobuResPop,700);abar.className="abar";seasonCheck();if(S.lock&&S.name&&seasonOver())return seasonResult();if(VIEW!=="home"&&!HUB_KEEP){HUB_SEC="";HUB_GRP=HUB_RET||""}HUB_RET="";HUB_KEEP=0;if(!S.lock)return (!S.name&&!S.trialDay)?trial():register();if(REG.fin||!S.name||!S.age){REG.fin=1;REG.step=1;return register()}trialPay();bgTick();msDay("login");
+function home(){srvTick();if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQuit==="function"&&document.getElementById("sohoW"))sohoQuit(true);if(typeof hsBonusGive==="function")setTimeout(hsBonusGive,400);if(typeof fbPendPop==="function")setTimeout(fbPendPop,900);if(typeof shobuResPop==="function")setTimeout(shobuResPop,700);abar.className="abar";seasonCheck();if(S.lock&&S.name&&seasonOver())return seasonResult();if(VIEW!=="home"&&!HUB_KEEP){HUB_SEC="";HUB_GRP=HUB_RET||""}HUB_RET="";HUB_KEEP=0;if(!S.lock)return (!S.name&&!S.trialDay)?trial():register();if(REG.fin||!S.name||!S.age){REG.fin=1;REG.step=1;return register()}trialPay();bgTick();msDay("login");
   dailyTick();kayoiStamp();
   const r=dayRec(),rk=ranking(),myI=rk.findIndex(x=>x.k===kF()),my=rk[myI],t=totals();rkSnap(rk);const rem=Math.max(0,GOAL-t.koku),fin=rem>0&&rem<=FIN_REM;
   const nk=nyQ();
@@ -6163,13 +6200,16 @@ function ktAns(j,left){if(!KT||!KT.open)return;if(ktPhase()==="pub"&&!S.ktForce)
   abar.innerHTML=`<div class="res">${left===2?"時間切れ":left?"画面を離れました":"答えました"} <span class="mute">（正解は${ktHM(KT_H*60+KT_PUB)}に発表）</span></div><button class="pri" style="margin-top:6px" onclick="ktNext1()">${KT.i<KT_N-1?"次の問題へ":"答えを出す"}</button>`}
 function ktNext1(){if(!KT||KT.open||(KT.a||0)<=KT.i)return;/* 2回押しで問題を飛ばさない */KT.i++;if(KT.i<KT_N)return ktShow();ktFin()}
 /* 答え終わり：石と結果は発表の時間まで「預かり」（pend） */
-function ktFin(){const n=KT.n,pt=KT.pt||0;dayRec().kentei={n,pt,koku:0,pend:1,ox:KT.ox,ans:KT.ans||[],L:KT.L.map(x=>x.jiji?{q:x.q,o:x.o,a:x.a,e:x.e,src:x.src,jiji:1}:{i:x.i})};delete S.ktRun;save();KT=null;ktResult(true)}
+function ktFin(){const n=KT.n,pt=KT.pt||0;srvCall("kentei",{...srvAuth(),kdate:today(),score:pt,n});dayRec().kentei={n,pt,koku:0,pend:1,ox:KT.ox,ans:KT.ans||[],L:KT.L.map(x=>x.jiji?{q:x.q,o:x.o,a:x.a,e:x.e,src:x.src,jiji:1}:{i:x.i})};delete S.ktRun;save();KT=null;ktResult(true)}
 /* 発表の時間になったら石を入れる（ホームを開いたときも） */
 function ktPayLate(){/* 2026-12-14 MUSE第202回C：発表の夜に開かなかった人にも、あとで開いたときに石を入れる */
   const td=today();Object.keys(S.days||{}).filter(d=>d<td).forEach(d=>{const r=S.days[d].kentei;if(!r||!r.pend)return;const got=ktAdd(ktReward(r.n));r.koku=Math.round(got*10)/10;delete r.pend;if(r.n===KT_N)S.kaiden=(S.kaiden||0)+1;S.ktLast=d;save();if(typeof msCount==="function")msCount("kentei");try{toast(`${d.slice(5).replace("-","/")}の百万石検定：${r.n}問正解・+${r.koku}石`)}catch(e){}})}
 function ktPay(){ktPayLate();const r=dayRec().kentei;if(!r||!r.pend)return;if(ktPhase()!=="pub"&&!(S.ktForce===2))return;const got=ktAdd(ktReward(r.n));r.koku=Math.round(got*10)/10;delete r.pend;if(r.n===KT_N)S.kaiden=(S.kaiden||0)+1;save();if(typeof msCount==="function")msCount("kentei")}
 /* 番付（見本）：個人と校下の平均点。同点は同じ順位。見本の参加者は校下ごとに0〜10人 */
-function ktDemo(){const day=today(),me=dayRec().kentei;const P=[];const TM=KOUKA.concat(IK_CITY.filter(c=>c!=="金沢市")),ks=TM.map(k=>({k,m:hash(day+k+"ktm")%11}));
+function ktDemo(){const day=today(),me=dayRec().kentei;if(srvOn()){const X=srvRankOk()&&SRV_RANK.kdate===day&&SRV_RANK.kentei||{top:[],kouka:[]};
+    const P=X.top.filter(x=>x.name!==S.name).map(x=>({k:x.kouka,n:x.n||0,pt:x.v,nm:x.name}));const mp=me?(me.pt!=null?me.pt:me.n*75):0;
+    const K=X.kouka.map(x=>({k:x.kouka,m:x.n,avg:x.avg}));if(me)P.push({k:kF(),n:me.n,pt:mp,nm:S.name,me:1});P.sort((a,b)=>b.pt-a.pt);return {P,K}}
+  const P=[];const TM=KOUKA.concat(IK_CITY.filter(c=>c!=="金沢市")),ks=TM.map(k=>({k,m:hash(day+k+"ktm")%11}));
   ks.forEach(x=>{for(let i=0;i<x.m;i++){const h=hash(day+x.k+i+"kt");P.push({k:x.k,n:12+h%19,pt:0,nm:["じーま","まつ","ひでお","はるな","こうた","さち","りん","げん"][h%8]})}});
   P.forEach((p,i)=>{p.pt=Math.round(p.n*(62+hash(day+i+'ktp')%34)*10)/10});const mp=me?(me.pt!=null?me.pt:me.n*75):0;
   const K=TM.map(k=>{const L=P.filter(p=>p.k===k);const add=me&&k===kF()?[mp]:[];const all=L.map(p=>p.pt).concat(add);return {k,m:all.length,avg:all.length?all.reduce((a,b)=>a+b,0)/all.length:0}}).filter(x=>x.m>=KT_MIN).sort((a,b)=>b.avg-a.avg);
@@ -6324,7 +6364,7 @@ function hsFinish(code,me){const p=hsCheck(hsDec(code)),st=hsSt();if(!p)return h
   hsNotify({id:p.id,to:p.u,nm:(S.name||"名無しの挑戦者").slice(0,20),k:S.lock?kF():"",s:me.s,rid:myUid()+p.id});
   hsResult(code)}
 /* 本人へ届ける：サーバーにのせる（いまは端末に控えるだけ） */
-function hsNotify(m){S.hsOut=(S.hsOut||[]).concat([{...m,d:today()}]).slice(-50);save()}
+function hsNotify(m){S.hsOut=(S.hsOut||[]).concat([{...m,d:today()}]).slice(-50);save();if(m.to)srvCall("send",{to:m.to,kind:"hs",body:m})}
 /* 本人が受け取ったとき（サーバーから届いた結果） */
 function hsReceive(m){const st=hsSt(),mine=st.mine[m.id];if(!mine||st.seen[m.rid])return null;st.seen[m.rid]=1;
   const c=hsCmp(mine.s,m.s),kk=c>0?"w":c<0?"l":"d";st.def[kk]++;mine.def=mine.def||{w:0,l:0,d:0};mine.def[kk]++;if(c>0){st.st++;st.best=Math.max(st.best,st.st)}else if(c<0)st.st=0;save();
@@ -6512,7 +6552,7 @@ function fbFinish(win){const b=KB,F=FB;KB=null;if(!F)return home();const p=F.p,s
   st.done[p.id]={d:today(),win:win?1:0,got};save();
   fbNotify({id:p.id,to:p.u,nm:(S.name||"名無しの挑戦者").slice(0,20),k:S.lock?kF():"",win:win?1:0,rid:myUid()+p.id});
   const ip=$("#ipop");if(ip)ip.remove();document.body.classList.remove("ipon");fbResult(F.code);FB=null}
-function fbNotify(m){S.fbOut=(S.fbOut||[]).concat([{...m,d:today()}]).slice(-50);save()}
+function fbNotify(m){S.fbOut=(S.fbOut||[]).concat([{...m,d:today()}]).slice(-50);save();if(m.to)srvCall("send",{to:m.to,kind:"fb",body:m})}
 /* 本人が受け取ったとき（サーバーから届いた結果）。win＝挑戦した人が勝った */
 function fbReceive(m){const st=fbSt(),mine=st.mine[m.id];if(!mine||st.seen[m.rid])return null;st.seen[m.rid]=1;const c=m.win?-1:1;
   st.def[c>0?"w":"l"]++;mine.def=mine.def||{w:0,l:0,d:0};mine.def[c>0?"w":"l"]++;if(c>0){st.st++;st.best=Math.max(st.best,st.st)}else st.st=0;save();
@@ -6963,13 +7003,13 @@ function shobuToday(d){const G=SHOBU_G(),n=shobuDay(d),L=G.length,i=((n%L)+L)%L;
   const dd=d||today(),md=Math.floor(new Date(dd+"T00:00:00+09:00").getTime()/864e5),mk=MINI[((md%MINI.length)+MINI.length)%MINI.length].k;
   return G[i].k===mk?G[(i+1)%L]:G[i]}
 // 見本（デモ）の相手：その日のゲームごとに100人ぶんの点数
-function shobuDemo(d){const r=rng(hash("sbd"+d)),B=SB_BASE[shobuToday(d).k]||1000;return [...Array(100)].map(()=>Math.round(Math.max(0,Math.min(1.25,.62+(r()+r()+r()-1.5)*.42))*B+r()*B*.06)).sort((a,b)=>b-a)}
+function shobuDemo(d){if(srvOn())return (srvRankOk()&&SRV_RANK.shobu&&SRV_RANK.shobu.day===d)?SRV_RANK.shobu.pts.slice():[];const r=rng(hash("sbd"+d)),B=SB_BASE[shobuToday(d).k]||1000;return [...Array(100)].map(()=>Math.round(Math.max(0,Math.min(1.25,.62+(r()+r()+r()-1.5)*.42))*B+r()*B*.06)).sort((a,b)=>b-a)}
 function shobuRank(d,pts){const L=shobuDemo(d);let k=L.findIndex(x=>pts>x);if(k<0)k=L.length;return {pos:k+1,n:L.length+1}}
 function shobuTitle(pos,n){if(pos<=4)return SHOBU_RW[pos-1][0];if(pos===5)return "前頭筆頭";if(pos/n<=.1)return "前頭";return ""}
 function shobuPrize(pos,n){if(pos<=4)return {b:SHOBU_RW[pos-1][1],tix:SHOBU_RW[pos-1][2]};if(pos/n<=.1)return {b:.10,tix:0};if(pos/n<=.2)return {b:.05,tix:0};return {b:0,tix:0}}
 const shobuYday=()=>new Date(new Date(today()+"T00:00:00Z").getTime()-864e5).toISOString().slice(0,10);  /* 日本時間の前日（today()はJSTの日付。UTCの0時として1日引く） */
 // きのうの勝負の結果（0:00に発表）→ きょう1日の石の上乗せ
-function shobuRes(){const y=shobuYday(),rec=(S.days||{})[y],sb=rec&&rec.shobu;if(!sb)return null;const rk=shobuRank(y,sb.pts);return {...sb,...rk,title:shobuTitle(rk.pos,rk.n),...shobuPrize(rk.pos,rk.n)}}
+function shobuRes(){const y=shobuYday(),rec=(S.days||{})[y],sb=rec&&rec.shobu;if(!sb)return null;if(srvOn()&&!(srvRankOk()&&SRV_RANK.shobu&&SRV_RANK.shobu.day===y))return null;/* サーバーの結果が届くまで出さない */const rk=shobuRank(y,sb.pts);return {...sb,...rk,title:shobuTitle(rk.pos,rk.n),...shobuPrize(rk.pos,rk.n)}}
 function shobuBonus(){const x=shobuRes();return x?x.b:0}
 function shobuClaim(){const x=shobuRes(),r=dayRec();if(!x||!x.tix||r.sbTix)return;r.sbTix=1;kzSt().tix+=x.tix;save()}
 /* 挑戦する前に一度止まる（2026-11-28 運営「挑戦するまえに戻るボタン」）。ここではまだ1回を使わない */
@@ -6979,7 +7019,7 @@ function shobuGo(){const r=dayRec();if(r.shobu)return shobuView();const g=shobuT
 function shobuStart(){const r=dayRec();if(r.shobu)return shobuView();const g=shobuToday();
   if(g.k==="kaga"){MINI_CUR=MINI.find(m=>m.k==="kaga");return kagaStart(true)}
   if(g.home)MINI_CUR=MINI.find(m=>m.k===g.k)||MINI_CUR;MG={i:-1,id:g.k,gk:g.k,lv:1,home:!!g.home,shobu:1,score:0,t:0,timers:[]};mgPre()}
-function shobuEnd(raw,P){const g=shobuToday();const pts=Math.max(0,Math.round(P!=null?P:raw*1000));mgClear();MG=null;const r=dayRec();if(!r.shobu||r.shobu.tmp){r.shobu={k:g.k,pts};save()}msDay("shobu");shobuView(true)}
+function shobuEnd(raw,P){const g=shobuToday();const pts=Math.max(0,Math.round(P!=null?P:raw*1000));mgClear();MG=null;const r=dayRec();if(!r.shobu||r.shobu.tmp){r.shobu={k:g.k,pts};save();srvCall("shobu",{...srvAuth(),day:today(),pts})}msDay("shobu");shobuView(true)}
 const sbResHtml=x=>x?`<div class="sbRes"><b>きのうの勝負</b>（${(SHOBU_G().find(z=>z.k===x.k)||{}).n||""}） ${fmt(x.pts)}点・${x.pos}位${x.title?`<span class="sbT">${x.title}</span>`:""}${x.b?`<div>きょう1日 十問・入魂・ミニゲームなどの石 <b>+${Math.round(x.b*100)}%</b>${x.tix?"・札券 +1枚":""}</div>`:""}</div>`:"";
 /* きのうの勝負の結果は、その日はじめてホームを開いたときに知らせる（2026-11-25 運営「出てない」） */
 function shobuResPop(){const x=shobuRes(),r=dayRec();if(!x||r.sbPop||!S.lock||VIEW!=="home")return;r.sbPop=1;save();
@@ -7253,7 +7293,7 @@ function tkAct3(free){const a=tkArSt(),k=tkKessen();if(free)return {ok:1,t:"試�
    いまはゲームに集計の仕組み（サーバー）が無いので、この端末の分（0か1）だけ。TK_KILL_SRV にサーバーの人数が入ればそれを出す */
 var TK_KILL_SRV=null;
 const tkKillN=()=>TK_KILL_SRV!=null?TK_KILL_SRV:(tkArSt().kill?1:0);
-function tkKillSend(){/* TODO サーバー：この人（アカウント）の「温井討伐」を1回だけ送る（同じ人の2回目は数えない） */}
+function tkKillSend(){srvCall("tkkill",srvAuth())}/* この人（アカウント）の「温井討伐」を1回だけ送る（同じ人の2回目はサーバーが数えない） */
 /* 敵将の絵が届くまでの代わり：甲冑の影。温井は巨大な影と赤く光る目（紹介動画のキービジュアル） */
 function tkSil(k){const nk=/nukui/.test(k),c=nk?"#000":"#0b0b12";
   const eye=nk?`<g fill="#ff5a3a" opacity=".45"><ellipse cx="84" cy="104" rx="15" ry="7"/><ellipse cx="116" cy="104" rx="15" ry="7"/></g><g fill="#ff2a14"><ellipse cx="84" cy="104" rx="7" ry="3"/><ellipse cx="116" cy="104" rx="7" ry="3"/></g>`:`<g fill="#c9a24a" opacity=".5"><rect x="77" y="103" width="13" height="2.5"/><rect x="110" y="103" width="13" height="2.5"/></g>`;

@@ -52,12 +52,13 @@ export class HmqDB extends DurableObject {
       CREATE TABLE IF NOT EXISTS users(uid TEXT PRIMARY KEY, kh TEXT, name TEXT, kouka TEXT, age INT, g TEXT, inv_by TEXT, created INT);
       CREATE UNIQUE INDEX IF NOT EXISTS users_name ON users(name);
       CREATE TABLE IF NOT EXISTS stats(uid TEXT, season TEXT, koku REAL, quiz INT, battle INT, updated INT, PRIMARY KEY(uid,season));
-      CREATE TABLE IF NOT EXISTS kentei(uid TEXT, kdate TEXT, score INT, PRIMARY KEY(uid,kdate));
+      CREATE TABLE IF NOT EXISTS kentei(uid TEXT, kdate TEXT, score INT, n INT, PRIMARY KEY(uid,kdate));
       CREATE TABLE IF NOT EXISTS days(uid TEXT, day TEXT, PRIMARY KEY(uid,day));
       CREATE TABLE IF NOT EXISTS inbox(id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT, kind TEXT, body TEXT, created INT);
       CREATE INDEX IF NOT EXISTS inbox_uid ON inbox(uid);
       CREATE TABLE IF NOT EXISTS credited(uid TEXT PRIMARY KEY, inviter TEXT, at INT);
       CREATE TABLE IF NOT EXISTS tkkill(uid TEXT PRIMARY KEY, at INT);
+      CREATE TABLE IF NOT EXISTS shobu(uid TEXT, day TEXT, pts INT, PRIMARY KEY(uid,day));
     `);
   }
   one(q, ...a) { const r = this.sql.exec(q, ...a).toArray(); return r[0] || null; }
@@ -79,6 +80,7 @@ export class HmqDB extends DurableObject {
         case "reg": return await this.reg(b);
         case "sync": return await this.sync(b);
         case "kentei": return await this.kentei(b);
+        case "shobu": { const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 }; const d = S(b.day, 10), p = N(b.pts, 0, 100000); if (!DAY.test(d) || p == null) return { ok: 0, err: "bad", status: 400 }; this.sql.exec("INSERT OR IGNORE INTO shobu VALUES(?,?,?)", u.uid, d, Math.round(p)); return { ok: 1 }; }
         case "rank": return this.rank(q);
         case "send": return this.send(b);
         case "inbox": return await this.inbox(b);
@@ -130,9 +132,9 @@ export class HmqDB extends DurableObject {
 
   async kentei(b) {
     const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 };
-    const kd = S(b.kdate, 10), sc = N(b.score, 0, 3000);
+    const kd = S(b.kdate, 10), sc = N(b.score, 0, 3000), kn = N(b.n, 0, 30) || 0;
     if (!DAY.test(kd) || sc == null) return { ok: 0, err: "bad", status: 400 };
-    this.sql.exec("INSERT OR IGNORE INTO kentei VALUES(?,?,?)", u.uid, kd, Math.round(sc)); // 1回目の点だけ
+    this.sql.exec("INSERT OR IGNORE INTO kentei VALUES(?,?,?,?)", u.uid, kd, Math.round(sc * 10) / 10, kn); // 1回目の点だけ
     return { ok: 1 };
   }
 
@@ -145,15 +147,19 @@ export class HmqDB extends DurableObject {
       if (!me || !(me.v > 0)) return null;
       return { v: me.v, rank: this.one(`SELECT COUNT(*)+1 AS r FROM stats WHERE season=? AND ${col}>?`, season, me.v).r };
     };
-    const kouka = this.all("SELECT u.kouka AS kouka, SUM(s.koku) AS sum, COUNT(*) AS n FROM stats s JOIN users u ON u.uid=s.uid WHERE s.season=? AND s.koku>0 GROUP BY u.kouka ORDER BY sum DESC", season);
+    const ksum = this.all("SELECT u.kouka AS kouka, SUM(s.koku) AS sum, COUNT(*) AS n FROM stats s JOIN users u ON u.uid=s.uid WHERE s.season=? AND s.koku>0 GROUP BY u.kouka ORDER BY sum DESC", season);
     const players = this.one("SELECT COUNT(*) AS n FROM stats WHERE season=?", season).n;
-    const out = { ok: 1, season, players, koku: top("koku"), quiz: top("quiz"), battle: top("battle"), kouka,
+    const out = { ok: 1, season, players, koku: top("koku"), quiz: top("quiz"), battle: top("battle"), kouka: ksum,
       me: uid ? { koku: myRank("koku"), quiz: myRank("quiz"), battle: myRank("battle") } : null,
       tkkill: this.one("SELECT COUNT(*) AS n FROM tkkill").n };
+    const myk = S(q.kouka, 20);
+    if (myk) out.mates = this.all("SELECT u.name, s.koku AS v FROM stats s JOIN users u ON u.uid=s.uid WHERE s.season=? AND u.kouka=? AND u.uid<>? ORDER BY s.koku DESC LIMIT 60", season, myk, uid);
+    const sd = S(q.sday, 10);
+    if (DAY.test(sd)) out.shobu = { day: sd, pts: this.all("SELECT pts FROM shobu WHERE day=? AND uid<>? ORDER BY pts DESC LIMIT 1000", sd, uid).map((r) => r.pts) };
     if (DAY.test(kd)) {
       out.kentei = {
         n: this.one("SELECT COUNT(*) AS n FROM kentei WHERE kdate=?", kd).n,
-        top: this.all("SELECT u.name,u.kouka,k.score AS v FROM kentei k JOIN users u ON u.uid=k.uid WHERE k.kdate=? ORDER BY k.score DESC LIMIT 50", kd),
+        top: this.all("SELECT u.name,u.kouka,k.score AS v,k.n AS n FROM kentei k JOIN users u ON u.uid=k.uid WHERE k.kdate=? ORDER BY k.score DESC LIMIT 50", kd),
         kouka: this.all("SELECT u.kouka AS kouka, AVG(k.score) AS avg, COUNT(*) AS n FROM kentei k JOIN users u ON u.uid=k.uid WHERE k.kdate=? GROUP BY u.kouka HAVING n>=5 ORDER BY avg DESC", kd),
       };
       const mine = uid && this.one("SELECT score FROM kentei WHERE uid=? AND kdate=?", uid, kd);
