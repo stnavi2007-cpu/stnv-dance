@@ -1988,7 +1988,7 @@ const fmt=n=>Math.round(n).toLocaleString(),f1=n=>(Math.round(n*10)/10).toLocale
 
 /* ---------- 日付（JST） ---------- */
 /* 2026-11-22 運営「まだ試作中やからパネル出しとけ」：テストプレイ用のパネルを常に出す。公開の前に false にする
-   【公開前チェック】①ADMIN_ON=false・FUSHIN_TEST/TEST_RUNを外す ②NT._g()がnullになるか ③公開時に保存の鍵（KEY）を変えて記録をリセットし、試作でついた金箔・2周目（gold/kill2）・旧条件の援軍の建物が残らないことを確かめる（2026-12-16 MUSE第205回・206回） */
+   【公開前チェック】①ADMIN_ON=false・FUSHIN_TEST/TEST_RUNを外す ②NT._g()がnullになるか ③公開時に保存の鍵（KEY）を変えて記録をリセットし、試作でついた金箔・2周目（gold/kill2）・旧条件の援軍の建物が残らないことを確かめる（2026-12-16 MUSE第205回・206回） ④サーバーの試し記録を消す：hmq-server/src/index.js の idFromName("main") を新しい名前に変えて新しい箱にする */
 const ADMIN_ON=true;
 var TSKEW=0;try{TSKEW=+localStorage.getItem("hmq_skew")||0}catch(e){}  /* サーバーの時刻との差（端末の時計をずらしても日付は動かない・2026-12-09） */
 const jst=()=>new Date(Date.now()+TSKEW+9*3600e3+((FUSHIN_TEST||ADMIN_ON)?(S.dayShift||0):0)*864e5);
@@ -2009,7 +2009,7 @@ function dayRec(){return S.days[today()]||(S.days[today()]={})}
    Cloudflare Workers（hmq-server）に、全員の今季の石高・クイズ番付・札バトル番付・検定・きょうの勝負の点を集める。
    SRV が空のあいだは、これまでどおり見本（デモ）で出す。SRV が入ったら見本は使わず、サーバーの本物（＋まだ届かない分は最後に受け取った分）で出す。
    uid＝人の番号（果たし状のリンクに入る）／skey＝本人だけの合言葉（このスマホの中だけ。記録を書きかえるときに要る） */
-const SRV="";
+const SRV="https://hmq-server.stnavi2007.workers.dev";
 const srvOn=()=>!!SRV;
 const srvKey=()=>{if(!S.skey){const a=new Uint8Array(18);(crypto.getRandomValues?crypto.getRandomValues(a):a.forEach((_,i)=>a[i]=Math.random()*256|0));S.skey=[...a].map(x=>x.toString(16).padStart(2,"0")).join("");save()}return S.skey};
 const srvAuth=()=>({uid:myUid(),key:srvKey()});
