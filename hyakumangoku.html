@@ -179,7 +179,7 @@ canvas{display:none}img.share{width:100%;border-radius:12px;margin-top:8px}
    inline＋nowrap にして禁則を効かせる。漢字のある行の上の余白は幅0の支え（::before）で作り、読みは行の上端に置く（top:auto） */
 .fg{display:inline;white-space:nowrap;position:relative;text-indent:0;line-height:inherit;vertical-align:baseline}
 .fg::before{content:"";display:inline-block;width:0;height:1.8em;height:calc(.5lh + .9em);vertical-align:baseline}
-.fg .frt{position:absolute;top:0;left:0;right:0;margin:0 -3em;text-align:center;transform:scaleX(var(--sx,1));transform-origin:center;white-space:nowrap;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;font-weight:700;font-size:.5em;line-height:1;letter-spacing:0;opacity:.95;user-select:none;-webkit-user-select:none;pointer-events:none;text-transform:none}
+.fg .frt{position:absolute;top:0;left:var(--fgn,0px);right:0;margin:0 -3em;text-align:center;transform:scaleX(var(--sx,1));transform-origin:center;white-space:nowrap;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;font-weight:700;font-size:.5em;line-height:1;letter-spacing:0;opacity:.95;user-select:none;-webkit-user-select:none;pointer-events:none;text-transform:none}
 body:not(.furi) .fg{padding:0!important}body:not(.furi) .fg::before{display:none}.fg .frt{top:auto;bottom:calc(100% - .1em)}/* 2026-12-16 運営「ふりがな、下の漢字ともっと近づけられないの？離れすぎ」→ 字の箱の上はしから少しだけ下げて、漢字のすぐ上に置く */body:not(.furi) .fg .frt{display:none}
 .tstG{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.tstG button{padding:8px 4px;font-size:12px;line-height:1.3;min-width:0}.tstG small{display:block;font-size:10px;opacity:.7}.tstLv{display:flex;gap:4px;margin-top:6px}.tstLv button{flex:1;min-width:0;padding:6px 2px;font-size:11px}.tstLv button.on{background:var(--gold2);color:#1a1208}
 .admlv{display:flex;flex-direction:column;gap:4px;padding:6px 0;border-top:1px solid var(--line)}.admlv>span:first-child{font-weight:700}.admlv>span:last-child{display:flex;gap:4px;flex-wrap:wrap}.admlv button{padding:6px 4px;font-size:11px;flex:1;min-width:0;letter-spacing:-1px;color:#d8b45a}.admlv button.on{background:#d8b45a;color:#1b1711}
@@ -1769,6 +1769,9 @@ const FURI_OBS=new MutationObserver(ms=>{if(!FURI||FURI_BUSY)return;FURI_BUSY=tr
 function furiSet(on){FURI=on;document.body.classList.toggle("furi",on);const b=document.getElementById("furiBtn");
   if(b){b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
   FURI_BUSY=true;try{if(on)rubyNode(document.body);else rubyStrip();FURI_OBS.takeRecords()}finally{FURI_BUSY=false}}
+/* iPhoneでは絵や字体があとから読み込まれて行がずれても、ふりがなの位置が古いまま残ることがある → 読み込みのたびにふりがなの位置を計算し直させる（2026-12-25 運営の画面写真「十問クイズの注意書きのふりがながずれる」） */
+function fgNudge(){clearTimeout(fgNudge.t);fgNudge.t=setTimeout(()=>{fgNudge.n=!fgNudge.n;document.documentElement.style.setProperty("--fgn",fgNudge.n?"0.01px":"0px")},40)}
+document.addEventListener("load",e=>{if(e.target&&e.target.tagName==="IMG")fgNudge()},true);window.addEventListener("load",fgNudge);try{document.fonts&&document.fonts.ready.then(fgNudge);document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener("loadingdone",fgNudge)}catch(e){}window.addEventListener("resize",fgNudge);
 function furiToggle(){const on=!FURI;try{localStorage.setItem(FURI_KEY,on?"1":"0")}catch(e){}furiSet(on);toast(on?"ふりがな ON":"ふりがな OFF")}
 FURI_OBS.observe(document.body,{childList:true,subtree:true,characterData:true});
 furiSet(furiPref());
@@ -1954,7 +1957,7 @@ const myLv=id=>S.lock?nLv(nTotals(S.kouka)[id]):0;
 // 建物カードの写真（撮影した写真を入れると、イラストの代わりに写真で表示）
 // 建物の絵（MUSE作の絵画風。届いたものから差し替え。ないものはドット絵）
 // オリジナルの絵アイコン（hyakumangoku_img/ic_*.webp・透過）。見出しは1.35em、台帳の行は20px
-const IC=(n,h)=>`<img class="ic" src="hyakumangoku_img/ic_${n}.webp" alt="" style="height:${h||"1.35em"};width:auto;vertical-align:${h&&h.endsWith("px")?"middle":"-0.25em"}">`;
+const IC=(n,h)=>`<img class="ic" src="hyakumangoku_img/ic_${n}.webp" alt="" style="height:${h||"1.35em"};width:auto;aspect-ratio:${/^ya(_l)?$/.test(n)?"5.517":"1"};vertical-align:${h&&h.endsWith("px")?"middle":"-0.25em"}">`;
 // 矢印（細長い絵なので幅で指定）。左向きは反転した絵
 const YA=(d)=>`<img class="ic" src="hyakumangoku_img/ic_ya${d==="l"?"_l":""}.webp" alt="" style="width:1.4em;height:auto;vertical-align:middle">`;
 // 十問の○×の並び（データは🟡⚫の文字で持ち、表示のときに絵にする）
@@ -2492,7 +2495,7 @@ const NT_DZ=`/* ===== 脳トレの見た目「加賀の からくり修行」（
 #stage[data-k=hexa] .hc{box-shadow:inset 0 0 0 3px #ffffff3a,inset 0 -6px 0 #00000026}
 #stage[data-k=hexa] .hc::after{content:"";position:absolute;inset:30%;border-radius:50%;border:2px solid #ffffff33}
 `;
-const NT_RCSS=".fg{display:inline;white-space:nowrap;position:relative;letter-spacing:0;font-size:inherit;left:auto;top:auto;opacity:1;animation:none}.fg::before{content:\"\";display:inline-block;width:0;height:1.45em;vertical-align:baseline}.fg .frt{position:absolute;left:0;right:0;bottom:calc(100% - .1em);margin:0 -3em;text-align:center;transform:scaleX(var(--sx,1));transform-origin:center;white-space:nowrap;font-family:\"Hiragino Kaku Gothic ProN\",\"Noto Sans JP\",sans-serif;font-weight:700;font-size:.5em;line-height:1;letter-spacing:0;opacity:.95;pointer-events:none;user-select:none;-webkit-user-select:none}.obi .fg::before{height:1.2em}.obi{height:30px;padding-top:10px}.obT{display:inline}";/* 2026-12-16 運営の画面写真「能 力」「教 養」：rubyだと読みが長いと漢字の間があく → 本体と同じ .fg（読みは字の上に重ねるだけで字の幅を変えない）にする *//* 脳トレの画面は別の入れ物なので、本体のふりがなの形（.fg）ではなく、ふつうの ruby で付ける */
+const NT_RCSS=".fg{display:inline;white-space:nowrap;position:relative;letter-spacing:0;font-size:inherit;left:auto;top:auto;opacity:1;animation:none}.fg::before{content:\"\";display:inline-block;width:0;height:1.45em;vertical-align:baseline}.fg .frt{position:absolute;left:var(--fgn,0px);right:0;bottom:calc(100% - .1em);margin:0 -3em;text-align:center;transform:scaleX(var(--sx,1));transform-origin:center;white-space:nowrap;font-family:\"Hiragino Kaku Gothic ProN\",\"Noto Sans JP\",sans-serif;font-weight:700;font-size:.5em;line-height:1;letter-spacing:0;opacity:.95;pointer-events:none;user-select:none;-webkit-user-select:none}.obi .fg::before{height:1.2em}.obi{height:30px;padding-top:10px}.obT{display:inline}";/* 2026-12-16 運営の画面写真「能 力」「教 養」：rubyだと読みが長いと漢字の間があく → 本体と同じ .fg（読みは字の上に重ねるだけで字の幅を変えない）にする *//* 脳トレの画面は別の入れ物なので、本体のふりがなの形（.fg）ではなく、ふつうの ruby で付ける */
 const NT=(()=>{
  let host=null,root=null,app=null,G=null;
  const $=s=>root.querySelector(s),now=()=>performance.now(),SEC=30;
@@ -2981,7 +2984,7 @@ function irrCard(){const st=irrToday();const pct=Math.round(irrChance()*100);
   else if(e.shop){const z=kzSt(),own=Object.keys(z.own).filter(id=>!kzTou(id)).sort((a,b)=>KZ_RI[KZM[a].r]-KZ_RI[KZM[b].r]);
     body=(own.length?`<div class="sellL">${own.map(id=>`<div class="sellR"><span><b style="color:${KZ_RAR[KZM[id].r].c}">${KZM[id].r}</b> ${KZM[id].n}${z.deck.includes(id)||z.x===id?'<small class="mute">（編成中）</small>':""}</span><button onclick="kzSell('${id}')">${KZ_SELL[KZM[id].r]}石で売る</button></div>`).join("")}</div>`:`<div class="mute">売れる札がありません</div>`)+`<button style="width:100%;margin-top:6px" onclick="irrDone('行商人を見送った')">おわる</button>`}
   else body=`<button class="${e.good?"gold":"pri"}" style="width:100%" onclick="irrAct()">${e.good?"受け取る":"どうなった？"}</button>`;
-  return `<div class="card irr ${e.good?"good":"bad"}"><div class="mute">${IC("meguri")} きょうのめぐりあわせ</div><div class="irt"><img class="ic" src="hyakumangoku_img/meguri_${e.id}.webp" alt="" style="height:2.2em;width:auto;vertical-align:middle"> ${e.t}</div><div class="emd">${e.d}</div>${body}</div>`}
+  return `<div class="card irr ${e.good?"good":"bad"}"><div class="mute">${IC("meguri")} きょうのめぐりあわせ</div><div class="irt"><img class="ic" src="hyakumangoku_img/meguri_${e.id}.webp" alt="" style="height:2.2em;width:auto;aspect-ratio:1;vertical-align:middle"> ${e.t}</div><div class="emd">${e.d}</div>${body}</div>`}
 function irrDone(res){const r=dayRec();r.irr.done=true;r.irr.res=res;save();home()}
 function irrAct(){const r=dayRec(),e=r.irr&&IRR.find(x=>x.id===r.irr.id);if(r.irr&&r.irr.done)return home();if(!e){r.irr=null;save();return home()}irrDone(e.act())}
 const KZ_SELL={N:1,R:2,SR:3,SSR:4,UR:5};
