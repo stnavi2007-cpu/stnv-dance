@@ -1997,7 +1997,9 @@ const escH=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 let HS_INV=null;const invRaw=n=>Q_.get(n)||(HS_INV&&HS_INV[n])||"";
 const invK=()=>{const k=invRaw("k");return k&&typeof KDATA!=="undefined"&&KDATA.some(x=>x.n===k)?k:""};
 const invFrom=()=>escH(invRaw("from").slice(0,20));
-const toast=m=>{const t=$("#toast");t.innerHTML=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),1900)};
+/* ミニゲーム中のお知らせは、下の操作ボタンにかぶらないよう、遊ぶ画面（絵）の上の方に出す（2026-12-25 運営「大名行列で操作パネルの上に文字が被ってる」） */
+const toast=m=>{const t=$("#toast");t.innerHTML=m;let top=null;try{if(typeof MG!=="undefined"&&MG&&!MG.ended){const c=[...document.querySelectorAll("#app canvas,#app .mgCv")].find(x=>x.offsetParent!==null);const r=(c||document.querySelector("#app .card")||document.body).getBoundingClientRect();top=Math.max(8,Math.min(innerHeight-60,r.top+12))}}catch(e){}
+  if(top!=null){t.style.top=top+"px";t.style.bottom="auto"}else{t.style.top="";t.style.bottom=""}t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),1900)};
 const fmt=n=>Math.round(n).toLocaleString(),f1=n=>(Math.round(n*10)/10).toLocaleString();
 
 /* ---------- 日付（JST） ---------- */
