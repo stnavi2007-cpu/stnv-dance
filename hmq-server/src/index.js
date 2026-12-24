@@ -114,6 +114,8 @@ export class HmqDB extends DurableObject {
     const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 };
     const season = S(b.season, 8), day = S(b.day, 10);
     if (!season || !DAY.test(day)) return { ok: 0, err: "bad", status: 400 };
+    const last = this.one("SELECT updated FROM stats WHERE uid=? AND season=?", u.uid, season);
+    if (last && Date.now() - last.updated < 20000) return { ok: 1, skip: 1 };  // 20秒に1回まで
     const koku = N(b.koku, 0, 1e7) ?? 0, quiz = N(b.quiz, 0, 1e7) ?? 0, battle = N(b.battle, 0, 1e5) ?? 0;
     this.sql.exec("INSERT INTO stats VALUES(?,?,?,?,?,?) ON CONFLICT(uid,season) DO UPDATE SET koku=excluded.koku,quiz=excluded.quiz,battle=excluded.battle,updated=excluded.updated",
       u.uid, season, koku, Math.round(quiz), Math.round(battle), Date.now());
@@ -138,33 +140,38 @@ export class HmqDB extends DurableObject {
     return { ok: 1 };
   }
 
-  // 番付：上位50人と自分の順位、校下の合計・平均
-  rank(q) {
-    const season = S(q.season, 8), uid = S(q.uid, 40), kd = S(q.kdate, 10);
-    const top = (col) => this.all(`SELECT u.name,u.kouka,s.${col} AS v FROM stats s JOIN users u ON u.uid=s.uid WHERE s.season=? AND s.${col}>0 ORDER BY s.${col} DESC, s.updated ASC LIMIT 50`, season);
-    const myRank = (col) => {
-      const me = this.one(`SELECT ${col} AS v FROM stats WHERE uid=? AND season=?`, uid, season);
-      if (!me || !(me.v > 0)) return null;
-      return { v: me.v, rank: this.one(`SELECT COUNT(*)+1 AS r FROM stats WHERE season=? AND ${col}>?`, season, me.v).r };
-    };
-    const ksum = this.all("SELECT u.kouka AS kouka, SUM(s.koku) AS sum, COUNT(*) AS n FROM stats s JOIN users u ON u.uid=s.uid WHERE s.season=? AND s.koku>0 GROUP BY u.kouka ORDER BY sum DESC", season);
-    const players = this.one("SELECT COUNT(*) AS n FROM stats WHERE season=?", season).n;
-    const out = { ok: 1, season, players, koku: top("koku"), quiz: top("quiz"), battle: top("battle"), kouka: ksum,
-      me: uid ? { koku: myRank("koku"), quiz: myRank("quiz"), battle: myRank("battle") } : null,
-      tkkill: this.one("SELECT COUNT(*) AS n FROM tkkill").n };
-    const myk = S(q.kouka, 20);
-    if (myk) out.mates = this.all("SELECT u.name, s.koku AS v FROM stats s JOIN users u ON u.uid=s.uid WHERE s.season=? AND u.kouka=? AND u.uid<>? ORDER BY s.koku DESC LIMIT 60", season, myk, uid);
-    const sd = S(q.sday, 10);
-    if (DAY.test(sd)) out.shobu = { day: sd, pts: this.all("SELECT pts FROM shobu WHERE day=? AND uid<>? ORDER BY pts DESC LIMIT 1000", sd, uid).map((r) => r.pts) };
-    if (DAY.test(kd)) {
-      out.kentei = {
-        n: this.one("SELECT COUNT(*) AS n FROM kentei WHERE kdate=?", kd).n,
-        top: this.all("SELECT u.name,u.kouka,k.score AS v,k.n AS n FROM kentei k JOIN users u ON u.uid=k.uid WHERE k.kdate=? ORDER BY k.score DESC LIMIT 50", kd),
-        kouka: this.all("SELECT u.kouka AS kouka, AVG(k.score) AS avg, COUNT(*) AS n FROM kentei k JOIN users u ON u.uid=k.uid WHERE k.kdate=? GROUP BY u.kouka HAVING n>=5 ORDER BY avg DESC", kd),
-      };
-      const mine = uid && this.one("SELECT score FROM kentei WHERE uid=? AND kdate=?", uid, kd);
-      if (mine) out.kentei.me = { v: mine.score, rank: this.one("SELECT COUNT(*)+1 AS r FROM kentei WHERE kdate=? AND score>?", kd, mine.score).r };
+  // 番付：全員分の集計は60秒に1回だけ作り直して覚えておく（開くたびに全員分を読まない＝無料枠の読み込みを使い切らない）
+  build(season, kd, sd) {
+    const key = season + "|" + kd + "|" + sd, now = Date.now();
+    if (this.cache && this.cache.key === key && now - this.cache.at < 60000) return this.cache;
+    const rows = this.all("SELECT s.uid,u.name,u.kouka,s.koku,s.quiz,s.battle,s.updated FROM stats s JOIN users u ON u.uid=s.uid WHERE s.season=?", season);
+    const C = { key, at: now, season, players: rows.length, top: {}, rk: {}, kouka: [], mates: {} };
+    for (const col of ["koku", "quiz", "battle"]) {
+      const L = rows.filter((r) => r[col] > 0).sort((a, b) => b[col] - a[col] || a.updated - b.updated);
+      C.top[col] = L.slice(0, 50).map((r) => ({ name: r.name, kouka: r.kouka, v: r[col] }));
+      const m = {}; let prev = null, pos = 0; L.forEach((r, i) => { if (r[col] !== prev) { pos = i + 1; prev = r[col]; } m[r.uid] = { v: r[col], rank: pos }; }); C.rk[col] = m;
     }
+    const K = {}; rows.forEach((r) => { if (!(r.koku > 0)) return; const k = (K[r.kouka] = K[r.kouka] || { kouka: r.kouka, sum: 0, n: 0, L: [] }); k.sum += r.koku; k.n++; k.L.push({ uid: r.uid, name: r.name, v: r.koku }); });
+    C.kouka = Object.values(K).map(({ kouka, sum, n }) => ({ kouka, sum, n })).sort((a, b) => b.sum - a.sum);
+    for (const k of Object.values(K)) C.mates[k.kouka] = k.L.sort((a, b) => b.v - a.v).slice(0, 61);
+    if (DAY.test(kd)) {
+      const kr = this.all("SELECT k.uid,u.name,u.kouka,k.score AS v,k.n AS n FROM kentei k JOIN users u ON u.uid=k.uid WHERE k.kdate=? ORDER BY k.score DESC", kd);
+      const ka = {}; kr.forEach((r) => { const a = (ka[r.kouka] = ka[r.kouka] || { kouka: r.kouka, s: 0, n: 0 }); a.s += r.v; a.n++; });
+      const km = {}; let prev = null, pos = 0; kr.forEach((r, i) => { if (r.v !== prev) { pos = i + 1; prev = r.v; } km[r.uid] = { v: r.v, rank: pos }; });
+      C.kentei = { n: kr.length, top: kr.slice(0, 50).map(({ name, kouka, v, n }) => ({ name, kouka, v, n })), kouka: Object.values(ka).filter((a) => a.n >= 5).map((a) => ({ kouka: a.kouka, avg: a.s / a.n, n: a.n })).sort((a, b) => b.avg - a.avg), rk: km };
+    }
+    if (DAY.test(sd)) C.shobu = { day: sd, all: this.all("SELECT uid,pts FROM shobu WHERE day=? ORDER BY pts DESC LIMIT 2000", sd) };
+    C.tkkill = this.one("SELECT COUNT(*) AS n FROM tkkill").n;
+    this.cache = C; return C;
+  }
+  rank(q) {
+    const season = S(q.season, 8), uid = S(q.uid, 40), kd = S(q.kdate, 10), sd = S(q.sday, 10), myk = S(q.kouka, 20);
+    const C = this.build(season, DAY.test(kd) ? kd : "", DAY.test(sd) ? sd : "");
+    const out = { ok: 1, season, players: C.players, koku: C.top.koku, quiz: C.top.quiz, battle: C.top.battle, kouka: C.kouka, tkkill: C.tkkill,
+      me: uid ? { koku: C.rk.koku[uid] || null, quiz: C.rk.quiz[uid] || null, battle: C.rk.battle[uid] || null } : null };
+    if (myk) out.mates = (C.mates[myk] || []).filter((x) => x.uid !== uid).slice(0, 60).map(({ name, v }) => ({ name, v }));
+    if (C.shobu) out.shobu = { day: C.shobu.day, pts: C.shobu.all.filter((x) => x.uid !== uid).map((x) => x.pts) };
+    if (C.kentei) { out.kentei = { n: C.kentei.n, top: C.kentei.top, kouka: C.kentei.kouka }; if (uid && C.kentei.rk[uid]) out.kentei.me = C.kentei.rk[uid]; }
     return out;
   }
 
