@@ -82,6 +82,7 @@ export class HmqDB extends DurableObject {
         case "kentei": return await this.kentei(b);
         case "shobu": { const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 }; const d = S(b.day, 10), p = N(b.pts, 0, 100000); if (!DAY.test(d) || p == null) return { ok: 0, err: "bad", status: 400 }; this.sql.exec("INSERT OR IGNORE INTO shobu VALUES(?,?,?)", u.uid, d, Math.round(p)); return { ok: 1 }; }
         case "rank": return this.rank(q);
+        case "tick": return await this.tick(b);
         case "send": return this.send(b);
         case "inbox": return await this.inbox(b);
         case "tkkill": { const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 }; this.sql.exec("INSERT OR IGNORE INTO tkkill VALUES(?,?)", u.uid, Date.now()); return { ok: 1 }; }
@@ -172,6 +173,18 @@ export class HmqDB extends DurableObject {
     if (myk) out.mates = (C.mates[myk] || []).filter((x) => x.uid !== uid).slice(0, 60).map(({ name, v }) => ({ name, v }));
     if (C.shobu) out.shobu = { day: C.shobu.day, pts: C.shobu.all.filter((x) => x.uid !== uid).map((x) => x.pts) };
     if (C.kentei) { out.kentei = { n: C.kentei.n, top: C.kentei.top, kouka: C.kentei.kouka }; if (uid && C.kentei.rk[uid]) out.kentei.me = C.kentei.rk[uid]; }
+    return out;
+  }
+
+  // まとめて1回：記録の送信（変わったときだけ）・番付の受け取り・届いた知らせの受け取りを1つの通信で（無料枠の回数を3分の1に：2026-12-25 MUSE第214回）
+  async tick(b) {
+    b = b || {};
+    const out = { ok: 1, now: Date.now() };
+    const u = await this.auth(b);
+    if (b.sync && u) out.sync = await this.sync({ ...b.sync, uid: b.uid, key: b.key });
+    if (b.rank) out.rank = this.rank({ ...b.rank, uid: S(b.uid, 40) });
+    if (u) out.inbox = await this.inbox({ uid: b.uid, key: b.key });
+    out.reg = !!u;
     return out;
   }
 
