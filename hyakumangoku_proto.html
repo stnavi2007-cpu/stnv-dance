@@ -2022,14 +2022,15 @@ async function srvReg(){if(!srvOn()||!S.name||!S.lock)return null;const r=await 
   if(r&&r.ok){S.srvReg=S.name+"|"+kF();save()}return r}
 async function srvSync(){if(!srvOn()||!S.lock||!S.name)return;if(S.srvReg!==S.name+"|"+kF()){const r=await srvReg();if(!r||!r.ok)return}
   const h=hsSt(),fb=fbSt(),koku=Math.round((S.koku||0)*10)/10,quiz=(h.rec.w||0)+(h.def.w||0),battle=(fb.rec.w||0)+(fb.def.w||0);
-  const r=await srvCall("sync",{...srvAuth(),season:SEASON_ID,day:today(),koku,quiz,battle,kouka:kF()});if(r&&r.ok){S.srvSent={s:SEASON_ID,koku,quiz,battle};save()}}
+  const o=S.srvSent||{};if(o.s===SEASON_ID&&o.d===today()&&o.koku===koku&&o.quiz===quiz&&o.battle===battle)return;/* 変わっていなければ送らない（無料枠の節約） */
+  const r=await srvCall("sync",{...srvAuth(),season:SEASON_ID,day:today(),koku,quiz,battle,kouka:kF()});if(r&&r.ok){S.srvSent={s:SEASON_ID,d:today(),koku,quiz,battle};save()}}
 async function srvRank(){const r=await srvCall("rank?season="+encodeURIComponent(SEASON_ID)+"&uid="+encodeURIComponent(myUid())+"&kouka="+encodeURIComponent(kF()||"")+"&kdate="+today()+"&sday="+shobuYday());
   if(r&&r.ok){SRV_RANK={...r,at:Date.now(),kdate:today()};try{localStorage.setItem("hmq_rank",JSON.stringify(SRV_RANK))}catch(e){}}return r}
 async function srvInbox(){const r=await srvCall("inbox",srvAuth());if(!r||!r.ok||!r.msgs||!r.msgs.length)return;
   for(const m of r.msgs){try{if(m.kind==="hs")hsReceive(m.body);else if(m.kind==="fb")fbReceive(m.body);else if(m.kind==="inv")inviteArrived()}catch(e){}}}
-/* ホームを開いたときなどに呼ぶ：時刻は1回、記録の送信と番付の受け取りは2分に1回まで。画面は書きかえない（次に開いたときに反映：画面が勝手に動かないように） */
+/* ホームを開いたときなどに呼ぶ：時刻は1回、記録の送信と番付の受け取りは5分に1回まで（無料枠で1日数千人まで持つように）。画面は書きかえない（次に開いたときに反映：画面が勝手に動かないように） */
 let SRV_T=0,SRV_TIME=0,SRV_BUSY=0;
-async function srvTick(force){if(!srvOn()||SRV_BUSY)return;const now=Date.now();if(!force&&now-SRV_T<120000)return;SRV_BUSY=1;SRV_T=now;
+async function srvTick(force){if(!srvOn()||SRV_BUSY)return;const now=Date.now();if(!force&&now-SRV_T<300000)return;SRV_BUSY=1;SRV_T=now;
   try{if(!SRV_TIME){SRV_TIME=1;await srvTime()}await srvSync();await srvRank();if(S.lock)await srvInbox()}finally{SRV_BUSY=0}}
 if(typeof document!=="undefined")document.addEventListener("visibilitychange",()=>{if(!document.hidden)srvTick()});
 /* 名前のかぶり（登録のとき）：サーバーに聞く。届かないときは通す（あとで reg で弾かれたら名前を変えてもらう） */
