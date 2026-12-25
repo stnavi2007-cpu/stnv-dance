@@ -118,6 +118,25 @@
       </div>
     </section>
 
+    <!-- 締切後の個別受付（案内した方専用） -->
+    <section id="view-late" class="panel hidden">
+      <h1>入場申込</h1>
+      <p>ご連絡いただいた方専用の<br>申込画面です。</p>
+      <p class="note">会場でのご観覧は、出演者1名につき<br>2名までとなります。<br>こちらの申込では、ご本人と同行者1名<br>（合計2名）で受付いたします。<br>入場は最後の時間帯<br>（Eグループ／12:50〜12:55）です。</p>
+      <label for="late-name">申込者のお名前（フルネーム）</label>
+      <input type="text" id="late-name" autocomplete="name" placeholder="例）山田 花子">
+      <button class="cta" id="late-submit">申し込む</button>
+      <div class="err" id="late-err"></div>
+      <div class="notice">
+        <div class="ntitle">【当日の入場についての注意】</div>
+        <p>・会場の定員と消防法により、<br>　入場人数を制限しています。</p>
+        <p>・観覧できるのは出演者のご家族のみです。<br>　出演者1名につき、2名まで入場できます。</p>
+        <p>・出演者ではない方のご家族と、<br>　申込をされていない方は入場できません。</p>
+        <p>・入場は、前の組が全員入りきり次第、<br>　次の組をすぐにご案内します。<br>　入場の順番や時間が、前後する場合があります。</p>
+        <p>・会場でご覧いただけない方のために、<br>　当日はZoomでオンライン配信を予定しています。</p>
+      </div>
+    </section>
+
     <!-- パス：割り当て前 -->
     <section id="view-done" class="hidden">
       <div class="group-label">入場申込</div>
@@ -196,6 +215,7 @@
 <script>
 var TOKEN = "__TOKEN__";
 var APP_URL = "__APP_URL__";
+var LATE_KEY = "late-1227-jf7k";
 var DEMO = ""; // プレビュー用。本番（Apps Script）では空になる
 var companions = 0;
 var category = null;
@@ -206,7 +226,7 @@ var openAtMs = null;
 
 function $(id) { return document.getElementById(id); }
 function show(id) {
-  ['view-before','view-form','view-closed','view-done','view-pass','view-cancelled','view-loading'].forEach(function(v){
+  ['view-before','view-form','view-closed','view-late','view-done','view-pass','view-cancelled','view-loading'].forEach(function(v){
     $(v).classList.toggle('hidden', v !== id);
   });
 }
@@ -351,6 +371,7 @@ function newRid() {
   return h.slice(0,8)+'-'+h.slice(8,12)+'-4'+h.slice(13,16)+'-a'+h.slice(17,20)+'-'+h.slice(20,32);
 }
 function loadState() {
+  if (TOKEN === LATE_KEY) { show('view-late'); return; }
   if (!TOKEN) {
     try { TOKEN = localStorage.getItem('jammin_entry_token') || localStorage.getItem('jammin_entry_pending') || ''; } catch (e) {}
   }
@@ -473,6 +494,25 @@ $('reapply').onclick = function(){
   setCompanions(0);
   loadState();
 };
+
+function submitLate() {
+  var name = $('late-name').value.replace(/\s+/g, ' ').trim();
+  var err = $('late-err');
+  if (!name) { err.textContent = 'お名前を入力してください。'; return; }
+  var btn = $('late-submit');
+  btn.disabled = true;
+  err.textContent = '';
+  google.script.run
+    .withSuccessHandler(function(res){
+      if (!res || !res.ok) { btn.disabled = false; err.textContent = '申し訳ございません。受付できませんでした。'; return; }
+      try { localStorage.setItem('jammin_entry_token', res.token); } catch (e) {}
+      var base = APP_URL || location.href.split('?')[0];
+      location.href = base + '?t=' + encodeURIComponent(res.token);
+    })
+    .withFailureHandler(function(){ btn.disabled = false; err.textContent = '通信に失敗しました。もう一度お試しください。'; })
+    .submitLateApplication(name, LATE_KEY);
+}
+$('late-submit').onclick = submitLate;
 
 loadState();
 </script>
