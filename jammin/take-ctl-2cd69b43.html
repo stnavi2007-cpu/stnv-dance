@@ -20,7 +20,7 @@ button,select,input,textarea{font:inherit;color:inherit;touch-action:manipulatio
 .nw b{display:block;font-size:24px;font-weight:900;line-height:1.2}
 .nx{font-size:13px;color:#999;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tabs{display:flex;gap:8px;margin-top:8px}
-.tab{flex:1;border:2px solid #333;background:#151515;color:#bbb;border-radius:8px;padding:9px 4px;font-size:15px;font-weight:900}
+.tab{flex:1;border:2px solid #333;background:#151515;color:#bbb;border-radius:8px;padding:9px 2px;font-size:13px;font-weight:900;white-space:nowrap}
 .tab.on{background:#e8ff00;border-color:#e8ff00;color:#000}
 .pg{padding:10px 12px}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
@@ -50,6 +50,18 @@ button,select,input,textarea{font:inherit;color:inherit;touch-action:manipulatio
 @keyframes bl{50%{opacity:.15}}
 .md{font-size:13px;color:#bbb;margin-top:8px}
 .warn{color:#ff6b7a;font-size:14px;font-weight:800;margin-top:6px}
+.agst{font-size:13px;color:#999;margin-top:6px;text-align:center}
+.agh{font-size:18px;font-weight:900;margin:16px 0 4px;color:#e8ff00}
+.agc{border:2px solid #2a2a2a;border-radius:12px;padding:8px 10px;margin-top:8px;background:#121212}
+.agc h4{font-size:15px;margin-bottom:4px;color:#fff}
+.agr{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #222}
+.agr:first-of-type{border-top:0}
+.agr i{font-style:normal;min-width:2.2em;font-weight:900;color:#e8ff00;font-size:15px}
+.agr b{flex:1;font-size:15px;line-height:1.3;word-break:break-all}
+.agr span{font-weight:900;font-size:15px;white-space:nowrap}
+.agr small{display:block;font-size:12px;color:#999;font-weight:400}
+.agr.now{background:#2a2300;border-radius:8px}
+.agn{font-size:14px;color:#999;padding:6px 0}
 .card{border:2px solid #2a2a2a;border-radius:12px;padding:10px;margin-top:12px;background:#121212}
 .card h3{font-size:16px;margin-bottom:6px}
 .card .t{font-size:15px;color:#fff;margin-top:6px;white-space:pre-wrap;line-height:1.5}
@@ -142,7 +154,7 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
     <div class="nw"><small id="sub"></small><b id="now">—</b></div>
     <div class="nx" id="next"></div>
   </div><div class="mini" id="miniW"><div class="mpend hide" id="mPend"></div><iframe id="miniF" srcdoc="<!DOCTYPE html><html><head></head><body></body></html>"></iframe></div></div>
-  <div class="tabs" id="tabs"><button class="tab on" id="tOp">🎛 操作</button><button class="tab" id="tTt">📋 タイムテーブル</button></div>
+  <div class="tabs" id="tabs"><button class="tab on" id="tOp">🎛 操作</button><button class="tab" id="tTt">📋 タイムテーブル</button><button class="tab" id="tAg">🔒 集計</button></div>
   <div class="sw"><span id="swMon">◀ 観客の画面</span><span id="swMain" class="on">操作</span><span id="swSamp">サンプラー ▶</span></div>
 </div>
 <div class="pg" id="pOp">
@@ -155,6 +167,7 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
   <div id="roll2"></div>
 </div>
 <div class="pg tt hide" id="pTt"></div>
+<div class="pg hide" id="pAg"><button class="bt go" id="agRe" style="width:100%;font-size:17px;padding:12px">🔄 最新にする</button><div class="agst" id="agSt"></div><div id="agB"></div></div>
 <div class="sheet hide" id="yomiSh"><div class="in"><div style="font-size:20px;font-weight:900" id="yomiNm"></div><input id="yomiTx" placeholder="ふりがな（ひらがな）" autocomplete="off" style="width:100%;margin-top:8px;background:#0b0b0b;color:#fff;border:1px solid #444;border-radius:10px;font-size:18px;padding:12px"><div class="g2"><button class="bt" id="yomiNo">閉じる</button><button class="bt go" id="yomiOk">保存</button></div></div></div>
 <div class="sheet hide" id="memoSh"><div class="in"><select id="memoSel"></select><textarea id="memoTx" placeholder="この場面で伝えること"></textarea><div class="g3"><button class="bt" id="memoDel">消す</button><button class="bt" id="memoNo">閉じる</button><button class="bt go" id="memoOk">保存</button></div></div></div>
 <div class="pg hide" id="pMon"><div class="hide"><div class="monw" id="monW"><iframe id="monF" srcdoc="<!DOCTYPE html><html><head></head><body></body></html>"></iframe><div class="monmsg" id="monMsg">つないでいます…</div></div><div id="roll"></div></div><div class="audw"><div class="audh">👀 観客のスマホに見えている画面</div><iframe id="audF" title="観客の画面"></iframe></div></div>
@@ -162,16 +175,41 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
 <div class="toast" id="toast"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
-import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+import { getFirestore, doc, onSnapshot, setDoc, getDoc, getDocs, collection, query, where, getCountFromServer } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAwEDo3jiR8Gcju5LFHvd1hQbhdonKm7dM",authDomain:"jammin-game.firebaseapp.com",projectId:"jammin-game",storageBucket:"jammin-game.firebasestorage.app",messagingSenderId:"1096728277771",appId:"1:1096728277771:web:164478df028809c752a80e"});
 const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S=null,at=0,tab='op',ttCur=-1;
 /* タブ */
-function go(t){tab=t;if(mode!=='main')return;$('tOp').classList.toggle('on',t==='op');$('tTt').classList.toggle('on',t==='tt');$('pOp').classList.toggle('hide',t!=='op');$('pTt').classList.toggle('hide',t!=='tt');
+function go(t){tab=t;if(mode!=='main')return;$('tOp').classList.toggle('on',t==='op');$('tTt').classList.toggle('on',t==='tt');$('tAg').classList.toggle('on',t==='ag');$('pOp').classList.toggle('hide',t!=='op');$('pTt').classList.toggle('hide',t!=='tt');$('pAg').classList.toggle('hide',t!=='ag');agTimer(t==='ag');
   if(t==='tt'){renderTT(true)}scrollTo(0,0);if(t==='tt')setTimeout(()=>{const c=$('pTt').querySelector('.cur');if(c)c.scrollIntoView({block:'center'})},30)}
-$('tOp').onclick=()=>go('op');$('tTt').onclick=()=>go('tt');
+$('tOp').onclick=()=>go('op');$('tTt').onclick=()=>go('tt');$('tAg').onclick=()=>go('ag');
+/* 2026-12-26 運営「いいね対象とかどのチームがどれだけいいねが入ったかわかるのとか、ゲームで誰が一番なのとか見れるボタン」：たけさんだけが見る集計（観客・本番画面には出さない） */
+const QGN=[null,'向きはじき','加賀野菜あわせ','忍者寺の抜け道','加賀鳶はしご乗り'];let agT=null,agBusy=false;
+function agTimer(on){clearInterval(agT);agT=null;if(on){agLoad();agT=setInterval(agLoad,15000)}}
+async function agLoad(){if(agBusy)return;agBusy=true;$('agSt').textContent='集計しています…';let h='',ok=true;
+  try{const st=(await getDoc(doc(db,'scState','main'))).data();
+    h+='<div class="agh">❤️ なんでもショーケース いいね</div>';
+    if(!st||!Array.isArray(st.teams)||!st.teams.length)h+='<div class="agc"><div class="agn">まだ対象のチームがありません</div></div>';
+    else{const c=async(i,v)=>(await getCountFromServer(query(collection(db,'scVotes'),where('r','==',st.round),where('t','==',i),where('s','==',v)))).data().count;
+      const L=await Promise.all(st.teams.map(async(name,i)=>{const [a3,a2,a1]=await Promise.all([c(i,3),c(i,2),c(i,1)]);return{i,name,a3,a2,a1,v:a3*3+a2*2+a1,n:a3+a2+a1}}));
+      const cmp=(a,b)=>b.v-a.v||b.a3-a.a3||b.a2-a.a2||b.a1-a.a1;L.sort(cmp);let rk=0;
+      const cur=st.stage==='open'||st.stage==='ending'?st.current:-1;
+      h+='<div class="agc"><h4>いいねの多い順（全'+L.length+'組）'+(cur>=0&&st.teams[cur]?'　🟡 受付中：'+esc(st.teams[cur]):'')+'</h4>'+L.map((x,k)=>{if(k===0||cmp(x,L[k-1])!==0)rk=k+1;return `<div class="agr${x.i===cur?' now':''}"><i>${x.v?rk+'位':'—'}</i><b>${esc(x.name)}<small>❤️3：${x.a3}人　❤️2：${x.a2}人　❤️1：${x.a1}人（${x.n}人）</small></b><span>❤️ ${x.v.toLocaleString()}</span></div>`}).join('')+'</div>'}
+  }catch(e){ok=false;h+='<div class="agh">❤️ なんでもショーケース いいね</div><div class="agc"><div class="agn">読めませんでした：'+esc(e.message)+'</div></div>'}
+  try{const q=(await getDoc(doc(db,'qState','main'))).data();
+    h+='<div class="agh">🎮 休憩ゲーム</div>';
+    if(!q)h+='<div class="agc"><div class="agn">まだ始まっていません</div></div>';
+    else{const rows=[];(await getDocs(query(collection(db,'qScores'),where('r','==',q.r)))).forEach(d=>rows.push(d.data()));
+      const top=g=>rows.filter(x=>x.g===g&&x.st==='done').sort((a,b)=>b.s-a.s||(a.at2||0)-(b.at2||0));
+      const T={};[1,2,3,4].forEach(g=>{const L=top(g),N=L.length,t0=N?L[0].s:0;let rk=0;L.forEach((x,i)=>{if(i===0||x.s<L[i-1].s)rk=i+1;const k=x.d;T[k]=T[k]||{n:x.n,p:0,t:0,c:0};T[k].p+=N-rk+1;T[k].t+=t0>0?1000*x.s/t0:0;T[k].c++})});
+      const TL=Object.values(T).sort((a,b)=>b.p-a.p||b.t-a.t);
+      h+='<div class="agc"><h4>🏆 総合（結果発表と同じ数え方・上位10人）</h4>'+(TL.length?TL.slice(0,10).map((x,k)=>`<div class="agr"><i>${k+1}位</i><b>${esc(x.n)}<small>${x.c}ゲーム参加</small></b><span>${x.p.toLocaleString()} pt</span></div>`).join(''):'<div class="agn">まだいません</div>')+'</div>';
+      [1,2,3,4].forEach(g=>{const L=top(g);let rk=0;h+=`<div class="agc"><h4>休憩${g}　${QGN[g]}（${L.length}人）</h4>`+(L.length?L.slice(0,5).map((x,i)=>{if(i===0||x.s<L[i-1].s)rk=i+1;return `<div class="agr"><i>${rk}位</i><b>${esc(x.n)}</b><span>${Number(x.s).toLocaleString()} 点</span></div>`}).join(''):'<div class="agn">まだいません</div>')+'</div>'})}
+  }catch(e){ok=false;h+='<div class="agh">🎮 休憩ゲーム</div><div class="agc"><div class="agn">読めませんでした：'+esc(e.message)+'</div></div>'}
+  $('agB').innerHTML=h;const d=new Date();$('agSt').textContent=(ok?'':'⚠️ 一部読めませんでした　')+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')+' 時点（開いている間は15秒ごとに更新）';agBusy=false}
+$('agRe').onclick=()=>agLoad();
 /* 指示を送る */
 let toastT=null;function toast(m,ms){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms||4000)}
 $('toast').onclick=()=>$('toast').classList.remove('on');
@@ -289,10 +327,10 @@ setInterval(updPlay,250);
 /* 2026-12-19 スワイプ：右→左＝サンプラー、左→右＝観客の画面（2026-12-20 変更） */
 let mode='main';const ORDER=['mon','main','samp'];
 function setMode(m,dir){if(m===mode)return;mode=m;
-  $('tabs').classList.toggle('hide',m!=='main');$('pOp').classList.toggle('hide',m!=='main'||tab!=='op');$('pTt').classList.toggle('hide',m!=='main'||tab!=='tt');
+  $('tabs').classList.toggle('hide',m!=='main');$('pOp').classList.toggle('hide',m!=='main'||tab!=='op');$('pTt').classList.toggle('hide',m!=='main'||tab!=='tt');$('pAg').classList.toggle('hide',m!=='main'||tab!=='ag');agTimer(m==='main'&&tab==='ag');
   $('pMon').classList.toggle('hide',m!=='mon');if(m==='mon')audOpen();$('pSamp').classList.toggle('hide',m!=='samp');
   ['Mon','Main','Samp'].forEach(k=>$('sw'+k).classList.toggle('on',k.toLowerCase()===m));
-  const el=m==='main'?$(tab==='op'?'pOp':'pTt'):$(m==='mon'?'pMon':'pSamp');el.classList.remove('slide-l','slide-r');void el.offsetWidth;el.classList.add(dir>0?'slide-l':'slide-r');
+  const el=m==='main'?$(tab==='op'?'pOp':tab==='ag'?'pAg':'pTt'):$(m==='mon'?'pMon':'pSamp');el.classList.remove('slide-l','slide-r');void el.offsetWidth;el.classList.add(dir>0?'slide-l':'slide-r');
   scrollTo(0,0);monFit()}
 $('swMon').onclick=()=>setMode('mon',-1);$('swMain').onclick=()=>setMode('main',mode==='mon'?1:-1);$('swSamp').onclick=()=>setMode('samp',1);
 let sx=0,sy=0,st0=0,sOk=false;

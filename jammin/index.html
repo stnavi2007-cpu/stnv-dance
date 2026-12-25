@@ -16,6 +16,8 @@ html,body{height:100%;background:#0b0b0b;color:#fff;font-family:-apple-system,"H
 .tab .bd{display:none;position:absolute;top:-7px;right:-4px;background:#ff2d55;color:#fff;font-size:11px;font-weight:900;padding:2px 7px;border-radius:10px;animation:pl 1s infinite}
 .tab.live .bd{display:block}
 @keyframes pl{50%{transform:scale(1.12)}}
+.hq{display:none;margin-top:8px;text-decoration:none;text-align:center;background:linear-gradient(90deg,#ffcc00,#ff7a00);color:#000;font-weight:900;font-size:18px;padding:12px 8px;border-radius:10px;animation:pl 1.2s infinite}
+.hq.on{display:block}
 .pane{position:fixed;left:0;right:0;bottom:0;border:0;width:100%;background:#0b0b0b;visibility:hidden}
 .pane.on{visibility:visible}
 </style>
@@ -24,7 +26,7 @@ html,body{height:100%;background:#0b0b0b;color:#fff;font-family:-apple-system,"H
 <div class="bar" id="bar"><div class="tabs">
   <button class="tab on" id="tNow">📍 いまのステージ</button>
   <button class="tab" id="tVote"><span id="tVoteL">❤️ 投票</span><span class="bd" id="tVoteB">受付中</span></button>
-</div></div>
+</div><a class="hq" id="hq" href="https://www.stnv-dance.com/hyakumangoku.html" target="_blank" rel="noopener">⚔️ 百万石クエストをはじめる ▶</a></div>
 <iframe class="pane on" id="pNow" src="now.html?v=1220g" title="いまのステージ"></iframe><script>if(/[?&]live=1/.test(location.search))document.getElementById("pNow").src="now.html?live=1&v=1220g"</script>
 <iframe class="pane" id="pVote" src="like.html?v=1220g" title="投票"></iframe>
 <div class="pane" id="pPre" style="display:none;align-items:flex-start;justify-content:center;text-align:center;padding:150px 20px 40px;top:66px;color:#fff;font-weight:900;line-height:1.7"><div><div style="font-size:15px;color:#e8ff00;letter-spacing:.1em">WINTER JAMMIN' 2026</div><div style="font-size:22px;margin-top:8px">投票・休憩ゲームは<br>本番当日に使えます</div><div style="font-size:15px;color:#aaa;margin-top:10px">2026年12月27日（日）13:00 開演</div></div></div>
@@ -55,6 +57,23 @@ addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.da
     if(!gameOn){lastG='';if(was&&!slotGame()&&tab==='vote')tab='now'}
     paint()}});
 document.addEventListener('gesturestart',e=>e.preventDefault());
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection, query, where, getCountFromServer, serverTimestamp, getDocs, deleteDoc, getDocFromServer, enableNetwork, disableNetwork } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-firestore.js";
+const app = initializeApp({
+  apiKey: "AIzaSyAwEDo3jiR8Gcju5LFHvd1hQbhdonKm7dM",
+  authDomain: "jammin-game.firebaseapp.com",
+  projectId: "jammin-game",
+  storageBucket: "jammin-game.firebasestorage.app",
+  messagingSenderId: "1096728277771",
+  appId: "1:1096728277771:web:164478df028809c752a80e"
+});
+const db = getFirestore(app);
+
+/* 2026-12-26 運営「百万石クエストのQRを読み込み直させるのはナンセンス」：トレイラーを流したら、観客がもう開いているこのページに入口ボタンを出す（本番当日 12/27 12:00 より前の合図は無視＝リハーサルの押し忘れで本番の最初から出ないように） */
+const LIVE=/[?&]live=1/.test(location.search);
+onSnapshot(doc(db,'remote','hq'),s=>{const d=s.exists()?s.data():null;const on=!!(d&&d.on&&(LIVE||(d.at||0)>=Date.UTC(2026,11,27,3,0)));const e=document.getElementById('hq');if(e.classList.contains('on')!==on){e.classList.toggle('on',on);setTimeout(()=>dispatchEvent(new Event('resize')),0)}},()=>{});
 </script>
 </body>
 </html>
