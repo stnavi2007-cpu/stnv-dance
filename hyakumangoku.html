@@ -1996,7 +1996,7 @@ function loadSave(){let raw=null;try{raw=localStorage.getItem(KEY)}catch(e){retu
     if(o.koku!=null&&!isFinite(o.koku))o.koku=0;if(o.kura!=null&&!isFinite(o.kura))o.kura=0;if(o.total!=null&&!isFinite(o.total))o.total=0;return o}
   catch(e){try{localStorage.setItem(KEY+"_broken",raw);localStorage.removeItem(KEY)}catch(e2){}return {}}}
 let S=Object.assign({},S0,loadSave());S.inv=S.inv||{};(S.town||[]).forEach(b=>{if(b&&b.lv>6)b.lv=6;if(b&&!b.fp&&!b.um&&typeof BLD!=="undefined"){const d=BLD.find(x=>x.id===b.id);if(d&&b.paid>d.cost){b.fp=b.paid-d.cost;b.paid=d.cost}}});/* 普請代は維持費の元に入れない（旧データを分ける） */(()=>{const keep={};(S.town||[]).forEach((b,i)=>{if(!b)return;if(keep[b.id]!=null){const k=S.town[keep[b.id]];k.lv=Math.min(6,(k.lv||1)+1);k.paid=(k.paid||0)+(b.paid||0);S.town[i]=null}else{keep[b.id]=i;b.lv=b.lv||1;b.exp=b.exp||0}})})();S.seen=S.seen||{};if(S.kouka==="額"||S.kouka==="四十万")S.kouka="額・四十万";S.total=S.total??S.koku;if(S.age)S.a=ageArt(S.age);
-function seasonRoll(){if(S.lock&&S.lock!==SEASON_ID&&(parseInt(String(S.lock).slice(1))||0)<SEASON_N+1){  /* 前のシーズンのときだけ（日付ずらしで先のシーズンにいるときは、home()のseasonCheckで追いつく） */S.past=(S.past||[]).concat([{season:S.lock,kouka:S.kouka,koku:S.koku}]);{const w=o=>((o&&o.rec||{}).w||0)+((o&&o.def||{}).w||0);S.hsB=w(S.hs);S.fbB=w(S.fb)}/* 季の番付は「この季の勝ち数」：季の始めの通算を覚えて引く（2026-12-25 総チェック7班） */S.koku=0;S.kura=0;S.inv={};S.lock="";S.days={};REG={step:2,carry:1}}}  // 引き継ぐ＝自分の建物と星・位・能力。蔵の石と校下みんなの内政は0から
+function seasonRoll(){if(S.lock&&S.lock!==SEASON_ID&&(parseInt(String(S.lock).slice(1))||0)<SEASON_N+1){  /* 前のシーズンのときだけ（日付ずらしで先のシーズンにいるときは、home()のseasonCheckで追いつく） */S.past=(S.past||[]).concat([{season:S.lock,kouka:S.kouka,koku:S.koku}]);{const w=o=>((o&&o.rec||{}).w||0)+((o&&o.def||{}).w||0)-((o||{}).gw||0);S.hsB=w(S.hs);S.fbB=w(S.fb)}/* 季の番付は「この季の勝ち数」：季の始めの通算を覚えて引く（2026-12-25 総チェック7班） */S.koku=0;S.kura=0;S.inv={};S.lock="";S.days={};REG={step:2,carry:1}}}  // 引き継ぐ＝自分の建物と星・位・能力。蔵の石と校下みんなの内政は0から
 seasonRoll();
 const save=()=>{if(window.__RST)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s),app=$("#app"),abar=$("#abar");
@@ -2069,7 +2069,7 @@ async function srvReg(){if(!srvOn()||!S.name||!S.lock)return null;{const n=nmFix
   if(r&&r.ok){if(r.name&&r.name!==S.name)S.name=r.name;S.srvReg=S.name+"|"+kF();save()}return r}
 /* 送る記録：前に送った分から変わっていなければ null（送らない＝無料枠の節約） */
 function srvSyncBody(){if(!S.lock||!S.name||S.srvReg!==S.name+"|"+kF())return null;
-  const h=hsSt(),fb=fbSt(),koku=Math.round((S.koku||0)*10)/10,quiz=Math.max(0,(h.rec.w||0)+(h.def.w||0)-(S.hsB||0)),battle=Math.max(0,(fb.rec.w||0)+(fb.def.w||0)-(S.fbB||0));
+  const h=hsSt(),fb=fbSt(),koku=Math.round((S.koku||0)*10)/10,quiz=Math.max(0,(h.rec.w||0)+(h.def.w||0)-(h.gw||0)-(S.hsB||0)),battle=Math.max(0,(fb.rec.w||0)+(fb.def.w||0)-(fb.gw||0)-(S.fbB||0));
   const o=S.srvSent||{};if(o.s===SEASON_ID&&o.d===today()&&o.koku===koku&&o.quiz===quiz&&o.battle===battle&&o.iv===JSON.stringify(S.inv||{}))return null;
   return {season:SEASON_ID,day:today(),koku,quiz,battle,kouka:kF(),inv:S.inv||{}}}
 function srvRankIn(r){if(r&&r.ok){if(typeof r.tkkill==="number"&&typeof TK_KILL_SRV!=="undefined")TK_KILL_SRV=r.tkkill;SRV_RANK={...r,at:Date.now(),kdate:today()};try{localStorage.setItem("hmq_rank",JSON.stringify(SRV_RANK))}catch(e){}}}
@@ -2091,9 +2091,11 @@ function srvTaken(){if(S.srvTk===S.name)return;S.srvTk=S.name;save();try{infoPop
 async function srvSend(to,kind,body){if(!srvOn())return;if(S.lock&&S.name&&S.srvReg!==S.name+"|"+kF()){const g=await srvReg();if(!g||!g.ok)return}return srvCall("send",{to,kind,body,fromUid:myUid(),fromKey:srvKey()})}
 /* まだ届いていない結果（w:1）を送る。参加する前に挑んだ分は、参加したときに名前と校下を入れて送る。電波が切れていた分も次の回に送り直す（2026-12-25） */
 let OUT_BUSY=0;
-async function outFlush(){if(!srvOn()||OUT_BUSY||!S.lock||!S.name)return;OUT_BUSY=1;
-  try{for(const [kind,L] of [["hs",S.hsOut||[]],["fb",S.fbOut||[]]])for(const m of L){if(!m.w)continue;if(!m.to){delete m.w;continue}
-    const {w,d,to,...body}=m;body.nm=S.name.slice(0,20);body.k=kF();const r=await srvSend(to,kind,body);if(!r||r.err==="auth"||r.err==="server")return;if((r.err==="bad"||r.err==="full")&&dBetween(d,today())<=2)continue;/* 出した人がまだ登録されていない：2日のあいだは送り直す */delete m.w;save()}}finally{OUT_BUSY=0}}
+/* w:1＝まだ・w:2＝参加していないまま「名無し」で届けた（参加したら、名前と校下を入れてもう一度送る。受け取る側は二重に数えない） */
+async function outFlush(){if(!srvOn()||OUT_BUSY)return;const reg=!!(S.lock&&S.name);OUT_BUSY=1;
+  try{for(const [kind,L] of [["hs",S.hsOut||[]],["fb",S.fbOut||[]]])for(const m of L){if(!m.w||(!reg&&m.w!==1))continue;if(!m.to){delete m.w;continue}
+    const {w,d,to,...body}=m;if(reg){body.nm=S.name.slice(0,20);body.k=kF()}else{body.nm="名無しの挑戦者";body.k="";body.g=1}
+    const r=reg?await srvSend(to,kind,body):await srvCall("send",{to,kind,body,guest:1,fromUid:myUid()});if(!r||r.err==="auth"||r.err==="server")return;if((r.err==="bad"||r.err==="full")&&dBetween(d,today())<=2)continue;/* 出した人がまだ登録されていない：2日のあいだは送り直す */if(reg)delete m.w;else m.w=2;save()}}finally{OUT_BUSY=0;if(!reg&&S.lock&&S.name)setTimeout(outFlush,0)}}
 if(typeof document!=="undefined")document.addEventListener("visibilitychange",()=>{if(!document.hidden)srvTick()});
 /* 名前のかぶり（登録のとき）：サーバーに聞く。届かないときは通す（あとで reg で弾かれたら名前を変えてもらう） */
 async function srvNameTaken(n){if(!srvOn())return false;const r=await srvCall("name?name="+encodeURIComponent(n)+"&uid="+encodeURIComponent(myUid()),null,5000);return !!(r&&r.taken)}
@@ -2116,7 +2118,7 @@ function ranking(){return demo().slice().sort((a,b)=>b.koku-a.koku)}
    石高番付＝この季に集めた石（一人ずつ）／クイズ番付＝10問クイズの果たし状で勝った数／札バトル番付＝札バトルの果たし状で勝った数
    勝った数＝自分から挑んで勝った数＋挑まれて返り討ちにした数 */
 function srTrophy(){const nm=k=>SB_NM[hash(SEASON_ID+k+"srn")%SB_NM.length],kk=k=>{const L=kzOnly();return tN(L[hash(SEASON_ID+k+"srk")%L.length])},dv=(k,a,b)=>a+hash(SEASON_ID+k+"srv")%(b-a+1);
-  const h=hsSt(),fb=fbSt(),qW=Math.max(0,(h.rec.w||0)+(h.def.w||0)-(S.hsB||0)),bW=Math.max(0,(fb.rec.w||0)+(fb.def.w||0)-(S.fbB||0)),me=kName();
+  const h=hsSt(),fb=fbSt(),qW=Math.max(0,(h.rec.w||0)+(h.def.w||0)-(h.gw||0)-(S.hsB||0)),bW=Math.max(0,(fb.rec.w||0)+(fb.def.w||0)-(fb.gw||0)-(S.fbB||0)),me=kName();
   const sT=k=>srvRankOk()&&SRV_RANK[k]&&SRV_RANK[k][0]||null,sv=(k,d)=>srvOn()?((sT(k)||{}).v||0):d;
   const T=[["koku","石高番付","m03",sv("koku",dv("koku",3800,5200)),Math.round(S.koku*10)/10,v=>f1(v)+"石","この季に集めた石の多さを、一人ずつ比べます"],
     ["quiz","クイズ番付","m01",sv("quiz",dv("quiz",40,90)),qW,v=>v+"勝","10問クイズの果たし状で勝った数です（自分から挑んで勝った数＋挑まれて返り討ちにした数）"],
@@ -6485,7 +6487,9 @@ function hsFinish(code,me){const p=hsCheck(hsDec(code)),st=hsSt();if(!p)return h
 /* 本人へ届ける：サーバーにのせる（いまは端末に控えるだけ） */
 function hsNotify(m){S.hsOut=(S.hsOut||[]).concat([{...m,d:today(),w:1}]).slice(-50);save();outFlush()}
 /* 本人が受け取ったとき（サーバーから届いた結果） */
-function hsReceive(m){const st=hsSt(),mine=st.mine[m.id];if(!mine||st.seen[m.rid])return null;st.seen[m.rid]=1;
+/* 参加していない人の挑戦（m.g）：石と勝敗は入れるが、番付の勝ち数には入れない（seen 2＝負け/引き分け・3＝勝ち）。その人があとで参加したら、番付の勝ちに数え直す（2026-12-25） */
+function rcvAgain(st,m){if(!m.g&&st.seen[m.rid]>1){if(st.seen[m.rid]===3)st.gw=Math.max(0,(st.gw||0)-1);st.seen[m.rid]=1;save()}return null}
+function hsReceive(m){const st=hsSt(),mine=st.mine[m.id];if(!mine)return null;if(st.seen[m.rid])return rcvAgain(st,m);st.seen[m.rid]=m.g?(mine.s>m.s?3:2):1;if(m.g&&mine.s>m.s)st.gw=(st.gw||0)+1;
   const c=hsCmp(mine.s,m.s),kk=c>0?"w":c<0?"l":"d";st.def[kk]++;mine.def=mine.def||{w:0,l:0,d:0};mine.def[kk]++;if(c>0){st.st++;st.best=Math.max(st.best,st.st)}else if(c<0)st.st=0;save();
   /* 挑戦された側も稼げる：挑戦されたら2石、返り討ちでさらに3石（2026-11-25 運営） */const got=btlAdd(HS_PT.try+(c>0?HS_PT.win:0),c>0?"10問クイズで返り討ち":"10問クイズに挑戦された");
   const who=hsWho({nm:m.nm,k:m.k});
@@ -6673,7 +6677,7 @@ function fbFinish(win){const b=KB,F=FB;KB=null;if(!F)return home();const p=F.p,s
   const ip=$("#ipop");if(ip)ip.remove();document.body.classList.remove("ipon");fbResult(F.code);FB=null}
 function fbNotify(m){S.fbOut=(S.fbOut||[]).concat([{...m,d:today(),w:1}]).slice(-50);save();outFlush()}
 /* 本人が受け取ったとき（サーバーから届いた結果）。win＝挑戦した人が勝った */
-function fbReceive(m){const st=fbSt(),mine=st.mine[m.id];if(!mine||st.seen[m.rid])return null;st.seen[m.rid]=1;const c=m.win?-1:1;
+function fbReceive(m){const st=fbSt(),mine=st.mine[m.id];if(!mine)return null;if(st.seen[m.rid])return rcvAgain(st,m);st.seen[m.rid]=m.g?(m.win?2:3):1;if(m.g&&!m.win)st.gw=(st.gw||0)+1;const c=m.win?-1:1;
   st.def[c>0?"w":"l"]++;mine.def=mine.def||{w:0,l:0,d:0};mine.def[c>0?"w":"l"]++;if(c>0){st.st++;st.best=Math.max(st.best,st.st)}else st.st=0;save();
   const got=btlAdd(HS_PT.try+(c>0?HS_PT.win:0),c>0?"札バトルで返り討ち":"札バトルの果たし状に挑戦された");const who=hsWho({nm:m.nm,k:m.k});
   infoPop({wait:1,title:`${IC("katana")} ${who}が札バトルを挑んできました`,body:`<div class="hsT" style="font-size:24px">${c>0?"返り討ち！":"負けました"}</div><div class="center">${st.st>0?`<b class="hsW">${st.st}連勝中！</b>`:""}${got?`<div style="font-weight:800;color:var(--gold2)">+${got}石</div>`:""}<div class="mute">受けた挑戦 ${st.def.w}勝 ${st.def.l}敗</div></div>`});return c}

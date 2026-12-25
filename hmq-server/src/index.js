@@ -29,7 +29,7 @@ export default {
       try { body = JSON.parse(t || "{}"); } catch { return json(req, { ok: 0, err: "json" }, 400); }
     }
     const stub = env.DB.get(env.DB.idFromName("main"));
-    const res = await stub.api(url.pathname.slice(5), Object.fromEntries(url.searchParams), body);
+    const res = await stub.api(url.pathname.slice(5), Object.fromEntries(url.searchParams), body, req.headers.get("CF-Connecting-IP") || "");
     return json(req, res, res && res.status ? res.status : 200);
   },
 };
@@ -94,7 +94,7 @@ export class HmqDB extends DurableObject {
     return u;
   }
 
-  async api(path, q, b) {
+  async api(path, q, b, ip) {
     try {
       switch (path) {
         case "time": return { ok: 1, now: Date.now() };
@@ -105,7 +105,7 @@ export class HmqDB extends DurableObject {
         case "shobu": { const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 }; const d = S(b.day, 10), p = N(b.pts, 0, 100000); if (!DAY.test(d) || (d !== jday() && d !== jday(-1)) || p == null) return { ok: 0, err: "bad", status: 400 }; this.sql.exec("INSERT OR IGNORE INTO shobu VALUES(?,?,?)", u.uid, d, Math.round(p)); return { ok: 1 }; }
         case "rank": return this.rank(q);
         case "tick": return await this.tick(b);
-        case "send": return await this.send(b);
+        case "send": return await this.send(b, ip);
         case "inbox": return await this.inbox(b);
         case "tkkill": { const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 }; this.sql.exec("INSERT OR IGNORE INTO tkkill VALUES(?,?)", u.uid, Date.now()); return { ok: 1 }; }
         default: return { ok: 0, err: "path", status: 404 };
@@ -232,7 +232,9 @@ export class HmqDB extends DurableObject {
   }
 
   // 果たし状・札バトルの結果を、出した本人へ届ける（届け先 uid は果たし状のリンクに入っている）
-  async send(b) {
+  async send(b, ip) {
+    b = b || {};
+    if (b.guest) return await this.guest(b, ip);
     const from = await this.auth({ uid: b.fromUid, key: b.fromKey }); if (!from) return { ok: 0, err: "auth", status: 401 };  // 送り主の本人確認（2026-12-25 総チェック8班：作り物の結果を送らせない）
     const to = this.who(b.to), kind = S(b.kind, 4);
     if (to === from.uid) return { ok: 0, err: "self", status: 400 };
@@ -245,6 +247,22 @@ export class HmqDB extends DurableObject {
     if (cnt > 300) return { ok: 0, err: "full" };
     this.sql.exec("INSERT INTO inbox(uid,kind,body,created) VALUES(?,?,?,?)", to, kind, body, Date.now());
     this.sql.exec("INSERT INTO sent VALUES(?,?,?,?,1) ON CONFLICT(fr,too,kind,day) DO UPDATE SET n=n+1", from.uid, to, kind, jday());
+    return { ok: 1 };
+  }
+
+  // まだ参加していない人の挑戦（2026-12-25 たけさん「直せ」）：名前は必ず「名無しの挑戦者」。番付の勝ち数には入らない（ゲームの側）。
+  // かせぎ防止：同じ人から同じ相手へは1日1通・同じ回線からは1日5通・1人が受け取るのは種類ごとに1日30通まで
+  async guest(b, ip) {
+    const fr = S(b.fromUid, 40), to = this.who(b.to), kind = S(b.kind, 4), o = b.body && typeof b.body === "object" ? b.body : {}, d = jday();
+    if (!/^[0-9a-z]{8,40}$/.test(fr) || !to || to === fr || !["hs", "fb"].includes(kind) || this.one("SELECT uid FROM users WHERE uid=?", fr)) return { ok: 0, err: "bad", status: 400 };
+    this.sql.exec("CREATE TABLE IF NOT EXISTS sent(fr TEXT, too TEXT, kind TEXT, day TEXT, n INT, PRIMARY KEY(fr,too,kind,day))");
+    const lim = [["g:" + fr, 1], ["ip:" + (await sha("hmq" + ip)).slice(0, 16), 5], ["gall", 30]];
+    for (const [k, mx] of lim) { const r = this.one("SELECT n FROM sent WHERE fr=? AND too=? AND kind=? AND day=?", k, to, kind, d); if (r && r.n >= mx) return { ok: 0, err: "limit" }; }
+    if (this.one("SELECT COUNT(*) AS n FROM inbox WHERE uid=?", to).n > 300) return { ok: 0, err: "full" };
+    const body = { id: S(o.id, 20), rid: fr + S(o.id, 20), nm: "名無しの挑戦者", k: "", g: 1 };
+    if (kind === "hs") { const v = N(o.s, 0, 1000); if (v == null) return { ok: 0, err: "bad", status: 400 }; body.s = Math.round(v * 10) / 10; } else body.win = o.win ? 1 : 0;
+    this.sql.exec("INSERT INTO inbox(uid,kind,body,created) VALUES(?,?,?,?)", to, kind, JSON.stringify(body), Date.now());
+    for (const [k] of lim) this.sql.exec("INSERT INTO sent VALUES(?,?,?,?,1) ON CONFLICT(fr,too,kind,day) DO UPDATE SET n=n+1", k, to, kind, d);
     return { ok: 1 };
   }
 
