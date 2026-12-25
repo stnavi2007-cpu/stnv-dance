@@ -3615,7 +3615,7 @@ function inGameSync(){const on=!!(document.getElementById("tm")||document.getEle
 (function(){const go=()=>{const a=document.getElementById("app");if(!a)return setTimeout(go,50);new MutationObserver(inGameSync).observe(a,{childList:true,subtree:true})};go()})();
 function mgHead(title,sec){return `<div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${title}</h2><span class="tmW"><div class="timer" id="tm">${sec}</div><span class="tmU">秒</span></div>`}
 function mgTimer(sec,onEnd){MG.t=sec;const m=MG;const stop=wallTimer(sec,left=>{if(MG!==m){stop();return}MG.t=left;const tm=$("#tm");if(!tm){mgClear();return}tm.textContent=left;if(left<=5)tm.classList.add("hot")},()=>{if(MG!==m||m.ended)return;mgClear();onEnd()});MG.timers.push(stop);m.tLeft=stop.left}
-const MG_FN={cut:mgYari,vname:mnName,kotoba:mnKotoba,haya:mnHaya,kouka:mnKouka,ysui:mnYosui,kokuin:mnKokuin,yuki:mnYukitsuri,hashigo:mnHashigo,haku:mnHaku,oden:mnOden,kutani:mnKutani,yuzen:mnYuzen,hayashi:mnHayashi,shogakko:mgSan,toshokan:mgNen,kageki:mgNinjadera,ichiba:mgAkinai,koen:mgAwase,shobo:mgHikeshi,bijutsukan:mgDaimyo,eki:mgGyoretsu,kinpaku:mgKinmyaku,yosui:mgShinden,chaya:mgChaki,kenroku:mgIshihakobi,shiro:mgFushinPz};
+const MG_FN={cut:mgYari,vname:mnName,kotoba:mnKotoba,haya:mnHaya,kouka:mnKouka,ysui:mnYosui,kokuin:mnKokuin,yuki:mnYukitsuri,hashigo:mnHashigo,haku:mnHaku,oden:mnOden,kutani:mnKutani,yuzen:mnKanji,hayashi:mnHayashi,shogakko:mgSan,toshokan:mgNen,kageki:mgNinjadera,ichiba:mgAkinai,koen:mgAwase,shobo:mgHikeshi,bijutsukan:mgDaimyo,eki:mgGyoretsu,kinpaku:mgKinmyaku,yosui:mgShinden,chaya:mgChaki,kenroku:mgIshihakobi,shiro:mgFushinPz};
 /* 遊び方の画面の「もどる」：まだ始めていないので、回数も石も使わずに前の画面へ（普請は払った石と回数をもどす） 2026-11-23 */
 function mgBack(){const m=MG;MG={t:0,timers:[]};if(m&&m.i>=0&&m.paid){S.kura+=m.paid;const b=S.town[m.i];if(b)b.fp=Math.max(0,(b.fp||0)-m.paid);const r=dayRec();r.fushin=Math.max(0,(r.fushin||0)-1);save();hd()}navBack()}
 /* 「よーい…始め！」（2026-11-29 運営「急に始まると入れない」）：ゲームの画面を出したまま約1.1秒止めてから動かす。
@@ -3648,7 +3648,7 @@ function mgStart(after){const m=MG,k=m.gk||m.id;
 const MINI=[{k:"cut",n:"加賀野菜スワイプカット",img:"thumb_cut",who:"槍の又左（前田利家）",ab:"tosotsu"},{k:"kouka",img:"mg/thumb_kouka",n:"校下さがし",ic:"chizu",who:"町年寄",ab:"chiryaku"},{k:"kaga",n:"加賀野菜 仕分け",img:"thumb_kaga",ab:"sanyo"},
  {k:"kutani",img:"mg/thumb_kutani",n:"九谷五彩ぬり",ic:"gosai",who:"九谷の絵付け師",ab:"kyoyo"},{k:"yuki",img:"mg/thumb_yuki",n:"雪吊りパズル",ic:"ooyuki",who:"兼六園の庭師",ab:"tosotsu"},{k:"ysui",img:"mg/thumb_ysui",n:"用水つなぎ",ic:"mizu",who:"用水の番人",ab:"chiryaku"},
  {k:"haku",img:"mg/thumb_haku",n:"箔打ち",ic:"hakuuchi",who:"箔打ちの職人",ab:"sanyo"},{k:"kotoba",n:"金沢ことば合わせ",who:"城下の古老",ab:"kyoyo",img:"thumb_kotoba"},{k:"hashigo",img:"mg/thumb_hashigo",n:"加賀鳶はしご乗り",ic:"hikeshi",who:"加賀鳶の頭",ab:"tosotsu"},
- {k:"kokuin",img:"mg/thumb_kokuin",n:"石垣の刻印さがし",ic:"ishigaki",who:"穴太の石工",ab:"chiryaku"},{k:"oden",img:"mg/thumb_oden",n:"金沢おでん屋",ic:"ichiba",who:"おでん屋の大将",ab:"sanyo"},{k:"yuzen",img:"mg/thumb_yuzen",n:"友禅流し",ic:"mizu",who:"友禅の染め師",ab:"kyoyo"},
+ {k:"kokuin",img:"mg/thumb_kokuin",n:"石垣の刻印さがし",ic:"ishigaki",who:"穴太の石工",ab:"chiryaku"},{k:"oden",img:"mg/thumb_oden",n:"金沢おでん屋",ic:"ichiba",who:"おでん屋の大将",ab:"sanyo"},{k:"yuzen",img:"mg/thumb_kanji",n:"漢字さがし",ic:"makimono",who:"寺子屋の師匠",ab:"kyoyo"},
  {k:"vname",n:"加賀野菜 名前当て",img:"thumb_vname",who:"加賀野菜の農家",ab:"sanyo"},{k:"hayashi",img:"mg/thumb_hayashi",n:"素囃子",ic:"taiko",who:"囃子方の師匠",ab:"kyoyo"}];
 function miniToday(){const d=Math.floor(new Date(today()+"T00:00:00+09:00").getTime()/864e5);return MINI[((d%MINI.length)+MINI.length)%MINI.length]}
 function miniDone(){const r=dayRec();return !FUSHIN_TEST&&r.mini!=null}
@@ -6721,8 +6721,8 @@ function mnFin(sc,goal){const m=MG;if(!m||m.ended||m._fin)return;m.ended=1;mgEnd
 const MGP=n=>"hyakumangoku_img/mg/"+n+".webp?v=1118c",MGIC={};
 /* ゲームが使う絵を、始める前にすべて読みこむ（読みこみ前に始まって絵が出ない不具合 2026-11-29 運営「他のゲームも画像が読み込まれてからスタート」）。
    MG_FILES は build.py が hyakumangoku_img/mg の中身から作る。MG_PRE＝ゲームごとの絵の頭文字 */
-const MG_FILES=["ak_kyaku1", "ak_kyaku2", "ak_kyaku3", "ak_kyaku4", "ak_zeni", "aw_ura", "bg_akinai", "bg_awase", "bg_chaki", "bg_cut", "bg_daimyo", "bg_haku", "bg_hashigo", "bg_hayashi", "bg_ishigaki", "bg_kinmyaku", "bg_kokuin", "bg_kotoba", "bg_nen", "bg_san", "bg_shiwake", "bg_vname", "bg_ysui", "ck_akaraku", "ck_hagi", "ck_kinpaku", "ck_kuroraku", "ck_kutani", "ck_ohi", "ck_seiji", "geo_daisen", "geo_fune", "geo_hoi", "geo_kanazawa", "geo_tonari", "geo_umi", "gy_iwa", "gy_kago", "gy_michi", "gy_senryo", "gy_tomo1", "gy_tomo2", "hg_hashigo", "hg_matoi", "hg_sasae_l", "hg_sasae_r", "hg_tobi_harakame", "hg_tobi_sekame", "hg_tobi_shachi", "hg_tobi_tachi", "hg_tobi_tomi", "hk_haku", "hk_kami", "hk_yaburi", "hy_fue", "hy_fue_on", "hy_taiko", "hy_taiko_on", "hy_tsuzumi", "hy_tsuzumi_on", "ih_beam", "ih_bg", "ih_ishi_l1", "ih_ishi_l2", "ih_ishi_l3", "ih_ishi_m1", "ih_ishi_m2", "ih_ishi_m3", "ih_ishi_s1", "ih_ishi_s2", "ih_ishi_s3", "ih_ishi_xl1", "ih_ishi_xl2", "ih_pan_l", "ih_pan_r", "ih_post", "ih_yard", "ik_ishi1", "ik_ishi2", "ik_kabe", "ik_sukima", "kk_ishi1", "kk_ishi2", "kk_ishi3", "km_doro", "km_hotta", "km_sakin", "km_shirushi", "km_tsuchi", "kq_washi", "kt_fude", "kt_sara", "kz_back", "kz_frame_N", "kz_frame_R", "kz_frame_SR", "kz_frame_SSR", "kz_frame_UR", "nd_ana", "nd_bannin", "nd_bg", "nd_dan", "nd_floor", "nd_hari", "nd_item_fuda", "nd_item_musubi", "nd_item_shu", "nd_karasu", "nd_kusemono", "nd_ninja_duck", "nd_ninja_jump", "nd_ninja_run1", "nd_ninja_run2", "nd_shuriken", "nen_akari", "nen_bunka", "nen_gakko", "nen_han", "nen_ikusa", "nen_kaji", "nen_kotsu", "nen_matsuri", "nen_niwa", "nen_shiro", "nen_tera", "nen_yaki", "od_akamaki", "od_baigai", "od_daikon", "od_gyusuji", "od_kanimen", "od_konnyaku", "od_kurumafu", "od_kyaku", "od_nabe", "od_tamago", "sd_hara", "sd_ineho", "sd_iwa", "sd_mizuguchi", "sd_now", "sd_ta", "thumb_haku", "thumb_hashigo", "thumb_hayashi", "thumb_kokuin", "thumb_kouka", "thumb_kutani", "thumb_oden", "thumb_ysui", "thumb_yuki", "thumb_yuzen", "yp_kenroku", "yp_kenroku1", "yp_kenroku2", "yp_kenroku3", "ys_jo", "ys_src", "ys_tile_bg", "ys_tile_l", "ys_tile_l_w", "ys_tile_s", "ys_tile_s_w", "yt_bg", "yt_eda0", "yt_eda1", "yt_eda2", "yt_eda_ore", "yt_shin", "yz_kawa", "yz_ryuboku1", "yz_ryuboku2", "yz_tanmono", "yz_tanmono_nori", "yz_te"];
-const MG_PRE={ysui:"ys_",kokuin:"kk_",yuki:"yp_",hashigo:"hg_",haku:"hk_",oden:"od_",kutani:"kt_",yuzen:"yz_",hayashi:"hy_",kageki:"nd_",ichiba:"ak_",eki:"gy_",yosui:"sd_",chaya:"ck_",toshokan:"nen_",kenroku:"ih_",koen:"aw_",kinpaku:"km_",shiro:"ik_",kouka:"kq_"};
+const MG_FILES=["ak_kyaku1", "ak_kyaku2", "ak_kyaku3", "ak_kyaku4", "ak_zeni", "aw_ura", "bg_akinai", "bg_awase", "bg_chaki", "bg_cut", "bg_daimyo", "bg_haku", "bg_hashigo", "bg_hayashi", "bg_ishigaki", "bg_kinmyaku", "bg_kokuin", "bg_kotoba", "bg_nen", "bg_san", "bg_shiwake", "bg_vname", "bg_ysui", "ck_akaraku", "ck_hagi", "ck_kinpaku", "ck_kuroraku", "ck_kutani", "ck_ohi", "ck_seiji", "geo_daisen", "geo_fune", "geo_hoi", "geo_kanazawa", "geo_tonari", "geo_umi", "gy_iwa", "gy_kago", "gy_michi", "gy_senryo", "gy_tomo1", "gy_tomo2", "hg_hashigo", "hg_matoi", "hg_sasae_l", "hg_sasae_r", "hg_tobi_harakame", "hg_tobi_sekame", "hg_tobi_shachi", "hg_tobi_tachi", "hg_tobi_tomi", "hk_haku", "hk_kami", "hk_yaburi", "hy_fue", "hy_fue_on", "hy_taiko", "hy_taiko_on", "hy_tsuzumi", "hy_tsuzumi_on", "ih_beam", "ih_bg", "ih_ishi_l1", "ih_ishi_l2", "ih_ishi_l3", "ih_ishi_m1", "ih_ishi_m2", "ih_ishi_m3", "ih_ishi_s1", "ih_ishi_s2", "ih_ishi_s3", "ih_ishi_xl1", "ih_ishi_xl2", "ih_pan_l", "ih_pan_r", "ih_post", "ih_yard", "ik_ishi1", "ik_ishi2", "ik_kabe", "ik_sukima", "kk_ishi1", "kk_ishi2", "kk_ishi3", "km_doro", "km_hotta", "km_sakin", "km_shirushi", "km_tsuchi", "kq_washi", "kt_fude", "kt_sara", "kz_back", "kz_frame_N", "kz_frame_R", "kz_frame_SR", "kz_frame_SSR", "kz_frame_UR", "nd_ana", "nd_bannin", "nd_bg", "nd_dan", "nd_floor", "nd_hari", "nd_item_fuda", "nd_item_musubi", "nd_item_shu", "nd_karasu", "nd_kusemono", "nd_ninja_duck", "nd_ninja_jump", "nd_ninja_run1", "nd_ninja_run2", "nd_shuriken", "nen_akari", "nen_bunka", "nen_gakko", "nen_han", "nen_ikusa", "nen_kaji", "nen_kotsu", "nen_matsuri", "nen_niwa", "nen_shiro", "nen_tera", "nen_yaki", "od_akamaki", "od_baigai", "od_daikon", "od_gyusuji", "od_kanimen", "od_konnyaku", "od_kurumafu", "od_kyaku", "od_nabe", "od_tamago", "sd_hara", "sd_ineho", "sd_iwa", "sd_mizuguchi", "sd_now", "sd_ta", "thumb_haku", "thumb_hashigo", "thumb_hayashi", "thumb_kokuin", "thumb_kouka", "thumb_kutani", "thumb_oden", "thumb_ysui", "thumb_yuki", "thumb_kanji", "yp_kenroku", "yp_kenroku1", "yp_kenroku2", "yp_kenroku3", "ys_jo", "ys_src", "ys_tile_bg", "ys_tile_l", "ys_tile_l_w", "ys_tile_s", "ys_tile_s_w", "yt_bg", "yt_eda0", "yt_eda1", "yt_eda2", "yt_eda_ore", "yt_shin", "yz_kawa", "yz_ryuboku1", "yz_ryuboku2", "yz_tanmono", "yz_tanmono_nori", "yz_te"];
+const MG_PRE={ysui:"ys_",kokuin:"kk_",yuki:"yp_",hashigo:"hg_",haku:"hk_",oden:"od_",kutani:"kt_",hayashi:"hy_",kageki:"nd_",ichiba:"ak_",eki:"gy_",yosui:"sd_",chaya:"ck_",toshokan:"nen_",kenroku:"ih_",koen:"aw_",kinpaku:"km_",shiro:"ik_",kouka:"kq_"};
 /* 背景の絵（MUSE第116回）: ゲームキー → bg_ファイル名 */
 const MG_BG={haku:"bg_haku",kaga:"bg_shiwake",kotoba:"bg_kotoba",cut:"bg_cut",ysui:"bg_ysui",hashigo:"bg_hashigo",kokuin:"bg_kokuin",vname:"bg_vname",hayashi:"bg_hayashi",shogakko:"bg_san",toshokan:"bg_nen",ichiba:"bg_akinai",koen:"bg_awase",bijutsukan:"bg_daimyo",kinpaku:"bg_kinmyaku",chaya:"bg_chaki",shiro:"bg_ishigaki"};
 /* mgBgUrl("bg_cut") → 画像URL。mgBgImg(name) → 読み込み済みImage（canvas用） */
@@ -6936,38 +6936,55 @@ function ktCheck(){const m=MG;if(!m||m.ended||m.lock)return;m.lock=1;let ok=0;m.
   $("#ktG").innerHTML=m.ans.map((c,i)=>`<div class="ktC${m.cur[i]===c?"":" ng"}" style="background:${KT_C[c][1]}"></div>`).join("");$("#ktMsg").textContent=`${m.ans.length}マス中 ${ok}マス合った`;try{SE(ok===m.ans.length?"ok":"flip")}catch(e){}
   mnT(ktNew,1300)}
 
-/* --- 友禅流し：上流で反物を持ち、流れにのせて洗う。きれいな流れの筋にのせ、流れてくる流木をよける --- */
-function mnYuzen(){const lv=MG.lv,W=320,H=400;Object.assign(MG,{W,H,x:W/2,tx:W/2,rk:[],hit:0,wash:0,sp:[0,120,140,160,180,200][lv],every:[0,1000,900,800,700,620][lv],next:900,last:0,el:0,lane:W/2,lv2:0,trail:[],done:0,hy:150});
-  app.innerHTML=`<div class="card">${mgHead(IC("mizu")+" 友禅流し",30)}<div class="mute">浅野川で加賀友禅の糊を洗い流す。上で反物を持ち、<b>指で左右に動かして</b>、<b>きれいな流れの筋（明るい帯）</b>にのせよう。上から流れてくる<b>流木</b>に当たると汚れる。<b>きれいな筋のまん中に近いほど高い得点</b>（流木に当たると−50点）。</div>
-  <div class="yrBar"><span>得点 <b id="yzP">0</b></span><span>洗い <b id="yzW">0</b>%</span><span>汚れ <b id="yzH">0</b></span></div><canvas id="yzC2" class="mgCv" style="width:100%;max-width:320px;aspect-ratio:${W}/${H};touch-action:none"></canvas></div>`;
-  const c=$("#yzC2");MG.cx=mgCanvas("yzC2",W,H);
-  /* 指を置いた場所へは飛ばさない。いまの反物の位置を基準に、指を動かした分だけ動かす（2026-11-19 運営） */
-  let dn=null;const px=e=>mgPt(c,e,W,H)[0];
-  const st=e=>{e.preventDefault();if(!MG)return;dn={f:px(e),x:MG.tx}};
-  const mv=e=>{if(!dn||!MG)return;e.preventDefault();MG.tx=Math.max(20,Math.min(W-20,dn.x+(px(e)-dn.f)))};
-  const en=()=>{dn=null};
-  c.addEventListener("touchstart",st,{passive:false});c.addEventListener("touchmove",mv,{passive:false});c.addEventListener("touchend",en);c.addEventListener("touchcancel",en);
-  c.addEventListener("mousedown",st);addEventListener("mousemove",mv);addEventListener("mouseup",en);
-  const m=MG;m.last=performance.now();const loop=t=>{if(MG!==m||m.ended)return;const dt=Math.min(.05,(t-m.last)/1000);m.last=t;yzStep(dt);yzDraw();m.raf=requestAnimationFrame(loop)};m.raf=requestAnimationFrame(loop);
-  mgTimer(30,()=>{const m=MG;mnFin(m.wash,100)})}
-function yzStep(dt){const m=MG;if(m.el>=30000)return;dt=Math.min(dt,(30000-m.el)/1000);/* 30秒ちょうどで止める（はしご乗りと同じ・端末で最高点がずれないように 2026-12-07） */m.el+=dt*1000;m.x+=(m.tx-m.x)*Math.min(1,dt*10);m.trail.unshift(m.x);m.trail.length=Math.min(m.trail.length,36);
-  m.lane=m.W/2+Math.sin(m.el/2300)*95+Math.sin(m.el/900)*25;const inL=Math.abs(m.x-m.lane)<34;m.inL=inL;if(inL){sbAdd(40*dt*(1-Math.abs(m.x-m.lane)/34)**2);if(m.wash<100){m.wash=Math.min(100,m.wash+dt*5.5);if(m.wash>=100&&!m.done){m.done=1;try{SE("rank")}catch(e){}}}}$("#yzW").textContent=Math.floor(m.wash);$("#yzP").textContent=Math.floor(Math.max(0,m.pts||0));
-  m.next-=dt*1000;if(m.next<=0){m.next=m.every*(.7+Math.random()*.6);const r=10+Math.random()*10,c=yzSafe(m,r);if(c.length)m.rk.push({x:c[Math.floor(Math.random()*c.length)],y:-40,r,a:Math.random()*3})}
-  m.rk.forEach(r=>r.y+=m.sp*dt*(1+m.el/90000));m.rk=m.rk.filter(r=>r.y<m.H+30);
-  m.rk.forEach(r=>{if(r.hitd)return;for(let k=0;k<m.trail.length;k+=3){const y=m.hy+k*7;if(Math.abs(r.y-y)<r.r&&Math.abs(r.x-m.trail[k])<r.r+12){r.hitd=1;m.hit++;m.wash=Math.max(0,m.wash-8);sbAdd(-50);m.flash=.3;try{SE("ng")}catch(e){}$("#yzH").textContent=m.hit;break}}});if(m.flash>0)m.flash-=dt}
-/* 流木を流してよい横の位置（2026-12-02 運営「どの人がやっても最高得点は同じにしろ」）：流木が反物の所を通るあいだの「筋」の動きを先読みし、筋のまん中から（半径＋52）以上はなれた所だけ。
-   筋（まん中±34）にのっている反物には当たらない。筋をはずれると当たる */
-function yzSafe(m,r){const e0=m.el,v=m.sp*(1+e0/90000),tA=e0+(m.hy+40-r)/v*1000-300,tB=e0+(m.hy+40+260+r)/v*1000+100,L=[],c=[];
-  for(let t=tA;t<=tB;t+=40)L.push(m.W/2+Math.sin(t/2300)*95+Math.sin(t/900)*25);for(let x=20;x<=m.W-20;x+=4)if(L.every(l=>Math.abs(x-l)>=r+52))c.push(x);return c}
-function yzDraw(){const m=MG,x=m.cx,W=m.W,H=m.H;const kw=mgI("yz_kawa");if(mgOk(kw)){const h=W*kw.naturalHeight/kw.naturalWidth,o=(m.el*m.sp/1000)%h;x.drawImage(kw,0,o-h,W,h);x.drawImage(kw,0,o,W,h)}else{x.fillStyle="#2d5f86";x.fillRect(0,0,W,H)}
-  const g=x.createLinearGradient(m.lane-40,0,m.lane+40,0);g.addColorStop(0,"rgba(120,210,255,.15)");g.addColorStop(.5,"rgba(200,240,255,.55)");g.addColorStop(1,"rgba(120,210,255,.15)");x.fillStyle=g;x.fillRect(m.lane-40,0,80,H);x.strokeStyle="rgba(255,255,255,.85)";x.lineWidth=2;x.setLineDash([8,6]);x.beginPath();x.moveTo(m.lane-40,0);x.lineTo(m.lane-40,H);x.moveTo(m.lane+40,0);x.lineTo(m.lane+40,H);x.stroke();x.setLineDash([]);
-  x.strokeStyle="rgba(255,255,255,.18)";x.lineWidth=2;for(let i=0;i<9;i++){const y=((m.el*m.sp/1000+i*60)%(H+60))-30;x.beginPath();x.moveTo(20+i*31%W,y);x.quadraticCurveTo(40+i*31%W,y+12,60+i*31%W,y);x.stroke()}
-  m.rk.forEach(r=>{if(r.y<r.r){x.fillStyle="rgba(255,210,120,.9)";x.beginPath();x.moveTo(r.x-9,2);x.lineTo(r.x+9,2);x.lineTo(r.x,14);x.fill()}});m.rk.forEach(r=>{x.save();x.translate(r.x,r.y);x.rotate(r.a);const ri=mgI(r.a>1.5?"yz_ryuboku2":"yz_ryuboku1");if(r.hitd)x.globalAlpha=.55;if(mgOk(ri))x.drawImage(ri,-r.r*1.6,-r.r*.65,r.r*3.2,r.r*1.3);else{x.fillStyle="#7a5a3a";x.fillRect(-r.r*1.4,-r.r*.35,r.r*2.8,r.r*.7)}x.restore()});
-  // 反物：絵を細く切って流れの跡にそって並べる。糊が残っているぶん「糊つき」の絵を重ねる
-  const tm=mgI("yz_tanmono"),tn=mgI("yz_tanmono_nori"),dull=1-m.wash/100,N=m.trail.length;
-  for(let k=0;k<N;k++){const y=m.hy+k*7;if(mgOk(tm)){const sh=tm.naturalHeight/36,sy=k*sh;x.globalAlpha=1;x.drawImage(tm,0,sy,tm.naturalWidth,sh,m.trail[k]-14,y-4,28,8);if(mgOk(tn)&&dull>0){x.globalAlpha=dull;x.drawImage(tn,0,sy,tn.naturalWidth,sh,m.trail[k]-14,y-4,28,8)}}else{x.fillStyle="#c0303a";x.fillRect(m.trail[k]-11,y-4,22,8)}}x.globalAlpha=1;
-  {const te=mgI("yz_te");if(mgOk(te))x.drawImage(te,m.x-32,m.hy-46,64,51)}x.fillStyle="rgba(20,30,40,.6)";x.fillRect(W/2-70,8,140,22);x.fillStyle=m.inL?"#bfe8ff":"#f6f0e0";x.font="bold 13px sans-serif";x.textAlign="center";x.fillText(m.wash>=100?"洗い上がり！":m.inL?"よく洗えている":"きれいな筋へ",W/2,22);
-  if(m.flash>0){x.fillStyle=`rgba(255,80,60,${m.flash})`;x.fillRect(0,0,W,H)}}
+/* --- 漢字さがし（2026-12-25 運営「友禅流しは却下。こういうゲームに変えろ」＝辞書乱闘の漢字さがし型）---
+   6×6のマスに、金沢の言葉が8つかくれている。1字目から順に、となり（上下左右）のマスを押して言葉を作る。
+   ・その日の盤面は全員同じ（日付で作る）＝だれがやっても最高点は同じ（2026-12-02 運営）
+   ・点：見つけるたびに100点＋速さの点（前に見つけてから1.5秒以内で60点 → 8秒で0点、なめらか）。2字以上でどの言葉にもならない並びを作ると−20点。8つ全部で、のこり時間×5点
+   ・言葉はふりがな辞書に読みが入っている語だけ（読みは確認済み）。マスの字にはふりがなを付けない（答えのヒントにならないように） */
+const KJ_POOL={
+  "名所":["兼六園","金沢城","卯辰山","犀川","浅野川","近江町","香林坊","片町","尾山","東山","寺町","主計町","長町","金石","茶屋街","鼓門","石引","広坂","小立野","野町","大野","湯涌","医王山","末町","鼠多門"],
+  "偉人":["前田利家","前田利常","前田綱紀","室生犀星","泉鏡花","徳田秋声","高峰譲吉","鈴木大拙","八田與一","珠姫","芳春院","高山右近","木村栄","三宅雪嶺","桐生悠々","中西悟堂"],
+  "工芸と味":["金時草","源助","治部煮","加賀友禅","金箔","九谷焼","長生殿","大樋焼","加賀象嵌","水引","辰巳用水","金沢城","兼六園","近江町"]};
+const KJ_N=6,KJ_K=8,KJ_SEC=40;
+function kjRng(seed){let a=seed>>>0||1;return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
+function kjBoard(day){const th=Object.keys(KJ_POOL);for(let tr=0;tr<400;tr++){const R=kjRng(hash("kanji"+day+"#"+tr)),theme=th[hash("kjth"+day)%th.length],pool=[...new Set(KJ_POOL[theme])];
+    for(let i=pool.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+    const g=Array(KJ_N*KJ_N).fill(""),words=[];
+    for(const w of pool){if(words.length>=KJ_K)break;const L=[...w];let ok=false;
+      for(let t=0;t<60&&!ok;t++){const h=R()<.5,r=Math.floor(R()*(h?KJ_N:KJ_N-L.length+1)),c=Math.floor(R()*(h?KJ_N-L.length+1:KJ_N)),cells=L.map((_,k)=>h?r*KJ_N+c+k:(r+k)*KJ_N+c);
+        if(cells.every(x=>!g[x])){cells.forEach((x,k)=>g[x]=L[k]);words.push({w,cells});ok=true}}}
+    if(words.length<KJ_K)continue;
+    const dec=[...new Set(pool.join("").split(""))];for(let x=0;x<g.length;x++)if(!g[x])g[x]=dec[Math.floor(R()*dec.length)];
+    if(words.every(o=>kjCount(g,o.w)===1))return {theme,g,words}}
+  return null}
+/* その言葉が、となり伝いに何通りできるか（1通りだけの盤面を使う＝答えが1つに決まる） */
+function kjCount(g,w){const L=[...w];let n=0;const go=(x,k,used)=>{if(g[x]!==L[k])return;if(k===L.length-1){n++;return}used.add(x);const r=Math.floor(x/KJ_N),c=x%KJ_N;[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([a,b])=>{if(a>=0&&b>=0&&a<KJ_N&&b<KJ_N&&!used.has(a*KJ_N+b))go(a*KJ_N+b,k+1,used)});used.delete(x)};for(let x=0;x<g.length;x++)go(x,0,new Set());return n}
+const KJ_CSS=`<style>.kjTop{display:flex;justify-content:space-between;align-items:center;margin:6px 2px 4px;font-weight:800}.kjTh{background:#a8322a;color:#fff6e6;border-radius:999px;padding:3px 12px;font-size:14px}.kjCnt{font-size:16px}.kjCnt b{color:#ffd76a;font-size:20px}
+.kjMsg{min-height:30px;text-align:center;font-weight:900;font-size:18px;color:#f6efe0;background:#2a221a;border-radius:10px;padding:3px 8px;margin:4px 0;transition:.2s}.kjMsg.ok{background:#fff6e6;color:#a8322a}.kjMsg.ng{background:#5a2a22;color:#ffd2c8}
+.kjB{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:8px;background:linear-gradient(#b8402f,#8f2a20);border-radius:14px;box-shadow:inset 0 0 0 3px #d8a640,0 4px 0 #5a1a12;max-width:380px;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.kjC{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(#fbf4e4,#efe3c8);border:0;border-radius:6px;box-shadow:inset 0 -3px 0 rgba(120,80,30,.25),0 1px 0 rgba(0,0,0,.3);font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",serif;font-weight:900;font-size:min(8.2vw,34px);color:#2a1d14;padding:0;line-height:1;transition:transform .08s,background .15s}
+.kjC.sel{background:linear-gradient(#ffe28a,#e8b93c);transform:scale(.94)}.kjC.got{background:linear-gradient(#3f9a62,#22693f);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}.kjC.bad{animation:kjShake .3s}@keyframes kjShake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.kjGot{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px;min-height:30px}.kjGot span{background:#2e5a3c;color:#fff;border-radius:999px;padding:2px 10px;font-weight:800;font-size:14px}</style>`;
+function mnKanji(){const day=typeof today==="function"?today():"",B=kjBoard(day);if(!B){toast("もう一度ためしてね");return home()}
+  Object.assign(MG,{kj:B,sel:[],got:[],miss:0});
+  app.innerHTML=`${KJ_CSS}<div class="card">${mgHead(IC("makimono")+" 漢字さがし",KJ_SEC)}<div class="mute">マスの中に、金沢の言葉が<b>${KJ_K}つ</b>かくれている。<b>1字目から順に、となり（上下左右）のマス</b>を押して言葉を作ろう。早く見つけるほど高い点。言葉にならない並びは<b>−20点</b>。</div>
+  <div class="kjTop"><span class="kjTh">題：${B.theme}</span><span class="kjCnt"><b id="kjN">0</b> / ${KJ_K}</span></div>
+  <div class="kjMsg" id="kjMsg">1字目から押してね</div>
+  <div class="kjB" id="kjB" data-noruby>${B.g.map((ch,i)=>`<button class="kjC" data-i="${i}">${ch}</button>`).join("")}</div>
+  <div class="kjGot" id="kjGot"></div></div>`;
+  $("#kjB").addEventListener("pointerdown",e=>{const b=e.target.closest(".kjC");if(!b)return;e.preventDefault();kjTap(+b.dataset.i)});
+  sbT0();mgTimer(KJ_SEC,()=>mnFin(MG.got.length,KJ_K))}
+function kjAdj(a,b){const ra=Math.floor(a/KJ_N),rb=Math.floor(b/KJ_N);return Math.abs(ra-rb)+Math.abs(a%KJ_N-b%KJ_N)===1}
+function kjTap(i){const m=MG;if(!m||m.ended||!m.kj)return;const B=m.kj,doneCells=new Set(m.got.flatMap(w=>B.words.find(o=>o.w===w).cells));if(doneCells.has(i))return;
+  const s=m.sel,last=s[s.length-1];
+  if(s.length&&i===last){s.pop()}else if(s.length&&kjAdj(last,i)&&!s.includes(i)){s.push(i)}else{m.sel=[i]}
+  const str=m.sel.map(x=>B.g[x]).join(""),left=B.words.filter(o=>!m.got.includes(o.w));
+  const hit=left.find(o=>o.w===str&&o.cells.join()===m.sel.join());
+  if(hit){m.got.push(hit.w);sbOk(100,60,1.5,8);try{SE("ok")}catch(e){}kjMsg(`正解！ ${hit.w}`,"ok");$("#kjN").textContent=m.got.length;$("#kjGot").insertAdjacentHTML("beforeend",`<span>${hit.w}</span>`);m.sel=[];kjPaint();if(m.got.length>=KJ_K)mnFin(KJ_K,KJ_K);return}
+  if(m.sel.length>=2&&!left.some(o=>o.w.startsWith(str))){m.miss++;sbAdd(-20);try{SE("ng")}catch(e){}kjMsg(`「${str}」という言葉はない −20点`,"ng");const bad=[...m.sel];m.sel=[];kjPaint(bad);return}
+  kjMsg(str||"1字目から押してね","");kjPaint()}
+function kjMsg(t,c){const e=$("#kjMsg");if(!e)return;e.textContent=t;e.className="kjMsg"+(c?" "+c:"")}
+function kjPaint(bad){const m=MG,B=m.kj,got=new Set(m.got.flatMap(w=>B.words.find(o=>o.w===w).cells));document.querySelectorAll("#kjB .kjC").forEach(b=>{const i=+b.dataset.i;b.classList.toggle("got",got.has(i));b.classList.toggle("sel",m.sel.includes(i));b.classList.toggle("bad",!!(bad&&bad.includes(i)))})}
 
 /* --- 素囃子：太鼓・鼓・笛の「順番」と「リズム」を聞いて覚え、同じように打つ --- */
 const HY_I=[["太鼓","#b8432e","hy_taiko"],["鼓","#c9a227","hy_tsuzumi"],["笛","#3a7fb8","hy_fue"]];
@@ -7026,7 +7043,7 @@ function sbT0(){if(MG)MG.t0=sbNow()}
 function sbOk(base,mx,fast,slow,since){if(!MG)return;const rt=sbNow()-(since!=null?since:(MG.t0||sbNow()));MG.pts=(MG.pts||0)+base+sbS(rt,fast,slow,mx);MG.t0=sbNow()}
 function sbAdd(p){if(MG)MG.pts=(MG.pts||0)+p}
 // 最高点＝「上手な大人が本気で遊んだときの点」（計算の理論値ではなく、人がやって届く上限の目安）。その95%以上で出来100%
-const SB_MAX={cut:3100,kouka:820,kaga:4500,vname:1900,kotoba:2200,kutani:950,yuki:1700/* 2026-12-07 点検：完成すれば理論上1,800点未満なので、満点の石に届かなかった */,ysui:2000,haku:2400,hashigo:1300/* 2026-12-07 中心ほど高い採点＋技の揺れ1.5倍にしたので、上手な人の点（約1,240点）に合わせて引き直し */,kokuin:950,oden:1300,yuzen:950,hayashi:1600,toshokan:850,ichiba:850,koen:800,shobo:1000,bijutsukan:1100,kinpaku:900,kageki:1600,eki:2070/* 2026-12-09 40秒ずっと集める形に。最短で拾う完璧な人：一の段1960・三の段2070・五の段2440点 */,shogakko:950,yosui:2150,chaya:880,kenroku:710,shiro:1130};  /* 石垣普請は3面（2026-12-02 運営）：上手な大人（一の段90秒）＝石材17個×約24点＋埋め500＋のこり約45秒×5 ≒1130 */
+const SB_MAX={cut:3100,kouka:820,kaga:4500,vname:1900,kotoba:2200,kutani:950,yuki:1700/* 2026-12-07 点検：完成すれば理論上1,800点未満なので、満点の石に届かなかった */,ysui:2000,haku:2400,hashigo:1300/* 2026-12-07 中心ほど高い採点＋技の揺れ1.5倍にしたので、上手な人の点（約1,240点）に合わせて引き直し */,kokuin:950,oden:1300,yuzen:1250/* 2026-12-25 漢字さがしに作り変え：上手な大人（40秒のうち約22秒で8つ・1つ約2.7秒）＝100×8＋速さ約49×8＋のこり18秒×5 ≒1280 → 1250 */,hayashi:1600,toshokan:850,ichiba:850,koen:800,shobo:1000,bijutsukan:1100,kinpaku:900,kageki:1600,eki:2070/* 2026-12-09 40秒ずっと集める形に。最短で拾う完璧な人：一の段1960・三の段2070・五の段2440点 */,shogakko:950,yosui:2150,chaya:880,kenroku:710,shiro:1130};  /* 石垣普請は3面（2026-12-02 運営）：上手な大人（一の段90秒）＝石材17個×約24点＋埋め500＋のこり約45秒×5 ≒1130 */
 /* 新田ひらきは3面（2026-12-02 運営）：上手な大人（一の段100秒）＝3面とも全部耕す（32マス×15点＋150点）×3＝1890点＋のこり約52秒×5 ≒2150 */
 const SB_BASE=Object.fromEntries(Object.entries(SB_MAX).map(([k,v])=>[k,Math.round(v*.95)]));
 // 目標を早く終えたときの「のこり1秒」の点
