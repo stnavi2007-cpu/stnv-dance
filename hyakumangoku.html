@@ -2550,7 +2550,7 @@ const NT=(()=>{
  const GM={};GL.forEach(x=>GM[x[0]]={n:x[1],ab:x[2],rule:x[3]});
  const st=()=>{S.nt=S.nt||{};S.nt.best=S.nt.best||{};S.nt.avg=S.nt.avg||{};return S.nt};
  const rec=()=>{const r=dayRec();r.nt=r.nt||{};return r.nt};
- const todayGame=g=>{const L=GL.filter(x=>x[2]===g),n=L.length,d=Math.floor(Date.parse(today()+"T00:00:00Z")/864e5),c=Math.floor(d/n),P=[...Array(n).keys()];let h=hash(c+"nt"+g)>>>0;for(let i=n-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[P[i],P[j]]=[P[j],P[i]]}/* 2026-12-25 総チェック6班：連日同じ・2種のくり返しをなくす（n日ごとに全種目を1回ずつ、並びは毎回かえる） */return L[P[d%n]][0]};
+ const todayGame=g=>{const L=GL.filter(x=>x[2]===g),n=L.length,d=Math.floor(Date.parse(today()+"T00:00:00Z")/864e5),c=Math.floor(d/n),pm=c=>{const P=[...Array(n).keys()];let h=hash(c+"nt"+g)>>>0;for(let i=n-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[P[i],P[j]]=[P[j],P[i]]}return P},P=pm(c),Q=pm(c-1);if(n>1&&P[0]===Q[n-1])[P[0],P[1]]=[P[1],P[0]];/* 2026-12-25 総チェック6班：連日同じ・2種のくり返しをなくす（n日ごとに全種目を1回ずつ、並びは毎回かえる） */return L[P[d%n]][0]};
  const doneN=()=>Object.keys(GRP).filter(g=>rec()[g]).length;
  function on(t,ev,fn){t.addEventListener(ev,fn,{passive:false});G.off.push(()=>t.removeEventListener(ev,fn))}
  function later(fn,ms){const g=G;setTimeout(()=>{if(G===g&&g&&!g.end)fn()},ms)}
