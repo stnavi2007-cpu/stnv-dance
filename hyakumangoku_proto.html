@@ -2554,7 +2554,7 @@ const NT=(()=>{
  /* 2026-12-15 運営「正解数じゃなくてタイムでも点に差をつけろ。差が出ない採点はダメ」：
     点＝もとの点 ×（1＋速さ）×（1＋れんぞく）。速さ＝前の操作から0.4秒以内なら満点の+100%、2秒で0（その間はなだらかに）。
     れんぞく＝まちがえずに続けた数×5%（最大+50%）。まちがえると、れんぞくは0にもどる。全種目に同じ決まりでかかる */
- function good(v,T){T=T||2;const t=now(),dt=(t-(G.la||G.t0))/1000;G.la=t;G.bv=v;let sp=Math.max(0,Math.min(1,(T-dt)/(T*.8)));if(G.ns){sp=0;G.ns=0}/* まちがえた直後の正解は速さの上乗せなし *//* T＝この秒数より速いほど上乗せ（1手で終わる問題は2秒。長くなぞる・何回も押す問題は、その手数に合わせて長くする） */G.cb=(G.cb||0)+1;const mul=1+Math.min(.5,(G.cb-1)*.05);v=Math.round(v*(1+sp)*mul);G.hit++;setPt(G.pt+v);snd(1);fxHit(v,sp,mul);fxCombo(G.cb);const p=$("#pme");if(p){p.classList.remove("pp");void p.offsetWidth;p.classList.add("pp")}}
+ function good(v,T){T=T||2;const t=now(),dt=(t-(G.la||G.t0))/1000;G.la=t;G.bv=v;let sp=Math.max(0,Math.min(1,(T-dt)/T));/* 2026-12-25 0秒で+100%→T秒で0%の区切りなし（前は0.2T以内で満点） */if(G.ns){sp=0;G.ns=0}/* まちがえた直後の正解は速さの上乗せなし *//* T＝この秒数より速いほど上乗せ（1手で終わる問題は2秒。長くなぞる・何回も押す問題は、その手数に合わせて長くする） */G.cb=(G.cb||0)+1;const mul=1+Math.min(.5,(G.cb-1)*.05);v=Math.round(v*(1+sp)*mul);G.hit++;setPt(G.pt+v);snd(1);fxHit(v,sp,mul);fxCombo(G.cb);const p=$("#pme");if(p){p.classList.remove("pp");void p.offsetWidth;p.classList.add("pp")}}
  /* 2026-12-16 MUSE第205回C：止めない作りだと、2択（上か下か）を でたらめに0.09秒ごとにはじくと約2万点（まじめに1秒1問で約6,500点）になっていた（WebKitで実測）。
     → まちがえた直後の正解は速さの上乗せなし・まちがえの引き点は 直前の正解のもとの点の2.5倍（100〜375）。4択以上は前から連打で得にならない（色ちがい見やぶり 410点・答ええらび 0点） */
  function bad(){G.cb=0;G.la=now();G.miss++;G.ns=1;setPt(G.pt-Math.max(100,Math.round(2.5*Math.min(G.bv||100,150))));snd(0);fxBad();const s=$("#stage");s.classList.remove("ng");void s.offsetWidth;s.classList.add("ng")}/* 2026-12-15 運営「たたたたたん！って押したい・0.05秒でも反応」→ まちがえても止めない（点を引いて赤く光るだけ） *//* まちがえても止まる時間はなし（0.5秒→0.25秒→2026-12-15に0） */
@@ -2726,7 +2726,7 @@ const NT=(()=>{
  /* 2026-12-16 運営「何点取っても+0.65？意味ない」「自分と比べるなら最初は頑張らない方がいい。おかしい」→ 自分の平均・最高との比べをやめ、種目ごとの目安点（全員同じ）と比べる。
      のび＝0.1＋0.4×（点÷目安点、1.5倍で頭打ち）。0点0.1・目安点で0.5・目安の1.5倍以上で0.7（2026-12-16 運営「1日1も伸びたら60日で70。頭打ちは0.7」→ 毎日最高でも60日で10→52）。
      目安点＝1秒に1問ずつまちがえずに答えた30秒の点（WebKitで21種目を実際に遊ばせて測った）。速さ・れんぞくの倍率をかけた最終の点（g.pt）そのもの。まちがいなしで測ったので、まちがいの引き点の大きさには左右されない */
-  const NT_REF={sisoku:6566,yontaku:6565,panel:2778,drag:17992,numplus:1014,flick:6565,touchnum:4020,hilo:6564,doubt:6565,colorsw:8754,shinkei:4307,block:4172,blockr:4172,touchcolor:3047,ninja:20530,pair:1827,bird:6553,quickeye:6571,rain:4868,missing:6563,hexa:19898};
+  /* 2026-12-25 速さの上乗せを0秒からのグラデーションにした分（1秒1問で約0.91倍）、目安点も0.91倍に */const NT_REF={sisoku:5975,yontaku:5974,panel:2528,drag:16373,numplus:923,flick:5974,touchnum:3658,hilo:5973,doubt:5974,colorsw:7966,shinkei:3919,block:3797,blockr:3797,touchcolor:2773,ninja:18682,pair:1663,bird:5963,quickeye:5980,rain:4430,missing:5972,hexa:18107};
   function finish(){const g=G;if(!g||g.end)return;g.end=1;g.off.forEach(f=>f());const s=st(),k=g.k,gr=GM[k].ab,pt=g.pt,r=rec();let up=null,gain=0,nb=0;
   if(g.mode==="day"&&r[gr]&&r[gr].run){const a=s.avg[k]||[0,0],first=!a[0],avg=first?0:a[1]/a[0];nb=!first&&pt>(s.best[k]||0);gain=Math.round((.1+.4*Math.min(1.5,pt/(NT_REF[k]||5000)))*100)/100;
    up=abUp(GRP[gr][1],gain/AB_RATE,1);r[gr]={k,pt,gain:up?up.add:0};s.avg[k]=[a[0]+1,a[1]+pt];s.best[k]=Math.max(s.best[k]||0,pt);save()}
@@ -7052,12 +7052,12 @@ function hyTap(i){const m=MG;if(!m||m.ended||m.lock)return;hyFlash(i);const now=
 /* ===== 点数（正しさ＋速さ）。1回ごとの速さを1000分の1秒まで測る ===== */
 /* 反応時間も「実際に過ぎた時間」で：アプリを切りかえて考える時間をかせいでも速さの点にならない */
 const SB_D0=Date.now()-performance.now();let SB_LAST=0;const sbNow=()=>(SB_LAST=Math.max(SB_LAST,performance.now(),Date.now()-SB_D0));
-const sbS=(rtMs,fast,slow,mx)=>mx*Math.max(0,Math.min(1,(slow*1000-rtMs)/((slow-fast)*1000)));   // fast秒以内で満点 → slow秒で0点（なめらか）
+const sbS=(rtMs,fast,slow,mx)=>mx*Math.max(0,Math.min(1,(slow*1000-rtMs)/(slow*1000)));/* 2026-12-25 運営「0秒から○秒までのグラデーションに」：「○秒以内で満点」の区切りをなくし、0秒で満点 → slow秒で0点。fast は使わない（呼び出しはそのまま） */   // fast秒以内で満点 → slow秒で0点（なめらか）
 function sbT0(){if(MG)MG.t0=sbNow()}
 function sbOk(base,mx,fast,slow,since){if(!MG)return;const rt=sbNow()-(since!=null?since:(MG.t0||sbNow()));MG.pts=(MG.pts||0)+base+sbS(rt,fast,slow,mx);MG.t0=sbNow()}
 function sbAdd(p){if(MG)MG.pts=(MG.pts||0)+p}
 // 最高点＝「上手な大人が本気で遊んだときの点」（計算の理論値ではなく、人がやって届く上限の目安）。その95%以上で出来100%
-const SB_MAX={cut:3100,kouka:820,kaga:4500,vname:1900,kotoba:2200,kutani:950,yuki:1700/* 2026-12-07 点検：完成すれば理論上1,800点未満なので、満点の石に届かなかった */,ysui:2000,haku:3150/* 2026-12-25 0.5秒ずれで0点に広げた：上手な人（平均0.06秒ずれ）＝36拍×88点 */,hashigo:1300/* 2026-12-07 中心ほど高い採点＋技の揺れ1.5倍にしたので、上手な人の点（約1,240点）に合わせて引き直し */,kokuin:950,oden:1300,yuzen:1080/* 2026-12-25 速さの点を0〜8秒のグラデーションに：上手な大人（1つ約3.7秒）＝100×8＋60×(8−3.7)/8≒32×8＋のこり10秒×5 ≒1110 → 1080 */,hayashi:1600,toshokan:850,ichiba:850,koen:800,shobo:1000,bijutsukan:1100,kinpaku:900,kageki:1650/* 2026-12-25 遠くで倒すほど+最大30点・外れ手裏剣−5点を足した */,eki:2070/* 2026-12-09 40秒ずっと集める形に。最短で拾う完璧な人：一の段1960・三の段2070・五の段2440点 */,shogakko:950,yosui:2420/* 2026-12-25 面ごとの速さ点（最大120×3）を足した：田1枚0.6秒ペースの人で+約270点 */,chaya:1000/* 2026-12-25 速さ点0を5秒に（1つ約0.7秒の人で+約125点） */,kenroku:710,shiro:1130};  /* 石垣普請は3面（2026-12-02 運営）：上手な大人（一の段90秒）＝石材17個×約24点＋埋め500＋のこり約45秒×5 ≒1130 */
+const SB_MAX={/* 2026-12-25 速さの点を0秒からのグラデーションにしたので、速さの点がある種目は上手な人の点（1回ごとに約 最大点×満点秒÷0秒点秒 減る）に合わせて引き直し */cut:2750,kouka:780,kaga:4050,vname:1810,kotoba:2035,kutani:910,yuki:1700/* 2026-12-07 点検：完成すれば理論上1,800点未満なので、満点の石に届かなかった */,ysui:1950,haku:3150/* 2026-12-25 0.5秒ずれで0点に広げた：上手な人（平均0.06秒ずれ）＝36拍×88点 */,hashigo:1300/* 2026-12-07 中心ほど高い採点＋技の揺れ1.5倍にしたので、上手な人の点（約1,240点）に合わせて引き直し */,kokuin:880,oden:1265,yuzen:1080/* 2026-12-25 速さの点を0〜8秒のグラデーションに：上手な大人（1つ約3.7秒）＝100×8＋60×(8−3.7)/8≒32×8＋のこり10秒×5 ≒1110 → 1080 */,hayashi:1600,toshokan:840,ichiba:810,koen:790,shobo:975,bijutsukan:1100,kinpaku:900,kageki:1650/* 2026-12-25 遠くで倒すほど+最大30点・外れ手裏剣−5点を足した */,eki:1970/* 2026-12-09 40秒ずっと集める形に。最短で拾う完璧な人：一の段1960・三の段2070・五の段2440点 */,shogakko:905,yosui:2350/* 2026-12-25 面ごとの速さ点（最大120×3）を足した：田1枚0.6秒ペースの人で+約270点 */,chaya:978/* 2026-12-25 速さ点0を5秒に（1つ約0.7秒の人で+約125点） */,kenroku:710,shiro:1100};  /* 石垣普請は3面（2026-12-02 運営）：上手な大人（一の段90秒）＝石材17個×約24点＋埋め500＋のこり約45秒×5 ≒1130 */
 /* 新田ひらきは3面（2026-12-02 運営）：上手な大人（一の段100秒）＝3面とも全部耕す（32マス×15点＋150点）×3＝1890点＋のこり約52秒×5 ≒2150 */
 const SB_BASE=Object.fromEntries(Object.entries(SB_MAX).map(([k,v])=>[k,Math.round(v*.95)]));
 // 目標を早く終えたときの「のこり1秒」の点
