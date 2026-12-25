@@ -6937,54 +6937,68 @@ function ktCheck(){const m=MG;if(!m||m.ended||m.lock)return;m.lock=1;let ok=0;m.
   mnT(ktNew,1300)}
 
 /* --- 漢字さがし（2026-12-25 運営「友禅流しは却下。こういうゲームに変えろ」＝辞書乱闘の漢字さがし型）---
-   6×6のマスに、金沢の言葉が8つかくれている。1字目から順に、となり（上下左右）のマスを押して言葉を作る。
+   6×6のマスに、金沢の言葉が8つかくれている。1字目から指でなぞって（上下左右のとなりへ）言葉を作る。
+   ・言葉は2〜3文字だけ（2026-12-25 運営「4文字はほとんど埋まる・意味ない。2か3文字。人は下の名前・町名など金沢のもの」）
+   ・のこりのマスは、かくれた言葉や他の金沢の言葉の字で「おとり」をつくる。答え以外の金沢の言葉が偶然できない盤面だけ使う
    ・その日の盤面は全員同じ（日付で作る）＝だれがやっても最高点は同じ（2026-12-02 運営）
-   ・点：見つけるたびに100点＋速さの点（前に見つけてから1.5秒以内で60点 → 8秒で0点、なめらか）。2字以上でどの言葉にもならない並びを作ると−20点。8つ全部で、のこり時間×5点
+   ・点：見つけるたびに100点＋速さの点（前の言葉を見つけてから1.5秒以内で60点 → 8秒で0点、なめらか）。2字以上なぞって言葉にならないと−20点。8つ全部で、のこり時間×5点
    ・言葉はふりがな辞書に読みが入っている語だけ（読みは確認済み）。マスの字にはふりがなを付けない（答えのヒントにならないように） */
-const KJ_POOL={
-  "名所":["兼六園","金沢城","卯辰山","犀川","浅野川","近江町","香林坊","片町","尾山","東山","寺町","主計町","長町","金石","茶屋街","鼓門","石引","広坂","小立野","野町","大野","湯涌","医王山","末町","鼠多門"],
-  "偉人":["前田利家","前田利常","前田綱紀","室生犀星","泉鏡花","徳田秋声","高峰譲吉","鈴木大拙","八田與一","珠姫","芳春院","高山右近","木村栄","三宅雪嶺","桐生悠々","中西悟堂"],
-  "工芸と味":["金時草","源助","治部煮","加賀友禅","金箔","九谷焼","長生殿","大樋焼","加賀象嵌","水引","辰巳用水","金沢城","兼六園","近江町"]};
+const KJ_POOL=["利家","利常","利長","綱紀","犀星","鏡花","秋声","譲吉","大拙","右近","珠姫","兵四郎","幾多郎","與一","悟堂","雪嶺",
+  "兼六園","犀川","浅野川","卯辰山","尾山","東山","寺町","片町","長町","野町","石引","広坂","主計町","小立野","香林坊","尾張町","彦三町","材木町","武蔵","近江町","金石","大野","湯涌","鼓門","茶屋街","竪町","広見","鞍月","辰巳","金沢城","石川門","鼠多門","橋爪門","菱櫓","忍者寺","妙立寺","天徳院","大乗寺","宝円寺","金沢駅","医王山","戸室",
+  "治部煮","金時草","源助","金箔","九谷焼","水引","長生殿","大樋焼","友禅","象嵌","加賀鳶","雪吊","用水","百万石","城下町","惣構","石垣","加賀藩","前田家","打木"];
 const KJ_N=6,KJ_K=8,KJ_SEC=40;
 function kjRng(seed){let a=seed>>>0||1;return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
-function kjBoard(day){const th=Object.keys(KJ_POOL);for(let tr=0;tr<400;tr++){const R=kjRng(hash("kanji"+day+"#"+tr)),theme=th[hash("kjth"+day)%th.length],pool=[...new Set(KJ_POOL[theme])];
+function kjBoard(day){for(let tr=0;tr<600;tr++){const R=kjRng(hash("kanji2"+day+"#"+tr)),pool=[...new Set(KJ_POOL)];
     for(let i=pool.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
     const g=Array(KJ_N*KJ_N).fill(""),words=[];
     for(const w of pool){if(words.length>=KJ_K)break;const L=[...w];let ok=false;
       for(let t=0;t<60&&!ok;t++){const h=R()<.5,r=Math.floor(R()*(h?KJ_N:KJ_N-L.length+1)),c=Math.floor(R()*(h?KJ_N-L.length+1:KJ_N)),cells=L.map((_,k)=>h?r*KJ_N+c+k:(r+k)*KJ_N+c);
         if(cells.every(x=>!g[x])){cells.forEach((x,k)=>g[x]=L[k]);words.push({w,cells});ok=true}}}
     if(words.length<KJ_K)continue;
-    const dec=[...new Set(pool.join("").split(""))];for(let x=0;x<g.length;x++)if(!g[x])g[x]=dec[Math.floor(R()*dec.length)];
-    if(words.every(o=>kjCount(g,o.w)===1))return {theme,g,words}}
+    /* おとり：半分はかくれた言葉の字（同じ字がいくつも出てまぎらわしい）、半分はほかの金沢の言葉の字 */
+    const tch=words.map(o=>o.w).join("").split(""),och=[...new Set(pool.join("").split(""))];
+    for(let x=0;x<g.length;x++)if(!g[x])g[x]=R()<.55?tch[Math.floor(R()*tch.length)]:och[Math.floor(R()*och.length)];
+    const tw=new Set(words.map(o=>o.w));
+    if(words.every(o=>kjCount(g,o.w)===1)&&pool.every(w=>tw.has(w)||kjCount(g,w)===0))return {g,words}}
   return null}
-/* その言葉が、となり伝いに何通りできるか（1通りだけの盤面を使う＝答えが1つに決まる） */
+/* その言葉が、となり伝いに何通りできるか（答えは1通りだけ・答え以外の金沢の言葉は0通りの盤面を使う） */
 function kjCount(g,w){const L=[...w];let n=0;const go=(x,k,used)=>{if(g[x]!==L[k])return;if(k===L.length-1){n++;return}used.add(x);const r=Math.floor(x/KJ_N),c=x%KJ_N;[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([a,b])=>{if(a>=0&&b>=0&&a<KJ_N&&b<KJ_N&&!used.has(a*KJ_N+b))go(a*KJ_N+b,k+1,used)});used.delete(x)};for(let x=0;x<g.length;x++)go(x,0,new Set());return n}
 const KJ_CSS=`<style>.kjTop{display:flex;justify-content:space-between;align-items:center;margin:6px 2px 4px;font-weight:800}.kjTh{background:#a8322a;color:#fff6e6;border-radius:999px;padding:3px 12px;font-size:14px}.kjCnt{font-size:16px}.kjCnt b{color:#ffd76a;font-size:20px}
 .kjMsg{min-height:30px;text-align:center;font-weight:900;font-size:18px;color:#f6efe0;background:#2a221a;border-radius:10px;padding:3px 8px;margin:4px 0;transition:.2s}.kjMsg.ok{background:#fff6e6;color:#a8322a}.kjMsg.ng{background:#5a2a22;color:#ffd2c8}
-.kjB{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:8px;background:linear-gradient(#b8402f,#8f2a20);border-radius:14px;box-shadow:inset 0 0 0 3px #d8a640,0 4px 0 #5a1a12;max-width:380px;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.kjC{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(#fbf4e4,#efe3c8);border:0;border-radius:6px;box-shadow:inset 0 -3px 0 rgba(120,80,30,.25),0 1px 0 rgba(0,0,0,.3);font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",serif;font-weight:900;font-size:min(8.2vw,34px);color:#2a1d14;padding:0;line-height:1;transition:transform .08s,background .15s}
-.kjC.sel{background:linear-gradient(#ffe28a,#e8b93c);transform:scale(.94)}.kjC.got{background:linear-gradient(#3f9a62,#22693f);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}.kjC.bad{animation:kjShake .3s}@keyframes kjShake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.kjB{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:5px;padding:8px;background:linear-gradient(#b8402f,#8f2a20);border-radius:14px;box-shadow:inset 0 0 0 3px #d8a640,0 4px 0 #5a1a12;max-width:380px;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.kjC{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:linear-gradient(#fbf4e4,#efe3c8);border-radius:6px;box-shadow:inset 0 -3px 0 rgba(120,80,30,.25),0 1px 0 rgba(0,0,0,.3);font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",serif;font-weight:900;font-size:min(8.2vw,34px);color:#2a1d14;line-height:1;transition:transform .08s,background .12s;pointer-events:none}
+.kjC.sel{background:linear-gradient(#ffe28a,#e8b93c);transform:scale(.93)}.kjC.got{background:linear-gradient(#3f9a62,#22693f);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}.kjC.bad{animation:kjShake .3s;background:linear-gradient(#f3b0a0,#d87a68)}@keyframes kjShake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.kjLn{position:absolute;inset:0;pointer-events:none;z-index:2}
 .kjGot{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px;min-height:30px}.kjGot span{background:#2e5a3c;color:#fff;border-radius:999px;padding:2px 10px;font-weight:800;font-size:14px}</style>`;
 function mnKanji(){const day=typeof today==="function"?today():"",B=kjBoard(day);if(!B){toast("もう一度ためしてね");return home()}
-  Object.assign(MG,{kj:B,sel:[],got:[],miss:0});
-  app.innerHTML=`${KJ_CSS}<div class="card">${mgHead(IC("makimono")+" 漢字さがし",KJ_SEC)}<div class="mute">マスの中に、金沢の言葉が<b>${KJ_K}つ</b>かくれている。<b>1字目から順に、となり（上下左右）のマス</b>を押して言葉を作ろう。早く見つけるほど高い点。言葉にならない並びは<b>−20点</b>。</div>
-  <div class="kjTop"><span class="kjTh">題：${B.theme}</span><span class="kjCnt"><b id="kjN">0</b> / ${KJ_K}</span></div>
-  <div class="kjMsg" id="kjMsg">1字目から押してね</div>
-  <div class="kjB" id="kjB" data-noruby>${B.g.map((ch,i)=>`<button class="kjC" data-i="${i}">${ch}</button>`).join("")}</div>
+  Object.assign(MG,{kj:B,sel:[],got:[],miss:0,drag:0});
+  app.innerHTML=`${KJ_CSS}<div class="card">${mgHead(IC("makimono")+" 漢字さがし",KJ_SEC)}<div class="mute">マスの中に、金沢の言葉（2〜3文字）が<b>${KJ_K}つ</b>かくれている。<b>1字目から指でなぞって</b>（上下左右のとなりへ）言葉を作ろう。早く見つけるほど高い点。言葉にならないと<b>−20点</b>。</div>
+  <div class="kjTop"><span class="kjTh">題：金沢</span><span class="kjCnt"><b id="kjN">0</b> / ${KJ_K}</span></div>
+  <div class="kjMsg" id="kjMsg" data-noruby>1字目から なぞってね</div>
+  <div class="kjB" id="kjB" data-noruby>${B.g.map((ch,i)=>`<div class="kjC" data-i="${i}">${ch}</div>`).join("")}<svg class="kjLn" id="kjLn"></svg></div>
   <div class="kjGot" id="kjGot"></div></div>`;
-  $("#kjB").addEventListener("pointerdown",e=>{const b=e.target.closest(".kjC");if(!b)return;e.preventDefault();kjTap(+b.dataset.i)});
+  const bd=$("#kjB");
+  const cellAt=e=>{const cs=bd.querySelectorAll(".kjC");for(const c of cs){const r=c.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;if(Math.abs(e.clientX-cx)<=r.width*.42&&Math.abs(e.clientY-cy)<=r.height*.42)return +c.dataset.i}return -1};/* マスのまん中寄りに入ったときだけ数える（ななめにかすっても隣のマスを拾わない） */
+  bd.addEventListener("pointerdown",e=>{e.preventDefault();const m=MG;if(!m||m.ended||!m.kj)return;try{bd.setPointerCapture(e.pointerId)}catch(_){}const i=cellAt(e);m.drag=1;m.sel=[];if(i>=0)kjMove(i)});
+  bd.addEventListener("pointermove",e=>{const m=MG;if(!m||!m.drag)return;e.preventDefault();const i=cellAt(e);if(i>=0)kjMove(i)});
+  const up=()=>{const m=MG;if(!m||!m.drag)return;m.drag=0;kjUp()};bd.addEventListener("pointerup",up);bd.addEventListener("pointercancel",up);
   sbT0();mgTimer(KJ_SEC,()=>mnFin(MG.got.length,KJ_K))}
 function kjAdj(a,b){const ra=Math.floor(a/KJ_N),rb=Math.floor(b/KJ_N);return Math.abs(ra-rb)+Math.abs(a%KJ_N-b%KJ_N)===1}
-function kjTap(i){const m=MG;if(!m||m.ended||!m.kj)return;const B=m.kj,doneCells=new Set(m.got.flatMap(w=>B.words.find(o=>o.w===w).cells));if(doneCells.has(i))return;
-  const s=m.sel,last=s[s.length-1];
-  if(s.length&&i===last){s.pop()}else if(s.length&&kjAdj(last,i)&&!s.includes(i)){s.push(i)}else{m.sel=[i]}
-  const str=m.sel.map(x=>B.g[x]).join(""),left=B.words.filter(o=>!m.got.includes(o.w));
-  const hit=left.find(o=>o.w===str&&o.cells.join()===m.sel.join());
+function kjDone(){const m=MG,B=m.kj;return new Set(m.got.flatMap(w=>B.words.find(o=>o.w===w).cells))}
+/* なぞっている途中：となりのマスへ進む・1つ前のマスにもどると取り消し */
+function kjMove(i){const m=MG;if(!m||m.ended||!m.kj||kjDone().has(i))return;const s=m.sel,last=s[s.length-1];
+  if(!s.length){s.push(i)}else if(i===last)return;else if(s.length>1&&i===s[s.length-2]){s.pop()}else if(kjAdj(last,i)&&!s.includes(i)&&s.length<3){s.push(i)}else return;
+  try{tone(520+s.length*90,0,.04,"sine",.05)}catch(e){}kjMsg(m.sel.map(x=>m.kj.g[x]).join(""),"");kjPaint()}
+/* 指をはなしたとき：言葉ができていれば正解。2字以上で言葉にならなければ−20点 */
+function kjUp(){const m=MG;if(!m||m.ended||!m.kj)return;const B=m.kj,str=m.sel.map(x=>B.g[x]).join(""),left=B.words.filter(o=>!m.got.includes(o.w));
+  const hit=left.find(o=>o.cells.join()===m.sel.join());
   if(hit){m.got.push(hit.w);sbOk(100,60,1.5,8);try{SE("ok")}catch(e){}kjMsg(`正解！ ${hit.w}`,"ok");$("#kjN").textContent=m.got.length;$("#kjGot").insertAdjacentHTML("beforeend",`<span>${hit.w}</span>`);m.sel=[];kjPaint();if(m.got.length>=KJ_K)mnFin(KJ_K,KJ_K);return}
-  if(m.sel.length>=2&&!left.some(o=>o.w.startsWith(str))){m.miss++;sbAdd(-20);try{SE("ng")}catch(e){}kjMsg(`「${str}」という言葉はない −20点`,"ng");const bad=[...m.sel];m.sel=[];kjPaint(bad);return}
-  kjMsg(str||"1字目から押してね","");kjPaint()}
-function kjMsg(t,c){const e=$("#kjMsg");if(!e)return;e.textContent=t;e.className="kjMsg"+(c?" "+c:"")}
-function kjPaint(bad){const m=MG,B=m.kj,got=new Set(m.got.flatMap(w=>B.words.find(o=>o.w===w).cells));document.querySelectorAll("#kjB .kjC").forEach(b=>{const i=+b.dataset.i;b.classList.toggle("got",got.has(i));b.classList.toggle("sel",m.sel.includes(i));b.classList.toggle("bad",!!(bad&&bad.includes(i)))})}
+  if(m.sel.length>=2){m.miss++;sbAdd(-20);try{SE("ng")}catch(e){}kjMsg(`「${str}」はない −20点`,"ng");const bad=[...m.sel];m.sel=[];kjPaint(bad);setTimeout(()=>{if(MG===m&&!m.sel.length)kjPaint()},450);return}
+  m.sel=[];kjMsg("1字目から なぞってね","");kjPaint()}
+function kjMsg(t,c){const e=$("#kjMsg");if(!e)return;e.textContent=t||" ";e.className="kjMsg"+(c?" "+c:"")}
+function kjPaint(bad){const m=MG,B=m.kj,got=kjDone(),bd=$("#kjB");if(!bd)return;bd.querySelectorAll(".kjC").forEach(b=>{const i=+b.dataset.i;b.classList.toggle("got",got.has(i));b.classList.toggle("sel",m.sel.includes(i));b.classList.toggle("bad",!!(bad&&bad.includes(i)))});
+  const ln=$("#kjLn");if(!ln)return;const br=bd.getBoundingClientRect(),cs=bd.querySelectorAll(".kjC"),pt=i=>{const r=cs[i].getBoundingClientRect();return [r.left-br.left+r.width/2,r.top-br.top+r.height/2]};
+  ln.setAttribute("viewBox",`0 0 ${br.width} ${br.height}`);ln.innerHTML=m.sel.length>1?`<polyline points="${m.sel.map(i=>pt(i).join(",")).join(" ")}" fill="none" stroke="rgba(168,50,42,.55)" stroke-width="${Math.round(br.width/22)}" stroke-linecap="round" stroke-linejoin="round"/>`:""}
 
 /* --- 素囃子：太鼓・鼓・笛の「順番」と「リズム」を聞いて覚え、同じように打つ --- */
 const HY_I=[["太鼓","#b8432e","hy_taiko"],["鼓","#c9a227","hy_tsuzumi"],["笛","#3a7fb8","hy_fue"]];
@@ -7043,7 +7057,7 @@ function sbT0(){if(MG)MG.t0=sbNow()}
 function sbOk(base,mx,fast,slow,since){if(!MG)return;const rt=sbNow()-(since!=null?since:(MG.t0||sbNow()));MG.pts=(MG.pts||0)+base+sbS(rt,fast,slow,mx);MG.t0=sbNow()}
 function sbAdd(p){if(MG)MG.pts=(MG.pts||0)+p}
 // 最高点＝「上手な大人が本気で遊んだときの点」（計算の理論値ではなく、人がやって届く上限の目安）。その95%以上で出来100%
-const SB_MAX={cut:3100,kouka:820,kaga:4500,vname:1900,kotoba:2200,kutani:950,yuki:1700/* 2026-12-07 点検：完成すれば理論上1,800点未満なので、満点の石に届かなかった */,ysui:2000,haku:3150/* 2026-12-25 0.5秒ずれで0点に広げた：上手な人（平均0.06秒ずれ）＝36拍×88点 */,hashigo:1300/* 2026-12-07 中心ほど高い採点＋技の揺れ1.5倍にしたので、上手な人の点（約1,240点）に合わせて引き直し */,kokuin:950,oden:1300,yuzen:1250/* 2026-12-25 漢字さがしに作り変え：上手な大人（40秒のうち約22秒で8つ・1つ約2.7秒）＝100×8＋速さ約49×8＋のこり18秒×5 ≒1280 → 1250 */,hayashi:1600,toshokan:850,ichiba:850,koen:800,shobo:1000,bijutsukan:1100,kinpaku:900,kageki:1650/* 2026-12-25 遠くで倒すほど+最大30点・外れ手裏剣−5点を足した */,eki:2070/* 2026-12-09 40秒ずっと集める形に。最短で拾う完璧な人：一の段1960・三の段2070・五の段2440点 */,shogakko:950,yosui:2420/* 2026-12-25 面ごとの速さ点（最大120×3）を足した：田1枚0.6秒ペースの人で+約270点 */,chaya:1000/* 2026-12-25 速さ点0を5秒に（1つ約0.7秒の人で+約125点） */,kenroku:710,shiro:1130};  /* 石垣普請は3面（2026-12-02 運営）：上手な大人（一の段90秒）＝石材17個×約24点＋埋め500＋のこり約45秒×5 ≒1130 */
+const SB_MAX={cut:3100,kouka:820,kaga:4500,vname:1900,kotoba:2200,kutani:950,yuki:1700/* 2026-12-07 点検：完成すれば理論上1,800点未満なので、満点の石に届かなかった */,ysui:2000,haku:3150/* 2026-12-25 0.5秒ずれで0点に広げた：上手な人（平均0.06秒ずれ）＝36拍×88点 */,hashigo:1300/* 2026-12-07 中心ほど高い採点＋技の揺れ1.5倍にしたので、上手な人の点（約1,240点）に合わせて引き直し */,kokuin:950,oden:1300,yuzen:1150/* 2026-12-25 漢字さがし（2〜3文字・なぞる）：上手な大人（40秒のうち約30秒で8つ・1つ約3.7秒）＝100×8＋速さ約39×8＋のこり10秒×5 ≒1160 → 1150 */,hayashi:1600,toshokan:850,ichiba:850,koen:800,shobo:1000,bijutsukan:1100,kinpaku:900,kageki:1650/* 2026-12-25 遠くで倒すほど+最大30点・外れ手裏剣−5点を足した */,eki:2070/* 2026-12-09 40秒ずっと集める形に。最短で拾う完璧な人：一の段1960・三の段2070・五の段2440点 */,shogakko:950,yosui:2420/* 2026-12-25 面ごとの速さ点（最大120×3）を足した：田1枚0.6秒ペースの人で+約270点 */,chaya:1000/* 2026-12-25 速さ点0を5秒に（1つ約0.7秒の人で+約125点） */,kenroku:710,shiro:1130};  /* 石垣普請は3面（2026-12-02 運営）：上手な大人（一の段90秒）＝石材17個×約24点＋埋め500＋のこり約45秒×5 ≒1130 */
 /* 新田ひらきは3面（2026-12-02 運営）：上手な大人（一の段100秒）＝3面とも全部耕す（32マス×15点＋150点）×3＝1890点＋のこり約52秒×5 ≒2150 */
 const SB_BASE=Object.fromEntries(Object.entries(SB_MAX).map(([k,v])=>[k,Math.round(v*.95)]));
 // 目標を早く終えたときの「のこり1秒」の点
