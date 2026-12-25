@@ -2077,18 +2077,23 @@ function srvInboxIn(r){if(!r||!r.ok||!r.msgs)return;for(const m of r.msgs){try{i
 /* ホームを開いたときなどに呼ぶ：5分に1回まで、記録の送信・番付の受け取り・知らせの受け取りを「まとめて1回の通信」で行う（2026-12-25 MUSE第214回：人が増えても無料枠に収まるように回数を3分の1に）。
    時刻のずれは、別の仕組み（qClockOk の srvTime：このページの時刻）で見ているので、ここでは見ない。画面は書きかえない（次に開いたときに反映：画面が勝手に動かないように） */
 let SRV_T=0,SRV_BUSY=0;
-async function srvTick(force){if(!srvOn()||SRV_BUSY)return;const now=Date.now();if(!force&&now-SRV_T<300000)return;SRV_BUSY=1;SRV_T=now;
+async function srvTick(force){if(!srvOn()||SRV_BUSY)return;const now=Date.now();/* 参加したばかり（まだサーバーに登録していない）ときは5分待たない：参加してすぐ閉じた人・すぐストーリーに出した人も登録される（2026-12-25） */const nr=S.lock&&S.name&&S.srvReg!==S.name+"|"+kF();if(!force&&now-SRV_T<(nr?3000:300000)){if(nr&&!srvTick._r)srvTick._r=setTimeout(()=>{srvTick._r=0;srvTick()},3500);return}SRV_BUSY=1;SRV_T=now;
   try{if(S.lock&&S.name&&S.srvReg!==S.name+"|"+kF()){const g=await srvReg();if(g&&g.taken){srvTaken();return}if(!g){SRV_NG=1;return}if(!g.ok)return}
     const sy=srvSyncBody();
     const r=await srvCall("tick",{...srvAuth(),sync:sy,rank:{season:SEASON_ID,kouka:kF()||"",kdate:today(),sday:shobuYday()}});
     if(!r||!r.ok){SRV_NG=1;return}SRV_NG=0;
     if(sy&&r.sync&&r.sync.ok&&!r.sync.skip){S.srvSent={s:sy.season,d:sy.day,koku:sy.koku,quiz:sy.quiz,battle:sy.battle,iv:JSON.stringify(sy.inv||{})};save()}
     if(r.reg===false&&S.srvReg){S.srvReg="";save()}/* サーバーに登録が無い（作り直したなど）→ 次の回に登録し直す */
-    srvRankIn(r.rank);srvInboxIn(r.inbox)}finally{SRV_BUSY=0}}
+    srvRankIn(r.rank);srvInboxIn(r.inbox);outFlush()}finally{SRV_BUSY=0}}
 /* 登録で名前がかぶっていたとき：本人に知らせて、名前の入れ直しへ（2026-12-25 総チェック8班「弾かれても何も出ない」） */
 function srvTaken(){if(S.srvTk===S.name)return;S.srvTk=S.name;save();try{infoPop({title:"名前がかぶっています",body:`「<span data-noruby>${escH(S.name)}</span>」は、もうほかの人が使っています。番付に出るには、名前を変えてください。`,btn:"名前を変える",onClose:()=>{try{REG={step:1,fin:1};register()}catch(e){home()}}})}catch(e){}}
 /* 果たし状などの結果を相手へ届ける（送り主の本人確認つき。未登録なら先に登録） */
 async function srvSend(to,kind,body){if(!srvOn())return;if(S.lock&&S.name&&S.srvReg!==S.name+"|"+kF()){const g=await srvReg();if(!g||!g.ok)return}return srvCall("send",{to,kind,body,fromUid:myUid(),fromKey:srvKey()})}
+/* まだ届いていない結果（w:1）を送る。参加する前に挑んだ分は、参加したときに名前と校下を入れて送る。電波が切れていた分も次の回に送り直す（2026-12-25） */
+let OUT_BUSY=0;
+async function outFlush(){if(!srvOn()||OUT_BUSY||!S.lock||!S.name)return;OUT_BUSY=1;
+  try{for(const [kind,L] of [["hs",S.hsOut||[]],["fb",S.fbOut||[]]])for(const m of L){if(!m.w)continue;if(!m.to){delete m.w;continue}
+    const {w,d,to,...body}=m;body.nm=S.name.slice(0,20);body.k=kF();const r=await srvSend(to,kind,body);if(!r||r.err==="auth"||r.err==="server")return;if((r.err==="bad"||r.err==="full")&&dBetween(d,today())<=2)continue;/* 出した人がまだ登録されていない：2日のあいだは送り直す */delete m.w;save()}}finally{OUT_BUSY=0}}
 if(typeof document!=="undefined")document.addEventListener("visibilitychange",()=>{if(!document.hidden)srvTick()});
 /* 名前のかぶり（登録のとき）：サーバーに聞く。届かないときは通す（あとで reg で弾かれたら名前を変えてもらう） */
 async function srvNameTaken(n){if(!srvOn())return false;const r=await srvCall("name?name="+encodeURIComponent(n)+"&uid="+encodeURIComponent(myUid()),null,5000);return !!(r&&r.taken)}
@@ -2298,7 +2303,7 @@ function muniPick(z,city){REG.mode="muni";
   $("#pick").innerHTML=`<div class="okbox"><div style="flex:1"><div class="mute">${z?`〒${z.slice(0,3)}-${z.slice(3)}　`:""}石川県${city}</div><b>${city}として参戦します</b></div></div>
   <div class="notice" style="margin:8px 0">石川県内（金沢市外）の方は、市町村ごとのチームで、金沢の校下と同じ番付で競います。</div>${lockNote("市町村")}
   <button class="pri" onclick="doMuni('${city}')">${city}で参戦する</button>`}
-function doMuni(city){S.muni=city;S.kouka="";S.zip=REG.zip;if(S.kzTrial){delete S.kz;delete S.kzTrial}S.lock=SEASON_ID;S.tick=today();save();if(REG.fin&&(!S.name||!S.age)){REG.step=1;return register()}home()}
+function doMuni(city){S.muni=city;S.kouka="";S.zip=REG.zip;if(S.kzTrial){delete S.kz;delete S.kzTrial}S.lock=SEASON_ID;S.tick=today();save();invRec();if(REG.fin&&(!S.name||!S.age)){REG.step=1;return register()}home()}
 /* 県外 → いま人数の少ない校下へ配属（同じ郵便番号なら同じ結果・選びなおしはできない） */
 function kenK(z){const d=kzOnly(),mn=Math.min(...d.map(x=>x.m)),L=d.filter(x=>x.m===mn).map(x=>x.k).sort();return L[hash(z+SEASON_ID)%L.length]}
 function kenPick(z,pref){REG.mode="ken";const k=kenK(z||("pref:"+pref)),I=kInfo(k);
@@ -2312,7 +2317,9 @@ function doReg(k,resident){S.muni="";S.kouka=k;S.zip=resident?REG.zip:"";if(S.kz
   home()}
 /* 誘った人の記録：援軍のリンク・10問クイズの果たし状・札バトルの果たし状、どれから来ても援軍に数える（2026-12-12 運営「そうした方が広がる」）。
    来た人が合計3日遊んだら、誘った人に+100石と援軍+1名（本番はサーバーで数える） */
-function invRec(){const i=invRaw("i").slice(0,40);if(!i||S.invBy||i===myUid())return;S.invBy=i;S.from=invRaw("from").slice(0,20);S.invSrc=Q_.get("h")?"quiz":Q_.get("f")?"fuda":"link"}
+function invRec(){const p=S.invP||{},i=(invRaw("i")||p.i||"").slice(0,40);if(!i||S.invBy||myUid().startsWith(i))return;S.invBy=i;S.from=(invRaw("from")||p.from||"").slice(0,20);S.invSrc=Q_.get("h")?"quiz":Q_.get("f")?"fuda":p.src||"link";delete S.invP;save()}
+/* 参加の前にページを読み直しても、さそった人がわかるように控えておく（2026-12-25 インスタからの参加の通し確認） */
+function invKeep(){const i=invRaw("i").slice(0,40);if(S.lock||!i||myUid().startsWith(i))return;S.invP={i,from:invRaw("from").slice(0,20),src:Q_.get("h")?"quiz":Q_.get("f")?"fuda":"link"};save()}
 
 
 
@@ -2877,7 +2884,7 @@ function nhPrize(){const r=dayRec();if(r.nhPrize){toast("きょうの御褒美�
  r.nhPrize=1;const g="+"+f1(addKoku(15,"きょうの御褒美",0,1))+"石"/* 倍率をかけず15石ちょうど *//* 2026-12-09 運営：50→15石 */;save();hd();try{SE("win")}catch(e){}
  infoPop({title:"きょうの御褒美",body:`<div class="nhPzBig"></div><p style="text-align:center;font-size:22px;font-weight:900;color:#ffd76a">${g}</p><p class="mute" style="text-align:center">6つ全部 遊びました。またあした！</p>`});homeNew()}
 
-function home(){srvTick();if(typeof ktSrv==="function")setTimeout(ktSrv,0);if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQuit==="function"&&document.getElementById("sohoW"))sohoQuit(true);if(typeof hsBonusGive==="function")setTimeout(hsBonusGive,400);if(typeof fbPendPop==="function")setTimeout(fbPendPop,900);if(typeof shobuResPop==="function")setTimeout(shobuResPop,700);abar.className="abar";seasonCheck();if(S.lock&&S.name&&seasonOver())return seasonResult();if(VIEW!=="home"&&!HUB_KEEP){HUB_SEC="";HUB_GRP=HUB_RET||""}HUB_RET="";HUB_KEEP=0;if(!S.lock)return (!S.name&&!S.trialDay)?trial():register();if(REG.fin||!S.name||!S.age){REG.fin=1;REG.step=1;return register()}trialPay();bgTick();msDay("login");
+function home(){srvTick();if(typeof ktSrv==="function")setTimeout(ktSrv,0);if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQuit==="function"&&document.getElementById("sohoW"))sohoQuit(true);if(typeof hsBonusGive==="function")setTimeout(hsBonusGive,400);if(typeof fbPendPop==="function")setTimeout(fbPendPop,900);if(typeof shobuResPop==="function")setTimeout(shobuResPop,700);abar.className="abar";seasonCheck();if(S.lock&&S.name&&seasonOver())return seasonResult();if(VIEW!=="home"&&!HUB_KEEP){HUB_SEC="";HUB_GRP=HUB_RET||""}HUB_RET="";HUB_KEEP=0;if(!S.lock)return (!S.name&&!S.trialDay&&!S.hsBonus)?trial():register();/* 10問クイズ・札バトルから来た人は、もう遊んでいるので試しの一問は出さない（2026-12-25） */if(REG.fin||!S.name||!S.age){REG.fin=1;REG.step=1;return register()}trialPay();bgTick();msDay("login");
   dailyTick();kayoiStamp();
   const r=dayRec(),rk=ranking(),myI=rk.findIndex(x=>x.k===kF()),my=rk[myI],t=totals();rkSnap(rk);const rem=Math.max(0,GOAL-t.koku),fin=rem>0&&rem<=FIN_REM;
   const nk=nyQ();
@@ -5766,7 +5773,7 @@ function kzBattle(){abar.className="abar";const b=KB,me=b.s[0],cp=b.s[1];
     const sk=who=>`<div class="kbSide ${who}"><div class="kbAct" id="kb_${who}"><div id="kbC_${who}"></div></div><div class="kbInfo"><div class="kbHpW"><div class="kbHp big"><i id="kbhp_${who}"></i></div><span id="kbhpt_${who}"></span></div><div class="kbKiW" id="kbK_${who}"></div><div class="kbSt" id="kbS_${who}"></div><div class="kbBench" id="kbB_${who}"></div></div></div>`;
     app.innerHTML=`<div class="card kb" id="kbBox"><div class="kbHead"><b>${(b.opp||KZ_DOJO[b.stage]).n}</b><span>速さ ${me.spd}：${cp.spd}</span></div>
      ${sk("cp")}<div class="kbVs" id="kbVs"></div>${sk("me")}<div class="kbLog" id="kbLog"></div><div class="kbCmd" id="kbCmd"></div><div class="mute kbHelpL" id="kbHelp"></div></div>
-     <button class="backb" onclick="const t=KB.stage==='t';KB.over=true;KB=null;if(t){delete dayRec().tjo;save();tjOpen()}else kzDojo()">${YA("l")} 降参して${b.stage==="t"?"辻試合":"道場"}へ</button>`;$("#kbBox")._b=b}
+     <button class="backb" onclick="if(KB.stage==='f'){KB.over=true;return fbFinish(false)}const t=KB.stage==='t';KB.over=true;KB=null;if(t){delete dayRec().tjo;save();tjOpen()}else kzDojo()">${YA("l")} ${b.stage==="f"?"降参する":`降参して${b.stage==="t"?"辻試合":"道場"}へ`}</button>`;$("#kbBox")._b=b}
   const kiD=f=>f.c.sk?`${KRB("気","き")}<span class="kbKi">${"●".repeat(f.ki)}${"○".repeat(5-f.ki)}</span>`:`<span class="mute" style="font-size:11px">必殺技なし</span>`;
   [[cp,"cp"],[me,"me"]].forEach(([S,who])=>{const ai=b.view&&b.view[who]!=null?b.view[who]:S.a,a=S.f[ai];b.shownA=b.shownA||{};b.shownA[who]=ai;
     kzSet("kbB_"+who,S.f.map((f,i)=>i===ai?"":`<div class="kbB${kzDH(f)<=0?" ko":""}" >${kzCard(f.id,{size:"mini",star:f.star})}<div class="kbHp"><i style="width:${kzDH(f)/f.max*100}%"></i></div><div class="kbKiS">${f.c.sk?`気${f.ki}`:"必殺なし"}</div></div>`).join("")+(S.x?`<div class="kbB sup">${kzCard(S.x,{size:"mini",star:1})}<div class="kbSupT">補佐</div></div>`:""));
@@ -6434,7 +6441,7 @@ function iabGate(){if(!IAB_RE.test(navigator.userAgent||""))return false;const u
   $("#iabCp").onclick=()=>{const ok=copySync(u);if(ok)toast("リンクをコピーしました");else{try{navigator.clipboard.writeText(u).then(()=>toast("リンクをコピーしました"))}catch(e){}}};
   return true}
 function hsBoot(){if(Q_.get("f")&&typeof fbBoot==="function")return fbBoot();const h=Q_.get("h");if(!h)return false;HS_NEEDJ=0;const p=hsCheck(hsDec(h));if(p)HS_INV={k:p.k,from:p.nm,i:p.u};
-  if(!p&&HS_NEEDJ&&!hsBoot.tried){hsBoot.tried=1;abar.className="abar";app.innerHTML=`<div class="card center"><div class="mute">10問クイズを読み込んでいます…</div></div>`;jjFetch().then(()=>{if(!hsBoot())home()});return true}
+  if(!p&&HS_NEEDJ&&!hsBoot.tried){hsBoot.tried=1;abar.className="abar";app.innerHTML=`<div class="card center"><div class="mute">10問クイズを読み込んでいます…</div></div>`;jjFetch().then(()=>{const hb=hsBoot();invKeep();if(!hb)home()});return true}
   if(!p){setTimeout(()=>infoPop({title:"10問クイズを読めませんでした",body:"<p>リンクが途中で切れているか、書きかえられています。</p>"}),300);return false}
   hsIntro(h);return true}
 
@@ -6476,7 +6483,7 @@ function hsFinish(code,me){const p=hsCheck(hsDec(code)),st=hsSt();if(!p)return h
   hsNotify({id:p.id,to:p.u,nm:(S.name||"名無しの挑戦者").slice(0,20),k:S.lock?kF():"",s:me.s,rid:myUid()+p.id});
   hsResult(code)}
 /* 本人へ届ける：サーバーにのせる（いまは端末に控えるだけ） */
-function hsNotify(m){S.hsOut=(S.hsOut||[]).concat([{...m,d:today()}]).slice(-50);save();if(m.to)srvSend(m.to,"hs",m)}
+function hsNotify(m){S.hsOut=(S.hsOut||[]).concat([{...m,d:today(),w:1}]).slice(-50);save();outFlush()}
 /* 本人が受け取ったとき（サーバーから届いた結果） */
 function hsReceive(m){const st=hsSt(),mine=st.mine[m.id];if(!mine||st.seen[m.rid])return null;st.seen[m.rid]=1;
   const c=hsCmp(mine.s,m.s),kk=c>0?"w":c<0?"l":"d";st.def[kk]++;mine.def=mine.def||{w:0,l:0,d:0};mine.def[kk]++;if(c>0){st.st++;st.best=Math.max(st.best,st.st)}else if(c<0)st.st=0;save();
@@ -6502,7 +6509,7 @@ function hsResult(code){abar.className="abar";const p=hsCheck(hsDec(code)),m=p&&
   ${HS_IG?`<div class="hsLinks"><a class="hsLk" href="${HS_IG}" target="_blank" rel="noopener">📷 百万石クエストのインスタ</a></div>`:""}</div><div class="card"><h2>答えと解説</h2>${list}</div><button class="backb" onclick="hsGoHome()">${YA("l")} ホームへもどる</button>`}
 /* 参加する：登録が終わったら、ふつうのホームへ（2026-11-25 運営）。10問クイズから来た人には参加の特典 */
 function hsJoin(){if(!S.hsBonus){S.hsBonus=1;save()}hsGoHome()}
-function hsBonusGive(){if(S.hsBonus!==1||!S.lock||!S.name)return;S.hsBonus=2;S.kura+=HS_JOIN;save();hd();infoPop({wait:1,title:"🎁 参加の特典",body:`<p class="center" style="font-size:20px"><b>＋${HS_JOIN}石</b></p><p class="center">10問クイズから参加してくれた特典です。蔵の石に入りました（使える石。順位には入りません）。</p>`})}
+function hsBonusGive(){if(S.hsBonus!==1||!S.lock||!S.name)return;S.hsBonus=2;S.kura+=HS_JOIN;save();hd();infoPop({wait:1,title:"🎁 参加の特典",body:`<p class="center" style="font-size:20px"><b>＋${HS_JOIN}石</b></p><p class="center">${S.invSrc==="fuda"?"札バトル":"10問クイズ"}から参加してくれた特典です。蔵の石に入りました（使える石。順位には入りません）。</p>`})}
 function hsGoQuiz(){history.replaceState(null,"",location.pathname);quiz()}
 
 /* 十問の結果画面のボタン */
@@ -6521,7 +6528,7 @@ function hsQuizBtns(){return `<button class="gold" style="margin-top:10px;width:
 function hsMake(){const r=dayRec().quiz,st=hsSt();if(!r)return quiz();HS_BLOB=null;history.replaceState(null,"",location.pathname);
   const d=today(),q=(r.q&&r.q.length===10)?r.q:tenQ(),o=[...(r.ox||"")].map(c=>c==="🟡"?"1":"0").join("");
   let id=Object.keys(st.mine).find(k=>st.mine[k].d===d);
-  if(!id){id=myUid().slice(0,6)+d.replace(/-/g,"").slice(2);st.mine[id]={d,s:hsSum(o,r.tl),m:Math.floor(Math.random()*HS_MSG.length)}}
+  if(!id){id=myUid().slice(0,6)+d.replace(/-/g,"").slice(2);st.mine[id]={d,s:hsSum(o,r.tl),m:Math.floor(Math.random()*HS_MSG.length)}}srvTick();
   const mi=st.mine[id];HS_MK={id,q,o};hsLink();
   abar.className="abar";app.innerHTML=`<div class="card center"><div class="hsT">${IC("katana")} 10問クイズ</div><div class="mute" style="margin-bottom:6px"><span data-noruby>${escH(S.name||"")}</span>殿からの10問クイズ（今日の十問と同じ10問）</div><div style="font-weight:800;margin-bottom:6px">自分の点数 ${hsP(mi.s)}（${[...o].filter(x=>x==="1").length}問正解）</div><div id="hsImg" class="mute">画像をつくっています…</div>
   <div class="hsWhy"><b>ストーリーに出すと</b><ul><li>挑戦されるたびに<b>＋${ECN(HS_PT.try)}石</b>、返り討ちにすると<b>さらに＋${ECN(HS_PT.win)}石</b>（1日${ECN(BTL_CAP)}石まで）</li><li>返り討ちが続くと、連勝がのびる</li><li>10問クイズの勝ち数で決まる「クイズ番付」。季の1位には名所札「色絵雉香炉」（UR）</li></ul></div>
@@ -6664,7 +6671,7 @@ function fbFinish(win){const b=KB,F=FB;KB=null;if(!F)return home();const p=F.p,s
   st.done[p.id]={d:today(),win:win?1:0,got};save();
   fbNotify({id:p.id,to:p.u,nm:(S.name||"名無しの挑戦者").slice(0,20),k:S.lock?kF():"",win:win?1:0,rid:myUid()+p.id});
   const ip=$("#ipop");if(ip)ip.remove();document.body.classList.remove("ipon");fbResult(F.code);FB=null}
-function fbNotify(m){S.fbOut=(S.fbOut||[]).concat([{...m,d:today()}]).slice(-50);save();if(m.to)srvSend(m.to,"fb",m)}
+function fbNotify(m){S.fbOut=(S.fbOut||[]).concat([{...m,d:today(),w:1}]).slice(-50);save();outFlush()}
 /* 本人が受け取ったとき（サーバーから届いた結果）。win＝挑戦した人が勝った */
 function fbReceive(m){const st=fbSt(),mine=st.mine[m.id];if(!mine||st.seen[m.rid])return null;st.seen[m.rid]=1;const c=m.win?-1:1;
   st.def[c>0?"w":"l"]++;mine.def=mine.def||{w:0,l:0,d:0};mine.def[c>0?"w":"l"]++;if(c>0){st.st++;st.best=Math.max(st.best,st.st)}else st.st=0;save();
@@ -6678,7 +6685,7 @@ function fbResult(code){abar.className="abar";const p=fbCheck(hsDec(code)),m=p&&
 
 /* 果たし状をつくる（1日1通。いまの編成で） */
 function fbMake(){const z=kzSt(),st=fbSt();if(!z.starter||z.deck.length<3){toast("先に編成で3枚えらんでください");return kzDeck()}FB_BLOB=null;history.replaceState(null,"",location.pathname);
-  const d=today();let id=Object.keys(st.mine).find(k=>st.mine[k].d===d);if(!id){id="f"+myUid().slice(0,5)+d.replace(/-/g,"").slice(2);st.mine[id]={d}}
+  const d=today();let id=Object.keys(st.mine).find(k=>st.mine[k].d===d);if(!id){id="f"+myUid().slice(0,5)+d.replace(/-/g,"").slice(2);st.mine[id]={d}}srvTick();
   /* 1日1通：その日はじめて出したときの編成で固定（出し直しで別の編成の果たし状が出回らないように） */
   const mi=st.mine[id];if(!mi.mk){const ids=[...z.deck,...(z.x?[z.x]:[])];mi.mk={d:z.deck.slice(),x:z.x||"",s:ids.map(i=>Math.max(1,kzStar(i))),g:ids.map(i=>z.own[i]&&z.own[i].gold?1:0),fd:fdMine(),ab:abSnap(),m:Math.floor(Math.random()*FB_MSG.length)}}FB_MK={id,...mi.mk};fbLink();
   abar.className="abar";app.innerHTML=`<div class="card center"><div class="hsT">${IC("katana")} 札バトル</div><div class="mute" style="margin-bottom:6px"><span data-noruby>${escH(S.name||"")}</span>殿からの札バトル</div><div id="hsImg" class="mute">画像をつくっています…</div>
@@ -7930,7 +7937,7 @@ function opOpen(){if(window.__NOOP||document.getElementById("op-stage"))return;c
       setTimeout(()=>{cancelAnimationFrame(raf);stage.remove();st.remove();document.documentElement.style.overflow=""},700)}})}
 
 /* 起動 */
-jjInit();navInit();if(!iabGate()){if(!hsBoot())home();opOpen();}
+jjInit();navInit();if(!iabGate()){const hb=hsBoot();invKeep();if(!hb)home();opOpen();}
 
 </script>
 </body>

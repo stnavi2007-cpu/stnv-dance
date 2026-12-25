@@ -77,6 +77,15 @@ export class HmqDB extends DurableObject {
   one(q, ...a) { const r = this.sql.exec(q, ...a).toArray(); return r[0] || null; }
   all(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
 
+  // 果たし状のリンクには uid の先頭10文字だけが入る（リンクを短くするため）。先頭から本人をさがす。2人以上に当てはまるときは届けない（2026-12-25）
+  who(v) {
+    const p = S(v, 40); if (p.length < 6 || !/^[0-9a-z]+$/.test(p)) return "";
+    const u = this.one("SELECT uid FROM users WHERE uid=?", p); if (u) return u.uid;
+    if (p.length > 10) return "";
+    const L = this.all("SELECT uid FROM users WHERE uid>=? AND uid<? LIMIT 2", p, p + "{");
+    return L.length === 1 ? L[0].uid : "";
+  }
+
   async auth(b) {
     const uid = S(b && b.uid, 40), key = S(b && b.key, 80);
     if (uid.length < 8 || key.length < 16) return null;
@@ -116,8 +125,8 @@ export class HmqDB extends DurableObject {
     const kouka = clean(b.kouka, 20), age = N(b.age, 0, 120) || 0, g = clean(b.g, 4);
     if (cur) this.sql.exec("UPDATE users SET name=?,nk=?,kouka=?,age=?,g=? WHERE uid=?", name, nk, kouka, age, g, uid);
     else {
-      const inv = S(b.invBy, 40);
-      const okInv = inv && inv !== uid && this.one("SELECT uid FROM users WHERE uid=?", inv) ? inv : null;
+      const inv = this.who(b.invBy);
+      const okInv = inv && inv !== uid ? inv : null;
       this.sql.exec("INSERT INTO users(uid,kh,name,kouka,age,g,inv_by,created,nk) VALUES(?,?,?,?,?,?,?,?,?)", uid, kh, name, kouka, age, g, okInv, Date.now(), nk);
     }
     return { ok: 1, name };
@@ -225,12 +234,12 @@ export class HmqDB extends DurableObject {
   // 果たし状・札バトルの結果を、出した本人へ届ける（届け先 uid は果たし状のリンクに入っている）
   async send(b) {
     const from = await this.auth({ uid: b.fromUid, key: b.fromKey }); if (!from) return { ok: 0, err: "auth", status: 401 };  // 送り主の本人確認（2026-12-25 総チェック8班：作り物の結果を送らせない）
-    const to = S(b.to, 40), kind = S(b.kind, 4);
+    const to = this.who(b.to), kind = S(b.kind, 4);
     if (to === from.uid) return { ok: 0, err: "self", status: 400 };
     this.sql.exec("CREATE TABLE IF NOT EXISTS sent(fr TEXT, too TEXT, kind TEXT, day TEXT, n INT, PRIMARY KEY(fr,too,kind,day))");
     const sn = this.one("SELECT n FROM sent WHERE fr=? AND too=? AND kind=? AND day=?", from.uid, to, kind, jday());
     if (sn && sn.n >= 3) return { ok: 0, err: "limit" };  // 同じ相手へは1日3通まで
-    if (!["hs", "fb"].includes(kind) || !this.one("SELECT uid FROM users WHERE uid=?", to)) return { ok: 0, err: "bad", status: 400 };
+    if (!["hs", "fb"].includes(kind) || !to) return { ok: 0, err: "bad", status: 400 };
     const body = JSON.stringify(b.body || {}).slice(0, 2000);
     const cnt = this.one("SELECT COUNT(*) AS n FROM inbox WHERE uid=?", to).n;
     if (cnt > 300) return { ok: 0, err: "full" };
