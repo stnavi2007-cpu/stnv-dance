@@ -1965,7 +1965,7 @@ const NAISEI=[
 ];
 const NLV=[0,150,500,1200,3000,7000];          // 校下の合計投資でLv1〜5
 const nLv=t=>NLV.filter(x=>t>=x).length-1;
-function nTotals(k){const h=hash(k+"nai"),m=(demo().find(x=>x.k===k)||{m:0}).m;const o={};NAISEI.forEach((n,i)=>{o[n.id]=Math.round(m*((h>>>(i*3))%9)*20)+(k===S.kouka?(S.inv[n.id]||0):0)});return o}
+function nTotals(k){if(srvOn()){const R=srvRankOk()?SRV_RANK:null,mine=k===S.kouka,kk=mine?kF():k,x=((R&&R.kouka)||[]).find(y=>y.kouka===kk),nai=(x&&x.nai)||{},mi=(mine&&R&&R.me&&R.me.inv)||{},o={};NAISEI.forEach(n=>{o[n.id]=Math.max(0,Math.round((nai[n.id]||0)-(mine?(mi[n.id]||0):0)))+(mine?(S.inv[n.id]||0):0)});return o}const h=hash(k+"nai"),m=(demo().find(x=>x.k===k)||{m:0}).m;const o={};NAISEI.forEach((n,i)=>{o[n.id]=Math.round(m*((h>>>(i*3))%9)*20)+(k===S.kouka?(S.inv[n.id]||0):0)});return o}
 const myLv=id=>S.lock?nLv(nTotals(S.kouka)[id]):0;
 // 建物カードの写真（撮影した写真を入れると、イラストの代わりに写真で表示）
 // 建物の絵（MUSE作の絵画風。届いたものから差し替え。ないものはドット絵）
@@ -2045,6 +2045,11 @@ function dayRec(){return S.days[today()]||(S.days[today()]={})}
    uid＝人の番号（果たし状のリンクに入る）／skey＝本人だけの合言葉（このスマホの中だけ。記録を書きかえるときに要る） */
 const SRV="https://hmq-server.stnavi2007.workers.dev";
 const srvOn=()=>!!SRV;
+/* 名前の正規化（2026-12-25 fix6）：全角半角をそろえ、見えない文字・画面を壊す記号をのぞき、空白は1つに（サーバーの NM と同じ） */
+const nmFix=v=>String(v==null?"":v).normalize("NFKC").replace(/[\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff\u00ad]/g,"").replace(/[<>"'&\u0000-\u001f\u007f]/g,"").replace(/\s+/g," ").trim().slice(0,12);
+/* つながらないとき（最後の通信が届かなかった・オフライン）は番付などに短く出す */
+let SRV_NG=0;const srvNG=()=>srvOn()&&!!(SRV_NG||(typeof navigator!=="undefined"&&navigator.onLine===false));
+const SRV_NG_T=()=>srvNG()?`<div class="mute" style="font-size:12px;color:#ff9a8f;margin:2px 0 4px">つながっていません</div>`:"";
 const DEMO_T=()=>srvOn()?"":`<span class="tag">デモ</span>`;/* サーバーの本物を出すところでは「デモ」の札を出さない */
 const srvKey=()=>{if(!S.skey){const a=new Uint8Array(18);(crypto.getRandomValues?crypto.getRandomValues(a):a.forEach((_,i)=>a[i]=Math.random()*256|0));S.skey=[...a].map(x=>x.toString(16).padStart(2,"0")).join("");save()}return S.skey};
 const srvAuth=()=>({uid:myUid(),key:srvKey()});
@@ -2052,24 +2057,24 @@ async function srvCall(p,body,ms){if(!SRV)return null;const c=typeof AbortContro
   try{const r=await fetch(SRV+"/api/"+p,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:c&&c.signal}:{signal:c&&c.signal});return await r.json()}catch(e){return null}finally{clearTimeout(t)}}
 let SRV_RANK=null;try{const c=JSON.parse(localStorage.getItem("hmq_rank")||"null");if(c&&c.ok)SRV_RANK=c}catch(e){}
 const srvRankOk=()=>srvOn()&&SRV_RANK&&SRV_RANK.season===SEASON_ID;
-async function srvReg(){if(!srvOn()||!S.name||!S.lock)return null;const r=await srvCall("reg",{...srvAuth(),name:S.name,kouka:kF(),age:S.age||0,g:S.g||"",invBy:S.invBy||""});
-  if(r&&r.ok){S.srvReg=S.name+"|"+kF();save()}return r}
+async function srvReg(){if(!srvOn()||!S.name||!S.lock)return null;{const n=nmFix(S.name);if(n&&n!==S.name){S.name=n;save()}}const r=await srvCall("reg",{...srvAuth(),name:S.name,kouka:kF(),age:S.age||0,g:S.g||"",invBy:S.invBy||""});
+  if(r&&r.ok){if(r.name&&r.name!==S.name)S.name=r.name;S.srvReg=S.name+"|"+kF();save()}return r}
 /* 送る記録：前に送った分から変わっていなければ null（送らない＝無料枠の節約） */
 function srvSyncBody(){if(!S.lock||!S.name||S.srvReg!==S.name+"|"+kF())return null;
   const h=hsSt(),fb=fbSt(),koku=Math.round((S.koku||0)*10)/10,quiz=Math.max(0,(h.rec.w||0)+(h.def.w||0)-(S.hsB||0)),battle=Math.max(0,(fb.rec.w||0)+(fb.def.w||0)-(S.fbB||0));
-  const o=S.srvSent||{};if(o.s===SEASON_ID&&o.d===today()&&o.koku===koku&&o.quiz===quiz&&o.battle===battle)return null;
-  return {season:SEASON_ID,day:today(),koku,quiz,battle,kouka:kF()}}
+  const o=S.srvSent||{};if(o.s===SEASON_ID&&o.d===today()&&o.koku===koku&&o.quiz===quiz&&o.battle===battle&&o.iv===JSON.stringify(S.inv||{}))return null;
+  return {season:SEASON_ID,day:today(),koku,quiz,battle,kouka:kF(),inv:S.inv||{}}}
 function srvRankIn(r){if(r&&r.ok){if(typeof r.tkkill==="number"&&typeof TK_KILL_SRV!=="undefined")TK_KILL_SRV=r.tkkill;SRV_RANK={...r,at:Date.now(),kdate:today()};try{localStorage.setItem("hmq_rank",JSON.stringify(SRV_RANK))}catch(e){}}}
 function srvInboxIn(r){if(!r||!r.ok||!r.msgs)return;for(const m of r.msgs){try{if(m.kind==="hs")hsReceive(m.body);else if(m.kind==="fb")fbReceive(m.body);else if(m.kind==="inv")inviteArrived()}catch(e){}}}
 /* ホームを開いたときなどに呼ぶ：5分に1回まで、記録の送信・番付の受け取り・知らせの受け取りを「まとめて1回の通信」で行う（2026-12-25 MUSE第214回：人が増えても無料枠に収まるように回数を3分の1に）。
    時刻のずれは、別の仕組み（qClockOk の srvTime：このページの時刻）で見ているので、ここでは見ない。画面は書きかえない（次に開いたときに反映：画面が勝手に動かないように） */
 let SRV_T=0,SRV_BUSY=0;
 async function srvTick(force){if(!srvOn()||SRV_BUSY)return;const now=Date.now();if(!force&&now-SRV_T<300000)return;SRV_BUSY=1;SRV_T=now;
-  try{if(S.lock&&S.name&&S.srvReg!==S.name+"|"+kF()){const g=await srvReg();if(g&&g.taken){srvTaken();return}if(!g||!g.ok)return}
+  try{if(S.lock&&S.name&&S.srvReg!==S.name+"|"+kF()){const g=await srvReg();if(g&&g.taken){srvTaken();return}if(!g){SRV_NG=1;return}if(!g.ok)return}
     const sy=srvSyncBody();
     const r=await srvCall("tick",{...srvAuth(),sync:sy,rank:{season:SEASON_ID,kouka:kF()||"",kdate:today(),sday:shobuYday()}});
-    if(!r||!r.ok)return;
-    if(sy&&r.sync&&r.sync.ok&&!r.sync.skip){S.srvSent={s:sy.season,d:sy.day,koku:sy.koku,quiz:sy.quiz,battle:sy.battle};save()}
+    if(!r||!r.ok){SRV_NG=1;return}SRV_NG=0;
+    if(sy&&r.sync&&r.sync.ok&&!r.sync.skip){S.srvSent={s:sy.season,d:sy.day,koku:sy.koku,quiz:sy.quiz,battle:sy.battle,iv:JSON.stringify(sy.inv||{})};save()}
     if(r.reg===false&&S.srvReg){S.srvReg="";save()}/* サーバーに登録が無い（作り直したなど）→ 次の回に登録し直す */
     srvRankIn(r.rank);srvInboxIn(r.inbox)}finally{SRV_BUSY=0}}
 /* 登録で名前がかぶっていたとき：本人に知らせて、名前の入れ直しへ（2026-12-25 総チェック8班「弾かれても何も出ない」） */
@@ -2084,7 +2089,7 @@ async function srvNameTaken(n){if(!srvOn())return false;const r=await srvCall("n
 function srvDemo(){const R=srvRankOk()?SRV_RANK:null,K={};(R&&R.kouka||[]).forEach(x=>K[x.kouka]=x);
   const row=(k,mu)=>({k,...(mu?{mu:1}:{}),m:(K[k]||{}).n||0,koku:Math.round((K[k]||{}).sum||0)});
   const list=KOUKA.map(k=>row(k));(typeof IK_CITY!=="undefined"?IK_CITY:[]).filter(c=>c!=="金沢市").forEach(c=>list.push(row(c,1)));
-  const me=list.find(x=>x.k===kF());if(me&&S.lock){const mine=R&&R.me&&R.me.koku;if(mine){me.koku=Math.max(0,Math.round(me.koku-mine.v+(S.koku||0)))}else{me.m+=1;me.koku+=Math.round(S.koku||0)}}
+  const me=list.find(x=>x.k===kF());if(me&&S.lock){const mine=R&&R.me&&R.me.koku;if(mine||(R&&R.me&&R.me.has)){me.koku=Math.max(0,Math.round(me.koku-(mine?mine.v:0)+(S.koku||0)))}else{me.m+=1;me.koku+=Math.round(S.koku||0)}}
   return list}
 function demo(){if(srvOn())return srvDemo();
   const elapsed=Math.min(SEASON_DAYS,Math.max(1,dBetween(SEASON_START,today())+1));
@@ -2103,7 +2108,7 @@ function srTrophy(){const nm=k=>SB_NM[hash(SEASON_ID+k+"srn")%SB_NM.length],kk=k
   const T=[["koku","石高番付","m03",sv("koku",dv("koku",3800,5200)),Math.round(S.koku*10)/10,v=>f1(v)+"石","この季に集めた石の多さを、一人ずつ比べます"],
     ["quiz","クイズ番付","m01",sv("quiz",dv("quiz",40,90)),qW,v=>v+"勝","10問クイズの果たし状で勝った数です（自分から挑んで勝った数＋挑まれて返り討ちにした数）"],
     ["battle","札バトル番付","m02",sv("battle",dv("battle",60,150)),bW,v=>v+"勝","札バトルの果たし状で勝った数です（自分から挑んで勝った数＋挑まれて返り討ちにした数）"]];
-  return T.map(([k,lab,id,dem,my,fm,d])=>{const t=sT(k),mine=srvOn()?(my>0&&my>=dem):my>dem;return {id,lab,c:MSM[id],me:mine,nm:mine?S.name:(srvOn()?(t?t.name:"—"):nm(k)),kk:mine?me:(srvOn()?(t?tN({k:t.kouka,mu:!KOUKA.includes(t.kouka)}):""):kk(k)),v:(srvOn()&&!t&&!mine)?"":fm(mine?my:dem),my:fm(my),d}})}
+  return T.map(([k,lab,id,dem,my,fm,d])=>{const t=sT(k),mine=my>0&&my>=dem;return {id,lab,c:MSM[id],me:mine,nm:mine?S.name:(srvOn()?(t?t.name:"—"):nm(k)),kk:mine?me:(srvOn()?(t?tN({k:t.kouka,mu:!KOUKA.includes(t.kouka)}):""):kk(k)),v:(srvOn()&&!t&&!mine)?"":fm(mine?my:dem),my:fm(my),d}})}
 /* ===== 季の結果発表（2026-12-12 運営「季の結果発表の画面 作れ」）=====
    校下の順位はいまは見本（デモ）。サーバーにつないだら本物の結果に替わる */
 function seasonResult(){VIEW="home";abar.className="abar";window.scrollTo(0,0);
@@ -2114,13 +2119,13 @@ function seasonResult(){VIEW="home";abar.className="abar";window.scrollTo(0,0);
   const ktBest=kt.length?Math.max(...kt.map(x=>x.pt||0)):0;
   const a=S.ara&&S.ara.sid===SEASON_ID?S.ara:null,kz=kzSt(),kzN=Object.keys(kz.own||{}).filter(id=>!kzTou(id)).length,msN=Object.keys(msSt().got||{}).length;
   const medal=i=>i<3?`<span class="srMd m${i}">${i+1}</span>`:`<span class="srMd">${i+1}</span>`;
-  const row=(x,i)=>`<div class="srR${x.k===me?" me":""}">${medal(i)}<span class="kf sm">${flagSvg(x.k,color(x.k))}</span><b>${tN(x)}</b><em>${fmt(x.koku)}石</em></div>`;
+  const row=(x,i)=>`<div class="srR${x.k===me?" me":""}">${medal(tieI(rk,i,"koku"))}<span class="kf sm">${flagSvg(x.k,color(x.k))}</span><b>${tN(x)}</b><em>${fmt(x.koku)}石</em></div>`;
   const st=(lab,v,u)=>`<div class="srS"><small>${lab}</small><b>${v}</b>${u?`<i>${u}</i>`:""}</div>`;
   app.innerHTML=`<div id="srW">
   <div class="srHero"><img class="srMon" src="hyakumangoku_img/mark_t.webp${IMGQ}" alt="百万石クエストの家紋" draggable="false"><div class="srK">第${SEASON_N+1}季　結果発表</div><div class="srD">${md(SEASON_START)}〜${md(end)}・${SEASON_DAYS}日間</div></div>
   <div class="card srWin"><div class="srL">${IC("iwai","22px")} 優勝 ${DEMO_T()}</div><div class="srWf"><span class="kf">${flagSvg(top.k,color(top.k))}</span><b>${tN(top)}</b></div><div class="srWk">${fmt(top.koku)}<small>石</small></div><div class="mute">参加 ${top.m}人${top.k===me?"・<b>わが校下が天下一！</b>":""}</div></div>
   <div class="card"><h2>${IC("kourou")} 校下の番付 ${DEMO_T()}</h2>${rk.slice(0,10).map(row).join("")}${myI>=10?`<div class="srGap">…</div>${row(my,myI)}`:""}
-    <div class="srMy">${kName()}は <b>${myI+1}位</b> / ${rk.length}　（${fmt(my.koku)}石・${my.m}人）</div></div>
+    <div class="srMy">${kName()}は <b>${tieI(rk,myI,"koku")+1}位</b> / ${rk.length}　（${fmt(my.koku)}石・${my.m}人）</div></div>
   <div class="card"><h2>${IC("chizu")} みんなで百万石 ${DEMO_T()}</h2><div class="nhBar"><i style="width:${Math.min(100,t.koku/GOAL*100)}%"></i></div><div class="mute">金沢と県内みんなの石高 <b>${fmt(t.koku)}石</b>（${t.koku>=GOAL?"<b>百万石に届きました！</b>":"百万石まで あと"+fmt(GOAL-t.koku)+"石"}）</div></div>
   <div class="card"><h2>${IC("noryoku")} <span data-noruby>${escH(S.name)}</span>の第${SEASON_N+1}季</h2>
     <div class="srG">${st("この季の石",f1(S.koku),"石")}${st("位",TITLES[RL()][1])}${st("遊んだ日",days,"日")}${st("偉人札",kzN,"/"+KZ.length)}${st("名所札",msN,"枚")}${st("荒山合戦",a?`${a.clr}/3幕`:"―",a&&a.kill?"温井討伐":"")}${st("百万石検定",kt.length?fmt(ktBest)+"点":"―",kt.length?`最高・${kt.length}回`:"")}</div>
@@ -2136,6 +2141,8 @@ function totals(){const d=demo();return {koku:d.reduce((s,x)=>s+x.koku,0),m:d.re
 /* 2026-12-03 運営「作柄のシステムいる？計算ややこしくしてるだけ。やめようぜ」→ 作柄はやめた（いつも×1） */
 function sakugara(){return {m:1,n:"平年作"}}
 // 幕内＝横綱・大関・関脇・小結＋前頭1〜16枚目、その下が十両1〜14枚目、さらに下が幕下
+/* 同点は同じ順位（2026-12-25 fix6）：前の人と同じ点なら、さかのぼって同じ位置にする */
+const tieI=(L,i,f)=>{const g=typeof f==="function"?f:x=>x[f];while(i>0&&L[i-1]&&g(L[i-1])===g(L[i]))i--;return i};
 const BANZUKE=i=>{if(i<4)return ["横綱","大関","関脇","小結"][i];const f=(n,k)=>k===1?`${n}筆頭`:`${n}${k}枚目`;if(i<20)return f("前頭",i-3);if(i<34)return f("十両",i-19);return f("幕下",i-33)};
 const BZ_DIV=i=>i===0?"幕内":i===20?"十両":i===34?"幕下":"";
 // 位：加賀藩の家臣団の格式（金沢検定の内容）。毎日遊ぶ人で、足軽まで約5日・藩主まで約1年半・百万石まで約2年
@@ -2234,7 +2241,7 @@ function register(){abar.className="abar";
 function ageInfo(a){if(!a||a<1||a>120)return `<span class="mute">年齢を入れると、昔の言い回しで年代が出ます</span>`;const g=ageG(a),w=S.ageGo?null:ageWord(a);
   return `<div><b class="agen">${g.n}</b><small>（${g.y}）</small> <span class="mute">${g.max<200?g.min+"〜"+g.max+"歳":g.min+"歳以上"}・${g.d}</span></div>${w?`<div class="mute">あなたの年の呼び名：<b style="color:var(--gold2)">${w.n}</b>（${w.y}）…${w.d}</div>`:""}`}
 const AGE_REP={warabe:10,wakashu:22,sonen:37,toshiyori:55,inkyo:72};
-function ageGPick(id){S.name=$('#nm').value.trim();S.ageGo=1;S.age=AGE_REP[id];S.a=ageArt(S.age);register()}
+function ageGPick(id){S.name=nmFix($('#nm').value);S.ageGo=1;S.age=AGE_REP[id];S.a=ageArt(S.age);register()}
 /* ===== 名前のチェック（2026-11-27 運営「名前かぶり防止、卑猥な言葉、NGワードも全部弾け」） =====
    ひらがな・カタカナ・全角半角・大文字小文字をそろえ、空白や記号（・○＊.- など）を抜いてから調べる＝「ま ん こ」「マ・ン・コ」も弾く。
    NG_SUB：どこかに入っていたら弾く／NG_EQ：名前がその言葉だけなら弾く（「しね」は「よしねこ」などにも入るため）。
@@ -2247,7 +2254,7 @@ const NG_EQ=["しね","しんで","きえろ","ばか","あほ","まぬけ","ぶ
 const nmNorm=s=>String(s||"").normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s　・･.,，、。_\-ー〜~*＊○●◯×✕☆★♪♡❤︎!！?？/\\|'"`^@#$%&()（）「」『』\[\]【】<>＜＞=+:;]/g,"");
 const nameTaken=n=>false;  /* サーバーができたら：ほかの人が使っている名前なら true */
 function nameNG(s){const n=nmNorm(s);if(!n)return "";if(NG_SUB.some(w=>n.includes(nmNorm(w))))return "使えない言葉が入っています";if(NG_EQ.some(w=>n===nmNorm(w)))return "その名前は使えません";if(nameTaken(String(s).trim()))return "その名前は、もうほかの人が使っています";return ""}
-function regNext(){S.name=$('#nm').value.trim();const a=S.ageGo&&!$('#age').value?S.age:(parseInt(($('#age').value||"").replace(/\D/g,""))||0);
+function regNext(){S.name=nmFix($('#nm').value);const a=S.ageGo&&!$('#age').value?S.age:(parseInt(($('#age').value||"").replace(/\D/g,""))||0);
   if(!S.name)return toast('なまえを入れてください');{const ng=nameNG(S.name);if(ng){S.name='';return toast(ng+'。別の名前にしてください')}}if(a<1||a>120)return toast('年齢を入れてください');if(srvOn()&&REG.nmOk!==S.name){const nm=S.name;srvNameTaken(nm).then(t=>{if(t){toast('その名前は、もうほかの人が使っています。別の名前にしてください')}else{REG.nmOk=nm;regNext()}});return}S.age=a;S.a=ageArt(a);if(REG.fin&&S.lock){REG.fin=0;save();return home()}REG.step=2;register()}
 function zipGo(silent){const z=($("#zip").value||"").replace(/\D/g,"");REG.zip=z;
   if(z.length!==7){if(!silent)toast("7桁で入れてください");return}
@@ -2261,12 +2268,12 @@ function zipGo(silent){const z=($("#zip").value||"").replace(/\D/g,"");REG.zip=z
     ${c.map(k=>`<button class="kitem kgo" style="width:100%;margin-top:8px" onclick="pickK('${k}',true)"><span class="kf">${flagSvg(k,color(k))}</span><span class="kn">${k}校下<small>${kInfo(k).y||""}${kInfo(k).r?"・"+kInfo(k).r+"地域":""}</small></span><span class="kgob">ここで参戦 ${IC("gunbai","1.2em")}</span></button>`).join("")}
     <div class="notice" style="margin:8px 0">同じ町でも丁目で校下が分かれることがあります。ちがう場合は下から選んでください。</div><button style="width:100%" onclick="pickList()">ちがう（61校下から選ぶ）</button>`;return}
   pickList()}
-function pickList(){const d=kzOnly();const s=REG.sort||(REG.sort="many");
+function pickList(){if(srvOn()&&!srvRankOk()&&Date.now()-SRV_T>15000)srvTick(true).then(()=>{if(srvRankOk()&&document.getElementById("pick")&&document.querySelector("#pick .klist"))pickList()});const d=kzOnly();const s=REG.sort||(REG.sort="many");
   const RG=[...new Set(KDATA.map(x=>x.r))];
   const L=d.slice().sort((a,b)=>s==="many"?b.m-a.m:s==="few"?a.m-b.m:s==="area"?(RG.indexOf(kInfo(a.k).r)-RG.indexOf(kInfo(b.k).r))||a.k.localeCompare(b.k,"ja"):a.k.localeCompare(b.k,"ja"));
   $("#pick").innerHTML=`${REG.mode?`<div class="notice" style="margin:10px 0">${REG.mode==="kz"?`金沢市内（${(REG.towns||[]).join("・")}）です。この町の校下はまだ自動で判定できないので、下から選んでください。`:"金沢市内の郵便番号です。この番号の校下はまだ自動で判定できないので、下から選んでください。"}</div>`:`<h3 class="regLh">校下から選ぶ</h3>`}
   <div class="seg sm">${[["many","人が多い順"],["few","少ない順"],["area","地域別"],["name","名前順"]].map(([v,l])=>`<button class="${s===v?"on":""}" onclick="REG.sort='${v}';pickList()">${l}</button>`).join("")}</div>
-  <div class="mute" style="margin:6px 0">人数は<b>デモ用の仮の数字</b>です</div>
+  ${!srvOn()?`<div class="mute" style="margin:6px 0">人数は<b>デモ用の仮の数字</b>です</div>`:SRV_NG_T()}
   <div class="klist">${L.map(x=>`<button class="kitem" onclick="pickK('${x.k}')"><span class="kf">${flagSvg(x.k,color(x.k))}</span><span class="kn">${x.k}<small>${kInfo(x.k).r?kInfo(x.k).r+"地域・":""}${fmt(x.koku)}石</small></span><span class="km">${x.m?`${x.m}人`:`<b class="first">0人・一番乗り</b>`}</span></button>`).join("")}</div>`}
 function pickK(k,res){REG.res=!!res;const m=demo().find(x=>x.k===k).m;
   $("#pick").innerHTML=`<div class="okbox">${flagSvg(k,color(k))}<div><b>${k}校下</b>で参戦します<div class="mute">いま ${m}人</div></div></div>${lockNote()}<button class="pri" onclick="doReg('${k}',REG.mode==='kz')">${k}校下で参戦する</button><button style="width:100%;margin-top:8px" onclick="pickList()">えらびなおす</button>`}
@@ -2762,7 +2769,7 @@ const KG_NM=["じーま","まつ","ひでお","はるな","こうた","さち","
 /* 番付の数字とそろえる：人数＝その校下の参加人数（自分をふくむ）、仲間の石の合計＝校下の石高−自分の石 */
 function kgMates(){if(srvOn()){const L=((srvRankOk()&&SRV_RANK.mates)||[]).map(x=>({nm:x.name,p:Math.round(x.v)}));L.push({nm:S.name||"あなた",p:Math.round(S.koku||0),me:1});return L.sort((a,b)=>b.p-a.p)}const k=kF(),x=ranking().find(y=>y.k===k)||{m:1,koku:0},mine=Math.round(S.koku||0),n=Math.max(0,(x.m||1)-1),rest=Math.max(0,x.koku-mine),r=rng(hash(k+SEASON_ID+"km")),o=hash(k+"kmo")%KG_NM.length;
   const w=[...Array(n)].map(()=>.3+r()),sw=w.reduce((a,b)=>a+b,0)||1;const L=w.map((v,i)=>({nm:KG_NM[(o+i)%KG_NM.length],p:Math.round(rest*v/sw)}));L.push({nm:S.name||"あなた",p:mine,me:1});return L.sort((a,b)=>b.p-a.p)}
-function kgPop(){const L=kgMates(),i=L.findIndex(x=>x.me),row=(v,j)=>`<div class="ouR ${v.me?"me":""}"><span>${j+1}位　<span data-noruby>${escH(v.nm)}</span>${v.me?"（あなた）":""}</span><b>${fmt(v.p)}石</b></div>`;
+function kgPop(){const L=kgMates(),i=L.findIndex(x=>x.me),row=(v,j)=>`<div class="ouR ${v.me?"me":""}"><span>${tieI(L,j,"p")+1}位　<span data-noruby>${escH(v.nm)}</span>${v.me?"（あなた）":""}</span><b>${fmt(v.p)}石</b></div>`;
   infoPop({title:`${kName()}の中の番付`,body:`<div class="mute" style="font-size:12px;margin-bottom:6px">このシーズンに集めた石の順（${L.length}人${srvOn()?"":"・デモ"}）</div>${L.slice(0,10).map(row).join("")}${i>=10?`<div class="mute center">…</div>${row(L[i],i)}`:""}`})}
 function homeNew(){
  const r=dayRec(),lv=RL(),nx=TITLES[lv+1],t=S.total||0,rk=ranking(),me=kF(),myI=rk.findIndex(x=>x.k===me),my=rk[myI]||{koku:0,m:0},up=myI>0?rk[myI-1]:null,dn=rk[myI+1],tt=totals();
@@ -2802,10 +2809,10 @@ function homeNew(){
  </section>
  <section class="nhPg" id="nhP3"><div class="nhIn">
   <button class="nhBox" onclick="nhGo(&quot;secOpen('all')&quot;)"><div class="nhRow"><b>みんなで百万石</b><b class="gd">${(Math.min(100,tt.koku/GOAL*100)).toFixed(1)}%</b></div><div class="nhBar"><i style="width:${Math.min(100,tt.koku/GOAL*100)}%"></i></div><small>全員で百万石に届くか、${SEASON_DAYS}日で決着</small></button>
-  <button class="nhBox" onclick="nhGo(&quot;secOpen('rank')&quot;)"><small>わが${isMuni()?"市町":"校下"}</small><div class="nhRow"><b class="big">${kName()}</b><span class="nhBz">番付 <b>${BANZUKE(myI)}</b></span></div>
+  <button class="nhBox" onclick="nhGo(&quot;secOpen('rank')&quot;)"><small>わが${isMuni()?"市町":"校下"}</small><div class="nhRow"><b class="big">${kName()}</b><span class="nhBz">番付 <b>${BANZUKE(tieI(rk,myI,"koku"))}</b></span></div>
    ${up?`<small>${myI}位 ${tN(up)}まで あと <b class="gd">${fmt(up.koku-my.koku)}石</b></small><div class="nhBar"><i style="width:${Math.max(4,Math.min(100,my.koku/up.koku*100))}%"></i></div>`:(dn?`<small>2番手の${tN(dn)}と <b class="gd">${fmt(my.koku-dn.koku)}石</b> の差</small>`:"")}
    <div class="nhRks"><small class="nhMore">番付をぜんぶ見る ▶</small>${rowK(up,myI-1)}${rowK(my,myI,1)}${rowK(dn,myI+1)}</div><small>${fmt(my.m)}人が参加（デモ）</small></button>
-  ${(()=>{const L=kgMates(),i=L.findIndex(x=>x.me),me=L[i],up=L[i-1];return `<button class="nhBox" onclick="kgPop()"><small>わが${isMuni()?"市町":"校下"}の中で</small><div class="nhRow"><b class="big">${i+1}位</b><span class="nhBz">${L.length}人中</span></div>${up?`<small>${i}位まで あと <b class="gd">${fmt(up.p-me.p)}石</b></small><div class="nhBar"><i style="width:${Math.max(4,Math.min(100,me.p/Math.max(1,up.p)*100))}%"></i></div>`:`<small><b class="gd">わが${isMuni()?"市町":"校下"}の一番手</b>${L.length<2?"（仲間がふえると順位が動きます）":""}</small>`}<div class="nhRks"><small class="nhMore">上位10人を見る ▶</small></div><small>このシーズンの石で比べます（デモ）</small></button>`})()}
+  ${(()=>{const L=kgMates(),i=L.findIndex(x=>x.me),me=L[i],up=L[i-1];return `<button class="nhBox" onclick="kgPop()"><small>わが${isMuni()?"市町":"校下"}の中で</small><div class="nhRow"><b class="big">${tieI(L,i,"p")+1}位</b><span class="nhBz">${L.length}人中</span></div>${up?`<small>${i}位まで あと <b class="gd">${fmt(up.p-me.p)}石</b></small><div class="nhBar"><i style="width:${Math.max(4,Math.min(100,me.p/Math.max(1,up.p)*100))}%"></i></div>`:`<small><b class="gd">わが${isMuni()?"市町":"校下"}の一番手</b>${L.length<2?"（仲間がふえると順位が動きます）":""}</small>`}<div class="nhRks"><small class="nhMore">上位10人を見る ▶</small></div><small>このシーズンの石で比べます（デモ）</small></button>`})()}
   ${nhCard({n:"援軍をよぶ",s:"LINEで誘う・3日遊んだら +100石",img:"ic_engun",fit:"contain",w:1,js:"secOpen('inv')"})}
  </div></section>
  <section class="nhPg" id="nhP4"><div class="nhIn">
@@ -2857,7 +2864,7 @@ function nhPrize(){const r=dayRec();if(r.nhPrize){toast("きょうの御褒美�
  r.nhPrize=1;const g="+"+f1(addKoku(15,"きょうの御褒美",0,1))+"石"/* 倍率をかけず15石ちょうど *//* 2026-12-09 運営：50→15石 */;save();hd();try{SE("win")}catch(e){}
  infoPop({title:"きょうの御褒美",body:`<div class="nhPzBig"></div><p style="text-align:center;font-size:22px;font-weight:900;color:#ffd76a">${g}</p><p class="mute" style="text-align:center">6つ全部 遊びました。またあした！</p>`});homeNew()}
 
-function home(){srvTick();if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQuit==="function"&&document.getElementById("sohoW"))sohoQuit(true);if(typeof hsBonusGive==="function")setTimeout(hsBonusGive,400);if(typeof fbPendPop==="function")setTimeout(fbPendPop,900);if(typeof shobuResPop==="function")setTimeout(shobuResPop,700);abar.className="abar";seasonCheck();if(S.lock&&S.name&&seasonOver())return seasonResult();if(VIEW!=="home"&&!HUB_KEEP){HUB_SEC="";HUB_GRP=HUB_RET||""}HUB_RET="";HUB_KEEP=0;if(!S.lock)return (!S.name&&!S.trialDay)?trial():register();if(REG.fin||!S.name||!S.age){REG.fin=1;REG.step=1;return register()}trialPay();bgTick();msDay("login");
+function home(){srvTick();if(typeof ktSrv==="function")setTimeout(ktSrv,0);if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQuit==="function"&&document.getElementById("sohoW"))sohoQuit(true);if(typeof hsBonusGive==="function")setTimeout(hsBonusGive,400);if(typeof fbPendPop==="function")setTimeout(fbPendPop,900);if(typeof shobuResPop==="function")setTimeout(shobuResPop,700);abar.className="abar";seasonCheck();if(S.lock&&S.name&&seasonOver())return seasonResult();if(VIEW!=="home"&&!HUB_KEEP){HUB_SEC="";HUB_GRP=HUB_RET||""}HUB_RET="";HUB_KEEP=0;if(!S.lock)return (!S.name&&!S.trialDay)?trial():register();if(REG.fin||!S.name||!S.age){REG.fin=1;REG.step=1;return register()}trialPay();bgTick();msDay("login");
   dailyTick();kayoiStamp();
   const r=dayRec(),rk=ranking(),myI=rk.findIndex(x=>x.k===kF()),my=rk[myI],t=totals();rkSnap(rk);const rem=Math.max(0,GOAL-t.koku),fin=rem>0&&rem<=FIN_REM;
   const nk=nyQ();
@@ -2886,7 +2893,7 @@ function home(){srvTick();if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(type
     <div class="mute">参加 ${fmt(t.m)}人（デモ）・全員で<b>100万石</b>に届くか、<b>60日</b>たったら決着。そのとき一番の校下・市町が優勝。<b>決着まで あと${Math.max(0,SEASON_DAYS-dBetween(SEASON_START,today()))}日</b></div>
     <hr>
     <div class="row" style="justify-content:space-between;align-items:center">
-      <div><div class="mute">${kName()}</div><div style="font-weight:900;font-size:20px;color:var(--gold2)">${BANZUKE(myI)}<small class="mute"> ・ ${myI+1}位/${rk.length}</small></div></div>
+      <div><div class="mute">${kName()}</div><div style="font-weight:900;font-size:20px;color:var(--gold2)">${BANZUKE(tieI(rk,myI,"koku"))}<small class="mute"> ・ ${tieI(rk,myI,"koku")+1}位/${rk.length}</small></div></div>
       <div style="text-align:right"><div class="mute">${isMuni()?"市町":"校下"}の石高</div><div style="font-weight:800">${fmt(my.koku)}石</div><div class="mute">${my.m}人</div></div>
     </div>
     ${(()=>{const up=rk.slice(0,myI).reverse().find(x=>x.koku>my.koku);return up?`<div class="notice" style="margin-top:8px">${IC("ue")} 上の<b>${tN(up)}</b>まで ${fmt(up.koku-my.koku)}石</div>`:""})()}
@@ -2941,11 +2948,11 @@ function home(){srvTick();if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(type
 
   <div class="card" data-sec="rank">
     <h2 class="row" style="align-items:center">${IC("ishikawamon")} 校下・市町 番付 ${DEMO_T()}<small class="mute" style="margin-left:auto;font-size:11px;font-weight:400">▲▼は前日比</small></h2>
-    ${rk.map((x,i)=>(BZ_DIV(i)?`<div class="bzDiv">${BZ_DIV(i)}</div>`:"")+row(x,i)).join("")}
+    ${SRV_NG_T()}${rk.map((x,i)=>(BZ_DIV(i)?`<div class="bzDiv">${BZ_DIV(i)}</div>`:"")+row(x,tieI(rk,i,"koku"))).join("")}
   </div>
 
   <div class="card" data-sec="age">
-    <h2>${IC("nendai","1.6em")} 年代別ランキング <span class="tag">デモ</span></h2>
+    <h2>${IC("nendai","1.6em")} 年代別ランキング ${DEMO_T()}</h2>${SRV_NG_T()}
     <div class="mute">どの年代がいちばん石を集めているか。登録の年齢で自動で分かれます。</div>
     ${ageRank()}
   </div>
@@ -3060,11 +3067,17 @@ function storyCard(){const st=storyToday();if(!st)return `<div class="card emaki
   return `<div class="card emaki ${bad?"bad":"good"}"><div class="emy">${st.y}</div><div class="emt">${IC(bad?"chui":"kichi")} ${st.t}</div><div class="emd">${st.d}</div>
   <div class="eme"><small>きょうだけの効き目</small><br>${st.e}${bad&&m>0.8?`<br><small>あなたの城下町の防災・治水で、被害は −${Math.round((1-m)*100)}% にとどまっています</small>`:""}</div>
   ${storyBook()}</div>`}
-function ageRank(){const T=totals(),W=AGEG.map(g=>(3+hash(g.id+SEASON_ID)%9)*(.7+(hash(g.id)%60)/100)),WM=AGEG.map(g=>3+hash(g.id+SEASON_ID)%9),sw=W.reduce((a,b)=>a+b,0),sm=WM.reduce((a,b)=>a+b,0);
+/* 年代別（サーバーの本物）：年齢ごとの人数・石をサーバーから受け取り、年代に分ける。自分の分は今の石に差しかえ（2026-12-25 fix6） */
+function ageRankSrv(){const ok=srvRankOk(),A=(ok&&SRV_RANK.ages)||[],me=ok&&SRV_RANK.me,R=AGEG.map(g=>({g,m:0,koku:0}));
+  A.forEach(([a,n,k])=>{const x=R.find(y=>y.g.id===ageG(+a||30).id);x.m+=n;x.koku+=k});
+  const mine=R.find(x=>x.g.id===ageG(S.age||30).id);if(S.lock&&mine){if(me&&(me.koku||me.has))mine.koku+=(S.koku||0)-(me.koku?me.koku.v:0);else{mine.m+=1;mine.koku+=S.koku||0}}
+  R.forEach(x=>x.koku=Math.max(0,Math.round(x.koku)));R.sort((a,b)=>b.koku-a.koku);
+  return R.map((x,i)=>`<div class="rank ${x===mine?"me":""}"><div class="bz">${BANZUKE(tieI(R,i,"koku"))}</div><div class="name">${x.g.n}<small>（${x.g.y}）${x.g.max<200?x.g.min+"〜"+x.g.max+"歳":x.g.min+"歳以上"}・${x.m}人</small></div><div class="pt">${fmt(x.koku)}石</div></div>`).join("")}
+function ageRank(){if(srvOn())return ageRankSrv();const T=totals(),W=AGEG.map(g=>(3+hash(g.id+SEASON_ID)%9)*(.7+(hash(g.id)%60)/100)),WM=AGEG.map(g=>3+hash(g.id+SEASON_ID)%9),sw=W.reduce((a,b)=>a+b,0),sm=WM.reduce((a,b)=>a+b,0);
   // サーバー接続までの仮の内訳：全体の合計（人数・石高）を年代に按分し、合計が必ず一致するようにする
   const R=AGEG.map((g,i)=>({g,m:Math.floor(T.m*WM[i]/sm),koku:Math.floor(T.koku*W[i]/sw)}));const fix=(k,tot)=>{let d=tot-R.reduce((s,x)=>s+x[k],0);R.slice().sort((a,b)=>b[k]-a[k]).forEach(x=>{if(d>0){x[k]++;d--}})};fix("m",T.m);fix("koku",Math.round(T.koku));
   const mine=R.find(x=>x.g.id===ageG(S.age||30).id);R.sort((a,b)=>b.koku-a.koku);
-  return R.map((x,i)=>`<div class="rank ${x===mine?"me":""}"><div class="bz">${BANZUKE(i)}</div><div class="name">${x.g.n}<small>（${x.g.y}）${x.g.max<200?x.g.min+"〜"+x.g.max+"歳":x.g.min+"歳以上"}・${x.m}人</small></div><div class="pt">${fmt(x.koku)}石</div></div>`).join("")}
+  return R.map((x,i)=>`<div class="rank ${x===mine?"me":""}"><div class="bz">${BANZUKE(tieI(R,i,"koku"))}</div><div class="name">${x.g.n}<small>（${x.g.y}）${x.g.max<200?x.g.min+"〜"+x.g.max+"歳":x.g.min+"歳以上"}・${x.m}人</small></div><div class="pt">${fmt(x.koku)}石</div></div>`).join("")}
 
 /* ---------- 画面：内政 ---------- */
 function naisei(){abar.className="abar";hd();const T=nTotals(S.kouka);
@@ -3085,8 +3098,8 @@ function bonusAdd(base,db){const d=DAYMAX[base];return BONUS_WHEN[base]?`${BONUS
 function nFx(id,lv){if(!lv)return "効果なし";return {chisui:`大火・大雪・大雨の被害 −${15*lv}%・毎朝の収穫 +${f1(.5*lv)}石`,nogyo:`毎朝の収穫 +${f1(1.2*lv)}石`,shogyo:bonusTxt("game",.06*lv),kogyo:`建物・普請が ${5*lv}%引き`,kogei:bonusTxt("nyukon",.12*lv),gakumon:bonusTxt("quiz",.06*lv)}[id]}
 function invest(id,v){v=Math.floor(v);if(v<=0||S.kura<v)return;const before=myLv(id);S.kura-=v;S.inv[id]=(S.inv[id]||0)+v;S.kouken+=v;save();
   const after=myLv(id);toast(after>before?`${IC("iwai")} ${NAISEI.find(n=>n.id===id).n}が Lv${after} に上がった！`:`${NAISEI.find(n=>n.id===id).n}に ${fmt(v)}石 投資`);/* 押しても画面の位置を動かさない（2026-11-29 運営「ズレるな」） */const y=window.scrollY;naisei();const back=()=>window.scrollTo(0,y);back();requestAnimationFrame(back);setTimeout(back,260);setTimeout(back,720)}
-function kouroList(){const m=(demo().find(x=>x.k===S.kouka)||{m:1}).m;const L=Array.from({length:Math.max(0,m-1)},(_,i)=>({n:["じーま","まつ","ひでお","はるな","こうた","さち"][i%6],v:(hash(S.kouka+i)%6000)+200}));L.push({n:S.name+"（あなた）",v:S.kouken,me:1});L.sort((a,b)=>b.v-a.v);
-  return L.slice(0,10).map((x,i)=>`<div class="rank ${x.me?"me":""}"><div class="bz">${BANZUKE(i)}</div><div class="name">${x.n}</div><div class="pt">${fmt(x.v)}石</div></div>`).join("")}
+function kouroList(){let L;if(srvOn()){L=((srvRankOk()&&SRV_RANK.kourou)||[]).map(x=>({n:x.name,v:Math.round(x.v)}))}else{const m=(demo().find(x=>x.k===S.kouka)||{m:1}).m;L=Array.from({length:Math.max(0,m-1)},(_,i)=>({n:["じーま","まつ","ひでお","はるな","こうた","さち"][i%6],v:(hash(S.kouka+i)%6000)+200}))}L.push({n:S.name,v:S.kouken,me:1});L.sort((a,b)=>b.v-a.v);
+  return SRV_NG_T()+L.slice(0,10).map((x,i)=>`<div class="rank ${x.me?"me":""}"><div class="bz">${BANZUKE(tieI(L,i,"v"))}</div><div class="name"><span data-noruby>${escH(x.n)}</span>${x.me?"（あなた）":""}</div><div class="pt">${fmt(x.v)}石</div></div>`).join("")}
 
 /* ---------- 地図（3Dの斜め俯瞰） ---------- */
 // 実際の位置（緯度経度）→ km → 中心部を少し広げる（密集した旧市街を見やすく）→ 斜め俯瞰。市の境界は実データ、校下の範囲は拠点からの推定
@@ -3128,7 +3141,7 @@ function mapView(){abar.className="abar";hd();const rk=ranking(),k=S.mapSel||S.k
   <div id="mapInfo"></div>
 </div></div>
   <div class="card"><h2>${IC("kouka_ichiran")} 校下・市町の番付（石高順）</h2><div class="mute">校下をタップすると地図でその校下を示します</div>
-  ${rk.map((x,i)=>x.mu?`<div class="mrow ${x.k===kF()?"me":""}"><span class="bz">${BANZUKE(i)}</span><span class="kf sm">${flagSvg(x.k,color(x.k))}</span><span class="name">${x.k}<small>${x.m}人</small></span><span class="pt">${fmt(x.koku)}石</span></div>`:`<button class="mrow ${x.k===S.kouka?"me":""} ${x.k===k?"sel":""}" onclick="mapTap('${x.k}')"><span class="bz">${BANZUKE(i)}</span><span class="kf sm">${flagSvg(x.k,color(x.k))}</span><span class="name">${x.k}<small>${kInfo(x.k).r||""}地域・${x.m}人</small></span><span class="pt">${fmt(x.koku)}石</span></button>`).join("")}</div>
+  ${rk.map((x,i)=>x.mu?`<div class="mrow ${x.k===kF()?"me":""}"><span class="bz">${BANZUKE(tieI(rk,i,"koku"))}</span><span class="kf sm">${flagSvg(x.k,color(x.k))}</span><span class="name">${x.k}<small>${x.m}人</small></span><span class="pt">${fmt(x.koku)}石</span></div>`:`<button class="mrow ${x.k===S.kouka?"me":""} ${x.k===k?"sel":""}" onclick="mapTap('${x.k}')"><span class="bz">${BANZUKE(tieI(rk,i,"koku"))}</span><span class="kf sm">${flagSvg(x.k,color(x.k))}</span><span class="name">${x.k}<small>${kInfo(x.k).r||""}地域・${x.m}人</small></span><span class="pt">${fmt(x.koku)}石</span></button>`).join("")}</div>
   <button class="backb" onclick="S.mapSel='';navBack()">${YA("l")} もどる</button>`;
   mapInfo(k);pinch($("#mapz"));mapCenter(k)}
 function mapZoom(d){const z=$("#mapz"),k0=S.mapSel||S.kouka||ranking().find(x=>!x.mu).k,cx=(z.scrollLeft+z.clientWidth/2)/z.scrollWidth,cy=(z.scrollTop+z.clientHeight/2)/z.scrollHeight;
@@ -6259,7 +6272,7 @@ function ktAns(j,left){if(!KT||!KT.open)return;if(ktPhase()==="pub"&&!S.ktForce)
   abar.innerHTML=`<div class="res">${left===2?"時間切れ":left?"画面を離れました":"答えました"} <span class="mute">（正解は${ktHM(KT_H*60+KT_PUB)}に発表）</span></div><button class="pri" style="margin-top:6px" onclick="ktNext1()">${KT.i<KT_N-1?"次の問題へ":"答えを出す"}</button>`}
 function ktNext1(){if(!KT||KT.open||(KT.a||0)<=KT.i)return;/* 2回押しで問題を飛ばさない */KT.i++;if(KT.i<KT_N)return ktShow();ktFin()}
 /* 答え終わり：石と結果は発表の時間まで「預かり」（pend） */
-function ktFin(){const n=KT.n,pt=KT.pt||0;srvCall("kentei",{...srvAuth(),kdate:today(),score:pt,n});dayRec().kentei={n,pt,koku:0,pend:1,ox:KT.ox,ans:KT.ans||[],L:KT.L.map(x=>x.jiji?{q:x.q,o:x.o,a:x.a,e:x.e,src:x.src,jiji:1}:{i:x.i})};delete S.ktRun;save();KT=null;ktResult(true)}
+function ktFin(){const n=KT.n,pt=KT.pt||0;dayRec().kentei={n,pt,koku:0,pend:1,ox:KT.ox,ans:KT.ans||[],L:KT.L.map(x=>x.jiji?{q:x.q,o:x.o,a:x.a,e:x.e,src:x.src,jiji:1}:{i:x.i})};delete S.ktRun;save();KT=null;ktResult(true)}
 /* 発表の時間になったら石を入れる（ホームを開いたときも） */
 function ktPayLate(){/* 2026-12-14 MUSE第202回C：発表の夜に開かなかった人にも、あとで開いたときに石を入れる */
   const td=today();Object.keys(S.days||{}).filter(d=>d<td).forEach(d=>{const r=S.days[d].kentei;if(!r||!r.pend)return;const got=ktAdd(ktReward(r.n));r.koku=Math.round(got*10)/10;delete r.pend;if(r.n===KT_N)S.kaiden=(S.kaiden||0)+1;S.ktLast=d;save();if(typeof msCount==="function")msCount("kentei");try{toast(`${d.slice(5).replace("-","/")}の百万石検定：${r.n}問正解・+${r.koku}石`)}catch(e){}})}
@@ -6274,11 +6287,19 @@ function ktDemo(){const day=today(),me=dayRec().kentei;if(srvOn()){const X=srvRa
   const K=TM.map(k=>{const L=P.filter(p=>p.k===k);const add=me&&k===kF()?[mp]:[];const all=L.map(p=>p.pt).concat(add);return {k,m:all.length,avg:all.length?all.reduce((a,b)=>a+b,0)/all.length:0}}).filter(x=>x.m>=KT_MIN).sort((a,b)=>b.avg-a.avg);
   if(me)P.push({k:kF(),n:me.n,pt:mp,nm:S.name,me:1});P.sort((a,b)=>b.pt-a.pt);return {P,K}}
 const ktRank=(L,f)=>L.map((x,i)=>i&&f(L[i-1])===f(x)?null:i+1).reduce((a,v,i)=>(a.push(v==null?a[i-1]:v),a),[]);
-function ktResult(fresh){abar.className="abar";const r=dayRec().kentei;if(!r)return home();ktPay();
+/* 検定の点はここで送る（送れたら sent=1。届かなければ次に開いたときに送り直す）。20:20 の発表のあとは、番付を取り直して結果の画面を書きかえる（2026-12-25 fix6） */
+let KT_SRV=0,KT_TM=0,KT_RF=0;
+async function ktSrv(){if(!srvOn()||!S.lock||KT_SRV)return;const d=today(),r=(S.days[d]||{}).kentei;if(!r)return;KT_SRV=1;
+  try{if(!r.sent){const x=await srvCall("kentei",{...srvAuth(),kdate:d,score:r.pt||0,n:r.n});if(x&&x.ok)r.sent=1;else if(x&&x.err==="time"&&ktPhase()==="pub")r.sent=-1;if(x)save()}
+    const t20=new Date(d+"T"+String(KT_H).padStart(2,"0")+":"+String(KT_PUB).padStart(2,"0")+":00+09:00").getTime(),ph=ktPhase();
+    if(ph==="pub"&&!(srvRankOk()&&SRV_RANK.kdate===d&&SRV_RANK.at>=t20)&&Date.now()-KT_RF>60000){KT_RF=Date.now();for(let i=0;i<30&&SRV_BUSY;i++)await new Promise(ok=>setTimeout(ok,200));await srvTick(true);
+      const f=app.firstElementChild,m=f&&f.querySelector(".mute");if(m&&m.textContent==="百万石検定")ktResult()}
+    else if(ph==="closed"&&!KT_TM)KT_TM=setTimeout(()=>{KT_TM=0;ktSrv()},Math.max(1000,t20-Date.now()+8000))}finally{KT_SRV=0}}
+function ktResult(fresh){abar.className="abar";setTimeout(ktSrv,0);const r=dayRec().kentei;if(!r)return home();ktPay();
   if(r.pend){app.innerHTML=`<div class="card center"><div class="mute">百万石検定</div><div class="big" style="font-size:26px">おつかれさまでした</div><div class="mute" style="margin:8px 0">30問 答えました。<br>結果・正解・石は <b>${ktHM(KT_H*60+KT_PUB)}</b> に発表します。</div></div><button class="backb" onclick="navBack()">${YA("l")} もどる</button>`;return}
   const rev=(r.L||[]).map((x,i)=>{const q=x.jiji?x:QB[x.i];if(!q)return "";const my=(r.ans||[])[i],ok=my===q.a;return `<div class="ktRv"><div><b>${i+1}.</b> ${ok?IC("maru"):IC("batsu")} ${q.q}</div><div class="mute">正解「${q.o[q.a]}」${my>=0&&!ok?`／あなた「${q.o[my]}」`:my<0?"／時間切れ・離れた":""}</div>${q.e?`<div class="mute" style="font-size:12px">${q.e}</div>`:""}${q.src?`<div class="mute srcL" style="font-size:12px">出典：${q.src}</div>`:""}</div>`}).join("");const d=ktDemo(),pr=ktRank(d.P,x=>x.pt),kr=ktRank(d.K,x=>x.avg.toFixed(1)),mi=d.P.findIndex(x=>x.me),NN=d.N||d.P.length,top=Math.max(1,Math.ceil(NN*.3)),myR=d.R||(mi>=0?pr[mi]:0);/* 個人の順位は参加者の上位3割だけ出す（2026-12-11 運営） */
   app.innerHTML=`<div class="card center"><div class="mute">百万石検定</div><div class="big">${(r.pt!=null?r.pt:0).toLocaleString()}<small>点</small></div><div class="mute">正解 ${r.n}/${KT_N}問（満点${(KT_N*100).toLocaleString()}点）</div><div style="font-weight:800;margin:6px 0">+${f1(r.koku)}石</div>${r.n===KT_N?`<div class="ktKaiden">${IC("iwai")} 称号「百万石検定 皆伝」</div>`:""}<div class="mute">${myR&&myR<=top?`個人 <b>${myR}位</b> / ${NN}人`:`参加 ${NN}人・上位3割（${top}位まで）には届きませんでした`}</div></div>
-  <div class="card"><h2>${IC("kourou")} 校下・市町の平均点 ${DEMO_T()}</h2><div class="mute">参加${KT_MIN}人以上の校下・市町だけ載ります。</div>${d.K.slice(0,20).map((x,i)=>`<div class="ouR ${x.k===kF()?"me":""}"><span>${kr[i]}位　${escH(IK_CITY.includes(x.k)?x.k:x.k+"校下")}</span><b>${Math.round(x.avg).toLocaleString()}点<small class="mute">（${x.m}人）</small></b></div>`).join("")||`<div class="mute">まだ載る校下・市町がありません</div>`}</div>
+  <div class="card"><h2>${IC("kourou")} 校下・市町の平均点 ${DEMO_T()}</h2>${SRV_NG_T()}<div class="mute">参加${KT_MIN}人以上の校下・市町だけ載ります。</div>${d.K.slice(0,20).map((x,i)=>`<div class="ouR ${x.k===kF()?"me":""}"><span>${kr[i]}位　${escH(IK_CITY.includes(x.k)?x.k:x.k+"校下")}</span><b>${Math.round(x.avg).toLocaleString()}点<small class="mute">（${x.m}人）</small></b></div>`).join("")||`<div class="mute">まだ載る校下・市町がありません</div>`}</div>
   <div class="card"><h2>${IC("kourou")} 個人の上位3割 ${DEMO_T()}</h2><div class="mute">参加${NN}人のうち${top}位まで</div>${d.P.map((x,i)=>pr[i]<=top?`<div class="ouR ${x.me?"me":""}"><span>${pr[i]}位　<span data-noruby>${escH(x.nm)}</span><small class="mute">（${escH(x.k)}）</small></span><b>${x.pt.toLocaleString()}点</b></div>`:"").join("")}</div>
   ${rev?`<details class="card"><summary><b>答え合わせ（30問）</b></summary>${rev}</details>`:""}
   <button class="backb" onclick="navBack()">${YA("l")} もどる</button>`}
@@ -6429,7 +6450,7 @@ function hsReceive(m){const st=hsSt(),mine=st.mine[m.id];if(!mine||st.seen[m.rid
   const c=hsCmp(mine.s,m.s),kk=c>0?"w":c<0?"l":"d";st.def[kk]++;mine.def=mine.def||{w:0,l:0,d:0};mine.def[kk]++;if(c>0){st.st++;st.best=Math.max(st.best,st.st)}else if(c<0)st.st=0;save();
   /* 挑戦された側も稼げる：挑戦されたら2石、返り討ちでさらに3石（2026-11-25 運営） */const got=btlAdd(HS_PT.try+(c>0?HS_PT.win:0),c>0?"10問クイズで返り討ち":"10問クイズに挑戦された");
   const who=hsWho({nm:m.nm,k:m.k});
-  infoPop({title:`${IC("katana")} ${who}が10問クイズに挑戦しました`,body:`<div class="hsVs"><div><small>自分</small><b>${hsP(mine.s)}</b></div><div class="hsVsM">対</div><div><small>${who}</small><b>${hsP(m.s)}</b></div></div><div class="hsT" style="font-size:24px">${c>0?"返り討ち！":c<0?"負けました":"引き分け"}</div><div class="center">${st.st>0?`<b class="hsW">${st.st}連勝中！</b>`:""}${got?`<div style="font-weight:800;color:var(--gold2)">+${got}石</div>`:""}<div class="mute">受けた挑戦 ${st.def.w}勝 ${st.def.l}敗 ${st.def.d}分</div></div>`});return c}
+  infoPop({wait:1,title:`${IC("katana")} ${who}が10問クイズに挑戦しました`,body:`<div class="hsVs"><div><small>自分</small><b>${hsP(mine.s)}</b></div><div class="hsVsM">対</div><div><small>${who}</small><b>${hsP(m.s)}</b></div></div><div class="hsT" style="font-size:24px">${c>0?"返り討ち！":c<0?"負けました":"引き分け"}</div><div class="center">${st.st>0?`<b class="hsW">${st.st}連勝中！</b>`:""}${got?`<div style="font-weight:800;color:var(--gold2)">+${got}石</div>`:""}<div class="mute">受けた挑戦 ${st.def.w}勝 ${st.def.l}敗 ${st.def.d}分</div></div>`});return c}
 
 function hsResult(code){abar.className="abar";const p=hsCheck(hsDec(code)),m=p&&hsSt().done[p.id];if(!m)return home();
   const lab=m.r>0?"勝ち！":m.r<0?"負け":"引き分け",reg=!!S.lock,nOk=[...m.o].filter(c=>c==="1").length;
@@ -6616,7 +6637,7 @@ function fbNotify(m){S.fbOut=(S.fbOut||[]).concat([{...m,d:today()}]).slice(-50)
 function fbReceive(m){const st=fbSt(),mine=st.mine[m.id];if(!mine||st.seen[m.rid])return null;st.seen[m.rid]=1;const c=m.win?-1:1;
   st.def[c>0?"w":"l"]++;mine.def=mine.def||{w:0,l:0,d:0};mine.def[c>0?"w":"l"]++;if(c>0){st.st++;st.best=Math.max(st.best,st.st)}else st.st=0;save();
   const got=btlAdd(HS_PT.try+(c>0?HS_PT.win:0),c>0?"札バトルで返り討ち":"札バトルの果たし状に挑戦された");const who=hsWho({nm:m.nm,k:m.k});
-  infoPop({title:`${IC("katana")} ${who}が札バトルを挑んできました`,body:`<div class="hsT" style="font-size:24px">${c>0?"返り討ち！":"負けました"}</div><div class="center">${st.st>0?`<b class="hsW">${st.st}連勝中！</b>`:""}${got?`<div style="font-weight:800;color:var(--gold2)">+${got}石</div>`:""}<div class="mute">受けた挑戦 ${st.def.w}勝 ${st.def.l}敗</div></div>`});return c}
+  infoPop({wait:1,title:`${IC("katana")} ${who}が札バトルを挑んできました`,body:`<div class="hsT" style="font-size:24px">${c>0?"返り討ち！":"負けました"}</div><div class="center">${st.st>0?`<b class="hsW">${st.st}連勝中！</b>`:""}${got?`<div style="font-weight:800;color:var(--gold2)">+${got}石</div>`:""}<div class="mute">受けた挑戦 ${st.def.w}勝 ${st.def.l}敗</div></div>`});return c}
 function fbResult(code){abar.className="abar";const p=fbCheck(hsDec(code)),m=p&&fbSt().done[p.id];if(!m)return home();
   app.innerHTML=`<div class="card center"><div class="hsT">${IC("katana")} ${m.win?"勝ち！":"負け"}</div><div class="mute">${hsDono(p)}との札バトル</div>
   ${m.got?`<div style="font-weight:800;color:var(--gold2)">+${m.got}石</div>`:""}<div class="mute">挑んだ勝負 ${fbSt().rec.w}勝 ${fbSt().rec.l}敗</div>
@@ -7094,13 +7115,14 @@ function shobuToday(d){const G=SHOBU_G(),n=shobuDay(d),L=G.length,i=((n%L)+L)%L;
   const dd=d||today(),md=Math.floor(new Date(dd+"T00:00:00+09:00").getTime()/864e5),mk=MINI[((md%MINI.length)+MINI.length)%MINI.length].k;
   return G[i].k===mk?G[(i+1)%L]:G[i]}
 // 見本（デモ）の相手：その日のゲームごとに100人ぶんの点数
-function shobuDemo(d){if(srvOn())return (srvRankOk()&&SRV_RANK.shobu&&SRV_RANK.shobu.day===d)?SRV_RANK.shobu.pts.slice():[];const r=rng(hash("sbd"+d)),B=SB_BASE[shobuToday(d).k]||1000;return [...Array(100)].map(()=>Math.round(Math.max(0,Math.min(1.25,.62+(r()+r()+r()-1.5)*.42))*B+r()*B*.06)).sort((a,b)=>b-a)}
-function shobuRank(d,pts){const L=shobuDemo(d);let k=L.findIndex(x=>pts>x);if(k<0)k=L.length;return {pos:k+1,n:L.length+1}}
+const sbSrv=d=>srvRankOk()&&[SRV_RANK.shobu,SRV_RANK.shobuT].find(z=>z&&z.day===d)||null;
+function shobuDemo(d){if(srvOn()){const X=sbSrv(d);return X?X.pts.slice():[]}const r=rng(hash("sbd"+d)),B=SB_BASE[shobuToday(d).k]||1000;return [...Array(100)].map(()=>Math.round(Math.max(0,Math.min(1.25,.62+(r()+r()+r()-1.5)*.42))*B+r()*B*.06)).sort((a,b)=>b-a)}
+function shobuRank(d,pts){const L=shobuDemo(d);const k=L.filter(x=>x>pts).length;return {pos:k+1,n:L.length+1}}
 function shobuTitle(pos,n){if(pos<=4)return SHOBU_RW[pos-1][0];if(pos===5)return "前頭筆頭";if(pos/n<=.1)return "前頭";return ""}
 function shobuPrize(pos,n){if(pos<=4)return {b:SHOBU_RW[pos-1][1],tix:SHOBU_RW[pos-1][2]};if(pos/n<=.1)return {b:.10,tix:0};if(pos/n<=.2)return {b:.05,tix:0};return {b:0,tix:0}}
 const shobuYday=()=>new Date(new Date(today()+"T00:00:00Z").getTime()-864e5).toISOString().slice(0,10);  /* 日本時間の前日（today()はJSTの日付。UTCの0時として1日引く） */
 // きのうの勝負の結果（0:00に発表）→ きょう1日の石の上乗せ
-function shobuRes(){const y=shobuYday(),rec=(S.days||{})[y],sb=rec&&rec.shobu;if(!sb)return null;if(srvOn()&&!(srvRankOk()&&SRV_RANK.shobu&&SRV_RANK.shobu.day===y))return null;/* サーバーの結果が届くまで出さない */const rk=shobuRank(y,sb.pts);return {...sb,...rk,title:shobuTitle(rk.pos,rk.n),...shobuPrize(rk.pos,rk.n)}}
+function shobuRes(){const y=shobuYday(),rec=(S.days||{})[y],sb=rec&&rec.shobu;if(!sb)return null;if(srvOn()&&!(srvRankOk()&&SRV_RANK.shobu&&SRV_RANK.shobu.day===y))return null;/* サーバーの結果が届くまで出さない */const rk=shobuRank(y,sb.pts);sb.pos=rk.pos;return {...sb,...rk,title:shobuTitle(rk.pos,rk.n),...shobuPrize(rk.pos,rk.n)}}
 function shobuBonus(){const x=shobuRes();return x?x.b:0}
 function shobuClaim(){const x=shobuRes(),r=dayRec();if(!x||!x.tix||r.sbTix)return;r.sbTix=1;kzSt().tix+=x.tix;save()}
 /* 挑戦する前に一度止まる（2026-11-28 運営「挑戦するまえに戻るボタン」）。ここではまだ1回を使わない */
@@ -7127,11 +7149,11 @@ function shobuCard(){const r=dayRec(),g=shobuToday(),x=shobuRes();shobuClaim();
 const SB_NM=["じーま","まつ","ひでお","はるな","こうた","さち","りん","げん","みお","そう","ゆい","たく"];
 let SB_TAB="";
 /* 番付の上位10人（見本の参加者100人＋自分） */
-function sbTop(d,me){const L=shobuDemo(d).map((p,i)=>({nm:SB_NM[hash(d+i+"sbn")%12],p}));if(me)L.splice(me.pos-1,0,{nm:S.name||"あなた",p:me.pts,me:1});
-  return L.slice(0,10).map((v,i)=>`<div class="ouR ${v.me?"me":""}"><span>${i+1}位　<span data-noruby>${escH(v.nm)}</span>${i<4?`<span class="sbT">${SHOBU_RW[i][0]}</span>`:""}</span><b>${fmt(v.p)}点</b></div>`).join("")+(me&&me.pos>10?`<div class="ouR me"><span>${me.pos}位　<span data-noruby>${escH(S.name||"あなた")}</span></span><b>${fmt(me.pts)}点</b></div>`:"")}
+function sbTop(d,me){const X=srvOn()?sbSrv(d):null,L=srvOn()?((X&&X.top)||[]).map(x=>({nm:x.name,p:x.pts})):shobuDemo(d).map((p,i)=>({nm:SB_NM[hash(d+i+"sbn")%12],p}));if(me)L.splice(Math.min(L.length,me.pos-1),0,{nm:S.name||"あなた",p:me.pts,me:1});/* サーバーの上位10人（名前つき）＋自分。つながらないときは自分だけ */
+  return L.slice(0,10).map((v,i)=>`<div class="ouR ${v.me?"me":""}"><span>${tieI(L,i,"p")+1}位　<span data-noruby>${escH(v.nm)}</span>${tieI(L,i,"p")<4?`<span class="sbT">${SHOBU_RW[tieI(L,i,"p")][0]}</span>`:""}</span><b>${fmt(v.p)}点</b></div>`).join("")+(me&&me.pos>10?`<div class="ouR me"><span>${me.pos}位　<span data-noruby>${escH(S.name||"あなた")}</span></span><b>${fmt(me.pts)}点</b></div>`:"")}
 function shobuResView(){const td=today(),y=shobuYday(),x=shobuRes(),ts=dayRec().shobu,tab=SB_TAB||(ts?"t":"y");
   const tw=ts?Object.assign({pts:ts.pts},shobuRank(td,ts.pts)):null,gt=SHOBU_G().find(z=>z.k===shobuToday(td).k)||{},gy=SHOBU_G().find(z=>z.k===(x?x.k:shobuToday(y).k))||{};
-  const hist=Object.keys(S.days||{}).filter(d=>S.days[d].shobu&&d<td).sort().reverse().slice(0,7).map(d=>{const s=S.days[d].shobu,rk=shobuRank(d,s.pts);return `<div class="ouR"><span>${d.slice(5).replace("-","/")}　${(SHOBU_G().find(z=>z.k===s.k)||{}).n||""}</span><b>${fmt(s.pts)}点・${rk.pos}位</b></div>`}).join("");
+  const hist=Object.keys(S.days||{}).filter(d=>S.days[d].shobu&&d<td).sort().reverse().slice(0,7).map(d=>{const s=S.days[d].shobu,rk=srvOn()?{pos:s.pos}:shobuRank(d,s.pts);return `<div class="ouR"><span>${d.slice(5).replace("-","/")}　${(SHOBU_G().find(z=>z.k===s.k)||{}).n||""}</span><b>${fmt(s.pts)}点${rk.pos?"・"+rk.pos+"位":""}</b></div>`}).join("");
   const tb=(k,n)=>`<button class="${tab===k?"pri":""}" style="flex:1" onclick="SB_TAB='${k}';shobuResView()">${n}</button>`;
   const top=tab==="t"?`<div class="card center"><div class="mute">${td.slice(5).replace("-","/")}　${gt.n||""}</div>
     ${tw?`<div class="sbPts">${tw.pos}<small><ruby>位<rt>い</rt></ruby></small></div><div>${fmt(tw.pts)}点 ／ ${tw.n}人中</div><div class="mute" style="margin-top:4px">いまの順位です。あす 0:00 に決まります</div>`:`<div class="mute" style="margin:10px 0">きょうはまだ勝負していません</div>`}</div>
@@ -7139,7 +7161,7 @@ function shobuResView(){const td=today(),y=shobuYday(),x=shobuRes(),ts=dayRec().
    :`<div class="card center"><div class="mute">${y.slice(5).replace("-","/")}　${gy.n||""}</div>
     ${x?`<div class="sbPts">${x.pos}<small><ruby>位<rt>い</rt></ruby></small></div><div>${fmt(x.pts)}点 ／ ${x.n}人中${x.title?`<span class="sbT">${x.title}</span>`:""}</div>${x.b?`<div style="margin-top:4px">きょう1日 十問・入魂・ミニゲームなどの石 <b>+${Math.round(x.b*100)}%</b></div>`:""}`:`<div class="mute" style="margin:10px 0">きのうは勝負していません</div>`}</div>
     <div class="card"><h2>${IC("kourou")} 番付（上位10人）</h2>${sbTop(y,x)}</div>`;
-  hd();abar.className="abar";app.innerHTML=`<div class="card center"><h2>${IC("gunbai")} 勝負の結果 ${DEMO_T()}</h2><div class="row" style="gap:6px">${tb("t","きょう（途中）")}${tb("y","きのう（決定）")}</div></div>
+  hd();abar.className="abar";app.innerHTML=`<div class="card center"><h2>${IC("gunbai")} 勝負の結果 ${DEMO_T()}</h2>${SRV_NG_T()}<div class="row" style="gap:6px">${tb("t","きょう（途中）")}${tb("y","きのう（決定）")}</div></div>
   ${top}<div class="card"><h2>${IC("makimono")} これまでの勝負</h2>${hist||`<div class="mute">まだ記録がありません</div>`}</div>
   <button class="backb" onclick="SB_TAB='';navBack()">${YA("l")} もどる</button>`}
 
