@@ -38,6 +38,11 @@ const json = (req, o, st = 200) => new Response(JSON.stringify(o), { status: st,
 const S = (v, n = 40) => String(v == null ? "" : v).slice(0, n);
 const N = (v, lo, hi) => { v = Number(v); if (!Number.isFinite(v)) return null; return Math.min(hi, Math.max(lo, v)); };
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
+// 日本時間（2026-12-25 総チェック8班：日付はスマホの言う日ではなく、サーバーの時刻で決める）
+const JST = () => new Date(Date.now() + 9 * 3600e3);
+const jday = (off = 0) => new Date(Date.now() + 9 * 3600e3 + off * 864e5).toISOString().slice(0, 10);
+const clean = (v, n) => S(v, n).replace(/[<>"'&\u0000-\u001f]/g, "").trim();  // 名前・校下名に、画面を壊す記号を入れさせない
+const KOKU_DAY = 2500;  // 1日にふやせる石の上限（ゲームの最大は荒山合戦の日の約1,800石）
 
 async function sha(t) {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
@@ -80,10 +85,10 @@ export class HmqDB extends DurableObject {
         case "reg": return await this.reg(b);
         case "sync": return await this.sync(b);
         case "kentei": return await this.kentei(b);
-        case "shobu": { const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 }; const d = S(b.day, 10), p = N(b.pts, 0, 100000); if (!DAY.test(d) || p == null) return { ok: 0, err: "bad", status: 400 }; this.sql.exec("INSERT OR IGNORE INTO shobu VALUES(?,?,?)", u.uid, d, Math.round(p)); return { ok: 1 }; }
+        case "shobu": { const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 }; const d = S(b.day, 10), p = N(b.pts, 0, 100000); if (!DAY.test(d) || (d !== jday() && d !== jday(-1)) || p == null) return { ok: 0, err: "bad", status: 400 }; this.sql.exec("INSERT OR IGNORE INTO shobu VALUES(?,?,?)", u.uid, d, Math.round(p)); return { ok: 1 }; }
         case "rank": return this.rank(q);
         case "tick": return await this.tick(b);
-        case "send": return this.send(b);
+        case "send": return await this.send(b);
         case "inbox": return await this.inbox(b);
         case "tkkill": { const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 }; this.sql.exec("INSERT OR IGNORE INTO tkkill VALUES(?,?)", u.uid, Date.now()); return { ok: 1 }; }
         default: return { ok: 0, err: "path", status: 404 };
@@ -93,14 +98,14 @@ export class HmqDB extends DurableObject {
 
   // 登録・名前/校下の変更：はじめての uid は key を覚える。名前は全員でかぶらないように
   async reg(b) {
-    const uid = S(b.uid, 40), key = S(b.key, 80), name = S(b.name, 12).trim();
+    const uid = S(b.uid, 40), key = S(b.key, 80), name = clean(b.name, 12);
     if (uid.length < 8 || key.length < 16 || !name) return { ok: 0, err: "bad", status: 400 };
     const kh = await sha(uid + ":" + key);
     const cur = this.one("SELECT * FROM users WHERE uid=?", uid);
     if (cur && cur.kh !== kh) return { ok: 0, err: "auth", status: 401 };
     const other = this.one("SELECT uid FROM users WHERE name=?", name);
     if (other && other.uid !== uid) return { ok: 0, taken: 1 };
-    const kouka = S(b.kouka, 20), age = N(b.age, 0, 120) || 0, g = S(b.g, 4);
+    const kouka = clean(b.kouka, 20), age = N(b.age, 0, 120) || 0, g = clean(b.g, 4);
     if (cur) this.sql.exec("UPDATE users SET name=?,kouka=?,age=?,g=? WHERE uid=?", name, kouka, age, g, uid);
     else {
       const inv = S(b.invBy, 40);
@@ -113,14 +118,15 @@ export class HmqDB extends DurableObject {
   // 毎日の記録：今季の石高・クイズ番付の点・札バトルの勝ち数と、遊んだ日
   async sync(b) {
     const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 };
-    const season = S(b.season, 8), day = S(b.day, 10);
-    if (!season || !DAY.test(day)) return { ok: 0, err: "bad", status: 400 };
-    const last = this.one("SELECT updated FROM stats WHERE uid=? AND season=?", u.uid, season);
+    const season = S(b.season, 8), day = jday();
+    if (!season) return { ok: 0, err: "bad", status: 400 };
+    const last = this.one("SELECT koku,updated FROM stats WHERE uid=? AND season=?", u.uid, season);
     if (last && Date.now() - last.updated < 20000) return { ok: 1, skip: 1 };  // 20秒に1回まで
-    const koku = N(b.koku, 0, 1e7) ?? 0, quiz = N(b.quiz, 0, 1e7) ?? 0, battle = N(b.battle, 0, 1e5) ?? 0;
+    let koku = N(b.koku, 0, 1e7) ?? 0;const quiz = N(b.quiz, 0, 1e5) ?? 0, battle = N(b.battle, 0, 1e5) ?? 0;
+    { const prev = last ? last.koku : 0, days = last ? Math.max(1, Math.ceil((Date.now() - last.updated) / 864e5)) : 1, mx = prev + KOKU_DAY * days; if (koku > mx) koku = mx; }  // 石の急なふえ方は上限で止める
     this.sql.exec("INSERT INTO stats VALUES(?,?,?,?,?,?) ON CONFLICT(uid,season) DO UPDATE SET koku=excluded.koku,quiz=excluded.quiz,battle=excluded.battle,updated=excluded.updated",
       u.uid, season, koku, Math.round(quiz), Math.round(battle), Date.now());
-    if (b.kouka && S(b.kouka, 20) !== u.kouka) this.sql.exec("UPDATE users SET kouka=? WHERE uid=?", S(b.kouka, 20), u.uid);
+    if (b.kouka && clean(b.kouka, 20) !== u.kouka) this.sql.exec("UPDATE users SET kouka=? WHERE uid=?", clean(b.kouka, 20), u.uid);
     this.sql.exec("INSERT OR IGNORE INTO days VALUES(?,?)", u.uid, day);
     // 援軍：さそわれて来た人が合計3日遊んだら、さそった人に1回だけ知らせる
     if (u.inv_by && !this.one("SELECT uid FROM credited WHERE uid=?", u.uid)) {
@@ -137,6 +143,7 @@ export class HmqDB extends DurableObject {
     const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 };
     const kd = S(b.kdate, 10), sc = N(b.score, 0, 3000), kn = N(b.n, 0, 30) || 0;
     if (!DAY.test(kd) || sc == null) return { ok: 0, err: "bad", status: 400 };
+    { const t = JST(), m = t.getUTCHours() * 60 + t.getUTCMinutes(); if (kd !== jday() || m < 20 * 60 || m > 20 * 60 + 40) return { ok: 0, err: "time", status: 400 }; }  // 検定はその日の20:00〜20:40だけ受け付ける
     this.sql.exec("INSERT OR IGNORE INTO kentei VALUES(?,?,?,?)", u.uid, kd, Math.round(sc * 10) / 10, kn); // 1回目の点だけ
     return { ok: 1 };
   }
@@ -189,13 +196,19 @@ export class HmqDB extends DurableObject {
   }
 
   // 果たし状・札バトルの結果を、出した本人へ届ける（届け先 uid は果たし状のリンクに入っている）
-  send(b) {
+  async send(b) {
+    const from = await this.auth({ uid: b.fromUid, key: b.fromKey }); if (!from) return { ok: 0, err: "auth", status: 401 };  // 送り主の本人確認（2026-12-25 総チェック8班：作り物の結果を送らせない）
     const to = S(b.to, 40), kind = S(b.kind, 4);
+    if (to === from.uid) return { ok: 0, err: "self", status: 400 };
+    this.sql.exec("CREATE TABLE IF NOT EXISTS sent(fr TEXT, too TEXT, kind TEXT, day TEXT, n INT, PRIMARY KEY(fr,too,kind,day))");
+    const sn = this.one("SELECT n FROM sent WHERE fr=? AND too=? AND kind=? AND day=?", from.uid, to, kind, jday());
+    if (sn && sn.n >= 3) return { ok: 0, err: "limit" };  // 同じ相手へは1日3通まで
     if (!["hs", "fb"].includes(kind) || !this.one("SELECT uid FROM users WHERE uid=?", to)) return { ok: 0, err: "bad", status: 400 };
     const body = JSON.stringify(b.body || {}).slice(0, 2000);
     const cnt = this.one("SELECT COUNT(*) AS n FROM inbox WHERE uid=?", to).n;
     if (cnt > 300) return { ok: 0, err: "full" };
     this.sql.exec("INSERT INTO inbox(uid,kind,body,created) VALUES(?,?,?,?)", to, kind, body, Date.now());
+    this.sql.exec("INSERT INTO sent VALUES(?,?,?,?,1) ON CONFLICT(fr,too,kind,day) DO UPDATE SET n=n+1", from.uid, to, kind, jday());
     return { ok: 1 };
   }
 
