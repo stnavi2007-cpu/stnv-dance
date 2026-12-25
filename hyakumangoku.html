@@ -181,7 +181,8 @@ canvas{display:none}img.share{width:100%;border-radius:12px;margin-top:8px}
 .fg{display:inline;white-space:nowrap;position:relative;text-indent:0;line-height:inherit;vertical-align:baseline}
 .fg::before{content:"";display:inline-block;width:0;height:1.8em;height:calc(.5lh + .9em);vertical-align:baseline}
 .fg .frt{position:absolute;top:0;left:var(--fgn,0px);right:0;margin:0 -3em;text-align:center;transform:scaleX(var(--sx,1));transform-origin:center;white-space:nowrap;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;font-weight:700;font-size:.5em;line-height:1;letter-spacing:0;opacity:.95;user-select:none;-webkit-user-select:none;pointer-events:none;text-transform:none}
-body:not(.furi) .fg{padding:0!important}body:not(.furi) .fg::before{display:none}.fg .frt{top:auto;bottom:calc(100% - .1em)}/* 2026-12-16 運営「ふりがな、下の漢字ともっと近づけられないの？離れすぎ」→ 字の箱の上はしから少しだけ下げて、漢字のすぐ上に置く */body:not(.furi) .fg .frt{display:none}
+body:not(.furi) .fg{padding:0!important}
+body.furi .mute{line-height:1.8}/* 2026-12-25 MUSE第216回B2-1：小さい解説文で2行目のふりがなが1行目に重なる */body:not(.furi) .fg::before{display:none}.fg .frt{top:auto;bottom:calc(100% - .1em)}/* 2026-12-16 運営「ふりがな、下の漢字ともっと近づけられないの？離れすぎ」→ 字の箱の上はしから少しだけ下げて、漢字のすぐ上に置く */body:not(.furi) .fg .frt{display:none}
 .tstG{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.tstG button{padding:8px 4px;font-size:12px;line-height:1.3;min-width:0}.tstG small{display:block;font-size:10px;opacity:.7}.tstLv{display:flex;gap:4px;margin-top:6px}.tstLv button{flex:1;min-width:0;padding:6px 2px;font-size:11px}.tstLv button.on{background:var(--gold2);color:#1a1208}
 .admlv{display:flex;flex-direction:column;gap:4px;padding:6px 0;border-top:1px solid var(--line)}.admlv>span:first-child{font-weight:700}.admlv>span:last-child{display:flex;gap:4px;flex-wrap:wrap}.admlv button{padding:6px 4px;font-size:11px;flex:1;min-width:0;letter-spacing:-1px;color:#d8b45a}.admlv button.on{background:#d8b45a;color:#1b1711}
 .kgo{border:2px solid #d8b45a!important}.kgob{background:#d8b45a;color:#1b1711;border-radius:999px;padding:8px 12px;font-weight:900;white-space:nowrap;font-size:14px}
@@ -1274,7 +1275,7 @@ function pixelate(root){(root||document).querySelectorAll("svg[data-px]").forEac
 if(typeof MutationObserver!=="undefined")new MutationObserver(()=>pixelate()).observe(document.documentElement,{childList:true,subtree:true});
 
 /* ---------- 水彩の絵（MUSE作・透過WebP）で上書き ---------- */
-const IMGU=f=>`hyakumangoku_img/${f}.webp?v=1206b`;
+const IMGU=f=>`hyakumangoku_img/${f}.webp?v=1225a`;
 const IMGP=f=>`<img src="${IMGU(f)}" alt="" draggable="false">`;
 ART.nabe=IMGP("jibuni_nabe");
 {const F={"鴨肉":"kamo","すだれ麩":"sudarefu","せり":"seri","しいたけ":"shiitake","わさび":"wasabi","小麦粉":"komugiko","豆腐":"tofu","ねぎ":"negi","かまぼこ":"kamaboko","たまご":"tamago","ちくわ":"chikuwa","牛乳":"gyunyu"};for(const k in F)ART.ing[k]=IMGP("ing_"+F[k])}
@@ -3297,7 +3298,7 @@ function nyukon(){const r0=dayRec();if(r0.ny)return home();const q=nyQ();NYC={q,
   app.innerHTML=`<div class="card qCard nyCard noCopy" oncopy="return false" oncontextmenu="return false"><h2>${IC("mato")} 一問入魂</h2><div class="mute">1回きり。よく考えて。</div><div class="mute" style="font-size:11px;text-wrap:balance">${LEAVE_MSG}。</div>${kzHelpChip(kzHelper(QB.indexOf(q)))}<div class="q">${q.q}</div>${ord.map(j=>`<button class="opt" data-j="${j}" onclick="nyAns(${j})">${q.o[j]}</button>`).join("")}${waza("chiryaku",0)?`<button class="gold" id="mnk" style="width:100%;margin-top:8px" onclick="minuki()">${IC("gunbai")} 技「見抜き」：まちがいを1つ消す</button>`:""}</div>`;if(re)return nyAns(-1,1);qtArm(()=>NYO,()=>nyAns(-1,2),()=>nyAns(-1,1))}
 function minuki(){const q=NYC?NYC.q:nyQ(),bs=[...document.querySelectorAll(".opt")].filter(b=>+b.dataset.j!==q.a&&!b.disabled);if(!bs.length)return;const b=bs[Math.floor(Math.random()*bs.length)];b.disabled=true;b.style.opacity=.3;b.style.textDecoration="line-through";$("#mnk").remove();toast("見抜いた！")}
 function nyAns(j,left){if(!NYO)return;NYO=0;const q=NYC?NYC.q:nyQ(),nd=NYC?NYC.d:today(),ok=j===q.a;document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const k=+b.dataset.j;if(k===q.a)b.classList.add("ok");else if(k===j)b.classList.add("ng")});
-  if(!ok){S.miss=S.miss||{};S.miss[QB.indexOf(q)]=today()}const hp=ok&&kzHelper(QB.indexOf(q)),got=ok?addKoku(PT.nyukon,"一問入魂","nyukon")+(hp?addKoku(hp.v,"助っ人 "+KZM[hp.id].n):0):0;(S.days[nd]||(S.days[nd]={})).ny={ok,koku:got};save();const up=ok?abUp(ABG[q.g],.5):null;
+  if(!ok){S.miss=S.miss||{};S.miss[QB.indexOf(q)]=nd}const hp=ok&&kzHelper(QB.indexOf(q)),got=ok?addKoku(PT.nyukon,"一問入魂","nyukon")+(hp?addKoku(hp.v,"助っ人 "+KZM[hp.id].n):0):0;(S.days[nd]||(S.days[nd]={})).ny={ok,koku:got};save();const up=ok?abUp(ABG[q.g],.5):null;
   SE(ok?"ok":"ng");abar.className="abar on";abar.innerHTML=`<div class="res">${ok?IC("iwai")+" 正解！ +"+f1(got)+"石":IC("batsu")+(left===2?" 時間切れ（不正解）":left?" 画面を離れたので不正解":" 不正解")} <span class="mute">正解「${q.o[q.a]}」</span></div><div class="mute" style="margin-bottom:2px">${q.e}</div>${srcLine(q)}${abTxt(up)}<button class="pri" style="margin-top:6px" onclick="home()">ホームへ</button>`}
 
 /* ---------- はぐれ問題 ---------- */
