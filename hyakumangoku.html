@@ -2550,7 +2550,7 @@ const NT=(()=>{
  const GM={};GL.forEach(x=>GM[x[0]]={n:x[1],ab:x[2],rule:x[3]});
  const st=()=>{S.nt=S.nt||{};S.nt.best=S.nt.best||{};S.nt.avg=S.nt.avg||{};return S.nt};
  const rec=()=>{const r=dayRec();r.nt=r.nt||{};return r.nt};
- const todayGame=g=>{const L=GL.filter(x=>x[2]===g);return L[hash(today()+"nt"+g)%L.length][0]};
+ const todayGame=g=>{const L=GL.filter(x=>x[2]===g),n=L.length,d=Math.floor(Date.parse(today()+"T00:00:00Z")/864e5),c=Math.floor(d/n),P=[...Array(n).keys()];let h=hash(c+"nt"+g)>>>0;for(let i=n-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=h%(i+1);[P[i],P[j]]=[P[j],P[i]]}/* 2026-12-25 総チェック6班：連日同じ・2種のくり返しをなくす（n日ごとに全種目を1回ずつ、並びは毎回かえる） */return L[P[d%n]][0]};
  const doneN=()=>Object.keys(GRP).filter(g=>rec()[g]).length;
  function on(t,ev,fn){t.addEventListener(ev,fn,{passive:false});G.off.push(()=>t.removeEventListener(ev,fn))}
  function later(fn,ms){const g=G;setTimeout(()=>{if(G===g&&g&&!g.end)fn()},ms)}
@@ -2693,7 +2693,7 @@ const NT=(()=>{
    const clus=k=>{const col=V[k],seen=[k],st=[k];while(st.length){const u=st.pop();nb(u).forEach(v=>{if(V[v]===col&&!seen.includes(v)){seen.push(v);st.push(v)}})}return seen};
    const draw=()=>{S.innerHTML=`<div class="lab">つながった同じ色をタップ（大きいほど高得点）</div><div class="hx">${V.map((v,k)=>`<button class="hc" data-k="${k}" style="background:${COL[v]};left:${(k%W)*15.2+(Math.floor(k/W)%2?7.6:0)}%;top:${Math.floor(k/W)*14.6}%"></button>`).join("")}</div>`;
     G.cur={go:()=>{let best=0,bs=0;for(let k=0;k<W*H;k++){const s=clus(k).length;if(s>bs){bs=s;best=k}}S.querySelector(`.hc[data-k="${best}"]`).click()}};
-    btns(S,".hc",b=>{const cl=clus(+b.dataset.k);if(cl.length<2)return bad();good(Math.min(600,cl.length*cl.length*10));cl.forEach(k=>V[k]=ri(R,0,3));draw()})};draw()}})};
+    btns(S,".hc",b=>{const cl=clus(+b.dataset.k);if(cl.length<3)return bad();/* 2026-12-25 総チェック6班：でたらめ連打で最高点が取れたので、2個のかたまりはミス */good(Math.min(600,cl.length*cl.length*10));cl.forEach(k=>V[k]=ri(R,0,3));draw()})};draw()}})};
  function open(){if(host)return;host=document.createElement("div");host.id="ntW";host.style.cssText="position:fixed;inset:0;z-index:99990;overflow:auto;background:#120d07;-webkit-overflow-scrolling:touch";root=host.attachShadow({mode:"open"});
   root.innerHTML=`<style>${NT_CSS}${NT_RCSS}${NT_DZ}</style><div class="wrap" id="app"></div>`;app=root.querySelector("#app");document.body.appendChild(host);furiMO=null;furiWatch();menu()}
  function close(){if(G&&!G.end){G.end=1;G.off.forEach(f=>f())}G=null;if(host){host.remove();host=root=app=null}home()}
@@ -2731,7 +2731,7 @@ const NT=(()=>{
  /* 2026-12-16 運営「何点取っても+0.65？意味ない」「自分と比べるなら最初は頑張らない方がいい。おかしい」→ 自分の平均・最高との比べをやめ、種目ごとの目安点（全員同じ）と比べる。
      のび＝0.1＋0.4×（点÷目安点、1.5倍で頭打ち）。0点0.1・目安点で0.5・目安の1.5倍以上で0.7（2026-12-16 運営「1日1も伸びたら60日で70。頭打ちは0.7」→ 毎日最高でも60日で10→52）。
      目安点＝1秒に1問ずつまちがえずに答えた30秒の点（WebKitで21種目を実際に遊ばせて測った）。速さ・れんぞくの倍率をかけた最終の点（g.pt）そのもの。まちがいなしで測ったので、まちがいの引き点の大きさには左右されない */
-  /* 2026-12-25 速さの上乗せを0秒からのグラデーションにした分（1秒1問で約0.91倍）、目安点も0.91倍に */const NT_REF={sisoku:5975,yontaku:5974,panel:2528,drag:16373,numplus:923,flick:5974,touchnum:3658,hilo:5973,doubt:5974,colorsw:7966,shinkei:3919,block:3797,blockr:3797,touchcolor:2773,ninja:18682,pair:1663,bird:5963,quickeye:5980,rain:4430,missing:5972,hexa:18107};
+  /* 2026-12-25 速さの上乗せを0秒からのグラデーションにした分（1秒1問で約0.91倍）、目安点も0.91倍に */const NT_REF={sisoku:5975,yontaku:5974,panel:6300,drag:8200,numplus:2300,flick:5974,touchnum:9100,hilo:5973,doubt:5974,colorsw:7966,shinkei:7800,block:7600,blockr:7600,touchcolor:5500,ninja:11200,pair:3300,bird:5963,quickeye:5980,rain:4430,missing:5972,hexa:30000};
   function finish(){const g=G;if(!g||g.end)return;g.end=1;g.off.forEach(f=>f());const s=st(),k=g.k,gr=GM[k].ab,pt=g.pt,r=rec();let up=null,gain=0,nb=0;
   if(g.mode==="day"&&r[gr]&&r[gr].run){const a=s.avg[k]||[0,0],first=!a[0],avg=first?0:a[1]/a[0];nb=!first&&pt>(s.best[k]||0);gain=Math.round((.1+.4*Math.min(1.5,pt/(NT_REF[k]||5000)))*100)/100;
    up=abUp(GRP[gr][1],gain/AB_RATE,1);r[gr]={k,pt,gain:up?up.add:0};s.avg[k]=[a[0]+1,a[1]+pt];s.best[k]=Math.max(s.best[k]||0,pt);save()}
@@ -2776,7 +2776,7 @@ function homeNew(){
   <div class="nhH"><span>偉人札</span></div>
   ${nhCard({n:"偉人札",s:`札まわし・編成・道場・辻試合 ／ 集めた札 ${kzN}/369`,img:"kz/kz_toshiie.webp",pos:"center 22%",w:1,dot:kzFree,js:"secOpen('kz')",lock:lock(1)})}
   <div class="nhG2">
-   ${nhCard({n:tkArSt().kill?"修羅の荒山（2周目）":"総力戦 荒山合戦",s:tkAct3().t.replace("から（","から<br>（"),img:"kz/kz_nukui.webp",pos:"center 20%",js:"TK_FROM='kz';tkGo('own')",lock:lock(1)})}
+   ${nhCard({n:tkArSt().kill?"修羅の荒山（2周目）":"総力戦 荒山合戦",s:tkAct3().t.replace("から（","から<br>（"),img:"kz/kz_nukui.webp",pos:"center 20%",js:"TK_FROM='home';tkGo('own')",lock:lock(1)})}
    ${nhCard({n:"名所札",s:"勝負の連勝でもらえる",img:"ms/ms_m01.webp",pos:"center 40%",js:"secOpen('ms')"})}
   </div>
  </div></section>
@@ -3158,13 +3158,13 @@ function town(){abar.className="abar";hd();
     </div>${LOTS_RK[RL()+1]?`<div class="mute center" style="margin-top:6px">「${TITLES[RL()+1][1]}」に昇進すると空き地が${LOTS_RK[RL()+1]}か所になります</div>`:""}
   </div>
   <div class="card"><h2>${IC("kouka")} 城下町の効き目</h2><div class="cbs">${cats}</div>
-  <div class="notice" style="margin-top:8px">「最大」は、その分野の建物を全部建て、普請で最高の「極」まで上げたときの効き目です。五の段の普請に合格すると「極」になり、★が紫に変わります。同じ建物は1つだけ。どの建物も「普請」で段を上げると効き目が増えます。かわりに<b>毎朝の維持費</b>がかかり、払えないと老朽化します。「建てるのは一瞬、持つのは何十年」——金沢市の公共施設914の悩みそのものです。</div></div><button class="backb" onclick="navBack()">${YA("l")} もどる</button>`}
+  <div class="notice" style="margin-top:8px">「最大」は、その分野の建物を全部建て、普請で最高の「極」まで上げたときの効き目です。五の段の普請をきわめると「極」になり、★が紫に変わります。同じ建物は1つだけ。どの建物も「普請」で段を上げると効き目が増えます。かわりに<b>毎朝の維持費</b>がかかり、払えないと老朽化します。「建てるのは一瞬、持つのは何十年」——金沢市の公共施設914の悩みそのものです。</div></div><button class="backb" onclick="navBack()">${YA("l")} もどる</button>`}
 function lotTap(i){const b=S.town[i];if(!b)return buildMenu(i);
   const d=bdef(b.id),inv=!d;const name=inv?INV_ITEMS.find(x=>x.id===b.id).n:d.n;
   app.innerHTML=`<div class="card center"><div class="bcard big ${d&&d.uniq?"rare":""}"><div class="bph">${pic(b.id)}${d?`<span class="chip">${CATS[d.c].n}</span>`:'<span class="chip r">援軍の品</span>'}</div></div><h2>${name}${d&&d.rep?`<div>${stars(b.lv||1,1)} <span class="dan${(b.lv||1)>=KIWA?" kiwa":""}">${DAN[b.lv||1]}</span></div>`:""}${b.old?"（老朽化）":""}</h2>
   <div class="mute">${inv?INV_ITEMS.find(x=>x.id===b.id).d:`${CATS[d.c].n}：${d.d}`}</div>
   ${d?`<div class="nowfx" style="margin-top:4px">${fxLine(d,b)}</div>`:""}
-  ${d&&d.rep?((b.lv||1)<bTop(d)?`<button class="gold" style="width:100%;margin-top:10px" onclick="fushin(${i})">${IC("fushin")} 普請する（${f1(fushinCost(b))}石・きょう${fushinLeftTxt()}）</button><div class="mute" style="font-size:12px;margin-top:4px">${MASTER[b.id].who}のもとで「${MASTER[b.id].g}」の修練。出来がよいと、いつか段が上がる。${(b.lv||1)===5?"五の段の普請に合格すると「極」（★が紫）。":""}</div>`:`<div class="lvup kiwa" style="margin-top:8px">極めた（これ以上の普請はない）</div>`):""}
+  ${d&&d.rep?((b.lv||1)<bTop(d)?`<button class="gold" style="width:100%;margin-top:10px" onclick="fushin(${i})">${IC("fushin")} 普請する（${f1(fushinCost(b))}石・きょう${fushinLeftTxt()}）</button><div class="mute" style="font-size:12px;margin-top:4px">${MASTER[b.id].who}のもとで「${MASTER[b.id].g}」の修練。出来がよいと、いつか段が上がる。${(b.lv||1)===5?"五の段をきわめると「極」（★が紫）。":""}</div>`:`<div class="lvup kiwa" style="margin-top:8px">極めた（これ以上の普請はない）</div>`):""}
   ${inv?"":bgSection(i)}
   ${inv?"":`<div class="mute" style="margin-top:6px">毎朝の維持費 ${b.old?0:f1(bUp(b))}石</div>`}
   ${b.old?`<button class="pri" style="margin-top:10px" onclick="repair(${i})">修繕する（${fmt(b.paid*REPAIR)}石）</button>`:""}
@@ -3189,7 +3189,7 @@ let Q,Q_WAIT=0;
 /* インチキ防止（2026-11-19 運営）：問題が出ている間に画面を離れたら（アプリ切替・別の欄へ移る）その問題は不正解。
    途中でとじても、続きから（とじたときの問題は不正解）。問題の文字は長押しでコピーできない */
 /* 押してすぐ始まらないよう「始める／戻る」をはさむ（2026-11-29 運営）。とちゅうの続きは、そのまま再開 */
-function goAsk(title,body,go){let ok=0;infoPop({title,body,btn:"始める",back:()=>{},backT:"もどる",onClose:()=>{if(ok)go()}});const b=document.querySelector("#ipop .ipok");if(b)b.addEventListener("click",()=>{ok=1},{capture:true})}
+function goAsk(title,body,go){let ok=0;infoPop({title,body,btn:"始める",back:()=>{},backT:"もどる",onClose:()=>{if(ok)go()}});const b=document.querySelector("#ipop .ipok");if(b)b.addEventListener("click",()=>{ok=1;OPT_LOCK=performance.now()+700},{capture:true})}
 function quizAsk(){if(!qClockOk(quizAsk))return;const sv=S.qrun;if(sv&&sv.d===today()&&!dayRec().quiz)return quiz();goAsk("十問クイズ",`<p class="center">10問に答えます。<br>準備ができたら<br>「始める」を押してください。</p><p class="center mute" style="font-size:13px;margin-top:8px">${IC("chui")} ${LEAVE_MSG}。</p>`,()=>quiz())}
 function nyAsk(){if(!qClockOk(nyAsk))return;if(dayRec().nyOpen)return nyukon();goAsk("一問入魂",`<p class="center">1問だけの真剣勝負です。<br>準備ができたら<br>「始める」を押してください。</p><p class="center mute" style="font-size:13px;margin-top:8px">${IC("chui")} ${LEAVE_MSG}。</p>`,()=>nyukon())}
 function quiz(w){const sv=S.qrun;if(sv&&sv.d===today()&&!dayRec().quiz){Q=sv;if(Q.open){qShow(1);return qAns(-1,1)}if((Q.a||0)>Q.i)return qNext();return qShow()}
@@ -3409,10 +3409,17 @@ function navInit(){
 /* ブラウザ（スマホ）の「戻る」：ページの外へ出ないようにし、その画面にある「戻る」ボタン（なければ「ホームへ」）を押したのと同じ動きにする。クイズ中・確認の窓が出ているときは何もしない（2026-12-25 MUSE第214回・第215回） */
 try{if(!history.state)history.replaceState({hmq:0},"")}catch(e){}
 document.addEventListener("click",()=>{try{if(!history.state||history.state.hmq!==1)history.pushState({hmq:1},"")}catch(e){}},true);/* 履歴の足場は、指で押したときに積む（押さずに積んだ足場は、ブラウザが「戻る」で飛ばすため） */
+/* 2026-12-25 総チェック1班：戻るボタンの探し方を広げる（ホームへ・やめる・NT.close など）。窓が出ていれば窓を閉じる。動いたあとは足場を積み直す */
 window.addEventListener("popstate",()=>{
-  if(document.querySelector(".qCard,.qGuard"))return;const ip=document.getElementById("ipop");if(ip&&!ip.classList.contains("out"))return;
-  const vis=b=>b&&b.offsetParent!==null&&!b.disabled;const L=[...document.querySelectorAll('button[onclick^="navBack("],[onclick^="navBack("]')].filter(vis);
-  const H=[...document.querySelectorAll('button[onclick^="home()"],[onclick^="home()"]')].filter(vis);const b=L[0]||H[0];if(b)b.click()});
+  const re=()=>{try{history.pushState({hmq:1},"")}catch(e){}};
+  if(document.querySelector(".qCard,.qGuard"))return re();
+  const vis=b=>b&&b.offsetParent!==null&&!b.disabled;
+  const ip=document.getElementById("ipop");if(ip&&!ip.classList.contains("out")){const x=[ip.querySelector(".ipba"),ip.querySelector(".ipx")].find(vis);if(x)x.click();return re()}
+  const all=[...document.querySelectorAll("button,[onclick]")].filter(vis),oc=e=>e.getAttribute("onclick")||"",tx=e=>(e.textContent||"").replace(/\s+/g,"");
+  const b=all.find(e=>/navBack\(/.test(oc(e)))||all.find(e=>/NT\.close\(|sohoQuit\(|nhRoomX\(|(^|;)\s*home\(\)/.test(oc(e)))||all.find(e=>e.classList.contains("secBack")||e.classList.contains("backb"))||all.find(e=>/^(◀)?(ホームへ|もどる|やめる)$/.test(tx(e)));
+  if(b)b.click();re()});
+/* 「始める」を続けて2回押したとき、2回目が1問目の答えに当たらないようにする（2026-12-25 総チェック1班） */
+var OPT_LOCK=0;document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest(".opt");if(t&&performance.now()<OPT_LOCK){e.stopPropagation();e.preventDefault()}},true);
 function navBack(){let p;if(navDirty()&&NAV_CUR){p=NAV_CUR}else p=NAV.pop();NAV_BK=1;try{if(p)window[p.n](...p.a);else home()}finally{NAV_BK=0}}
 
 // 起動は fushin.js の最後で
@@ -3570,7 +3577,7 @@ function fushin(i){const b=S.town[i],d=bdef(b.id),m=MASTER[b.id];if(!m)return;
   const c=fushinCost(b);abar.className="abar";
   app.innerHTML=`<div class="card center"><div class="bimg">${pic(b.id)}</div><h2>${IC("fushin")} ${d.n}の普請</h2><div>${stars(b.lv||1,1)}</div><div class="mute">いま ${DAN[b.lv||1]}</div>
   <div class="master"><b>${m.who}</b>「${m.d}」</div>
-  <div class="mute">修練：${m.g}・普請代 ${f1(c)}石・きょうの普請 ${fushinLeftTxt()}</div>${(b.lv||1)===5?`<div class="kiwaNote">五の段の普請に合格すると「極」（★が紫）</div>`:""}<div class="mute" style="font-size:12px">${(b.lv||1)===5?"極になると":"次の段で"} ふつうの日に +${f1(stepGain(b))}石/日・毎朝の維持費 +${f1((bUp({...b,lv:(b.lv||1)+1})-bUp(b))*(1-abFx("sanyo")))}石</div>
+  <div class="mute">修練：${m.g}・普請代 ${f1(c)}石・きょうの普請 ${fushinLeftTxt()}</div>${(b.lv||1)===5?`<div class="kiwaNote">五の段をきわめると「極」（★が紫）</div>`:""}<div class="mute" style="font-size:12px">${(b.lv||1)===5?"極になると":"次の段で"} ふつうの日に +${f1(stepGain(b))}石/日・毎朝の維持費 +${f1((bUp({...b,lv:(b.lv||1)+1})-bUp(b))*(1-abFx("sanyo")))}石</div>
   <button class="pri" style="margin-top:10px" ${S.kura<c||fushinLeft()<=0?"disabled":""} onclick="this.disabled=true;fushinGo(${i})">${fushinLeft()<=0?"きょうはもう休め（あすまた）":S.kura<c?"蔵の石が足りぬ":"普請をはじめる"}</button>
   <button class="backb" onclick="navBack()">${YA("l")} もどる</button></div>`}
 function fushinGo(i){const b=S.town[i],c=fushinCost(b);if(S.kura<c||fushinLeft()<=0)return;S.kura-=c;b.fp=(b.fp||0)+c;dayRec().fushin=(dayRec().fushin||0)+1;save();hd();
@@ -3661,7 +3668,7 @@ let MINI_CUR=null;
 function miniGo(k){TEST_RUN=null;const m=(FUSHIN_TEST&&k&&MINI.find(x=>x.k===k))||miniToday();MINI_CUR=m;if(miniDone())return;if(m.k==="jibu")return jibu();if(m.k==="kaga")return kaga();
   MG={i:-1,id:m.k,gk:m.k,lv:1,home:true,score:0,t:0,timers:[]};  /* ミニゲームはずっといちばんやさしい段（身分で難しくしない。2026-11-18 運営） */mgPre()}
 function miniEnd(ratio){const M0=MG;if(!M0||M0._mfin)return;M0._mfin=1;  /* 同じゲームの終わりは1回だけ（二重に石を入れない） */const m=MINI_CUR||miniToday(),gk=MG.gk;const got=addKoku(Math.round(ratio*DAYMAX.game*10)/10,m.n,"game");const r=dayRec();r.mini=got;save();msDay("mini");const up=abUp(m.ab||ABB[gk],GR(ratio));const word=PRAISE.find(x=>ratio>=x[0]);MG=null;hd();
-  app.innerHTML=`<div class="card center"><h2>${IC("minigame")} ${m.n}</h2>${window.__pts!=null?`<div class="sbPts">${fmt(window.__pts)}<small>点</small></div>`:""}<div class="master big2"><b>${m.who||(MASTER[gk]||{}).who||""}</b><br>「${word?word[2][Math.floor(Math.random()*word[2].length)]:"また挑め"}」</div><div style="font-size:22px;font-weight:900;color:var(--gold2);margin:8px 0">+${f1(got)}石</div>${abTxt(up)}<button class="pri" style="margin-top:10px" onclick="home()">ミニゲームへもどる</button></div>`}
+  app.innerHTML=`<div class="card center"><h2>${IC("minigame")} ${m.n}</h2>${window.__pts!=null?`<div class="sbPts">${fmt(window.__pts)}<small>点</small></div>`:""}<div class="master big2"><b>${m.who||(MASTER[gk]||{}).who||""}</b><br>「${word?word[2][Math.floor(Math.random()*word[2].length)]:"また挑め"}」</div><div style="font-size:22px;font-weight:900;color:var(--gold2);margin:8px 0">+${f1(got)}石</div>${abTxt(up)}<button class="pri" style="margin-top:10px" onclick="secOpen('mini')">ミニゲームへもどる</button></div>`}
 /* 終わりの合図（2026-12-01 運営）：ゲームが終わったら「終了！」を1秒だけ大きく出し、その間はタップを受けつけない。
    連打のいきおいで、結果画面の押したくないボタンを押さないようにする */
 function endGate(txt,fn){const o=document.createElement("div");o.className="endGate";o.innerHTML=`<b>${txt}</b>`;
@@ -4073,7 +4080,7 @@ function dsShuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(
 function dsPick(lv){const L=[];DS_MIX[lv].forEach((k,i)=>L.push(...dsShuf(DS_ST.filter(s=>s.t===i+1)).slice(0,k)));return dsShuf(L)}
 function dsStart(){Object.assign(MG,{hv:"ds",st:0,clr:0});const lv=dsLv(),m=MG;m.list=dsPick(lv);const N=m.list.length;
   app.innerHTML=`<div class="card">${mgHead(IC("hikeshi_game")+" 線を引いて水を運ぶ",dsSec())}
-  <div class="mute">指で<b>線</b>を引いて、樋から出る<b>水</b>を燃えている家まで流せ。墨（線の長さ）には限りがある。引けたら「水を流す」。全${N}幕・面は毎回かわる。<b>米蔵</b>はぬらすな、<b>水がめ</b>はいっぱいに。時計は線を引いている間だけ進む。墨を少なく・早く消すほど点が高い。</div>
+  <div class="mute">指で<b>線</b>を引いて、樋から出る<b>水</b>を燃えている家まで流せ。墨（線の長さ）には限りがある。引けたら「水を流す」。全${N}幕・面は毎回かわる。<b>米蔵</b>はぬらすな、<b>水がめ</b>はいっぱいに。水が流れている間は時計が止まる。墨を少なく・早く消すほど点が高い。</div>
   <div class="hkTop"><div style="font-size:17px">第<b id="dsN" style="font-size:22px">1</b>幕 <span style="opacity:.75">/ ${N}</span>　<span style="font-size:12px;padding:1px 6px;border:1px solid #6a5530;border-radius:8px;color:var(--gold2)">${DAN[MG.dan||lv]}</span></div><div style="display:flex;align-items:center;gap:6px;font-size:13px">墨<span style="display:inline-block;width:96px;height:12px;border-radius:6px;background:#2a2318;border:1px solid #6a5530;overflow:hidden"><span id="dsInk" style="display:block;height:100%;width:100%;background:linear-gradient(90deg,#9c7a2a,#f3dc9a)"></span></span></div></div>
   <div id="dsNm" style="text-align:center;font-weight:700;color:var(--gold2);margin-top:2px"></div>
   <canvas id="dsCv" style="width:100%;max-width:${FZ_W}px;aspect-ratio:${FZ_W}/${FZ_H};display:block;margin:4px auto 0;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none"></canvas>
@@ -6903,7 +6910,7 @@ function mnHaku(){const lv=MG.lv,bpm=[0,76,84,92,100,108][lv],iv=60000/bpm,N=Mat
 function hkMsg(t,c){const e=$("#hkMsg");if(e){e.textContent=t;e.className="hkMsg "+c}const f=$("#hkFoil");if(f&&c==="ng"){f.style.backgroundImage=`url(${MGP("hk_yaburi")})`;clearTimeout(MG.hkT);MG.hkT=setTimeout(()=>{if(f)f.style.backgroundImage=`url(${MGP("hk_haku")})`},350)}}
 function hkuTap(){  // 箔打ち（火消しの hkTap と名前がぶつからないように）
 const m=MG;if(!m||m.ended)return;const t=performance.now()-m.t0;if(t<-m.iv/2)return;const k=Math.round(t/m.iv),d=Math.abs(t-k*m.iv);if(k<0||k>m.N-1||m.hit.has(k)){m.miss++;sbAdd(-20);hkMsg("破れ！","ng");$("#hkM").textContent=m.miss;return}
-  m.hit.add(k);const sd=t-k*m.iv,gp=100*Math.max(0,1-d/500);sbAdd(gp);/* 0.5秒ずれで0点まで、なめらかに（2026-12-25 運営） */const zs=`${sd<0?"はやい":"おそい"} ${(d/1000).toFixed(3)}秒`;if(d<120){m.pt+=2;hkMsg(`見事 +${gp.toFixed(1)}（${zs}）`,"ok")}else if(d<500){m.pt+=1;hkMsg(`よし +${gp.toFixed(1)}（${zs}）`,"")}else{m.miss++;hkMsg(`破れ！（${zs}）`,"ng");try{SE("ng")}catch(e){}}
+  m.hit.add(k);const sd=t-k*m.iv,gp=100*Math.pow(Math.max(0,1-d/500),2);/* 2026-12-25 総チェック4班：でたらめ押しでも点が入りすぎるので2乗の曲線に */sbAdd(gp);/* 0.5秒ずれで0点まで、なめらかに（2026-12-25 運営） */const zs=`${sd<0?"はやい":"おそい"} ${(d/1000).toFixed(3)}秒`;if(d<120){m.pt+=2;hkMsg(`見事 +${gp.toFixed(1)}（${zs}）`,"ok")}else if(d<500){m.pt+=1;hkMsg(`よし +${gp.toFixed(1)}（${zs}）`,"")}else{m.miss++;hkMsg(`破れ！（${zs}）`,"ng");try{SE("ng")}catch(e){}}
   try{tone(d<500?660:220,0,.06,"square",.06)}catch(e){}$("#hkP").textContent=m.pt;$("#hkM").textContent=m.miss;const f=$("#hkFoil");if(f){const s=40+m.pt*2;f.style.width=f.style.height=Math.min(170,s)+"px"}}
 
 /* --- 金沢おでん屋：お客さんの注文を聞いて覚え、同じ具を出す --- */
@@ -6998,6 +7005,7 @@ function kjMove(i){const m=MG;if(!m||m.ended||!m.kj||kjDone().has(i))return;cons
 function kjUp(){const m=MG;if(!m||m.ended||!m.kj)return;const B=m.kj,str=m.sel.map(x=>B.g[x]).join(""),left=B.words.filter(o=>!m.got.includes(o.w));
   const hit=left.find(o=>o.cells.join()===m.sel.join());
   if(hit){m.got.push(hit.w);sbOk(100,60,0,8);/* 速さの点は0秒で満点→8秒で0点の区切りのないグラデーション（2026-12-25 運営「1.5秒じゃ差がつかない」） */try{SE("ok")}catch(e){}kjMsg(`正解！ ${hit.w}`,"ok");$("#kjN").textContent=m.got.length;$("#kjGot").insertAdjacentHTML("beforeend",`<span>${hit.w}</span>`);m.sel=[];kjPaint();if(m.got.length>=KJ_K)mnFin(KJ_K,KJ_K);return}
+  if(m.sel.length>=2&&left.some(o=>o.cells.length>m.sel.length&&o.cells.slice(0,m.sel.length).join()===m.sel.join())){kjMsg(`あと1字！`,"");m.sel=[];kjPaint();return}/* 答えの頭の2字（加賀・彦三など）は減点しない 2026-12-25 総チェック4班 */
   if(m.sel.length>=2){m.miss++;sbAdd(-20);try{SE("ng")}catch(e){}kjMsg(`「${str}」はない −20点`,"ng");const bad=[...m.sel];m.sel=[];kjPaint(bad);setTimeout(()=>{if(MG===m&&!m.sel.length)kjPaint()},450);return}
   m.sel=[];kjMsg("1字目から なぞってね","");kjPaint()}
 function kjMsg(t,c){const e=$("#kjMsg");if(!e)return;e.textContent=t||" ";e.className="kjMsg"+(c?" "+c:"")}
@@ -7062,7 +7070,7 @@ function sbT0(){if(MG)MG.t0=sbNow()}
 function sbOk(base,mx,fast,slow,since){if(!MG)return;const rt=sbNow()-(since!=null?since:(MG.t0||sbNow()));MG.pts=(MG.pts||0)+base+sbS(rt,fast,slow,mx);MG.t0=sbNow()}
 function sbAdd(p){if(MG)MG.pts=(MG.pts||0)+p}
 // 最高点＝「上手な大人が本気で遊んだときの点」（計算の理論値ではなく、人がやって届く上限の目安）。その95%以上で出来100%
-const SB_MAX={/* 2026-12-25 速さの点を0秒からのグラデーションにしたので、速さの点がある種目は上手な人の点（1回ごとに約 最大点×満点秒÷0秒点秒 減る）に合わせて引き直し */cut:2750,kouka:780,kaga:4050,vname:1810,kotoba:2035,kutani:910,yuki:1700/* 2026-12-07 点検：完成すれば理論上1,800点未満なので、満点の石に届かなかった */,ysui:1950,haku:3150/* 2026-12-25 0.5秒ずれで0点に広げた：上手な人（平均0.06秒ずれ）＝36拍×88点 */,hashigo:1300/* 2026-12-07 中心ほど高い採点＋技の揺れ1.5倍にしたので、上手な人の点（約1,240点）に合わせて引き直し */,kokuin:880,oden:1265,yuzen:1080/* 2026-12-25 速さの点を0〜8秒のグラデーションに：上手な大人（1つ約3.7秒）＝100×8＋60×(8−3.7)/8≒32×8＋のこり10秒×5 ≒1110 → 1080 */,hayashi:1600,toshokan:840,ichiba:810,koen:790,shobo:975,bijutsukan:1100,kinpaku:900,kageki:1650/* 2026-12-25 遠くで倒すほど+最大30点・外れ手裏剣−5点を足した */,eki:1970/* 2026-12-09 40秒ずっと集める形に。最短で拾う完璧な人：一の段1960・三の段2070・五の段2440点 */,shogakko:905,yosui:2350/* 2026-12-25 面ごとの速さ点（最大120×3）を足した：田1枚0.6秒ペースの人で+約270点 */,chaya:978/* 2026-12-25 速さ点0を5秒に（1つ約0.7秒の人で+約125点） */,kenroku:710,shiro:1100};  /* 石垣普請は3面（2026-12-02 運営）：上手な大人（一の段90秒）＝石材17個×約24点＋埋め500＋のこり約45秒×5 ≒1130 */
+const SB_MAX={/* 2026-12-25 速さの点を0秒からのグラデーションにしたので、速さの点がある種目は上手な人の点（1回ごとに約 最大点×満点秒÷0秒点秒 減る）に合わせて引き直し */cut:2750,kouka:950,kaga:4050,vname:1810,kotoba:1500,kutani:1550,yuki:1700/* 2026-12-07 点検：完成すれば理論上1,800点未満なので、満点の石に届かなかった */,ysui:2900,haku:2850/* 2026-12-25 0.5秒ずれで0点に広げた：上手な人（平均0.06秒ずれ）＝36拍×88点 */,hashigo:1300/* 2026-12-07 中心ほど高い採点＋技の揺れ1.5倍にしたので、上手な人の点（約1,240点）に合わせて引き直し */,kokuin:1650,oden:1265,yuzen:1080/* 2026-12-25 速さの点を0〜8秒のグラデーションに：上手な大人（1つ約3.7秒）＝100×8＋60×(8−3.7)/8≒32×8＋のこり10秒×5 ≒1110 → 1080 */,hayashi:3100,toshokan:840,ichiba:810,koen:790,shobo:975,bijutsukan:1100,kinpaku:900,kageki:1650/* 2026-12-25 遠くで倒すほど+最大30点・外れ手裏剣−5点を足した */,eki:1970/* 2026-12-09 40秒ずっと集める形に。最短で拾う完璧な人：一の段1960・三の段2070・五の段2440点 */,shogakko:905,yosui:2350/* 2026-12-25 面ごとの速さ点（最大120×3）を足した：田1枚0.6秒ペースの人で+約270点 */,chaya:978/* 2026-12-25 速さ点0を5秒に（1つ約0.7秒の人で+約125点） */,kenroku:710,shiro:1100};  /* 石垣普請は3面（2026-12-02 運営）：上手な大人（一の段90秒）＝石材17個×約24点＋埋め500＋のこり約45秒×5 ≒1130 */
 /* 新田ひらきは3面（2026-12-02 運営）：上手な大人（一の段100秒）＝3面とも全部耕す（32マス×15点＋150点）×3＝1890点＋のこり約52秒×5 ≒2150 */
 const SB_BASE=Object.fromEntries(Object.entries(SB_MAX).map(([k,v])=>[k,Math.round(v*.95)]));
 // 目標を早く終えたときの「のこり1秒」の点
@@ -7478,7 +7486,7 @@ function tkGo(mode,hand,free){sohoClose();const ar=tkArSt();if(!ar.mv&&mode!=="f
   const SH=mode!=="full"&&(ar.kill||(!!free&&TK_TRY_SHURA))?1:0;
   TKB={mode,el,free:!!free||mode==="full",hand:hand||TK_LAST_HAND,T,hero:tkHero(mode),php:T.hp,shura:SH};tkAct(0);
   const f=n=>n.toLocaleString(),k3=tkAct3(TKB.free);
-  el.innerHTML=`<div class="musCard${SH?" tkShura":""}"><div class="musT">${SH?"修羅の荒山":"荒山合戦"}</div>${SH?`<div class="tkShB">二周目　敵は1幕1.2倍・2幕1.35倍・3幕1.5倍の強さ。制覇すると<b>金箔の温井景隆</b></div>`:""}<div class="musS">総力戦　天正10年（1582年）能登・石動山</div>
+  el.innerHTML=`<div class="musCard${SH?" tkShura":""}"><div class="musT">${SH?"修羅の荒山":"荒山合戦"}</div>${SH?`<div class="tkShB">二周目　敵は1幕1.2倍・2幕1.35倍・3幕1.5倍の強さ。制覇すると<b>金箔の温井景隆</b></div>`:""}<div class="musS">総力戦　天正10年（1582年）能登・石動山</div><button class="musSub" style="margin:2px 0 6px" onclick="sohoQuit()">やめる</button>
    <div class="tkSen">戦況　温井 討伐 <b>${f(tkKillN())}</b>人</div>
    <div class="tkActs">${TK_ACTS.map((A0,i)=>{const A=tkActOf(i,SH);return `<div class="tkActR${i===2?" k3":""}${!SH&&ar.clr>i?" done":""}"><img src="${tkEnImg(A)}" alt="" onerror="this.onerror=null;this.src=tkSil('${A.id}')"><div><small>${TK_ACT_NO[i]}・${i<2?"前哨戦":"決戦"}</small><b>${A.n}</b><span>${A.who}・手札${A.hand}枚・体力${f(A.hp)}${SH?`（×${TK_SHURA[i]}）`:""}</span><em>${mode==="full"?"試算用（ほうびなし）":SH?(i===2?"制覇で金箔の温井景隆":"ほうびなし（2周目）"):ar.clr>i?"勝ちぬいた ✓":`初勝利で${TK_REW[i].koku}石・札券${TK_REW[i].tix}枚${i===2&&SEASON_ID===TK_NUKUI_SEASON?"・温井景隆の札":""}`}</em></div></div>`}).join("")}</div><div class="tkGate${k3.ok?"":" ng"}">${k3.t}</div>
    <div class="musVs"><div><div class="musL">殿の軍（札${T.n}枚の合計）</div><b>${f(T.hp)}</b><small>体力　攻撃${f(T.atk)}　速さ${f(T.spd)}</small></div></div>
@@ -7486,7 +7494,7 @@ function tkGo(mode,hand,free){sohoClose();const ar=tkArSt();if(!ar.mv&&mode!=="f
    <details class="musHow tkDet"><summary>役と札の一覧を見る</summary>${tkYakuHtml(TKB.hero)}</details>
    <div class="musL" style="margin-top:10px">位（配られる札の枚数）※試作用に選べます</div>
    <div class="tkPick">${[3,4,5,6].map(n=>`<button class="${n===TKB.hand?"on":""}" onclick="TK_LAST_HAND=${n};tkGo('${mode}',${n},${free?1:0})">${n}枚</button>`).join("")}</div>
-   ${free?`<div class="musL" style="margin-top:10px">試作用：周回</div><div class="tkPick"><button class="${SH?"":"on"}" onclick="TK_TRY_SHURA=0;tkGo('${mode}',${TKB.hand},1)">1周目</button><button class="${SH?"on":""}" onclick="TK_TRY_SHURA=1;tkGo('${mode}',${TKB.hand},1)">2周目（修羅）</button></div>`:""}<button class="musBtn" ${k3.ok?"":"disabled"} onclick="tkVs()">出陣する（第一幕から）</button><button class="musSub" onclick="tkMovie()">紹介動画をもう一度</button><button class="musSub" onclick="tkWords()">？ ことばの説明</button><button class="musSub" onclick="sohoQuit()">やめる</button></div>`}
+   ${free?`<div class="musL" style="margin-top:10px">試作用：周回</div><div class="tkPick"><button class="${SH?"":"on"}" onclick="TK_TRY_SHURA=0;tkGo('${mode}',${TKB.hand},1)">1周目</button><button class="${SH?"on":""}" onclick="TK_TRY_SHURA=1;tkGo('${mode}',${TKB.hand},1)">2周目（修羅）</button></div>`:""}${T.hp>0?"":`<div class="tkGate ng">札が足りません（札まわしで集める）</div>`}<button class="musBtn" ${k3.ok&&T.hp>0?"":"disabled"} onclick="tkVs()">出陣する（第一幕から）</button><button class="musSub" onclick="tkMovie()">紹介動画をもう一度</button><button class="musSub" onclick="tkWords()">？ ことばの説明</button><button class="musSub" onclick="sohoQuit()">やめる</button></div>`}
 var TK_LAST_HAND=5;
 function tkActOf(i,sh){const A=TK_ACTS[i],m=sh?TK_SHURA[i]:1;return m===1?A:Object.assign({},A,{hp:Math.round(A.hp*m),atk:Math.round(A.atk*m),spd:Math.round(A.spd*m)})}
 /* 幕ごとの戦いの用意（体力 php は幕をまたいで持ちこす） */
@@ -7627,7 +7635,7 @@ function tkEnd0(){const K=TKB;if(!K||K._done)return;K._done=1;const win=K.st.e.h
 
 /* 共通：閉じる */
 function sohoClose(){const o=document.getElementById("sohoW");if(o)o.remove();TKB=null;document.body.classList.remove("musOn")}
-function sohoQuit(silent){sohoClose();document.body.classList.remove("musOn");if(!silent){if(TK_FROM==="kz"&&typeof kzHomeGo==="function")kzHomeGo();else if(typeof tstBack==="function")tstBack()}}
+function sohoQuit(silent){sohoClose();document.body.classList.remove("musOn");if(!silent){if(TK_FROM==="home")home();else if(TK_FROM==="kz"&&typeof kzHomeGo==="function")kzHomeGo();else if(typeof tstBack==="function")tstBack()}}
 /* ===== ホームの「位の間」（2026-12-03 運営「位で部屋が豪華に。信長の野望みたいに昇進すると部屋が豪華になる」・MUSE第130回の飾り） =====
    位（RL）ごとに1部屋。MUSEの絵（hyakumangoku_img/home/room_XX.webp）が届いたらそれを使い、なければ下のSVGの部屋を描く。 */
 const HOME_FILES=["asanoha", "castle_sil", "corner_bl", "corner_br", "corner_tl", "corner_tr", "hanko_shin", "room_00", "room_00_s", "room_01", "room_02", "room_02_s", "room_03", "room_04", "room_04_s", "room_05", "room_06", "room_07", "room_07_s", "room_08", "room_09", "room_09_s", "season_01", "season_02", "season_03", "season_04", "season_05", "season_06", "season_07", "season_08", "season_09", "season_10", "season_11", "season_12", "umebachi_gold", "washi_kinpaku", "zuiun"];
