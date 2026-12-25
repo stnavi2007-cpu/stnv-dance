@@ -11,6 +11,7 @@
 <meta property="og:description" content="金沢のクイズ・ミニゲーム・偉人札バトルで、校下どうしが石高をきそう無料のゲーム。">
 <meta property="og:image" content="https://www.stnv-dance.com/hyakumangoku_img/ogp.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="hyakumangoku_img/icon_32.png"><link rel="apple-touch-icon" sizes="180x180" href="hyakumangoku_img/icon_180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
 <style>
 /* 2026-12-15 運営「上から下にスワイプすると再読み込みになる。たまにミスって再読み込みになる」→ 引っぱって再読み込みを止める（下のスクリプトと二重で） */
@@ -355,7 +356,7 @@ body.inGame,body.inGame *{-webkit-user-select:none;user-select:none;-webkit-touc
 .kc .kcR{font-weight:900;font-size:11px;letter-spacing:.5px}.kc .kcEl{width:18px;height:18px;border-radius:50%;background:#fff;color:var(--el);font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center}
 .kc .kcArt{flex:1;min-height:0;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--el) 35%,#fff) 0%,color-mix(in srgb,var(--el) 55%,#2a1f14) 100%);overflow:hidden;display:flex;align-items:center;justify-content:center}
 .kc .kcArt img{width:100%;height:100%;object-fit:cover;object-position:50% 0%;transform:scale(1.45);transform-origin:50% 12%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
-.kcArt.bust{background:#3a2c1c}.kcArt.bust img{transform:none;object-fit:cover;object-position:50% 30%;filter:none}
+.kcArt.bust{background:#3a2c1c}.kcArt.bust:not(.silOk){background:#3a2c1c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120'%3E%3Cg fill='%23000' fill-opacity='.45'%3E%3Ccircle cx='50' cy='40' r='21'/%3E%3Cpath d='M8 120c0-28 19-47 42-47s42 19 42 47z'/%3E%3C/g%3E%3C/svg%3E") 50% 100%/auto 88% no-repeat}.kcArt .kcSil{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;opacity:.6;z-index:0;pointer-events:none}.kcArt.bust img:not(.kcSil){position:relative;z-index:1}.kcArt.bust img{transform:none;object-fit:cover;object-position:50% 30%;filter:none}
 .kc .kcN{font-weight:900;font-size:12px;text-align:center;line-height:1.25;padding:2px 2px 0}
 .kc .kcS{text-align:center;font-size:10px;color:#c9a227;letter-spacing:-1px;line-height:1}.kc .kcS span{color:#c8b890}
 .kc .kcSt{display:flex;justify-content:space-around;font-size:10px;font-weight:800}
@@ -939,6 +940,7 @@ img.hrPic{display:block;object-fit:cover;object-position:50% 50%}
  linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(10,6,2,.92) 100%)}
 .nhCt{position:absolute;left:12px;right:12px;bottom:10px;z-index:3;display:block}
 .nhCt b{display:block;font-size:17px;font-weight:900;text-shadow:0 2px 4px #000}
+.nhCt small .nh1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;letter-spacing:-.02em}
 .nhCt small{display:block;font-size:11px;color:#e3cf9e;margin-top:2px;text-shadow:0 1px 3px #000;line-height:1.35}
 .nhC.w .nhCt b{font-size:20px}
 .nhC.w:has(.nhCi[style*="contain"]) .nhCt{left:48%;bottom:auto;top:50%;transform:translateY(-50%)}
@@ -2357,6 +2359,9 @@ const HUB_GRPS=[{k:"machi",n:"町",ic:"jokamachi",it:["town","naisei","map"]},{k
 const HUB_PIN=[];  /* かわら版は「きょうは何の日」の真下の横長ボタンから開く（2026-11-20 運営） */
 var HUB_GRP="",HUB_RET="",HUB_GPOS=null;  /* HUB_RET：グループのタイルから開いた画面（城下町など）から戻るときのグループ／HUB_GPOS：グループを開く前のホームの位置 */
 const hubHas=(x,secs)=>secs[x.s]||(x.rk&&!opn(x.rk));
+/* 新しいホームに置きかわる前の画面の絵は読まない（読みこみの無駄・2026-12-25）。置きかわらなかった時は nhUnstrip で元に戻す */
+var NH_STRIP=0;const nhStrip=h=>NH_STRIP?h.replace(/(<img\b[^>]*?\s)src=/g,"$1data-nsrc="):h;
+function nhUnstrip(){NH_STRIP=0;app.querySelectorAll("img[data-nsrc]").forEach(i=>{i.setAttribute("src",i.dataset.nsrc);i.removeAttribute("data-nsrc")})}
 function hubBuild(){const r=dayRec(),secs={};app.querySelectorAll("[data-sec]").forEach(el=>{if(el.style.display!=="none")secs[el.dataset.sec]=el});
   Object.entries(secs).forEach(([k,el])=>{if(!(HUB_PIN.includes(k)&&!HUB_SEC&&!HUB_GRP))el.classList.add("hubHide")});
   if(HUB_SEC&&secs[HUB_SEC]){app.classList.add("secMode");secs[HUB_SEC].classList.add("secOn");
@@ -2366,11 +2371,11 @@ function hubBuild(){const r=dayRec(),secs={};app.querySelectorAll("[data-sec]").
   const rk=ranking(),myI=rk.findIndex(x=>x.k===kF()),t=totals();
   const g=document.createElement("div");g.className="card hubG";
   const ab=ABL.map(a=>`${a.n}${AB(a.id)}`).join("・"),lr=dayRec(),inc=f1(lr.inc||0);
-  g.innerHTML=`<button class="hubBar hubAll" onclick="secOpen('all')"><span>${IC("ineho")} ${GOAL-t.koku>0&&GOAL-t.koku<=FIN_REM?`決着週間 のこり<b>${fmt(GOAL-t.koku)}石</b>`:`みんなで百万石 <b>${(Math.min(100,t.koku/GOAL*100)).toFixed(1)}%</b>`}</span><span>${kF()} <b>${myI+1}位</b>${rkMv(kF(),myI)}</span>${hrAllP(t.koku/GOAL)}</button>
+  g.innerHTML=nhStrip(`<button class="hubBar hubAll" onclick="secOpen('all')"><span>${IC("ineho")} ${GOAL-t.koku>0&&GOAL-t.koku<=FIN_REM?`決着週間 のこり<b>${fmt(GOAL-t.koku)}石</b>`:`みんなで百万石 <b>${(Math.min(100,t.koku/GOAL*100)).toFixed(1)}%</b>`}</span><span>${kF()} <b>${myI+1}位</b>${rkMv(kF(),myI)}</span>${hrAllP(t.koku/GOAL)}</button>
   ${ktHubBar()}
   ${S.lock&&kyouList().length?`<button class="hubBar" onclick="secOpen('kyou')"><span>${IC("makimono")} きょうは何の日</span><span class="mute">${kyouList().map(x=>KZM[x.id].n).join("・")}</span></button>`:""}
   ${S.lock?`<button class="hubBar" onclick="secOpen('kawara')"><span>${IC("kawaraban")} 金沢かわら版</span><span class="mute">${dayRec().kawara?"読みました":"<b style=\"color:var(--gold2)\">まだ読んでいません</b>・+2石"}</span></button>`:""}
-  ${hubBody(secs,r)}`;
+  ${hubBody(secs,r)}`);
   const prof=app.querySelector(".card.prof");if(prof)prof.after(g);else app.prepend(g);
   }
 // タイル1つ（位で開くものは、開くまでグレーで押せない）
@@ -2761,8 +2766,10 @@ function nhDaily(){const r=dayRec(),st=stToday();return [
  {k:"mini",n:"ミニゲーム",img:(miniToday().img||"ic_minigame"),done:r.mini!=null,js:"secOpen('mini')"},
  {k:"shobu",n:"きょうの勝負",img:"ic_gunbai",done:!!r.shobu,js:"shobuGo()"},
  {k:"nt",n:"脳トレ",img:"ic_noryoku",done:NT.doneN()>=4,js:"NT.open()"}]}
+/* カードの絵は、そのページを開いた時に読む（ほかのページは2.5秒後）2026-12-25 */
+function nhBg(i){const go=p=>{if(p)p.querySelectorAll(".nhCi[data-bg]").forEach(e=>{e.style.backgroundImage=`url(${e.dataset.bg})`;e.removeAttribute("data-bg")})};go(document.getElementById("nhP"+i));clearTimeout(nhBg.t);nhBg.t=setTimeout(()=>go(document),2500)}
 function nhCard(o){/* 絵を大きく見せるカード */
- return `<button class="nhC${o.w?" w":""}${o.lock?" lk":""}" onclick="${o.lock?`toast('${o.lock}')`:`nhGo(&quot;${o.js}&quot;)`}"><span class="nhCi" style="background-image:url(${NHI(o.img)})${o.pos?`;background-position:${o.pos}`:""}${o.fit?`;background-size:${o.fit}`:""}"></span>${o.dot?'<i class="nhDot"></i>':""}<span class="nhCt"><b>${o.n}</b>${o.s?`<small>${o.s}</small>`:""}</span></button>`}
+ return `<button class="nhC${o.w?" w":""}${o.lock?" lk":""}" onclick="${o.lock?`toast('${o.lock}')`:`nhGo(&quot;${o.js}&quot;)`}"><span class="nhCi" data-bg="${NHI(o.img)}" style="${o.pos?`background-position:${o.pos}`:""}${o.fit?`;background-size:${o.fit}`:""}"></span>${o.dot?'<i class="nhDot"></i>':""}<span class="nhCt"><b>${o.n}</b>${o.s?`<small>${o.s}</small>`:""}</span></button>`}
 /* 校下の中の個人の順位（2026-12-06 運営「個人のその校下での順位ってどこで見れる？」→ もろもろ入れて）。
    いまは集計の仕組み（サーバー）が無いので、勝負の番付と同じく見本の仲間＋自分。TODO サーバーをつないだら本物の同じ校下の人に差しかえる。名前は呼び名だけ */
 const KG_NM=["じーま","まつ","ひでお","はるな","こうた","さち","りん","げん","みお","そう","ゆい","たく","かえで","しん","あおい","けい","なな","りく","ほのか","だい","もも","しょう","さくら","ゆう","あや","はやと","こはる","れん","まな","とし","ちひろ","かい","ひなた","じん","つむぎ"];
@@ -2785,7 +2792,7 @@ function homeNew(){
   <div class="nhH"><span>偉人札</span></div>
   ${nhCard({n:"偉人札",s:`札まわし・編成・道場・辻試合 ／ 集めた札 ${kzN}/369`,img:"kz/kz_toshiie.webp",pos:"center 22%",w:1,dot:kzFree,js:"secOpen('kz')",lock:lock(1)})}
   <div class="nhG2">
-   ${nhCard({n:tkArSt().kill?"修羅の荒山（2周目）":"総力戦 荒山合戦",s:tkAct3().t.replace("から（","から<br>（"),img:"kz/kz_nukui.webp",pos:"center 20%",js:"TK_FROM='home';tkGo('own')",lock:lock(1)})}
+   ${nhCard({n:tkArSt().kill?"修羅の荒山（2周目）":"総力戦 荒山合戦",s:tkAct3().t.replace(/^きょう1回挑める（(\d+)月(\d+)日まで）$/,'<span class="nh1">きょう1回挑める・$1/$2まで</span>').replace("から（","から<br>（"),img:"kz/kz_nukui.webp",pos:"center 20%",js:"TK_FROM='home';tkGo('own')",lock:lock(1)})}
    ${nhCard({n:"名所札",s:"勝負の連勝でもらえる",img:"ms/ms_m01.webp",pos:"center 40%",js:"secOpen('ms')"})}
   </div>
  </div></section>
@@ -2823,7 +2830,7 @@ function homeNew(){
   <div class="nhG2">
    ${ky?nhCard({n:"きょうは何の日",s:ky.n,img:kzArt(ky).replace("hyakumangoku_img/","").split("?")[0],pos:"center 20%",js:"secOpen('kyou')"}):""}
    ${nhCard({n:"金沢かわら版",s:r.kawara?"読みました":"まだ読んでいません・+2石",img:"ic_kawaraban",fit:"contain",dot:!r.kawara,js:"secOpen('kawara')"})}
-   ${nhCard({n:"校下紹介",s:r.kqd?`きょうの校下：<br>${kqDailyK()}校下（見た）`:`きょうの校下：<br>${kqDailyK()}校下・+1石`,img:"ic_kouka_ichiran",fit:"contain",dot:!r.kqd,js:"kqToday()"})}
+   ${nhCard({n:"校下紹介",s:r.kqd?`<span class="nh1">きょうは${kqDailyK()}校下・見た</span>`:`<span class="nh1">きょうは${kqDailyK()}校下・+1石</span>`,img:"ic_kouka_ichiran",fit:"contain",dot:!r.kqd,js:"kqToday()"})}
    ${nhCard({n:"めぐりあわせ",s:"きょうの出来事",img:"meguri_kitamae.webp",fit:"contain",dot:r.irr&&!r.irr.done,js:"secOpen('meguri')"})}
    ${nhCard({n:"できごと",img:"ic_nenpyo",fit:"contain",js:"secOpen('story')"})}
    ${nhCard({n:"年代別",img:"ic_nendai",fit:"contain",js:"secOpen('age')"})}
@@ -2835,7 +2842,7 @@ function homeNew(){
  </div>
  <div class="nhProf" onclick="nhRoom()"><div class="nhAv">${avatar(S.g,S.a,RA(),undefined,S.invites>=INV_NISHIKI)}</div><div class="nhSide"><div class="koku nhKura"><span id="nhKN">${S.kura>=1000?fmt(S.kura):f1(S.kura)}石</span><small>蔵の石</small></div><div class="nhTg"><button class="${FURI?"on":""}" onclick="event.stopPropagation();furiToggle();this.classList.toggle('on',FURI)" data-noruby>ふりがな</button><button class="${SND?"on":""}" onclick="event.stopPropagation();sndToggle();this.classList.toggle('on',SND);this.textContent=SND?'音 ON':'音 OFF'" data-noruby>${SND?"音 ON":"音 OFF"}</button></div></div><div class="nhWho"><img class="nhMon" src="${NHI("mark_t")}" alt="百万石クエストの家紋"><b>${TITLES[lv][1]}</b>${nx?`<small>${rkNext(lv,nx,t)}</small><div class="nhBar s"><i style="width:${Math.min(100,(t-TITLES[lv][0])/(nx[0]-TITLES[lv][0])*100)}%"></i></div>`:"<small>最高位</small>"}</div></div>
  <nav class="nhTabs" id="nhTabs">${[["札","kzfuda"],["町","jokamachi"],["出陣","katana"],["校下","kouka"],["学び","makimono"]].map((x,i)=>`<button data-i="${i}"><img src="${NHI("ic_"+x[1])}" alt="">${x[0]}${i===2&&(rec||(all&&!got))?'<i class="nhDot"></i>':""}</button>`).join("")}</nav></div>`;
- VIEW="home";const pg=$("#nhPager");const mark=i=>{if(!$("#nhTabs"))return;NH_TAB=i;[...$("#nhTabs").children].forEach((b,k)=>b.classList.toggle("on",k===i))};
+ VIEW="home";const pg=$("#nhPager");const mark=i=>{if(!$("#nhTabs"))return;NH_TAB=i;nhBg(i);[...$("#nhTabs").children].forEach((b,k)=>b.classList.toggle("on",k===i))};
  $("#nhTabs").onclick=e=>{const b=e.target.closest("button");if(b){pg.scrollTo({left:+b.dataset.i*pg.clientWidth,behavior:"smooth"});mark(+b.dataset.i)}};
  pg.addEventListener("scroll",()=>mark(Math.round(pg.scrollLeft/pg.clientWidth)),{passive:true});
  const lay=()=>{if(!$("#nh"))return;const h=$("header");$("#nh").style.top=(h?h.getBoundingClientRect().bottom:0)+"px";{const pr=$(".nhProf"),pb=pr?pr.getBoundingClientRect().bottom:0;document.querySelectorAll("#nh .nhPg").forEach(sec=>{const st=sec.getBoundingClientRect().top,T=sec.querySelector(".nhTop"),I=sec.querySelector(".nhIn");if(T)T.style.top=Math.max(8,pb-st+8)+"px";if(I)I.style.paddingTop=Math.max(12,pb-st+14)+"px"})}/* 2026-12-16 身分の帯に蔵の石を入れて高さが変わった → 検定の札・各ページの中身は、帯の実際の下はしから置く */pg.scrollLeft=NH_TAB*pg.clientWidth;mark(NH_TAB);nhRoad(D,rec,all,got)};
@@ -2870,7 +2877,7 @@ function home(){srvTick();if(typeof ktSrv==="function")setTimeout(ktSrv,0);if(ty
   const nk=nyQ();
   const pct=Math.min(100,t.koku/GOAL*100);
   const rep=S.report;const hrEnt=VIEW!=="home";
-  app.innerHTML=`
+  NH_STRIP=!HUB_SEC&&!HUB_GRP;app.innerHTML=nhStrip(`
   ${hrStage()}<div class="card prof">
     <div class="av"><img class="avMon" src="hyakumangoku_img/mark_t.webp${IMGQ}" alt="百万石クエストの家紋" draggable="false">${avatar(S.g,S.a,RA(),undefined,S.invites>=INV_NISHIKI)}<button class="avAbB" onclick="secOpen('ab')">${IC("noryoku","18px")} 能力 ▶</button></div>
     <div style="flex:1;min-width:0">
@@ -2967,8 +2974,8 @@ function home(){srvTick();if(typeof ktSrv==="function")setTimeout(ktSrv,0);if(ty
   </div>
   <div class="card toiaC" data-sec="toia"><h2>${IC("fumi")} 問い合わせ先</h2><div class="mute">百万石クエストは、金沢情報サイト「金沢まるっと」の仲間です。ご意見・ご質問・まちがいの知らせは、金沢まるっとの「お問い合わせ・まちがいのご指摘」からどうぞ。</div><a class="kwL" href="https://kanazawa-marutto.jp/#contact" target="_blank" rel="noopener">お問い合わせ・まちがいのご指摘をひらく</a></div>
   ${ADMIN_ON?adminPanel():""}
-  `;
-  hubBuild();hd();hrAfterHome(hrEnt);maybeHagure();nhHook();
+  `);
+  hubBuild();hd();hrAfterHome(hrEnt);maybeHagure();nhHook();nhUnstrip();
 }
 function rankBox(){const lv=RL(),t=S.total||0,nx=TITLES[lv+1],rq=RANKREQ[lv+1],tOK=nx&&t>=nx[0],aOK=!rq||rq.ok();
   return `<div class="rk">${nx?`<div class="mute" style="font-size:12px">${tOK?"✓":"・"}&nbsp;次の「${nx[1]}」まで <b style="color:var(--gold2)">${fmt(Math.floor(t))}/${fmt(nx[0])}石</b></div>${rq?`<div class="mute" style="font-size:12px">${aOK?"✓":"・"} ${rq.t}</div>`:""}<div class="rkBarW"><div class="prog" style="height:6px;margin:3px 0"><i style="width:${Math.min(100,Math.max(0,(t-TITLES[lv][0])/(nx[0]-TITLES[lv][0])*100))}%"></i></div>${IC("ineho","18px")}</div>`:`<div class="mute" style="font-size:12px">最高位「百万石」</div>`}${PERK[lv].st?`<div class="mute" style="font-size:11px">いまの俸禄：毎朝 ${PERK[lv].st}石</div>`:""}<button class="rkRoadB" onclick="rkRoad()">昇進の道のり ▶</button></div>`}
@@ -4938,7 +4945,7 @@ sndBtn();
    ファイル側で下げた音量に、さらに再生側で45%をかける（運営指示 2026-11-15）。つなぎ目は1.5秒のクロスフェードでループ。 */
 const BGM_URL={op:"hyakumangoku_img/bgm_opening.mp3",game:"hyakumangoku_img/bgm_ingame.mp3"},BGM_XF=1.5,BGM_VOL=.45,BGM_K={op:1,game:.2}; // BGM音量45%。ゲーム中の曲はさらに5分の1（運営指示 2026-12-01）
 const BG={buf:{},want:null,cur:null,nodes:[],timer:0,el:null};
-function bgmBuf(k){if(!BG.buf[k]){const a=acGet();BG.buf[k]=!a?Promise.reject():fetch(BGM_URL[k]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,ng)=>a.decodeAudioData(b,ok,ng)));BG.buf[k].catch(()=>{})}return BG.buf[k]}
+function bgmBuf(k){if(!BG.buf[k]){const a=acGet();BG.buf[k]=!a?Promise.reject():fetch(BGM_URL[k],k==="op"&&window.AbortController?{signal:(BG.ab=new AbortController()).signal}:void 0).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,ng)=>a.decodeAudioData(b,ok,ng)));BG.buf[k].catch(()=>{})}return BG.buf[k]}
 function bgmKill(fade){const a=AC;clearTimeout(BG.timer);BG.nodes.forEach(n=>{try{if(a&&fade){const t=a.currentTime;n.g.gain.cancelScheduledValues(t);n.g.gain.setValueAtTime(n.g.gain.value,t);n.g.gain.linearRampToValueAtTime(0,t+fade);n.s.stop(t+fade+.05)}else n.s.stop()}catch(e){}});BG.nodes=[];
   if(BG.el){try{BG.el.pause()}catch(e){}BG.el=null}BG.cur=null}
 // ループ：曲の終わり1.5秒前に次の頭を重ねる
@@ -5307,7 +5314,7 @@ function sgCard(){const run=S.sg,left=sgLeft();sgMigrate(run);
   <button class="pri" style="margin-top:8px;width:100%" onclick="sgOpen()">${run?"旅のつづき":"旅に出る"}（サイコロ きょう${sgLeftTxt()}）</button>${sgTitles()}</div>`}
 function sgOpen(){if(!S.sg){const p=sgPerk();S.sg={pos:0,route:null,tally:0,asked:0,ok:0,rr:p.rr,mk:p.mk,rest:0,gates:0,gateKoku:0,gd:[],used:[],v:2};save()}sgMigrate(S.sg);sg()}
 let SGB=false;
-function sg(){abar.className="abar";const R=S.sg;if(!R)return home();sgMigrate(R);const sq=sgSq(R.pos,R.route),p=sgPerk();
+function sg(){sgDiePre();abar.className="abar";const R=S.sg;if(!R)return home();sgMigrate(R);const sq=sgSq(R.pos,R.route),p=sgPerk();
   app.innerHTML=`<div class="card sgTop"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${IC("saikoro")} 時代すごろく</h2><span class="sgEra" style="background:${SG_ERA[sq.e]}">${sq.e}</span></div>
    <div class="prog" style="height:8px;margin:8px 0 4px"><i style="width:${R.pos/(SG_LEN-1)*100}%"></i></div>
    <div class="sgStat"><span>旅の手柄 <b>${f1(R.tally)}石</b></span><span>正解 <b>${R.ok}/${R.asked}</b></span><span>振り直し <b>${R.rr}</b></span><span>見抜き <b>${R.mk}</b></span>${infoBtn("時代すごろくとは",sgHelp())}<button class="sgHome" onclick="navBack()">${YA("l")} もどる</button></div></div>
@@ -5384,7 +5391,8 @@ function sgGoal(){const R=S.sg,p=sgPerk(),rate=R.asked?R.ok/R.asked:0;
 function sgModal(html,lock){sgClose();const ov=document.createElement("div");ov.className="ipop sgPop";ov.id="sgM";ov.innerHTML=`<div class="ipbox"><i class="ipc tl"></i><i class="ipc tr"></i><i class="ipc bl"></i><i class="ipc br"></i><div class="ipb" id="sgMB">${html}</div></div>`;document.body.appendChild(ov);document.body.classList.add("ipon")}
 function sgClose(){const m=$("#sgM");if(m)m.remove();if(!$("#ipop"))document.body.classList.remove("ipon")}
 /* サイコロの絵を先に読みこんでおく（振るときにちらつかないように） */
-setTimeout(()=>{for(let i=1;i<=12;i++){const im=new Image();im.src=`hyakumangoku_img/sg/sg_die_${i}.webp`}},3000);
+function sgDiePre(){if(sgDiePre.d)return;sgDiePre.d=1;for(let i=1;i<=12;i++){const im=new Image();im.src=`hyakumangoku_img/sg/sg_die_${i}.webp`}}
+setTimeout(sgDiePre,12000);/* 2026-12-25 起動直後の読みこみを軽く：すごろくを開いた時か12秒後 */
 /* ===================== 金沢偉人札（カードバトル） ===================== */
 // 人物・レア度・縁は金沢検定道場と過去問の内容から。能力や技の効き目はゲームの中だけの遊び。
 const KZ_EL={武:"#d0503a",政:"#c9a227",文:"#4a8ad0",学:"#9a6ad0",技:"#3faa6a"};
@@ -5546,7 +5554,7 @@ function kzCard(id,o={}){const c=KZM[id],own=kzSt().own[id],star=o.star!=null?o.
   if(o.hide)return `<div class="kc ${sz} hide"><div class="kcQ">？</div><div class="kcR" style="color:${KZ_RAR[c.r].c}">${c.r}</div></div>`;
   return `<div class="kc ${sz} r${c.r}${c.tou?" rTOU":""}${gold?" gold":""}" style="--el:${KZ_EL[c.el]};--rc:${KZ_RAR[c.r].c};--nl:${[...c.n].length}" ${o.tap?`onclick="${o.tap}"`:""}>
    <div class="kcTop"><span class="kcR">${c.tou?"討伐":c.r}</span><span class="kcEl">${c.el}</span></div>
-   <div class="kcArt${KZ_ARTN[c.n]?" bust":""}"><img src="${kzArt(c)}" alt="" loading="lazy">${typeof bgSet==="function"&&bgSet().has(id)?`<i class="kcBg" data-noruby>奉行</i>`:""}</div>
+   <div class="kcArt${KZ_ARTN[c.n]?" bust":""}">${KZ_ARTN[c.n]?`<img class="kcSil" src="${kzArt(c).replace("/kz/","/kzs/")}" alt="" loading="lazy" onload="this.parentNode.classList.add('silOk')" onerror="this.remove()">`:""}<img src="${kzArt(c)}" alt="" loading="lazy">${typeof bgSet==="function"&&bgSet().has(id)?`<i class="kcBg" data-noruby>奉行</i>`:""}</div>
    <div class="kcN">${c.n}</div>
    ${sz!=="mini"?`<div class="kcS">${"★".repeat(Math.min(5,star||1))}<span>${"★".repeat(Math.max(0,5-(star||1)))}</span></div><div class="kcSt" data-noruby><span>体${st.hp}</span><span>攻${st.atk}</span><span>速${st.spd}</span></div><div class="kcSk">${KZ_TY[c.ty||"戦"]}・${c.sk?c.sk+KZ_TIER[c.tr]:"技なし"}</div>`:""}
    ${gold?`<i class="kcG">金箔</i>`:""}</div>`}
@@ -7412,6 +7420,7 @@ function tkSil(k){const nk=/nukui/.test(k),c=nk?"#000":"#0b0b12";
   const eye=nk?`<g fill="#ff5a3a" opacity=".45"><ellipse cx="84" cy="104" rx="15" ry="7"/><ellipse cx="116" cy="104" rx="15" ry="7"/></g><g fill="#ff2a14"><ellipse cx="84" cy="104" rx="7" ry="3"/><ellipse cx="116" cy="104" rx="7" ry="3"/></g>`:`<g fill="#c9a24a" opacity=".5"><rect x="77" y="103" width="13" height="2.5"/><rect x="110" y="103" width="13" height="2.5"/></g>`;
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240"><defs><radialGradient id="g" cx=".5" cy=".38" r=".8"><stop offset="0" stop-color="${nk?"#5a1208":"#2c2c3c"}"/><stop offset="1" stop-color="#050508"/></radialGradient></defs><rect width="200" height="240" fill="url(#g)"/>${nk?`<ellipse cx="100" cy="100" rx="90" ry="70" fill="#ff3010" opacity=".12"/>`:""}<g fill="${c}"><path d="M24 240 L40 168 Q100 148 160 168 L176 240Z"/><path d="M14 214 L34 156 L82 164 L70 222Z"/><path d="M186 214 L166 156 L118 164 L130 222Z"/><path d="M46 126 Q100 100 154 126 L168 152 Q100 134 32 152Z"/><ellipse cx="100" cy="96" rx="42" ry="36"/><rect x="74" y="96" width="52" height="44" rx="10"/></g><path d="M60 44 Q100 96 140 44 Q100 74 60 44Z" fill="${nk?"#3a0a06":"#b8902e"}" opacity="${nk?1:.7}"/>${eye}</svg>`;
   return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)}
+const tkEnImgS=A=>`hyakumangoku_img/kz/${A.img}_s.webp${typeof IMGQ==="string"?IMGQ:""}`;/* 小さい表示用（150×200）2026-12-25 */
 const tkEnImg=A=>`hyakumangoku_img/kz/${A.img}.webp${typeof IMGQ==="string"?IMGQ:""}`;
 /* 絵のファイルが無いときは影の絵にする（壊れた画像を出さない）。図鑑・編成・果たし状など、どこで温井の札を出しても効く */
 window.addEventListener("error",e=>{const t=e.target;if(t&&t.tagName==="IMG"&&!t.dataset.sil){const m=(t.getAttribute("src")||"").match(/(tk_en_\w+|kz_nukui)\.webp/);if(m){t.dataset.sil=1;t.src=tkSil(m[1])}}},true);
@@ -7512,7 +7521,7 @@ function tkGo(mode,hand,free){sohoClose();const ar=tkArSt();if(!ar.mv&&mode!=="f
   const f=n=>n.toLocaleString(),k3=tkAct3(TKB.free);
   el.innerHTML=`<div class="musCard${SH?" tkShura":""}"><div class="musT">${SH?"修羅の荒山":"荒山合戦"}</div>${SH?`<div class="tkShB">二周目　敵は1幕1.2倍・2幕1.35倍・3幕1.5倍の強さ。制覇すると<b>金箔の温井景隆</b></div>`:""}<div class="musS">総力戦　天正10年（1582年）能登・石動山</div><button class="musSub" style="margin:2px 0 6px" onclick="sohoQuit()">やめる</button>
    <div class="tkSen">戦況　温井 討伐 <b>${f(tkKillN())}</b>人</div>
-   <div class="tkActs">${TK_ACTS.map((A0,i)=>{const A=tkActOf(i,SH);return `<div class="tkActR${i===2?" k3":""}${!SH&&ar.clr>i?" done":""}"><img src="${tkEnImg(A)}" alt="" onerror="this.onerror=null;this.src=tkSil('${A.id}')"><div><small>${TK_ACT_NO[i]}・${i<2?"前哨戦":"決戦"}</small><b>${A.n}</b><span>${A.who}・手札${A.hand}枚・体力${f(A.hp)}${SH?`（×${TK_SHURA[i]}）`:""}</span><em>${mode==="full"?"試算用（ほうびなし）":SH?(i===2?"制覇で金箔の温井景隆":"ほうびなし（2周目）"):ar.clr>i?"勝ちぬいた ✓":`初勝利で${TK_REW[i].koku}石・札券${TK_REW[i].tix}枚${i===2&&SEASON_ID===TK_NUKUI_SEASON?"・温井景隆の札":""}`}</em></div></div>`}).join("")}</div><div class="tkGate${k3.ok?"":" ng"}">${k3.t}</div>
+   <div class="tkActs">${TK_ACTS.map((A0,i)=>{const A=tkActOf(i,SH);return `<div class="tkActR${i===2?" k3":""}${!SH&&ar.clr>i?" done":""}"><img src="${tkEnImgS(A)}" alt="" style="background:#08080c url('${tkSil(A.id)}') center/cover" onerror="this.onerror=null;this.src=tkSil('${A.id}')"><div><small>${TK_ACT_NO[i]}・${i<2?"前哨戦":"決戦"}</small><b>${A.n}</b><span>${A.who}・手札${A.hand}枚・体力${f(A.hp)}${SH?`（×${TK_SHURA[i]}）`:""}</span><em>${mode==="full"?"試算用（ほうびなし）":SH?(i===2?"制覇で金箔の温井景隆":"ほうびなし（2周目）"):ar.clr>i?"勝ちぬいた ✓":`初勝利で${TK_REW[i].koku}石・札券${TK_REW[i].tix}枚${i===2&&SEASON_ID===TK_NUKUI_SEASON?"・温井景隆の札":""}`}</em></div></div>`}).join("")}</div><div class="tkGate${k3.ok?"":" ng"}">${k3.t}</div>
    <div class="musVs"><div><div class="musL">殿の軍（札${T.n}枚の合計）</div><b>${f(T.hp)}</b><small>体力　攻撃${f(T.atk)}　速さ${f(T.spd)}</small></div></div>
    <details class="musHow"${ar.clr?"":" open"}><summary style="font-weight:800;cursor:pointer">あそびかた</summary>・三幕勝負。勝てば次の幕（体力3割回復）、負けたら終わり<br>・最初の1回だけ、札を3枚まで捨てて引きなおせる<br>・数字は1〜3枚、特別な札は1枚で出す<br>・強いほうだけ攻撃（役＞数字の合計）。同じなら速さが高いほう</details>
    <details class="musHow tkDet"><summary>役と札の一覧を見る</summary>${tkYakuHtml(TKB.hero)}</details>
@@ -7527,7 +7536,7 @@ function tkAct(ai){const K=TKB,A=tkActOf(ai,K.shura),T=K.T;Object.assign(K,{ai,A
 function tkVs(){const K=TKB;if(!K)return;const A=K.A,i=K.ai,f=n=>Math.round(n).toLocaleString();
   if(i===0){const k3=tkAct3(K.free);if(!k3.ok)return tkStop(k3.t)}
   K.el.innerHTML=`<div class="tkVsW a${i}"><div class="tkVsAct">${TK_ACT_NO[i]}</div>
-   <div class="tkVsPic"><img src="${tkEnImg(A)}" alt="" onerror="this.onerror=null;this.src=tkSil('${A.id}')"></div>
+   <div class="tkVsPic"><img src="${tkEnImg(A)}" alt="" style="background:url('${tkSil(A.id)}') center/cover" onerror="this.onerror=null;this.src=tkSil('${A.id}')"></div>
    <div class="tkVsNm"><small>${A.n}（手札${A.hand}枚）</small><b>${A.who}</b></div><p class="tkVsD">${A.d}</p><p class="tkVsSrc">出典：Wikipedia「荒山合戦」ほか</p>
    <div class="musVs"><div><div class="musL">殿の軍</div><b>${f(K.php)}</b><small>体力（最大${f(K.T.hp)}）<br>攻撃${f(K.T.atk)}　速さ${f(K.T.spd)}</small></div><div class="musX">対</div><div><div class="musL">${A.n}</div><b>${f(A.hp)}</b><small>体力<br>攻撃${f(A.atk)}　速さ${f(A.spd)}</small></div></div>
    <button class="musBtn" onclick="tkStart()">合戦開始</button><button class="musSub" onclick="sohoQuit()">やめる</button></div>`;
@@ -7662,7 +7671,7 @@ function sohoClose(){const o=document.getElementById("sohoW");if(o)o.remove();TK
 function sohoQuit(silent){sohoClose();document.body.classList.remove("musOn");if(!silent){if(TK_FROM==="home")home();else if(TK_FROM==="kz"&&typeof kzHomeGo==="function")kzHomeGo();else if(typeof tstBack==="function")tstBack()}}
 /* ===== ホームの「位の間」（2026-12-03 運営「位で部屋が豪華に。信長の野望みたいに昇進すると部屋が豪華になる」・MUSE第130回の飾り） =====
    位（RL）ごとに1部屋。MUSEの絵（hyakumangoku_img/home/room_XX.webp）が届いたらそれを使い、なければ下のSVGの部屋を描く。 */
-const HOME_FILES=["asanoha", "castle_sil", "corner_bl", "corner_br", "corner_tl", "corner_tr", "hanko_shin", "room_00", "room_00_s", "room_01", "room_02", "room_02_s", "room_03", "room_04", "room_04_s", "room_05", "room_06", "room_07", "room_07_s", "room_08", "room_09", "room_09_s", "season_01", "season_02", "season_03", "season_04", "season_05", "season_06", "season_07", "season_08", "season_09", "season_10", "season_11", "season_12", "umebachi_gold", "washi_kinpaku", "zuiun"];
+const HOME_FILES=["asanoha", "castle_sil", "corner_bl", "corner_br", "corner_tl", "corner_tr", "hanko_shin", "room_00", "room_00_s", "room_02", "room_02_s", "room_04", "room_04_s", "room_07", "room_07_s", "room_09", "room_09_s", "season_01", "season_02", "season_03", "season_04", "season_05", "season_06", "season_07", "season_08", "season_09", "season_10", "season_11", "season_12", "umebachi_gold", "washi_kinpaku", "zuiun"];
 /* 2026-12-03 MUSE第135・136回（運営決定）：部屋の絵は2つの位で1枚を共用。絵が変わるのは2位ごと */
 const HOME_ROOMS=[
  {n:"土間の小屋",d:"土間と粗末な板戸。ここから出世がはじまる",img:"room_00"},
@@ -7877,7 +7886,7 @@ const hrAllP=p=>{p=Math.min(1,Math.max(0,p||0));return `<span class="hubAllP" ar
 const OP_GATE="#op-stage:not(.go) *{animation-play-state:paused!important}#op-gate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ffe9a8;font-size:18px;letter-spacing:.4em;text-indent:.4em;z-index:5;background:radial-gradient(ellipse at 50% 42%,#2a1d0e 0%,#0b0805 70%)}#op-gate .opT{animation:op_tapPulse 1.7s ease-in-out infinite;animation-play-state:running!important}#op-stage.go #op-gate{display:none}";
 const OP_CSS="#op-stage *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}\n#op-stage { font-family:\"Hiragino Mincho ProN\",\"Hiragino Mincho Pro\",\"YuMincho\",\"Yu Mincho\",\"Noto Serif JP\",serif; }\n#op-stage { position:fixed; inset:0; z-index:9999; background:#000; cursor:pointer; user-select:none; -webkit-user-select:none; touch-action:manipulation; }\n/* 金沢城パノラマ：黒から浮かび上がる */\n#op-scene { position:absolute; inset:0; background-image:url(\"hyakumangoku_img/title_bg.jpg\"); background-size:cover; background-position:center 38%; opacity:0; transform:scale(1.10); animation:op_sceneIn 3.4s ease-out .15s forwards, op_sceneZoom 8s ease-out .15s forwards; }\n@keyframes op_sceneIn { to { opacity:1; } }\n@keyframes op_sceneZoom { to { transform:scale(1.0); } }\n#op-shade { position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.42) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%); }\n/* 後光（金の放射） */\n#op-rays { position:absolute; left:50%; top:31%; width:150vmax; height:150vmax; transform:translate(-50%,-50%); opacity:0;\nbackground:repeating-conic-gradient(from 0deg, rgba(255,196,64,.10) 0deg 6deg, rgba(255,196,64,0) 6deg 12deg);\n-webkit-mask-image:radial-gradient(circle, #000 0%, transparent 62%); mask-image:radial-gradient(circle, #000 0%, transparent 62%);\nanimation:op_raysIn 1.2s ease-out 3.95s forwards, op_raysSpin 46s linear 3.95s infinite; }\n@keyframes op_raysIn { to { opacity:1; } }\n@keyframes op_raysSpin { to { transform:translate(-50%,-50%) rotate(360deg); } }\n/* 着地フラッシュ */\n#op-flash { position:absolute; inset:0; background:radial-gradient(circle at 50% 34%, rgba(255,244,200,.95), rgba(255,214,110,.35) 45%, transparent 72%); opacity:0; animation:op_flashA .55s ease-out 3.38s forwards; }\n@keyframes op_flashA { 0%{opacity:0} 18%{opacity:.9} 100%{opacity:0} }\n/* タイトル一式 */\n#op-title-block { position:absolute; left:0; right:0; top:15.5%; text-align:center; opacity:0; transform:scale(2.7); animation:op_slam .55s cubic-bezier(.16,1.35,.3,1) 3.45s forwards; }\n@keyframes op_slam { 0%{opacity:0; transform:scale(2.7)} 60%{opacity:1} 100%{opacity:1; transform:scale(1)} }\n#op-crest { width:76px; height:76px; margin:0 auto 10px; opacity:0; transform:scale(2.2); animation:op_stamp .45s cubic-bezier(.2,1.5,.3,1) 4.02s forwards; filter:drop-shadow(0 4px 10px rgba(0,0,0,.6)); }\n@keyframes op_stamp { to { opacity:1; transform:scale(1); } }\n#op-stage h1 { line-height:1.04; font-weight:900; }\n#op-stage h1 .l1, #op-stage h1 .l2 { display:block; position:relative;\nbackground:linear-gradient(180deg,#fff6c8 0%,#ffe97a 22%,#ffc93c 45%,#c07f0e 54%,#ffd94e 72%,#9c6406 100%);\n-webkit-background-clip:text; background-clip:text; color:transparent;\nfilter:drop-shadow(0 2px 0 rgba(66,38,2,.95)) drop-shadow(2px 0 0 rgba(66,38,2,.9)) drop-shadow(-2px 0 0 rgba(66,38,2,.9)) drop-shadow(0 12px 26px rgba(0,0,0,.6)); }\n#op-stage h1 .l1 { font-size:clamp(70px, 22vw, 128px); letter-spacing:.04em; }\n#op-stage h1 .l2 { font-size:clamp(46px, 14.5vw, 84px); letter-spacing:.22em; margin-top:2px; }\n#op-stage h1 .shine { position:absolute; inset:0;\nbackground:linear-gradient(115deg, transparent 42%, rgba(255,255,255,.9) 50%, transparent 58%);\nbackground-size:280% 100%; background-position:120% 0;\n-webkit-background-clip:text; background-clip:text; color:transparent;\nanimation:op_shimmer 3.4s ease-in-out 4.7s infinite; }\n@keyframes op_shimmer { 0%{background-position:120% 0} 38%{background-position:-40% 0} 100%{background-position:-40% 0} }\n#op-rule { width:min(64vw,340px); height:2px; margin:20px auto 14px; opacity:0;\nbackground:linear-gradient(90deg, transparent, #ffd94e 18%, #fff3b0 50%, #ffd94e 82%, transparent);\nanimation:op_fadeUp .8s ease-out 4.35s forwards; position:relative; }\n#op-rule::after { content:\"\"; position:absolute; left:50%; top:50%; width:11px; height:11px; transform:translate(-50%,-50%) rotate(45deg);\nbackground:linear-gradient(135deg,#fff3b0,#c07f0e); box-shadow:0 0 0 2px rgba(66,38,2,.85); }\n#op-sub { opacity:0; color:#ffedb5; font-size:clamp(16px,4.6vw,22px); letter-spacing:.34em; text-indent:.34em; text-shadow:0 2px 6px rgba(0,0,0,.85), 0 0 22px rgba(0,0,0,.5); animation:op_fadeUp .8s ease-out 4.5s forwards; }\n@keyframes op_fadeUp { from { opacity:0; transform:translateY(14px);} to { opacity:1; transform:translateY(0);} }\n/* タップ案内 */\n#op-tap { position:absolute; left:0; right:0; bottom:calc(9.5% + env(safe-area-inset-bottom)); text-align:center; opacity:0;\ncolor:#ffe9a8; font-size:clamp(17px,5vw,24px); letter-spacing:.42em; text-indent:.42em; text-shadow:0 2px 8px rgba(0,0,0,.9);\nanimation:op_tapIn .7s ease-out 5.15s forwards, op_tapPulse 1.7s ease-in-out 5.9s infinite; }\n#op-tap .bar { display:inline-block; vertical-align:middle; width:52px; height:1px; margin:0 14px; background:linear-gradient(90deg, transparent, #ffd94e); }\n#op-tap .bar.r { background:linear-gradient(90deg, #ffd94e, transparent); }\n@keyframes op_tapIn { to { opacity:1; } }\n@keyframes op_tapPulse { 0%,100%{opacity:1} 50%{opacity:.32} }\n#op-dust { position:absolute; inset:0; pointer-events:none; }\n#op-fadeout { position:absolute; inset:0; background:#000; opacity:0; pointer-events:none; transition:opacity .65s ease; }\n#op-fadeout.on { opacity:1; }\n#op-back { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:#cbb26a; font-size:15px; letter-spacing:.3em; opacity:0; pointer-events:none; transition:opacity .5s ease; }\n#op-back.on { opacity:1; }\n/* スキップ時：全て最終状態へ */\n#op-stage.skip #op-scene { animation:none; opacity:1; transform:scale(1); }\n#op-stage.skip #op-rays { animation:none; opacity:1; }\n#op-stage.skip #op-flash { animation:none; opacity:0; }\n#op-stage.skip #op-title-block { animation:none; opacity:1; transform:scale(1); }\n#op-stage.skip #op-crest { animation:none; opacity:1; transform:scale(1); }\n#op-stage.skip #op-rule, #op-stage.skip #op-sub { animation:none; opacity:1; transform:none; }\n#op-stage.skip #op-tap { animation:op_tapPulse 1.7s ease-in-out infinite; opacity:1; }\n#op-stage.skip #op-stage h1 .shine { animation:op_shimmer 3.4s ease-in-out infinite; }",OP_HTML="<div id=\"op-stage\" data-noruby>\n  <div id=\"op-scene\"></div>\n  <div id=\"op-shade\"></div>\n  <div id=\"op-rays\"></div>\n  <div id=\"op-flash\"></div>\n  <div id=\"op-title-block\">\n    <div id=\"op-crest\"><img src=\"hyakumangoku_img/mark.webp?v=1122\" alt=\"百万石クエスト 公式マーク\" width=\"76\" height=\"76\" style=\"display:block;width:76px;height:76px;border-radius:50%\">\n    </div>\n    <h1>\n      <span class=\"l1\">百万石<span class=\"shine\">百万石</span></span>\n      <span class=\"l2\">クエスト<span class=\"shine\">クエスト</span></span>\n    </h1>\n    <div id=\"op-rule\"></div>\n    <div id=\"op-sub\">金沢の歴史を学ぶ冒険</div>\n  </div>\n  <canvas id=\"op-dust\"></canvas>\n  <div id=\"op-tap\"><span class=\"bar\"></span>タップではじめる<span class=\"bar r\"></span></div>\n  <div id=\"op-fadeout\"></div>\n  \n</div>";
 function opOpen(){if(window.__NOOP||document.getElementById("op-stage"))return;const st=document.createElement("style");st.id="op-css";st.textContent=OP_CSS+OP_GATE;document.head.appendChild(st);
-  const w=document.createElement("div");w.innerHTML=OP_HTML;const stage=w.firstElementChild;stage.insertAdjacentHTML("beforeend",'<div id="op-gate"><img src="hyakumangoku_img/logo_full.webp?v=1114b" alt="百万石クエスト" style="width:min(78vw,420px);height:auto;margin-bottom:34px">'+'<span class="opT">タップして開く</span><small style=\"display:block;font-size:12px;letter-spacing:.1em;text-indent:0;margin-top:10px;opacity:.75\">音が流れます</small></div>');document.body.appendChild(stage);if(typeof bgmBuf==="function")bgmBuf("op"); // ゲーム内BGMは幕開けのタップで読みはじめる（タイトルだけで離れる人の通信を減らす）document.documentElement.style.overflow="hidden";
+  const w=document.createElement("div");w.innerHTML=OP_HTML;const stage=w.firstElementChild;stage.insertAdjacentHTML("beforeend",'<div id="op-gate"><img src="hyakumangoku_img/logo_full.webp?v=1114b" alt="百万石クエスト" style="width:min(78vw,420px);height:auto;margin-bottom:34px">'+'<span class="opT">タップして開く</span><small style=\"display:block;font-size:12px;letter-spacing:.1em;text-indent:0;margin-top:10px;opacity:.75\">音が流れます</small></div>');document.body.appendChild(stage);if(typeof bgmBuf==="function"&&SND)bgmBuf("op"); // ゲーム内BGMは幕開けのタップで読みはじめる（タイトルだけで離れる人の通信を減らす）document.documentElement.style.overflow="hidden";
   let state="gate",dust=false,raf=0;
   function startDust(){if(dust)return;dust=true;const cv=document.getElementById("op-dust"),ctx=cv.getContext("2d");let W,H;const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};rs();addEventListener("resize",rs);
     const ps=[];for(let i=0;i<44;i++)ps.push({x:Math.random(),y:Math.random(),s:1.4+Math.random()*2.8,v:.00045+Math.random()*.0009,ph:Math.random()*6.28,sw:.008+Math.random()*.02,a:.35+Math.random()*.6});
@@ -7889,7 +7898,7 @@ function opOpen(){if(window.__NOOP||document.getElementById("op-stage"))return;c
     if(state==="gate"){state="intro";stage.classList.add("go");if(typeof bgmPlay==="function"){bgmPlay("op");bgmBuf("game")} // タップで幕開け＋オープニング曲
       setTimeout(toReady,5450);setTimeout(()=>{if(state!=="gone")startDust()},4000);return}
     if(state==="intro"){stage.classList.add("skip");toReady()}
-    else if(state==="ready"){state="gone";if(typeof bgmPlay==="function")bgmPlay("game"); // ゲームに入ったらすぐゲーム内BGMへ
+    else if(state==="ready"){state="gone";if(BG.ab){try{BG.ab.abort()}catch(e){}BG.ab=null}if(typeof bgmPlay==="function")bgmPlay("game"); // ゲームに入ったらすぐゲーム内BGMへ
       document.getElementById("op-fadeout").classList.add("on");
       setTimeout(()=>{cancelAnimationFrame(raf);stage.remove();st.remove();document.documentElement.style.overflow=""},700)}})}
 
