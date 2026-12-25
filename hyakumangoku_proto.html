@@ -1088,6 +1088,7 @@ body.nhOn{overflow:hidden}
 /* 2026-12-25 押しやすさ：小さいボタン（？・×・ふりがな・音・すごろくの－＋旅の場所もどる）は見た目そのまま、透明な当たりを高さ44pxに広げる */
 button.ibtn,button.ipx,button.furiBtn,.kmZb button,button.sgHome{position:relative}button.ibtn::after,button.ipx::after,button.furiBtn::after,.kmZb button::after,button.sgHome::after{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:44px;transform:translateY(-50%)}
 button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上の「？」の当たりをつぶさないよう、もどるは下へ広げる */
+.nhTg button{position:relative}.nhTg button::after{content:"";position:absolute;left:-2px;right:-2px;bottom:-7px;height:34px}/* ふりがな・音：帯の下はしから上へ44px（帯の高さは変えない） */
 </style>
 </head>
 <body>
@@ -2749,7 +2750,7 @@ const NT=(()=>{
  /* 2026-12-16 運営「何点取っても+0.65？意味ない」「自分と比べるなら最初は頑張らない方がいい。おかしい」→ 自分の平均・最高との比べをやめ、種目ごとの目安点（全員同じ）と比べる。
      のび＝0.1＋0.4×（点÷目安点、1.5倍で頭打ち）。0点0.1・目安点で0.5・目安の1.5倍以上で0.7（2026-12-16 運営「1日1も伸びたら60日で70。頭打ちは0.7」→ 毎日最高でも60日で10→52）。
      目安点＝1秒に1問ずつまちがえずに答えた30秒の点（WebKitで21種目を実際に遊ばせて測った）。速さ・れんぞくの倍率をかけた最終の点（g.pt）そのもの。まちがいなしで測ったので、まちがいの引き点の大きさには左右されない */
-  /* 2026-12-25 速さの上乗せを0秒からのグラデーションにした分（1秒1問で約0.91倍）、目安点も0.91倍に *//* 2026-12-25 1回で答える8種目は速さの上乗せが0になる秒数を4秒に → その8種目の目安点を測り直し */const NT_REF={sisoku:6986,yontaku:6985,panel:6300,drag:8200,numplus:2300,flick:6985,touchnum:9100,hilo:6984,doubt:6985,colorsw:7966,shinkei:7800,block:7600,blockr:7600,touchcolor:5500,ninja:11200,pair:3300,bird:6972,quickeye:6992,rain:4430,missing:6983,hexa:30000};
+  /* 2026-12-25 速さの上乗せを0秒からのグラデーションにした分（1秒1問で約0.91倍）、目安点も0.91倍に *//* 2026-12-25 1回で答える8種目は速さの上乗せが0になる秒数を4秒に → その8種目の目安点を測り直し *//* 2026-12-25 記憶4種目（光った順・逆順・色の順おぼえ・神経衰弱）は「1タップ0.45秒」で測り直し（上手＝0.3秒で約0.65〜0.7） */const NT_REF={sisoku:6986,yontaku:6985,panel:6300,drag:8200,numplus:2300,flick:6985,touchnum:9100,hilo:6984,doubt:6985,colorsw:7966,shinkei:5140,block:7350,blockr:7350,touchcolor:5320,ninja:11200,pair:3300,bird:6972,quickeye:6992,rain:4430,missing:6983,hexa:30000};
   function finish(){const g=G;if(!g||g.end)return;g.end=1;g.off.forEach(f=>f());const s=st(),k=g.k,gr=GM[k].ab,pt=g.pt,r=rec(g.day);let up=null,gain=0,nb=0;
   if(g.mode==="day"&&r[gr]&&r[gr].run){const a=s.avg[k]||[0,0],first=!a[0],avg=first?0:a[1]/a[0];nb=!first&&pt>(s.best[k]||0);gain=Math.round((.1+.4*Math.min(1.5,pt/(NT_REF[k]||5000)))*100)/100;
    up=abUp(GRP[gr][1],gain/AB_RATE,1);r[gr]={k,pt,gain:up?up.add:0};s.avg[k]=[a[0]+1,a[1]+pt];s.best[k]=Math.max(s.best[k]||0,pt);save()}
@@ -4717,7 +4718,7 @@ function geoTap(ev){if(!MG||MG.lock||MG._gate)return;const sv=$("#geoS"),r=sv.ge
   else{d=km(q.m[1],q.m[2]);const ok=Math.max(.15,.4-MG.lv*.05),tol=Math.max(.8,2-MG.lv*.25);pt=d<=ok?1:Math.max(0,1-(d-ok)/tol);
     msg=`${d<=ok?IC("maru")+" 見事！ ":""}<b>${q.n}</b>はここ（赤い印）。${d<=ok?"":`あと <b>${d.toFixed(1)}km</b>。`}<br><small>${q.m[3]}</small>`;geoDraw(null,1)}
   MG.sc+=pt;try{SE(pt>=1?"ok":"ng")}catch(e){}sbOk(pt*100,80*pt,1,12);$("#geoN").textContent=MG.sc.toFixed(1);$("#geoMk").innerHTML=`<circle cx="${x}" cy="${y}" r="2.6" fill="#4fa3e0" stroke="#fff" stroke-width=".8"/>`;$("#geoQ").innerHTML=msg;
-  MG.r++;const m=MG;if(MG.r>=MG.R){MG.tR=MG.sc/MG.R;return setTimeout(()=>MG===m&&mgEnd(MG.sc/MG.R),2200)}setTimeout(()=>{if(MG!==m)return;geoDraw();geoAsk()},2400)}
+  MG.r++;const m=MG;if(MG.r>=MG.R){MG.tR=MG.sc/MG.R;{const L=MG.tLeft?MG.tLeft():MG.t;mgClear();MG.t=L;MG.tLeft=()=>L}return setTimeout(()=>MG===m&&mgEnd(MG.sc/MG.R),2200)}setTimeout(()=>{if(MG!==m)return;geoDraw();geoAsk()},2400)}
 
 /* --- 小学校：算術（太閤立志伝Vの算術にならう。数の札を□に入れて式を正しくする） --- */
 const SN_PAT=[null,[["+"]],[["+","-"],["-","+"]],[["×","-"],["+","×"],["×","+"]],[["÷","-"],["÷","+"],["×","-"],["-","÷"]],[["×","-","+"],["÷","+","-"],["+","×","-"],["×","÷","+"]]];
@@ -6962,7 +6963,7 @@ function mnHaku(){const lv=MG.lv,bpm=[0,76,84,92,100,108][lv],iv=60000/bpm,N=Mat
   mgTimer(30,()=>mnFin(MG.pt,MG.N*2*.75))}
 function hkMsg(t,c){const e=$("#hkMsg");if(e){e.textContent=t;e.className="hkMsg "+c}const f=$("#hkFoil");if(f&&c==="ng"){f.style.backgroundImage=`url(${MGP("hk_yaburi")})`;clearTimeout(MG.hkT);MG.hkT=setTimeout(()=>{if(f)f.style.backgroundImage=`url(${MGP("hk_haku")})`},350)}}
 function hkuTap(){  // 箔打ち（火消しの hkTap と名前がぶつからないように）
-const m=MG;if(!m||m.ended)return;const t=performance.now()-m.t0;if(t<-m.iv/2)return;const k=Math.round(t/m.iv),d=Math.abs(t-k*m.iv);if(k<0||k>m.N-1||m.hit.has(k)){m.miss++;sbAdd(-20);hkMsg("破れ！","ng");$("#hkM").textContent=m.miss;return}
+const m=MG;if(!m||m.ended||!m.hit)return;const t=performance.now()-m.t0;if(t<-m.iv/2)return;const k=Math.round(t/m.iv),d=Math.abs(t-k*m.iv);if(k<0||k>m.N-1||m.hit.has(k)){m.miss++;sbAdd(-20);hkMsg("破れ！","ng");$("#hkM").textContent=m.miss;return}
   m.hit.add(k);const sd=t-k*m.iv,gp=100*Math.pow(Math.max(0,1-d/500),2);/* 2026-12-25 総チェック4班：でたらめ押しでも点が入りすぎるので2乗の曲線に */sbAdd(gp);/* 0.5秒ずれで0点まで、なめらかに（2026-12-25 運営） */const zs=`${sd<0?"はやい":"おそい"} ${(d/1000).toFixed(3)}秒`;if(d<120){m.pt+=2;hkMsg(`見事 +${gp.toFixed(1)}（${zs}）`,"ok")}else if(d<500){m.pt+=1;hkMsg(`よし +${gp.toFixed(1)}（${zs}）`,"")}else{m.miss++;hkMsg(`破れ！（${zs}）`,"ng");try{SE("ng")}catch(e){}}
   try{tone(d<500?660:220,0,.06,"square",.06)}catch(e){}$("#hkP").textContent=m.pt;$("#hkM").textContent=m.miss;const f=$("#hkFoil");if(f){const s=40+m.pt*2;f.style.width=f.style.height=Math.min(170,s)+"px"}}
 
