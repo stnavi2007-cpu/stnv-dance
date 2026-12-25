@@ -1968,7 +1968,7 @@ const myLv=id=>S.lock?nLv(nTotals(S.kouka)[id]):0;
 // 建物カードの写真（撮影した写真を入れると、イラストの代わりに写真で表示）
 // 建物の絵（MUSE作の絵画風。届いたものから差し替え。ないものはドット絵）
 // オリジナルの絵アイコン（hyakumangoku_img/ic_*.webp・透過）。見出しは1.35em、台帳の行は20px
-const IC=(n,h)=>`<img class="ic" src="hyakumangoku_img/ic_${n}.webp" alt="" style="height:${h||"1.35em"};width:auto;aspect-ratio:${/^ya(_l)?$/.test(n)?"5.517":"1"};vertical-align:${h&&h.endsWith("px")?"middle":"-0.25em"}">`;
+const IC=(n,h)=>`<img class="ic" src="hyakumangoku_img/ic_${n}.webp${typeof IMGQ==="string"?IMGQ:""}" alt="" style="height:${h||"1.35em"};width:auto;aspect-ratio:${/^ya(_l)?$/.test(n)?"5.517":"1"};vertical-align:${h&&h.endsWith("px")?"middle":"-0.25em"}">`;
 // 矢印（細長い絵なので幅で指定）。左向きは反転した絵
 const YA=(d)=>`<img class="ic" src="hyakumangoku_img/ic_ya${d==="l"?"_l":""}.webp" alt="" style="width:1.4em;height:auto;vertical-align:middle">`;
 // 十問の○×の並び（データは🟡⚫の文字で持ち、表示のときに絵にする）
@@ -2809,7 +2809,7 @@ function homeNew(){
  <section class="nhPg" id="nhP4"><div class="nhIn">
   <div class="nhH"><span>あそぶ</span></div>
   ${nhCard({n:"すごろく",s:`金沢マラソンのコース・${typeof sgLeftTxt==="function"?sgLeftTxt():""}`,img:"sg_komap.webp",pos:"center 40%",w:1,dot:opn(2)&&sgLeft()>0,js:"sgOpen()",lock:lock(2)})}
-  ${nhCard({n:"復習の間",s:fukuDay()?(r.fuku?"きょうは済み":"きょう開いています"):"土・日だけ開きます",img:"ic_oboe",fit:"contain",w:1,js:fukuDay()&&!r.fuku?"fuku()":"secOpen('fuku')"})}
+  ${nhCard({n:"復習の間",s:fukuDay()?(r.fuku?"きょうは済み":"きょう開いています"):"土・日だけ開きます",img:"ic_oboe",fit:"contain",w:1,js:fukuDay()?(r.fuku?"toast('きょうは済み')":"fuku()"):"toast('土・日だけ開きます')"})}
   <div class="nhH"><span>よむ・しらべる</span></div>
   <div class="nhG2">
    ${ky?nhCard({n:"きょうは何の日",s:ky.n,img:kzArt(ky).replace("hyakumangoku_img/","").split("?")[0],pos:"center 20%",js:"secOpen('kyou')"}):""}
@@ -3181,7 +3181,7 @@ function buildMenu(i){
     
     return `<div class="bcard ${done?"done":""} ${d.uniq?"rare":""}"><div class="bph">${pic(d.id)}<span class="chip">${CATS[d.c].n}</span>${d.uniq&&CATS[d.c].n!=="名所"?'<span class="chip r">名所</span>':""}</div>
     <div class="bbody"><b>${d.n}</b>${d.rep?`<small class="mute"> 普請で極まで</small>`:""}<div class="mute">${d.d}</div><div class="eff">${gain}</div><div class="mute" style="font-size:11px">維持費 毎朝${f1(c*UPKEEP/BLD_MUL*(1-abFx("sanyo")))}石${d.c==="bousai"?"・守りの建物":""}</div>
-    ${rkOK(d)?`<button class="gold" ${done||S.kura<c?"disabled":""} onclick="doBuild(${i},'${d.id}')">${done?(d.rep?"建設済（普請で段を上げる）":"建設済"):f1(c)+"石で建てる"}</button>`:`<button disabled>「${TITLES[d.rk][1]}」で解禁</button>`}</div></div>`}).join("")}</div></div><button class="backb" onclick="navBack()">${YA("l")} もどる</button>`}
+    ${rkOK(d)?`<button class="gold" ${done||S.kura<c?"disabled":""} onclick="doBuild(${i},'${d.id}')">${done?(d.rep?"建設済（普請で段を上げる）":"建設済"):f1(c)+"石で建てる"}</button>`:`<button disabled>${TITLES[d.rk][1].replace(/（.*?）/,"")}で解禁</button>`}</div></div>`}).join("")}</div></div><button class="backb" onclick="navBack()">${YA("l")} もどる</button>`}
 function doBuild(i,id){const d=bdef(id),c=nextCost(d);if(S.kura<c||owned(id)||!rkOK(d))return;S.kura-=c;S.town[i]={id,paid:c,um:BLD_MUL,lv:1,exp:0};save();toast(`${d.n} が建ちました！`);town()}
 
 /* ---------- 今日の十問 ---------- */
@@ -4702,7 +4702,7 @@ function sdGen(lv){const n=[0,6,6,7,7,8][lv],k=[0,4,5,7,8,10][lv];const edge=[..
     if(!best||walk.length>best.walk.length)best={walk,S0};if(walk.length===n*n-k)break}
   return {n,s0:best.S0,free:new Set(best.walk)}}
 function mgShinden(){const lv=MG.lv,T=SD_T[lv]||100;Object.assign(MG,{men:0,acc3:0,cells3:0,backs:0,resets:0});
-  app.innerHTML=`<div class="card">${mgHead(IC("shinden")+" 新田ひらき",T).replace("</h2>",'</h2><b id="sdM" style="font-size:15px;color:var(--gold2);white-space:nowrap">第1面/3</b>')}<div class="mute">辰巳用水の水で新田をひらけ。<b>3面</b>つづけて（全部で${T}秒）。となりのマスをタップ（なぞってもよい）して進み、<b>一筆書き</b>でできるだけ多く耕せ。水口（<b>水</b>）から始まり、同じマスは通れぬ・岩はよけよ。行きづまったら<b>各面2回まで引き返せる</b>。</div><div class="sdG" id="sdG" style="touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none"></div><div class="row"><button style="flex:1" id="sdBk" onclick="sdBack()">引き返す（あと2）</button><button style="flex:1" onclick="sdReset()">はじめから</button><button class="gold" style="flex:1" onclick="sdFace()">この面を終える</button></div><div class="mute center" style="margin-top:6px">耕した <b id="sdN">1</b> / <b id="sdF"></b></div></div>`;
+  app.innerHTML=`<div class="card">${mgHead(IC("shinden")+" 新田ひらき",T).replace("</h2>",'</h2><b id="sdM" style="font-size:15px;color:var(--gold2);white-space:nowrap">第1面/3</b>')}<div class="mute">辰巳用水の水で新田をひらけ。<b>3面</b>つづけて（全部で${T}秒）。となりのマスをタップ（なぞってもよい）して進み、<b>一筆書き</b>でできるだけ多く耕せ。水口（<b>水</b>）から始まり、同じマスは通れぬ・岩はよけよ。行きづまったら<b>各面2回まで引き返せる</b>。</div><div class="sdG" id="sdG" style="touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none"></div><div class="row"><button style="flex:1" id="sdBk" onclick="sdBack()">もどす（2）</button><button style="flex:1" onclick="sdReset()">はじめから</button><button class="gold" style="flex:1" onclick="sdFace()">終える</button></div><div class="mute center" style="margin-top:6px">耕した <b id="sdN">1</b> / <b id="sdF"></b></div></div>`;
   {const g=$("#sdG"),m=MG,at=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.closest?el.closest(".sdC"):null};
    g.addEventListener("pointerdown",e=>{if(MG!==m)return;e.preventDefault();try{g.setPointerCapture(e.pointerId)}catch(_){}m.drag=1;const c=e.target.closest(".sdC")||at(e);if(c)sdTap(+c.dataset.k)});
    g.addEventListener("pointermove",e=>{if(MG!==m||!m.drag)return;e.preventDefault();const c=at(e);if(c)sdTap(+c.dataset.k)});
@@ -4715,7 +4715,7 @@ function sdNext(){const m=MG,n=m.n,c=m.path[m.path.length-1],r=Math.floor(c/n),q
 /* 変わったマスの印だけ書きかえる */
 function sdDraw(){const m=MG,cur=m.path[m.path.length-1],nx=sdNext(),full=m.path.length>=m.free.size;if(!m.cells)return;
   m.cells.forEach((el,k)=>{const cls="sdC "+(!m.free.has(k)?"rock":(k===m.s0?"mz ":"")+(k===cur&&!full?"cur":m.inP[k]?"done"+(full?" ho":""):nx.includes(k)?"can":""));if(el.className!==cls)el.className=cls});
-  {const bk=$("#sdBk");if(bk){const t=`引き返す（あと${m.back}）`;if(bk.textContent!==t)bk.textContent=t;bk.disabled=!m.back||m.path.length<2}}
+  {const bk=$("#sdBk");if(bk){const t=`もどす（${m.back}）`;if(bk.textContent!==t)bk.textContent=t;bk.disabled=!m.back||m.path.length<2}}
   $("#sdN").textContent=m.path.length;if(full||(!nx.length&&!(m.back&&m.path.length>1)))sdFace()}
 /* 採点は「終わったときに耕した田」だけで決める。引き返し・はじめからで耕し直した分は数えない（2026-11-29 運営「採点おかしい」） */
 function sdTap(k){const m=MG;if(!m||m.ended||m.gate||m.fin||!m.cells||!sdNext().includes(k))return;m.path.push(k);m.inP[k]=1;sdDraw()}
@@ -5362,7 +5362,7 @@ function sgGoal(){const R=S.sg,p=sgPerk(),rate=R.asked?R.ok/R.asked:0;
 function sgModal(html,lock){sgClose();const ov=document.createElement("div");ov.className="ipop sgPop";ov.id="sgM";ov.innerHTML=`<div class="ipbox"><i class="ipc tl"></i><i class="ipc tr"></i><i class="ipc bl"></i><i class="ipc br"></i><div class="ipb" id="sgMB">${html}</div></div>`;document.body.appendChild(ov);document.body.classList.add("ipon")}
 function sgClose(){const m=$("#sgM");if(m)m.remove();if(!$("#ipop"))document.body.classList.remove("ipon")}
 /* サイコロの絵を先に読みこんでおく（振るときにちらつかないように） */
-setTimeout(()=>{for(let i=1;i<=11;i++){const im=new Image();im.src=`hyakumangoku_img/sg/sg_die_${i}.webp`}},3000);
+setTimeout(()=>{for(let i=1;i<=12;i++){const im=new Image();im.src=`hyakumangoku_img/sg/sg_die_${i}.webp`}},3000);
 /* ===================== 金沢偉人札（カードバトル） ===================== */
 // 人物・レア度・縁は金沢検定道場と過去問の内容から。能力や技の効き目はゲームの中だけの遊び。
 const KZ_EL={武:"#d0503a",政:"#c9a227",文:"#4a8ad0",学:"#9a6ad0",技:"#3faa6a"};
@@ -6109,7 +6109,7 @@ const MS_RULE=[["story",2,"s01"],["story",4,"s02"],["story",6,"s03"],["story",9,
    毎季、3つの番付の1位だけに1枚ずつ：石高番付＝兼六園／クイズ番付（果たし状の勝ち数）＝色絵雉香炉／札バトル番付（勝ち数）＝剣 銘吉光。
    季の判「第○季 ○○番付 天下一」つきで渡す。本物の順位が要るので、渡すのはサーバーができてから */
 const MS_TROPHY=[["koku","石高番付","m03"],["quiz","クイズ番付","m01"],["battle","札バトル番付","m02"]];
-const MS_KIND={story:["物語","話読む（通算）","makimono"],login:["毎日ログイン","日つづけてログイン（ホームを開く）","asahi"],quiz:["十問の連続正解","問つづけて正解（今日の十問）","mondaifuda"],qtot:["十問の正解（通算）","問 正解（今日の十問・通算）","mondaifuda"],
+const MS_KIND={story:["物語","話読む（通算）","makimono"],login:["毎日ログイン","日連続ログイン（ホームを開く）","asahi"],quiz:["十問の連続正解","問つづけて正解（今日の十問）","mondaifuda"],qtot:["十問の正解（通算）","問 正解（今日の十問・通算）","mondaifuda"],
   battle:["札バトルの連勝","連勝（札バトル）","kzfuda"],mini:["ミニゲームを続ける","日つづけて遊ぶ（毎日のミニゲーム）","minigame"],shobu:["きょうの勝負を続ける","日つづけて出る（きょうの勝負）","mato"],
   kawara:["かわら版を読む","日つづけて読む（かわら版）","kawaraban"],kentei:["百万石検定を受ける","回 受ける（百万石検定・通算）","makimono"]};  /* qtot・kawara・kentei は2026-11-21 名所札31枚追加で足した */
 const MS_CAT={"建物・城":"ishikawamon","名勝・庭園":"tourou","美術・工芸":"chaki","碑・史跡":"ishigaki","まちなみ":"kominka"};
@@ -6246,7 +6246,7 @@ function ktShow(re){abar.className="abar";if(ktPhase()==="pub"&&!S.ktForce)retur
 function ktAns(j,left){if(!KT||!KT.open)return;if(ktPhase()==="pub"&&!S.ktForce){KT.open=0;KT.a=KT.i+1;KT.ox+="x";(KT.ans=KT.ans||[])[KT.i]=-1;KT.i++;return ktCloseOut()}KT.open=0;KT.a=KT.i+1;const q=ktQ(KT.L[KT.i]),ok=j===q.a,dt=left?Q_SEC*1000:Math.min(600000,qEl(KT.ts)),pt=hsPts(ok,dt);KT.ts=0;KT.pt=Math.round(((KT.pt||0)+pt)*10)/10;
   /* 答えている間は⭕❌も正解も出さない（20:20に発表） */
   document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(+b.dataset.j===j)b.classList.add("pick")});
-  (KT.ans=KT.ans||[])[KT.i]=left?-1:j;KT.ox+=ok?"o":"x";if(ok)KT.n++;else if(KT.L[KT.i].i!=null){S.miss=S.miss||{};S.miss[KT.L[KT.i].i]=today()}ktSave();SE("tap");abar.className="abar on";
+  (KT.ans=KT.ans||[])[KT.i]=left?-1:j;KT.ox+=ok?"o":"x";if(ok)KT.n++;else if(KT.L[KT.i].i!=null){S.miss=S.miss||{};S.miss[KT.L[KT.i].i]=today()}ktSave();SE("flip");abar.className="abar on";
   abar.innerHTML=`<div class="res">${left===2?"時間切れ":left?"画面を離れました":"答えました"} <span class="mute">（正解は${ktHM(KT_H*60+KT_PUB)}に発表）</span></div><button class="pri" style="margin-top:6px" onclick="ktNext1()">${KT.i<KT_N-1?"次の問題へ":"答えを出す"}</button>`}
 function ktNext1(){if(!KT||KT.open||(KT.a||0)<=KT.i)return;/* 2回押しで問題を飛ばさない */KT.i++;if(KT.i<KT_N)return ktShow();ktFin()}
 /* 答え終わり：石と結果は発表の時間まで「預かり」（pend） */
