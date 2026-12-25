@@ -1997,6 +1997,22 @@ const escH=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;
 let HS_INV=null;const invRaw=n=>Q_.get(n)||(HS_INV&&HS_INV[n])||"";
 const invK=()=>{const k=invRaw("k");return k&&typeof KDATA!=="undefined"&&KDATA.some(x=>x.n===k)?k:""};
 const invFrom=()=>escH(invRaw("from").slice(0,20));
+/* ミニゲームの画面を1画面に収める（2026-12-25 運営「線を引いて水を運ぶで、下のボタンがブラウザの帯に隠れてる」）：
+   遊ぶ絵（いちばん大きい絵）を、下のボタンまで画面に入る大きさに縮める。絵は縦横の比をそのまま縮めるので、指の位置の計算はそのまま合う */
+function mgFit(){try{if(typeof MG==="undefined"||!MG||MG.ended)return;const app=document.getElementById("app");if(!app)return;
+  const cs=[...app.querySelectorAll("canvas")].filter(c=>c.offsetParent!==null&&c.clientWidth>120);
+  if(!cs.length){/* 絵が canvas でないゲーム（庭石はこび・石垣普請など）：画面ごと少しだけ縮める（0.78倍まで） */const card=app.querySelector(".card");if(!card)return;card.style.zoom="";
+    const vh=Math.min(innerHeight,(window.visualViewport&&visualViewport.height)||innerHeight),ct=card.getBoundingClientRect().top;const bs=[...card.querySelectorAll("button")].filter(b=>b.offsetParent!==null);
+    const span=(bs.length?Math.max(...bs.map(b=>b.getBoundingClientRect().bottom)):card.getBoundingClientRect().bottom)-ct;if(span>vh-14)card.style.zoom=String(Math.max(.78,(vh-14)/span));window.scrollTo(0,Math.max(0,ct+scrollY-6));return}
+  const c=cs.sort((a,b)=>b.clientWidth*b.clientHeight-a.clientWidth*a.clientHeight)[0],card=c.closest(".card")||app;
+  if(!c.dataset.fw0){c.dataset.fw0=c.style.maxWidth||"";}c.style.maxWidth=c.dataset.fw0;/* いったん元の大きさに戻してから測る */
+  const vh=Math.min(innerHeight,(window.visualViewport&&visualViewport.height)||innerHeight);
+  const ct=card.getBoundingClientRect().top+scrollY;const bs=[...card.querySelectorAll("button")].filter(b=>b.offsetParent!==null&&b.getBoundingClientRect().top>c.getBoundingClientRect().top);
+  const bottom=(bs.length?Math.max(...bs.map(b=>b.getBoundingClientRect().bottom)):card.getBoundingClientRect().bottom)+scrollY;
+  const over=bottom-ct-(vh-14);if(over>0){const h=c.clientHeight,w=c.clientWidth,nh=Math.max(h*.55,h-over);c.style.maxWidth=Math.floor(w*nh/h)+"px"}
+  window.scrollTo(0,Math.max(0,ct-6))}catch(e){}}
+let MGFIT_T=0;const mgFitSoon=()=>{clearTimeout(MGFIT_T);MGFIT_T=setTimeout(mgFit,60)};
+try{new MutationObserver(ms=>{if(typeof MG!=="undefined"&&MG&&!MG.ended&&ms.some(m=>m.target&&m.target.id==="app"))mgFitSoon()}).observe(document.getElementById("app")||document.body,{childList:true});addEventListener("resize",mgFitSoon);window.visualViewport&&visualViewport.addEventListener("resize",mgFitSoon)}catch(e){}
 /* ミニゲーム中のお知らせは、下の操作ボタンにかぶらないよう、遊ぶ画面（絵）の上の方に出す（2026-12-25 運営「大名行列で操作パネルの上に文字が被ってる」） */
 const toast=m=>{const t=$("#toast");t.innerHTML=m;let top=null;try{if(typeof MG!=="undefined"&&MG&&!MG.ended){const c=[...document.querySelectorAll("#app canvas,#app .mgCv")].find(x=>x.offsetParent!==null);const r=(c||document.querySelector("#app .card")||document.body).getBoundingClientRect();top=Math.max(8,Math.min(innerHeight-60,r.top+12))}}catch(e){}
   if(top!=null){t.style.top=top+"px";t.style.bottom="auto"}else{t.style.top="";t.style.bottom=""}t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),1900)};
