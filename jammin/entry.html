@@ -47,6 +47,10 @@
   .clockbox .cap { font-size: 10px; color: #cfcfcf; letter-spacing: .08em; }
   .clockbox .clock { font-size: 27px; font-weight: 800; font-variant-numeric: tabular-nums; }
   .warn { font-size: 12px; color: #ffb3ae; margin-top: 16px; text-shadow: 0 1px 6px rgba(0,0,0,.85); }
+  .notice { max-width: 300px; margin: 22px auto 0; border: 1px solid rgba(255,255,255,.55); border-radius: 10px; padding: 14px 16px; text-align: left; font-size: 13px; line-height: 1.8; color: #fff; background: rgba(0,0,0,.35); text-shadow: 0 1px 4px rgba(0,0,0,.8); }
+  .notice .ntitle { font-size: 13.5px; font-weight: bold; text-align: center; margin-bottom: 8px; }
+  .notice p { margin: 0 0 8px; }
+  .notice p:last-child { margin-bottom: 0; }
   .show { font-size: 12.5px; color: #fff; margin-top: 4px; text-shadow: 0 1px 6px rgba(0,0,0,.85); }
   .done-mark { font-size: 64px; line-height: 1.1; }
   .catbtn { display: block; width: 100%; text-align: left; padding: 12px 14px; margin-top: 8px; border-radius: 12px; border: 1px solid rgba(255,255,255,.45); background: rgba(0,0,0,.35); color: #fff; cursor: pointer; }
@@ -144,6 +148,14 @@
       </div>
       <div class="warn">スクリーンショットでは入場できません</div>
       <div class="show">当日は入口でこの画面を見せてください</div>
+      <div class="notice">
+        <div class="ntitle">【当日の入場についての注意】</div>
+        <p>・会場の定員と消防法により、<br>　入場人数を制限しています。</p>
+        <p>・観覧できるのは出演者のご家族のみです。<br>　出演者1名につき、2名まで入場できます。</p>
+        <p>・出演者ではない方のご家族と、<br>　申込をされていない方は入場できません。</p>
+        <p>・入場は、前の組が全員入りきり次第、<br>　次の組をすぐにご案内します。<br>　入場の順番や時間が、前後する場合があります。</p>
+        <p>・会場でご覧いただけない方のために、<br>　当日はZoomでオンライン配信を予定しています。</p>
+      </div>
       <div style="max-width:262px;margin:20px auto 0;">
         <button class="subbtn danger" id="pass-cancel-open">来られなくなった方はこちら（キャンセル）</button>
         <div id="pass-cancel-confirm" class="hidden">
