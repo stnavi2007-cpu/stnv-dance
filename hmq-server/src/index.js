@@ -47,7 +47,7 @@ const NM = (v) => String(v == null ? "" : v).normalize("NFKC").replace(/[\u200b-
 const NK = (v) => NM(v).replace(/\s/g, "").toLowerCase();
 const NAI = ["chisui", "nogyo", "shogyo", "kogyo", "kogei", "gakumon"];  // 内政の6つ
 const WIN_DAY = 200;  // 1日にふやせる勝ち数の上限（クイズ番付・札バトル番付）
-const KOKU_DAY = 2500;  // 1日にふやせる石の上限（ゲームの最大は荒山合戦の日の約1,800石）
+const KOKU_DAY = 1000;  // 1日にふやせる石の上限（石を半分にしたあとの最大は、荒山合戦の日で約900石（2026-12-26 第219回4：2500→1000））
 
 async function sha(t) {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));

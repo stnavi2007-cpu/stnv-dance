@@ -941,7 +941,7 @@ img.hrPic{display:block;object-fit:cover;object-position:50% 50%}
  linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(10,6,2,.92) 100%)}
 .nhCt{position:absolute;left:12px;right:12px;bottom:10px;z-index:3;display:block}
 .nhCt b{display:block;font-size:17px;font-weight:900;text-shadow:0 2px 4px #000}
-.nhCt small .nh1{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;letter-spacing:-.02em}
+.nhCt small .nh1{display:block;font-size:10.5px;letter-spacing:-.02em}
 .nhCt small{display:block;font-size:11px;color:#e3cf9e;margin-top:2px;text-shadow:0 1px 3px #000;line-height:1.35}
 .nhC.w .nhCt b{font-size:20px}
 .nhC.w:has(.nhCi[style*="contain"]) .nhCt{left:48%;bottom:auto;top:50%;transform:translateY(-50%)}
@@ -1016,6 +1016,7 @@ img.hrPic{display:block;object-fit:cover;object-position:50% 50%}
 /* 2026-12-16 運営「金襖の間っている？いらんやろ」「ここに蔵の石を表示すれば画面大きく使える」「左上のロゴも要らん」
    → ホームでは上の黒い帯（ロゴ・ふりがな・音・蔵の石）を消し、身分の帯の右に蔵の石・ふりがな・音をまとめる。部屋は自分の絵を押すと開く。ほかの画面でもロゴは出さない */
 header h1{display:none}
+@media(max-width:380px){#nh .nhKtT em{white-space:nowrap;font-size:10px;letter-spacing:-.03em;padding-left:5px;padding-right:5px}}
 html:has(#nh),body:has(#nh){overflow:hidden;overscroll-behavior:none}
 #nhRoad{display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,5vh,48px)}
 .nhRow3{display:flex;justify-content:space-around;align-items:flex-start;padding:0 4%}
@@ -2176,7 +2177,7 @@ const tieI=(L,i,f)=>{const g=typeof f==="function"?f:x=>x[f];while(i>0&&L[i-1]&&
 const BANZUKE=i=>{if(i<4)return ["横綱","大関","関脇","小結"][i];const f=(n,k)=>k===1?`${n}筆頭`:`${n}${k}枚目`;if(i<20)return f("前頭",i-3);if(i<34)return f("十両",i-19);return f("幕下",i-33)};
 const BZ_DIV=i=>i===0?"幕内":i===20?"十両":i===34?"幕下":"";
 // 位：加賀藩の家臣団の格式（金沢検定の内容）。毎日遊ぶ人で、足軽まで約5日・藩主まで約1年半・百万石まで約2年
-const TITLES=[[0,"小者"],[200,"足軽"],[750,"御歩"],[2200,"与力"],[4700,"平士"],[9700,"人持組"],[19000,"家老"],[35000,"年寄（加賀八家）"],[60000,"藩主"],[100000,"百万石"]];
+const TITLES=[[0,"小者"],[100,"足軽"],[375,"御歩"],[1100,"与力"],[2350,"平士"],[4850,"人持組"],[9500,"家老"],[17500,"年寄（加賀八家）"],[30000,"藩主"],[50000,"百万石"]];/* 2026-12-26 石の入り口を半分（ECO）にしたので、位に要る石も半分に（前は 200・750・2200・4700・9700・19000・35000・60000・100000）。運営の決めた昇進の早さ「足軽まで5日・次10日・次20日…」を保つため（第218回B2） */
 const RANK_ART=[0,0,1,1,2,2,3,3,4,4];  // 位ごとの装束の絵（いまは5種類を2段ずつ）
 const RA=()=>RANK_ART[Math.min(RANK_ART.length-1,RL())];
 // 位の特典：毎朝の俸禄（石）。空き地は LOTS_RK で位ごとに決まる
@@ -2824,7 +2825,7 @@ const KG_NM=["じーま","まつ","ひでお","はるな","こうた","さち","
 function kgMates(){if(srvOn()){const L=((srvRankOk()&&SRV_RANK.mates)||[]).map(x=>({nm:x.name,p:Math.round(x.v)}));L.push({nm:S.name||"あなた",p:Math.round(S.koku||0),me:1});return L.sort((a,b)=>b.p-a.p)}const k=kF(),x=ranking().find(y=>y.k===k)||{m:1,koku:0},mine=Math.round(S.koku||0),n=Math.max(0,(x.m||1)-1),rest=Math.max(0,x.koku-mine),r=rng(hash(k+SEASON_ID+"km")),o=hash(k+"kmo")%KG_NM.length;
   const w=[...Array(n)].map(()=>.3+r()),sw=w.reduce((a,b)=>a+b,0)||1;const L=w.map((v,i)=>({nm:KG_NM[(o+i)%KG_NM.length],p:Math.round(rest*v/sw)}));L.push({nm:S.name||"あなた",p:mine,me:1});return L.sort((a,b)=>b.p-a.p)}
 function kgPop(){const L=kgMates(),i=L.findIndex(x=>x.me),row=(v,j)=>`<div class="ouR ${v.me?"me":""}"><span>${tieI(L,j,"p")+1}位　<span data-noruby>${escH(v.nm)}</span>${v.me?"（あなた）":""}</span><b>${fmt(v.p)}石</b></div>`;
-  infoPop({title:`${kName()}の中の番付`,body:`<div class="mute" style="font-size:12px;margin-bottom:6px">このシーズンに集めた石の順（${L.length}人${srvOn()?"":"・デモ"}）</div>${L.slice(0,10).map(row).join("")}${i>=10?`<div class="mute center">…</div>${row(L[i],i)}`:""}`})}
+  infoPop({title:`${kName()}の中の番付`,body:`<div class="mute" style="font-size:12px;margin-bottom:6px">このシーズンに集めた石の順（${L.length}人${srvOn()?"":"・デモ"}）</div>${SRV_NG_T()}${L.slice(0,10).map(row).join("")}${i>=10?`<div class="mute center">…</div>${row(L[i],i)}`:""}`})}
 function homeNew(){
  const r=dayRec(),lv=RL(),nx=TITLES[lv+1],t=S.total||0,rk=ranking(),me=kF(),myI=rk.findIndex(x=>x.k===me),my=rk[myI]||{koku:0,m:0},up=myI>0?rk[myI-1]:null,tie0=tieI(rk,myI,"koku"),upG=tie0>0?rk[tie0-1]:null,dn=rk[myI+1],tt=totals();
  const D=nhDaily(),nDone=D.filter(x=>x.done).length,rec=D.find(x=>!x.done),all=!rec,got=!!r.nhPrize;
@@ -2865,7 +2866,7 @@ function homeNew(){
   <button class="nhBox" onclick="nhGo(&quot;secOpen('all')&quot;)"><div class="nhRow"><b>みんなで百万石</b><b class="gd">${(Math.min(100,tt.koku/GOAL*100)).toFixed(1)}%</b></div><div class="nhBar"><i style="width:${Math.min(100,tt.koku/GOAL*100)}%"></i></div><small>全員で百万石に届くか、${SEASON_DAYS}日で決着</small></button>
   <button class="nhBox" onclick="nhGo(&quot;secOpen('rank')&quot;)"><small>わが${isMuni()?"市町":"校下"}</small><div class="nhRow"><b class="big">${kName()}</b><span class="nhBz">番付 <b>${BANZUKE(tieI(rk,myI,"koku"))}</b></span></div>
    ${upG?`<small>${tieI(rk,tie0-1,"koku")+1}位 ${tN(upG)}まで あと <b class="gd">${fmt(upG.koku-my.koku)}石</b></small><div class="nhBar"><i style="width:${Math.max(4,Math.min(100,my.koku/upG.koku*100))}%"></i></div>`:(up?`<small>${my.koku>0?"同じ石で並んでいます":"まだ石がありません"}</small>`:dn?`<small>2番手の${tN(dn)}と <b class="gd">${fmt(my.koku-dn.koku)}石</b> の差</small>`:"")}
-   <div class="nhRks"><small class="nhMore">番付をぜんぶ見る ▶</small>${rowK(up,myI-1)}${rowK(my,myI,1)}${rowK(dn,myI+1)}</div><small>${fmt(my.m)}人が参加${srvOn()?"":"（デモ）"}</small></button>
+   <div class="nhRks"><small class="nhMore">番付をぜんぶ見る ▶</small>${rowK(up,myI-1)}${rowK(my,myI,1)}${rowK(dn,myI+1)}</div><small>${fmt(my.m)}人が参加${srvOn()?"":"（デモ）"}</small>${SRV_NG_T()}</button>
   ${(()=>{const L=kgMates(),i=L.findIndex(x=>x.me),me=L[i],up=L[i-1];return `<button class="nhBox" onclick="kgPop()"><small>わが${isMuni()?"市町":"校下"}の中で</small><div class="nhRow"><b class="big">${tieI(L,i,"p")+1}位</b><span class="nhBz">${L.length}人中</span></div>${up?`<small>${i}位まで あと <b class="gd">${fmt(up.p-me.p)}石</b></small><div class="nhBar"><i style="width:${Math.max(4,Math.min(100,me.p/Math.max(1,up.p)*100))}%"></i></div>`:`<small><b class="gd">わが${isMuni()?"市町":"校下"}の一番手</b>${L.length<2?"（仲間がふえると順位が動きます）":""}</small>`}<div class="nhRks"><small class="nhMore">上位10人を見る ▶</small></div><small>このシーズンの石で比べます${srvOn()?"":"（デモ）"}</small></button>`})()}
   ${nhCard({n:"援軍をよぶ",s:"LINEで誘う・3日遊んだら +"+fmt(ECN(inviteReward(1)))+"石",img:"ic_engun",fit:"contain",w:1,js:"secOpen('inv')"})}
  </div></section>
@@ -3017,7 +3018,7 @@ function home(){srvTick();if(typeof ktSrv==="function")setTimeout(ktSrv,0);if(ty
     <div style="margin:8px 0;font-weight:800">呼んだ援軍：${S.invites}人</div>
     <div class="items">${INV_ITEMS.map(it=>`<div class="item ${S.invites>=it.need?"on":""}"><div class="ii">${it.kind==="bld"?pic(it.id):`<span class="iipair">${avatar("m",S.a,RA(),undefined,true)}${avatar("f",S.a,RA(),undefined,true)}</span>`}</div><b>${it.n}</b><small>${S.invites>=it.need?IC("sumi","1.1em")+" 入手":`援軍${it.need}人`}</small><small class="mute">${it.d}</small></div>`).join("")}</div>
     <button class="gold" style="width:100%;margin-top:8px" onclick="invite()">${IC("fumi")} 援軍を呼ぶURLを送る</button>
-    <div class="notice" style="margin-top:6px">※ 呼んだ人数の集計は本番のサーバー接続後に動きます。</div>
+    ${srvOn()?SRV_NG_T():`<div class="notice" style="margin-top:6px">※ 呼んだ人数の集計は本番のサーバー接続後に動きます。</div>`}
   </div>
   <div class="card toiaC" data-sec="toia"><h2>${IC("fumi")} 問い合わせ先</h2><div class="mute">百万石クエストは、金沢情報サイト「金沢まるっと」の仲間です。ご意見・ご質問・まちがいの知らせは、金沢まるっとの「お問い合わせ・まちがいのご指摘」からどうぞ。</div><a class="kwL" href="https://kanazawa-marutto.jp/#contact" target="_blank" rel="noopener">お問い合わせ・まちがいのご指摘をひらく</a></div>
   ${ADMIN_ON?adminPanel():""}
@@ -3139,6 +3140,7 @@ function ageRank(){if(srvOn())return ageRankSrv();const T=totals(),W=AGEG.map(g=
 function naisei(){abar.className="abar";hd();const T=nTotals(S.kouka);
   app.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${IC("naisei")} ${kName()}の評定</h2><button onclick="home()">もどる</button></div>
   <div class="mute">蔵 <b style="color:var(--gold2)">${f1(S.kura)}石</b> ・ あなたの内政への貢献 <b style="color:var(--gold2)">${fmt(S.kouken)}石</b></div>
+  ${SRV_NG_T()}
   <div class="notice" style="margin-top:6px">${isMuni()?"投資は蔵の石を使います。<b>石高（手柄）は減りません。</b>":"投資は蔵の石を使います。<b>校下の石高（手柄）は減りません。</b>レベルは校下の全員の投資の合計で上がり、全員に効きます。"}</div></div>
   ${NAISEI.map(n=>{const t=T[n.id],lv=nLv(t),nx=NLV[lv+1],pr=nx?Math.min(100,(t-NLV[lv])/(nx-NLV[lv])*100):100;
     return `<div class="card ncard"><div class="row" style="align-items:center;gap:12px;flex-wrap:nowrap"><div class="nimg"><img src="hyakumangoku_img/naisei_${n.id}.webp" alt="" loading="lazy"></div><div style="flex:1;min-width:0">
