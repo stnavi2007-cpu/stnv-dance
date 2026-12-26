@@ -2784,7 +2784,7 @@ const NT=(()=>{
  const ntSL={};function ntS(k){try{if(typeof SND!=="undefined"&&!SND)return;const t=now();if(ntSL[k]&&t-ntSL[k]<100)return;ntSL[k]=t;
    if(k==="kan"){tone(2100,0,.05,"square",.05);tone(3150,0,.04,"sine",.04)}else if(k==="don"){slide(140,60,0,.22,"sine",.35)}else if(k==="tick"){slide(320,200,0,.07,"sine",.18)}else if(k==="best"){tone(988,0,.08,"triangle",.18);tone(1319,.09,.12,"triangle",.18)}else if(k==="rec"){[0,.06,.12,.18].forEach(d=>slide(160,90,d,.08,"sine",.3));tone(2100,.3,.06,"square",.05)}}catch(e){}}
  function play(k,mode){if(!host)open();if(mode!=="day"&&!(typeof ADMIN_ON!=="undefined"&&ADMIN_ON))return menu();/* 2026-12-13 運営「1回きりやから集中するし楽しい。時間泥棒になるのも違う」→ 練習は無し（テスト用パネルがある間だけ、点検のために呼べる） */if(mode==="day"&&(rec()[GM[k].ab]||todayGame(GM[k].ab)!==k))return menu();const seed=mode==="day"?hash(today()+"nt"+k):Math.floor(Math.random()*1e9),inst=MAKE[k](rngOf(seed));
-  const o=document.createElement("div");o.className="ov";o.innerHTML=`<div>${obi(GM[k].ab)}<div class="sub">${mode==="day"?GRP[GM[k].ab][0]:"練習"}・${SEC}秒</div><h3>${GM[k].n}</h3><p>${GM[k].rule}</p><div class="num" id="inum"></div></div>`;root.appendChild(o);furiIn(o);
+  const o=document.createElement("div");o.className="ov";o.innerHTML=`<div>${obi(GM[k].ab)}<div class="sub">${mode==="day"?GRP[GM[k].ab][0]:"練習"}・${SEC}秒</div><h3>${GM[k].n}</h3><p>${GM[k].rule}</p>${rkTbl(NT_REF[k]||5000,null,NT_RK)}<div class="num" id="inum"></div></div>`;root.appendChild(o);furiIn(o);
   let n=3;const cd=()=>{if(!root)return;const e=$("#inum");if(!e)return;if(n===0){o.remove();run(k,inst,mode);ntS("don");fxAdd("いざ！","iza",320);return}e.textContent=n--;e.classList.remove("dn");void e.offsetWidth;e.classList.add("dn");ntS("kan");setTimeout(cd,550)};/* 「いざ！」は始まったあとに重ねて消すだけ（始まりは遅らせない） */setTimeout(cd,700)}
  function run(k,inst,mode){host.style.overflow="hidden";host.scrollTop=0;const best=st().best[k]||0;
   app.className="wrap rm rm-"+ROOM[GM[k].ab][1];app.innerHTML=`${obi(GM[k].ab).replace(/<\/div>$/,'<b id="cmb"></b></div>')}<div class="tops"><b>${GM[k].n}</b><span id="tleft">${SEC}秒</span></div><div class="tbar" id="tbar"><i></i></div>
@@ -2795,13 +2795,13 @@ const NT=(()=>{
  /* 2026-12-16 運営「何点取っても+0.65？意味ない」「自分と比べるなら最初は頑張らない方がいい。おかしい」→ 自分の平均・最高との比べをやめ、種目ごとの目安点（全員同じ）と比べる。
      のび＝0.1＋0.4×（点÷目安点、1.5倍で頭打ち）。0点0.1・目安点で0.5・目安の1.5倍以上で0.7（2026-12-16 運営「1日1も伸びたら60日で70。頭打ちは0.7」→ 毎日最高でも60日で10→52）。
      目安点＝1秒に1問ずつまちがえずに答えた30秒の点（WebKitで21種目を実際に遊ばせて測った）。速さ・れんぞくの倍率をかけた最終の点（g.pt）そのもの。まちがいなしで測ったので、まちがいの引き点の大きさには左右されない */
-  /* 2026-12-25 速さの上乗せを0秒からのグラデーションにした分（1秒1問で約0.91倍）、目安点も0.91倍に *//* 2026-12-25 1回で答える8種目は速さの上乗せが0になる秒数を4秒に → その8種目の目安点を測り直し *//* 2026-12-25 記憶4種目（光った順・逆順・色の順おぼえ・神経衰弱）は「1タップ0.45秒」で測り直し（上手＝0.3秒で約0.65〜0.7） */const NT_REF={sisoku:6986,yontaku:6985,panel:6300,drag:8200,numplus:2300,flick:6985,touchnum:9100,hilo:6984,doubt:6985,colorsw:7966,shinkei:5140,block:7350,blockr:7350,touchcolor:5320,ninja:11200,pair:3300,bird:6972,quickeye:6992,rain:4430,missing:6983,hexa:30000};
+  /* 2026-12-25 速さの上乗せを0秒からのグラデーションにした分（1秒1問で約0.91倍）、目安点も0.91倍に *//* 2026-12-25 1回で答える8種目は速さの上乗せが0になる秒数を4秒に → その8種目の目安点を測り直し *//* 2026-12-25 記憶4種目（光った順・逆順・色の順おぼえ・神経衰弱）は「1タップ0.45秒」で測り直し（上手＝0.3秒で約0.65〜0.7） */const NT_RK=[1.5,1,.7,.4],NT_REF={sisoku:6986,yontaku:6985,panel:6300,drag:8200,numplus:2300,flick:6985,touchnum:9100,hilo:6984,doubt:6985,colorsw:7966,shinkei:5140,block:7350,blockr:7350,touchcolor:5320,ninja:11200,pair:3300,bird:6972,quickeye:6992,rain:4430,missing:6983,hexa:30000};
   function finish(){const g=G;if(!g||g.end)return;g.end=1;g.off.forEach(f=>f());const s=st(),k=g.k,gr=GM[k].ab,pt=g.pt,r=rec(g.day);let up=null,gain=0,nb=0;
   if(g.mode==="day"&&r[gr]&&r[gr].run){const a=s.avg[k]||[0,0],first=!a[0],avg=first?0:a[1]/a[0];nb=!first&&pt>(s.best[k]||0);gain=Math.round((.1+.4*Math.min(1.5,pt/(NT_REF[k]||5000)))*100)/100;
    up=abUp(GRP[gr][1],gain/AB_RATE,1);r[gr]={k,pt,gain:up?up.add:0};s.avg[k]=[a[0]+1,a[1]+pt];s.best[k]=Math.max(s.best[k]||0,pt);save()}
   const o=document.createElement("div");o.className="ov";o.innerHTML=`<h3 style="font-size:40px">そこまで！</h3>`;root.appendChild(o);
   setTimeout(()=>{if(!root)return;o.remove();host.style.overflow="auto";const a=abDef(GRP[gr][1]),nx=Object.keys(GRP).find(x=>!rec()[x]);
-   app.innerHTML=`${obi(gr)}<h1>${GM[k].n}</h1><div class="card"><div class="res win">${fmt(pt)}点${nb?`<div><span class="hanko">新記録</span></div><small style="display:block;font-size:14px">自分の最高をこえました</small>`:""}</div><div class="rw"><span>正解</span><b>${g.hit}</b></div><div class="rw"><span>まちがい</span><b>${g.miss}</b></div>
+   app.innerHTML=`${obi(gr)}<h1>${GM[k].n}</h1><div class="card"><div class="res win">${fmt(pt)}点</div>${rkTbl(NT_REF[k]||5000,pt,NT_RK)}<div>${nb?`<div><span class="hanko">新記録</span></div><small style="display:block;font-size:14px">自分の最高をこえました</small>`:""}</div><div class="rw"><span>正解</span><b>${g.hit}</b></div><div class="rw"><span>まちがい</span><b>${g.miss}</b></div>
    ${g.mode==="day"&&up?`<div class="rw"><span>${a.n}</span><b style="color:#ffd76a">+<span id="abc" data-v="${ad(up.add)}">${ad(up.add)}</span>（${abv(a.id)}）</b></div>${up.w?`<div class="rw"><span>技をおぼえた</span><b>${up.w[1]}</b></div>`:""}`:`<div class="sub" style="margin-top:8px">練習なので、能力はのびません</div>`}</div>
    ${g.mode==="day"&&nx?`<button class="big" onclick="NT.play('${todayGame(nx)}','day')">つぎ：${GM[todayGame(nx)].n} ▶</button>`:""}<button class="sec" onclick="NT.menu()">脳トレの一覧へ</button>`;furi();{const c=$("#abc");if(c){const fin=c.dataset.v,tv=parseFloat(fin)||0,dg=(fin.split(".")[1]||"").length,t0=now();const st2=()=>{if(!c.isConnected)return;const p=Math.min(1,(now()-t0)/600);c.textContent=p<1?(tv*p).toFixed(dg):fin;if(p<1)requestAnimationFrame(st2)};st2()}}if(nb){ntS("rec");const C=["#ffd23c","#ef4444","#3b82f6","#22c55e","#a855f7","#fff3c4"];for(let i=0;i<12;i++)fxAdd("","cf",1300,`left:${5+Math.random()*90}%;background:${C[i%6]};--dx:${(Math.random()-.5)*120}px;--r:${(Math.random()-.5)*720}deg;animation-delay:${Math.random()*.15}s`)}},800)}
  document.addEventListener("visibilitychange",()=>{if(document.hidden&&G&&!G.end)finish()});
@@ -3387,7 +3387,7 @@ function jibuFinish0(){if(J.done)return;J.done=true;J.timer&&J.timer();let good=
 /* ---------- 加賀野菜 仕分け ---------- */
 let K;
 const deck=()=>shuffle([...KAGA.map(v=>({v,ok:true})),...NOTKAGA.map(v=>({v,ok:false}))]);
-function kaga(){K=null;mgPreload("kaga");abar.className="abar";app.innerHTML=`<div class="card"><div class="gimg"><img src="hyakumangoku_img/thumb_yasai.webp" alt="加賀野菜"></div><h2>${IC("kaga")} 加賀野菜 仕分け</h2><div class="mute">出てきた野菜が<b>加賀野菜15品目</b>なら<b>右</b>へ、ちがえば<b>左</b>へスワイプ（ボタンでもOK）。45秒で何枚さばける？</div><button class="pri" style="margin-top:12px" onclick="kagaStart()">スタート</button><button style="width:100%;margin-top:8px" onclick="navBack()">もどる</button></div>`}
+function kaga(){K=null;mgPreload("kaga");abar.className="abar";app.innerHTML=`<div class="card"><div class="gimg"><img src="hyakumangoku_img/thumb_yasai.webp" alt="加賀野菜"></div><h2>${IC("kaga")} 加賀野菜 仕分け</h2><div class="mute">出てきた野菜が<b>加賀野菜15品目</b>なら<b>右</b>へ、ちがえば<b>左</b>へスワイプ（ボタンでもOK）。45秒で何枚さばける？</div>${rkOf("kaga")}<button class="pri" style="margin-top:12px" onclick="kagaStart()">スタート</button><button style="width:100%;margin-top:8px" onclick="navBack()">もどる</button></div>`}
 /* 「よーい…始め！」を入れてから始める（2026-11-29） */
 function kagaStart(sb){if(K&&K.loading)return;K={loading:1};const b=document.querySelector('button[onclick^="kagaStart"]');if(b){b.disabled=true;b.textContent="絵を読みこみ中…"}
   /* 野菜の絵がぜんぶ読みこまれてから「よーい…始め！」（2026-12-10 運営「画像が読み込まれてなくて何も表示されないのに問題が出る」）。20秒待っても読めない絵は、絵の代わりの図で出す */
@@ -3413,7 +3413,7 @@ function kagaQuit(){if(!K||K.done||K._gate)return;const k=K;infoPop({title:"確�
 function kagaFinish(){if(K.done||K._gate)return;K._gate=1;K.timer&&K.timer();endGate("終了！",kagaFinish0)}
 function kagaFinish0(){if(K.done)return;K.done=true;K.timer&&K.timer();if(TEST_RUN){abar.className="abar";return tstEnd(Math.max(0,Math.min(1,(K.pts||0)/SB_BASE.kaga)),Math.max(0,K.pts||0))}if(K.shobu){MG={t:0,timers:[]};return shobuEnd(0,Math.max(0,K.pts||0))}const got=addKoku(Math.min(PT.kagaMax,Math.max(0,Math.round(PT.kagaMax*Math.min(1,(K.pts||0)/SB_BASE.kaga)*10)/10)),"加賀野菜","game");dayRec().kaga=got;dayRec().mini=got;save();msDay("mini");const up=abUp("sanyo",GR(got/PT.kagaMax));
   abar.className="abar";const word=PRAISE.find(x=>got/PT.kagaMax>=x[0]);hd();
-  app.innerHTML=`<div class="card center"><h2>${IC("minigame")} 加賀野菜 仕分け</h2><div class="sbPts">${fmt(Math.round(Math.max(0,K.pts||0)))}<small>点</small></div><div class="master big2"><b>加賀野菜の農家</b><br>「${word?word[2][Math.floor(Math.random()*word[2].length)]:"また挑め"}」</div><div style="font-size:22px;font-weight:900;color:var(--gold2);margin:8px 0">+${f1(got)}石</div><div class="mute">正解 ${K.ok} ・ ミス ${K.ng}</div>${abTxt(up)}<button class="pri" style="margin-top:10px" onclick="secOpen('mini')">ミニゲームへもどる</button></div>`}
+  app.innerHTML=`<div class="card center"><h2>${IC("minigame")} 加賀野菜 仕分け</h2><div class="sbPts">${fmt(Math.round(Math.max(0,K.pts||0)))}<small>点</small></div>${rkOf("kaga",null,Math.round(Math.max(0,K.pts||0)))}<div class="master big2"><b>加賀野菜の農家</b><br>「${word?word[2][Math.floor(Math.random()*word[2].length)]:"また挑め"}」</div><div style="font-size:22px;font-weight:900;color:var(--gold2);margin:8px 0">+${f1(got)}石</div><div class="mute">正解 ${K.ok} ・ ミス ${K.ng}</div>${abTxt(up)}<button class="pri" style="margin-top:10px" onclick="secOpen('mini')">ミニゲームへもどる</button></div>`}
 
 /* ---------- 共有画像（人物の絵入り） ---------- */
 function svgImg(svg){return new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)})}
@@ -3685,8 +3685,12 @@ let MG_DRY=false;
 function mgPre(){const base={...MG,timers:[]};const W=window,o=[W.setInterval,W.setTimeout,W.requestAnimationFrame];let rule="",title="";
   W.setInterval=W.setTimeout=W.requestAnimationFrame=()=>0;MG_DRY=true;try{mgStart();const r=mgRuleEl();if(r)rule=r.innerHTML;title=(app.querySelector(".card h2")||{}).innerHTML||""}catch(e){}finally{MG_DRY=false;W.setInterval=o[0];W.setTimeout=o[1];W.requestAnimationFrame=o[2]}
   MG={...base,timers:[]};MG.rule=rule;MG.title=title;mgPreload(MG.gk||MG.id);  /* 遊び方を読んでいる間に絵を読みこみはじめる */
-  if(!rule){mgStart();return}
+  if(!rule){mgStart();return}rule+=rkOf(MG.gk||MG.id,MG);MG.rule=rule;
   infoPop({title:mgHowT(title),body:rule,btn:"はじめる",back:mgBack,onClose:()=>{const t=MG.title,ru=MG.rule;MG={...base,timers:[],rule:ru,title:t};mgStart(mgRuleChip)}})}
+/* 評価の目安の点（2026-12-27 運営「何点から何点は上々とか、評価値を出した方がいい」）。遊び方と結果の画面に出す。pts があれば、とった評価を光らせる */
+function rkTbl(b,pts,T){if(!b)return "";T=T||PRAISE.slice(0,4).map(x=>x[0]);let hit=-1;if(pts!=null)hit=T.findIndex(x=>pts>=Math.ceil(b*x));
+  return `<div class="rkT" style="display:flex;gap:4px;margin:10px 0 4px">${T.map((x,i)=>`<div style="flex:1;min-width:0;text-align:center;border-radius:8px;padding:6px 1px;line-height:1.35;border:1px solid ${i===hit?"#ffd76a":"#5a4a22"};background:${i===hit?"#ffd76a":"#2a2211"};color:${i===hit?"#241a06":"#d8c8a8"}"><b style="display:block;font-size:12px;white-space:nowrap">${PRAISE[i][1]}</b><span style="font-size:12px;font-weight:800;white-space:nowrap">${fmt(Math.ceil(b*x))}〜</span></div>`).join("")}</div>`}
+const rkOf=(k,m,pts)=>rkTbl((SB_BASE[k]||0)*(m?fsGrow(k,m):1),pts);
 function mgRuleEl(){const h=app.querySelector(".card > .row");const r=h&&h.nextElementSibling;return r&&r.classList.contains("mute")?r:null}
 const mgHowT=t=>t+'　<span style="white-space:nowrap">遊び方</span>';  /* 「遊び方」の途中で折り返さない */
 function mgRuleChip(){const r=mgRuleEl();if(!r||!MG)return;const t=MG.title,ru=MG.rule;r.outerHTML=`<div style="display:flex;gap:6px;margin:6px 0"><button class="ibtn wide" style="flex:1;margin:0" onclick="infoPop({title:MG?mgHowT(MG.title):'',body:MG?MG.rule:''})">？ 遊び方</button><button class="ibtn wide mgQuitB" style="margin:0;border-color:#8a7a5a;color:#d8c8a8;background:transparent" onclick="mgQuit()">やめる</button></div>`}
@@ -3768,8 +3772,8 @@ function miniDone(){const r=dayRec();return !FUSHIN_TEST&&r.mini!=null}
 let MINI_CUR=null;
 function miniGo(k){TEST_RUN=null;const m=(FUSHIN_TEST&&k&&MINI.find(x=>x.k===k))||miniToday();MINI_CUR=m;if(miniDone())return;if(m.k==="jibu")return jibu();if(m.k==="kaga")return kaga();
   MG={i:-1,id:m.k,gk:m.k,lv:1,home:true,score:0,t:0,timers:[]};  /* ミニゲームはずっといちばんやさしい段（身分で難しくしない。2026-11-18 運営） */mgPre()}
-function miniEnd(ratio){const M0=MG;if(!M0||M0._mfin)return;M0._mfin=1;  /* 同じゲームの終わりは1回だけ（二重に石を入れない） */const m=MINI_CUR||miniToday(),gk=MG.gk;const got=addKoku(Math.round(ratio*DAYMAX.game*10)/10,m.n,"game");const r=dayRec();r.mini=got;save();msDay("mini");const up=abUp(m.ab||ABB[gk],GR(ratio));const word=PRAISE.find(x=>ratio>=x[0]);MG=null;hd();
-  app.innerHTML=`<div class="card center"><h2>${IC("minigame")} ${m.n}</h2>${window.__pts!=null?`<div class="sbPts">${fmt(window.__pts)}<small>点</small></div>`:""}<div class="master big2"><b>${m.who||(MASTER[gk]||{}).who||""}</b><br>「${word?word[2][Math.floor(Math.random()*word[2].length)]:"また挑め"}」</div><div style="font-size:22px;font-weight:900;color:var(--gold2);margin:8px 0">+${f1(got)}石</div>${abTxt(up)}<button class="pri" style="margin-top:10px" onclick="secOpen('mini')">ミニゲームへもどる</button></div>`}
+function miniEnd(ratio){const M0=MG;if(!M0||M0._mfin)return;M0._mfin=1;  /* 同じゲームの終わりは1回だけ（二重に石を入れない） */const m=MINI_CUR||miniToday(),gk=MG.gk;const got=addKoku(Math.round(ratio*DAYMAX.game*10)/10,m.n,"game");const r=dayRec();r.mini=got;save();msDay("mini");const up=abUp(m.ab||ABB[gk],GR(ratio));const word=PRAISE.find(x=>ratio>=x[0]),rk=window.__pts!=null?rkOf(gk,M0,window.__pts):"";MG=null;hd();
+  app.innerHTML=`<div class="card center"><h2>${IC("minigame")} ${m.n}</h2>${window.__pts!=null?`<div class="sbPts">${fmt(window.__pts)}<small>点</small></div>`+rk:""}<div class="master big2"><b>${m.who||(MASTER[gk]||{}).who||""}</b><br>「${word?word[2][Math.floor(Math.random()*word[2].length)]:"また挑め"}」</div><div style="font-size:22px;font-weight:900;color:var(--gold2);margin:8px 0">+${f1(got)}石</div>${abTxt(up)}<button class="pri" style="margin-top:10px" onclick="secOpen('mini')">ミニゲームへもどる</button></div>`}
 /* 終わりの合図（2026-12-01 運営）：ゲームが終わったら「終了！」を1秒だけ大きく出し、その間はタップを受けつけない。
    連打のいきおいで、結果画面の押したくないボタンを押さないようにする */
 function endGate(txt,fn){const o=document.createElement("div");o.className="endGate";o.innerHTML=`<b>${txt}</b>`;
@@ -3781,7 +3785,7 @@ function mgEnd0(ratio){const M0=MG;if(!M0||M0._fin)return;M0._fin=1;  /* 同じ�
   const p=PRAISE.find(x=>ratio>=x[0]),eg=EXPG.find(x=>ratio>=x[0]);const gain=Math.round((eg[1]+Math.floor(Math.random()*(eg[2]-eg[1]+1)))*(waza("kyoyo",0)?1.2:1));const abu=abUp(ABB[MG.id],GR(ratio));
   b.exp=(b.exp||0)+gain;let up=false;if(b.exp>=EXP_NEED&&(b.lv||1)<bTop(d)){b.lv=(b.lv||1)+1;b.exp=0;up=true;setTimeout(()=>SE("rank"),200)}save();
   const word=p[2][Math.floor(Math.random()*p[2].length)];
-  app.innerHTML=`<div class="card center"><div class="bimg">${pic(MG.id)}</div>${window.__pts!=null?`<div class="sbPts">${fmt(window.__pts)}<small>点</small></div>`:""}<div class="master big2"><b>${MASTER[MG.gk||MG.id].who}</b><br>「${word}」</div><div style="margin-top:6px;font-size:16px">出来 <b>${p[1]}</b>${!up&&(b.lv||1)<bTop(d)?`　次の段 <span style="color:var(--gold2);letter-spacing:0">${"■".repeat(Math.min(9,Math.floor((b.exp||0)/EXP_NEED*10)))}${"□".repeat(10-Math.min(9,Math.floor((b.exp||0)/EXP_NEED*10)))}</span>`:""}</div>
+  app.innerHTML=`<div class="card center"><div class="bimg">${pic(MG.id)}</div>${window.__pts!=null?`<div class="sbPts">${fmt(window.__pts)}<small>点</small></div>`+rkOf(MG.gk||MG.id,MG,window.__pts):""}<div class="master big2"><b>${MASTER[MG.gk||MG.id].who}</b><br>「${word}」</div><div style="margin-top:6px;font-size:16px">出来 <b>${p[1]}</b>${!up&&(b.lv||1)<bTop(d)?`　次の段 <span style="color:var(--gold2);letter-spacing:0">${"■".repeat(Math.min(9,Math.floor((b.exp||0)/EXP_NEED*10)))}${"□".repeat(10-Math.min(9,Math.floor((b.exp||0)/EXP_NEED*10)))}</span>`:""}</div>
   ${up?`<div class="lvup${b.lv>=KIWA?" kiwa":""}">${IC("iwai")} ${d.n}は${b.lv>=KIWA?"ついに極まった":"一段と立派になった"}！<br>${stars(b.lv,1)}<br><b>${DAN[b.lv]}</b> に上がった！</div><div class="mute">${fxLine(d,b)}</div>`:""}
   ${abTxt(abu)}<button class="pri" style="margin-top:10px" onclick="lotTap(${MG.i})">${d.n}へもどる</button><button class="backb" onclick="navBack()">${YA("l")} もどる</button></div>`;MG=null}
 function fxLine(d,bb){const L=fxLine0(d,bb);if(d.hv&&bb&&d.c!=="midori"){const b=bb,lv=d.rep?Math.min(b.lv||1,bTop(d)):1;return `この建物の毎朝の収穫 <b>+${f1(hvPrev(d.hv*HVK*lv*(b.old?.5:1)*(1+bgB(b))))}石</b><br>`+L}return L}
@@ -3803,7 +3807,7 @@ function nenTap(id){if(!MG)return;let want=MG.next[MG.done.length];const el=$("#
   /* 同じ年のできごとは、どちらを先に押しても正解にする（順番が1つに決まらないため） */
   {const k=MG.next.findIndex((c,j)=>j>=MG.done.length&&c.id===id);if(k>MG.done.length&&parseInt(MG.next[k].y)===parseInt(want.y)){[MG.next[MG.done.length],MG.next[k]]=[MG.next[k],MG.next[MG.done.length]];want=MG.next[MG.done.length]}}
   if(want.id===id){MG.done.push(id);MG.score++;sbOk(20,9,.3,5);el.disabled=true;el.classList.add("ok");$("#nL").innerHTML+=`<span>${want.y} ${want.t}</span>`;
-    if(MG.done.length===MG.next.length){MG.r++;if(MG.r>=(MG.R||5)){MG.allDone=1;mgEnd(MG.score/MG.tot-MG.miss*.08);return}setTimeout(()=>{$("#nL").innerHTML="";MG.deal()},500)}}
+    if(MG.done.length===MG.next.length){MG.r++;if(MG.r>=(MG.R||5)){MG.tR=Math.max(0,1-MG.miss/(MG.tot/2));/* 残り時間の点は、まちがいが多いほど減る：でたらめ連打で「上々」になっていた（2026-12-27） */mgEnd(MG.score/MG.tot-MG.miss*.08);return}setTimeout(()=>{$("#nL").innerHTML="";MG.deal()},500)}}
   else{MG.miss++;sbAdd(-25);el.classList.add("ng");setTimeout(()=>el.classList.remove("ng"),300)}}
 
 /* 普請ゲームの背景絵（2026-11-29）。カードの後ろに薄く敷く。札・ボタンの読みやすさが第一なので、うすめ＋暗い膜をかける */
@@ -4773,12 +4777,12 @@ function geoPinch(el){let d0=0,z0=1;const dist=t=>Math.hypot(t[0].clientX-t[1].c
 function geoAsk(){MG.lock=false;sbT0();const q=MG.qs[MG.r];$("#geoQ").innerHTML=`第${MG.r+1}問：「<b>${q.t==="k"?q.n+"校下":q.n}</b>は、どこにあるかの？」`}
 function geoTap(ev){if(!MG||MG.lock||MG._gate)return;const sv=$("#geoS"),r=sv.getBoundingClientRect(),b=MG.b,x=(ev.clientX-r.left)/r.width*b.W,y=(ev.clientY-r.top)/r.height*b.H;
   const lo=b.x0+x/b.W*(b.x1-b.x0),la=b.y1-y/b.H*(b.y1-b.y0),q=MG.qs[MG.r];MG.lock=true;const km=(a,c)=>Math.hypot((a-lo)*111*b.c,(c-la)*111);let pt,d,msg;
-  if(q.t==="k"){const rings=RINGS(KAREA[q.n]),hit=rings.find(rg=>geoIn([lo,la],rg)),inside=!!hit;d=inside?0:Math.min(...geoMain(q.n).map(([a,c])=>km(a,c)));const tol=10;pt=inside?1:Math.max(0,1-d/tol);/* 校下の外は、10kmまで はなれるほど少しずつ減る（2026-12-25 運営「せめて10キロ・グラデーション」） */
+  if(q.t==="k"){const rings=RINGS(KAREA[q.n]),hit=rings.find(rg=>geoIn([lo,la],rg)),inside=!!hit;d=inside?0:Math.min(...geoMain(q.n).map(([a,c])=>km(a,c)));const tol=10;pt=inside?1:.6*Math.max(0,1-d/tol)**4;/* 2026-12-27 運営「適当に連打してても見事になったぞ」：外したら最大でも6割、1kmで約4割・3kmで約1.4割・5kmで約0.4割と大きく落ちる *//* 校下の外は、10kmまで はなれるほど少しずつ減る（2026-12-25 運営「せめて10キロ・グラデーション」） */
     msg=inside?`${IC("maru")} 見事、そこが<b>${q.n}校下</b>じゃ！`:`${q.n}校下は金色の所。あと <b>${d.toFixed(1)}km</b> じゃった。`;geoDraw(q.n,1,hit)}
   else{d=km(q.m[1],q.m[2]);const ok=Math.max(.15,.4-MG.lv*.05),tol=Math.max(.8,2-MG.lv*.25);pt=d<=ok?1:Math.max(0,1-(d-ok)/tol);
     msg=`${d<=ok?IC("maru")+" 見事！ ":""}<b>${q.n}</b>はここ（赤い印）。${d<=ok?"":`あと <b>${d.toFixed(1)}km</b>。`}<br><small>${q.m[3]}</small>`;geoDraw(null,1)}
-  MG.sc+=pt;try{SE(pt>=1?"ok":"ng")}catch(e){}sbOk(pt*100,80*pt,1,12);$("#geoN").textContent=MG.sc.toFixed(1);$("#geoMk").innerHTML=`<circle cx="${x}" cy="${y}" r="2.6" fill="#4fa3e0" stroke="#fff" stroke-width=".8"/>`;$("#geoQ").innerHTML=msg;
-  MG.r++;const m=MG;if(MG.r>=MG.R){MG.tR=MG.sc/MG.R;{const L=MG.tLeft?MG.tLeft():MG.t;mgClear();MG.t=L;MG.tLeft=()=>L}return setTimeout(()=>MG===m&&mgEnd(MG.sc/MG.R),2200)}setTimeout(()=>{if(MG!==m)return;geoDraw();geoAsk()},2400)}
+  MG.sc+=pt;try{SE(pt>=1?"ok":"ng")}catch(e){}sbOk(pt*100,pt>=1?80:0,1,12);/* 速さの点は、当たったときだけ（2026-12-27） */if(pt>=1)MG.hitN=(MG.hitN||0)+1;$("#geoN").textContent=MG.sc.toFixed(1);$("#geoMk").innerHTML=`<circle cx="${x}" cy="${y}" r="2.6" fill="#4fa3e0" stroke="#fff" stroke-width=".8"/>`;$("#geoQ").innerHTML=msg;
+  MG.r++;const m=MG;if(MG.r>=MG.R){MG.tR=(MG.hitN||0)/MG.R;/* 残り時間の点は、当たった数の割合だけ */{const L=MG.tLeft?MG.tLeft():MG.t;mgClear();MG.t=L;MG.tLeft=()=>L}return setTimeout(()=>MG===m&&mgEnd(MG.sc/MG.R),2200)}setTimeout(()=>{if(MG!==m)return;geoDraw();geoAsk()},2400)}
 
 /* --- 小学校：算術（太閤立志伝Vの算術にならう。数の札を□に入れて式を正しくする） --- */
 const SN_PAT=[null,[["+"]],[["+","-"],["-","+"]],[["×","-"],["+","×"],["×","+"]],[["÷","-"],["÷","+"],["×","-"],["-","÷"]],[["×","-","+"],["÷","+","-"],["+","×","-"],["×","÷","+"]]];
@@ -4983,8 +4987,8 @@ function tstFushin(id){if(!MASTER[id])return;TST_LV=Math.min(5,TST_LV);TEST_RUN=
 function tstAgain(){const t=TEST_RUN;if(!t)return home();if(t.kind==="mini")return tstMini(t.k);TST_LV=t.lv;tstFushin(t.id)}
 function tstBack(){TEST_RUN=null;if(ADM_LAST){ADM_RET=ADM_LAST;NH_TAB=4}home()}
 function tstName(){const t=TEST_RUN;if(!t)return "";return t.kind==="mini"?(MINI.find(x=>x.k===t.k)||{}).n:`${MASTER[t.id].g}（${DAN[t.lv]}）`}
-function tstEnd(ratio,pts){const word=PRAISE.find(x=>ratio>=x[0]);const p=pts!=null?pts:window.__pts;MG=null;hd();abar.className="abar";
-  app.innerHTML=`<div class="card center"><h2>🧪 試作：${tstName()}</h2>${p!=null?`<div class="sbPts">${fmt(Math.round(p))}<small>点</small></div>`:""}<div class="master big2">出来：<b>${word?word[1]:"未熟"}</b></div><div class="mute">試作なので、石・回数・腕前には入りません。</div>
+function tstEnd(ratio,pts){const word=PRAISE.find(x=>ratio>=x[0]);const p=pts!=null?pts:window.__pts,rk=p!=null&&TEST_RUN?rkOf(TEST_RUN.k||TEST_RUN.id,MG,Math.round(p)):"";MG=null;hd();abar.className="abar";
+  app.innerHTML=`<div class="card center"><h2>🧪 試作：${tstName()}</h2>${p!=null?`<div class="sbPts">${fmt(Math.round(p))}<small>点</small></div>`+rk:""}<div class="master big2">出来：<b>${word?word[1]:"未熟"}</b></div><div class="mute">試作なので、石・回数・腕前には入りません。</div>
   <button class="pri" style="margin-top:10px" onclick="tstAgain()">もう一度</button><button class="backb" onclick="tstBack()">${YA("l")} 試作パネルへもどる</button></div>`}
 
 /* ===== 効果音と振動（音源ファイルなし・その場で鳴らす） ===== */
@@ -7057,13 +7061,12 @@ function mnKutani(){const lv=MG.lv;Object.assign(MG,{n:lv>=3?4:3,sc:0,r:0,see:[0
   <div class="yrBar"><span>合った色 <b id="ktSc">0</b></span><span id="ktR"></span></div><div class="ktMsg" id="ktMsg"></div><div class="ktPlate" style="background-image:url(${MGP("kt_sara")})"><div class="ktG" id="ktG"></div></div>
   <div class="ktPal" id="ktPal">${KT_C.map((c,i)=>`<button class="ktP${i===0?" on":""}" data-fast style="background:${c[1]}" onclick="ktPen(${i})"><img class="ktFude" src="${MGP("kt_fude")}" alt="">${c[0]}</button>`).join("")}</div><button class="gold" id="ktGo" data-fast style="width:100%;margin-top:8px" onclick="ktCheck()">できた</button></div>`;
   ktNew();mgTimer(60,()=>mnFin(MG.sc,MG.n*MG.n*2.2))}
-function ktNew(){const m=MG,N=m.n*m.n;m.r++;const C=KT_LV[Math.min(m.r,KT_LV.length)-1];m.C=C;{const p=shuffle([0,1,2,3,4]).slice(0,C);m.use=p;m.ans=shuffle([...Array(N)].map((_,i)=>p[i%C]))}ktPal();  /* 色の数は 2→3→3→4→4→5色 と、だんだん増える（2026-12-27 運営「なんで最初から最後まで全部同じねんて。最初は簡単に。2色とか3色。徐々に」）。何枚目に何色かは全員同じ。場所と、1つだけの色は毎回ちがう（2026-12-02 運営「どの人がやっても最高得点は同じにしろ」） */m.cur=Array(N).fill(-1);m.show=1;m.lock=1;$("#ktR").textContent=`${m.r}枚目`;
+function ktNew(){const m=MG,N=m.n*m.n;m.r++;const C=KT_LV[Math.min(m.r,KT_LV.length)-1];m.C=C;{const p=shuffle([0,1,2,3,4]).slice(0,C);m.ans=shuffle([...Array(N)].map((_,i)=>p[i%C]))}  /* 色の数は 2→3→3→4→4→5色 と、だんだん増える（2026-12-27 運営「なんで最初から最後まで全部同じねんて。最初は簡単に。2色とか3色。徐々に」）。何枚目に何色かは全員同じ。場所と、1つだけの色は毎回ちがう（2026-12-02 運営「どの人がやっても最高得点は同じにしろ」） */m.cur=Array(N).fill(-1);m.show=1;m.lock=1;$("#ktR").textContent=`${m.r}枚目`;
   $("#ktMsg").textContent="見本をおぼえよう";ktDraw();mgPeek([0,0,2500,3000,3500,3500][C],()=>{m.show=0;m.lock=0;sbT0();$("#ktMsg").textContent="同じに塗ろう";ktDraw()})}
 function ktDraw(){const m=MG,a=m.show?m.ans:m.cur;$("#ktG").style.gridTemplateColumns=`repeat(${m.n},1fr)`;$("#ktG").innerHTML=a.map((c,i)=>`<button class="ktC" data-fast style="background:${c<0?"#f3ecdc":KT_C[c][1]}" onclick="ktTap(${i})"></button>`).join("")}
 const KT_LV=[2,3,3,4,4,5];
-/* その枚で使う色だけ押せる */
-function ktPal(){const m=MG;if(!m.use.includes(m.pen))m.pen=Math.min(...m.use);document.querySelectorAll(".ktP").forEach((b,k)=>{const u=m.use.includes(k);b.disabled=!u;b.style.visibility=u?"":"hidden";b.classList.toggle("on",k===m.pen)})}
-function ktPen(i){if(!MG.use.includes(i))return;MG.pen=i;document.querySelectorAll(".ktP").forEach((b,k)=>b.classList.toggle("on",k===i))}
+/* 絵の具は、2色の枚でもいつも5色全部から選べる（2026-12-27 運営「２色の時も全色選択できるように」） */
+function ktPen(i){MG.pen=i;document.querySelectorAll(".ktP").forEach((b,k)=>b.classList.toggle("on",k===i))}
 function ktTap(i){const m=MG;if(!m||m.ended||m.lock)return;m.cur[i]=m.pen;const e=$("#ktG").children[i];if(e)e.style.background=KT_C[m.pen][1];else ktDraw()}
 function ktCheck(){const m=MG;if(!m||m.ended||m.lock)return;m.lock=1;let ok=0;m.ans.forEach((c,i)=>{if(m.cur[i]===c)ok++});m.sc+=ok;sbAdd(ok*(10+4*m.C)+sbS(sbNow()-m.t0,1.5,30,100)*ok/m.ans.length);/* 色が多い枚ほど1マスの点が高い：2色18・3色22・4色26・5色30 */$("#ktSc").textContent=m.sc;
   $("#ktG").innerHTML=m.ans.map((c,i)=>`<div class="ktC${m.cur[i]===c?"":" ng"}" style="background:${KT_C[c][1]}"></div>`).join("");$("#ktMsg").textContent=`${m.ans.length}マス中 ${ok}マス合った`;try{SE(ok===m.ans.length?"ok":"flip")}catch(e){}
@@ -7156,13 +7159,13 @@ function hyClick(){try{tone(1600,0,.03,"square",.05);tone(1200,.02,.03,"square",
 // 帯（タイムライン）：拍の目もりと、音の印。listen=色つき、input=灰色（順番は覚える）
 function hyTL(show,cur){const m=MG,tot=m.at[m.at.length-1]+m.bt,el=$("#hyTL");if(!el)return;const X=t=>(4+t/tot*92).toFixed(1)+"%";
   let h="";for(let t=0;t<=tot;t+=m.bt/2)h+=`<i class="hyTk${(t/m.bt)%1?" s":""}" style="left:${X(t)}"></i>`;
-  h+=m.at.map((t,k)=>`<b class="hyMk${k<m.p&&!show?" done":""}" style="left:${X(t)};background:${show?HY_I[m.seq[k]][1]:k<m.p?HY_I[m.tapI[k]][1]:"#777"}"></b>`).join("");
+  h+=m.at.map((t,k)=>!show&&m.dark&&k>=m.p?"":`<b class="hyMk${k<m.p&&!show?" done":""}" style="left:${X(t)};background:${show?HY_I[m.seq[k]][1]:k<m.p?HY_I[m.tapI[k]][1]:"#777"}"></b>`).join("");
   h+=`<i class="hyCur" id="hyCur" style="left:${cur==null?"-10%":X(cur)}"></i>`;el.innerHTML=h}
 function hyRun(t0,dur,fn){const m=MG;const step=()=>{if(MG!==m||m.ended)return;const t=sbNow()-t0;const c=$("#hyCur"),tot=m.at[m.at.length-1]+m.bt;if(c)c.style.left=(4+Math.max(0,Math.min(t,tot))/tot*92).toFixed(1)+"%";if(t<dur)m.raf=requestAnimationFrame(step);else fn&&fn()};m.raf=requestAnimationFrame(step)}
 /* 入りの合図：1・2・3・&・4 の5つの「ぴ」。4だけ高い音。数字も出す */
 function hyCount(at,rd,lab){const m=MG,b=m.bt;[[0,"1"],[b,"2"],[2*b,"3"],[2.5*b,"&"],[3*b,"4"]].forEach(([d,w])=>mnT(()=>{if(MG!==m||m.rd!==rd)return;w==="4"?hyTickHi():hyPi();$("#hyMsg").textContent=(lab?lab+"　":"")+w},at+d))}
 function hyPi(){try{tone(1500,0,.05,"square",.05)}catch(e){}}
-function hyNew(){const m=MG;if(m.q>=HY_N)return mnFin(m.ok,m.goal);m.q++;if(m.lv<=2)m.L=[2,3,3,3,3,4][m.q-1]||3;/* 2026-12-27 最初は2音、最後は4音（合計18音は前と同じ＝最高点も同じ） */const tm=$("#tm");if(tm)tm.textContent=m.q;
+function hyNew(){const m=MG;if(m.q>=HY_N)return mnFin(m.ok,m.goal);m.q++;m.L=m.q+1;m.dark=m.L>=6;/* 2026-12-27 運営「2音・3音・4音・5音・6音・7音に増やしていけ。6音からは、叩く時に見本の点も消せ」 */const tm=$("#tm");if(tm)tm.textContent=m.q;
   const G=[1,1,.5,1.5,2];m.seq=[...Array(m.L)].map(()=>Math.floor(Math.random()*3));let s=0;m.at=m.seq.map((_,k)=>k?(s+=G[Math.floor(Math.random()*G.length)]*m.bt):0);m.p=0;m.tapI=[];m.lock=1;m.inT0=0;const rd=m.rd=(m.rd||0)+1;
   const last=m.at[m.at.length-1],b=m.bt,B0=sbNow();
   // 見本：ぴ・ぴ・ぴ・ぴぴ → 次の拍から見本の音
@@ -7182,7 +7185,7 @@ function hyFail(msg){const m=MG;m.lock=1;$("#hyMsg").textContent=msg;try{SE("ng"
 function hyTap(i){const m=MG;if(!m||m.ended||m.lock)return;hyFlash(i);const now=sbNow();if(i!==m.seq[m.p])return hyFail("順番がちがう！");
   const d=Math.abs(now-m.inT0-m.at[m.p]),gp=50+50*Math.max(0,1-d/250);sbAdd(gp);m.tapI[m.p]=i;m.p++;hyTL(false,now-m.inT0);$("#hyP").textContent=Math.floor(m.pts||0);
   $("#hyMsg").textContent=d<80?"ぴったり！":d<160?"よし":"ずれた";
-  if(m.p===m.seq.length){m.ok++;m.L++;m.lock=1;$("#hyOk").textContent=m.ok;mnT(()=>{$("#hyMsg").textContent="見事！"},250);mnT(hyNew,1100)}}
+  if(m.p===m.seq.length){m.ok++;m.lock=1;$("#hyOk").textContent=m.ok;mnT(()=>{$("#hyMsg").textContent="見事！"},250);mnT(hyNew,1100)}}
 /* ===== 点数（正しさ＋速さ）。1回ごとの速さを1000分の1秒まで測る ===== */
 /* 反応時間も「実際に過ぎた時間」で：アプリを切りかえて考える時間をかせいでも速さの点にならない */
 const SB_D0=Date.now()-performance.now();let SB_LAST=0;const sbNow=()=>(SB_LAST=Math.max(SB_LAST,performance.now(),Date.now()-SB_D0));
@@ -7191,7 +7194,7 @@ function sbT0(){if(MG)MG.t0=sbNow()}
 function sbOk(base,mx,fast,slow,since){if(!MG)return;const rt=sbNow()-(since!=null?since:(MG.t0||sbNow()));MG.pts=(MG.pts||0)+base+sbS(rt,fast,slow,mx);MG.t0=sbNow()}
 function sbAdd(p){if(MG)MG.pts=(MG.pts||0)+p}
 // 最高点＝「上手な大人が本気で遊んだときの点」（計算の理論値ではなく、人がやって届く上限の目安）。その95%以上で出来100%
-const SB_MAX={/* 2026-12-25 速さの点を0秒からのグラデーションにしたので、速さの点がある種目は上手な人の点（1回ごとに約 最大点×満点秒÷0秒点秒 減る）に合わせて引き直し */cut:2750,kouka:950,kaga:4050,vname:1810,kotoba:1500,kutani:1770,yuki:1700/* 2026-12-07 点検：完成すれば理論上1,800点未満なので、満点の石に届かなかった */,ysui:2900,haku:2850/* 2026-12-25 0.5秒ずれで0点に広げた：上手な人（平均0.06秒ずれ）＝36拍×88点 */,hashigo:1300/* 2026-12-07 中心ほど高い採点＋技の揺れ1.5倍にしたので、上手な人の点（約1,240点）に合わせて引き直し */,kokuin:1760,oden:1265,yuzen:1080/* 2026-12-25 速さの点を0〜8秒のグラデーションに：上手な大人（1つ約3.7秒）＝100×8＋60×(8−3.7)/8≒32×8＋のこり10秒×5 ≒1110 → 1080 */,hayashi:3100,toshokan:840,ichiba:810,koen:790,shobo:975,bijutsukan:1100,kinpaku:900,kageki:1650/* 2026-12-25 遠くで倒すほど+最大30点・外れ手裏剣−5点を足した */,eki:1970/* 2026-12-09 40秒ずっと集める形に。最短で拾う完璧な人：一の段1960・三の段2070・五の段2440点 */,shogakko:905,yosui:2350/* 2026-12-25 面ごとの速さ点（最大120×3）を足した：田1枚0.6秒ペースの人で+約270点 */,chaya:978/* 2026-12-25 速さ点0を5秒に（1つ約0.7秒の人で+約125点） */,kenroku:710,shiro:1100};  /* 石垣普請は3面（2026-12-02 運営）：上手な大人（一の段90秒）＝石材17個×約24点＋埋め500＋のこり約45秒×5 ≒1130 */
+const SB_MAX={/* 2026-12-25 速さの点を0秒からのグラデーションにしたので、速さの点がある種目は上手な人の点（1回ごとに約 最大点×満点秒÷0秒点秒 減る）に合わせて引き直し */cut:2750,kouka:950,kaga:4050,vname:1810,kotoba:1500,kutani:1770,yuki:1700/* 2026-12-07 点検：完成すれば理論上1,800点未満なので、満点の石に届かなかった */,ysui:2900,haku:2850/* 2026-12-25 0.5秒ずれで0点に広げた：上手な人（平均0.06秒ずれ）＝36拍×88点 */,hashigo:1300/* 2026-12-07 中心ほど高い採点＋技の揺れ1.5倍にしたので、上手な人の点（約1,240点）に合わせて引き直し */,kokuin:1760,oden:1265,yuzen:1080/* 2026-12-25 速さの点を0〜8秒のグラデーションに：上手な大人（1つ約3.7秒）＝100×8＋60×(8−3.7)/8≒32×8＋のこり10秒×5 ≒1110 → 1080 */,hayashi:2540,toshokan:840,ichiba:810,koen:790,shobo:975,bijutsukan:1100,kinpaku:900,kageki:1650/* 2026-12-25 遠くで倒すほど+最大30点・外れ手裏剣−5点を足した */,eki:1970/* 2026-12-09 40秒ずっと集める形に。最短で拾う完璧な人：一の段1960・三の段2070・五の段2440点 */,shogakko:905,yosui:2350/* 2026-12-25 面ごとの速さ点（最大120×3）を足した：田1枚0.6秒ペースの人で+約270点 */,chaya:978/* 2026-12-25 速さ点0を5秒に（1つ約0.7秒の人で+約125点） */,kenroku:710,shiro:1100};  /* 石垣普請は3面（2026-12-02 運営）：上手な大人（一の段90秒）＝石材17個×約24点＋埋め500＋のこり約45秒×5 ≒1130 */
 /* 新田ひらきは3面（2026-12-02 運営）：上手な大人（一の段100秒）＝3面とも全部耕す（32マス×15点＋150点）×3＝1890点＋のこり約52秒×5 ≒2150 */
 const SB_BASE=Object.fromEntries(Object.entries(SB_MAX).map(([k,v])=>[k,Math.round(v*.95)]));
 /* 普請の出来の線を段ごとに（2026-12-25 総チェック：上の段ほど最高点が増えるのに線が同じで「見事」が楽に出ていた）。五の段÷一の段（自動の打ち手で測った最高点）。あいだの段はまっすぐ結ぶ。庭石はこび（816→703）・茶器・算術・大名ドロー・商いは据え置き */
@@ -7240,7 +7243,7 @@ function shobuResPop(){const x=shobuRes(),r=dayRec();if(!x||r.sbPop||!S.lock||VI
   infoPop({wait:1,title:"きのうの勝負の結果",body:`<p class="center">${(SHOBU_G().find(z=>z.k===x.k)||{}).n||""}</p><p class="center" style="font-size:22px"><b>${fmt(x.pts)}点・${x.pos}位</b>${x.title?`<br><span class="sbT">${x.title}</span>`:""}</p>${x.b?`<p class="center">きょう1日 十問・入魂・ミニゲームなどの石 <b>+${Math.round(x.b*100)}%</b>${x.tix?"・札券 +1枚":""}</p>`:`<p class="center mute">上位20%に入ると、次の日の石が増えます</p>`}`})}
 function shobuView(fresh){const r=dayRec(),g=shobuToday(),sb=r.shobu;hd();
   app.innerHTML=`<div class="card center"><h2>${IC("gunbai")} きょうの勝負</h2>${sbResHtml(shobuRes())}<div class="mute">${g.n}</div>
-  <div class="sbPts">${sb?fmt(sb.pts):"—"}<small>点</small></div><div class="mute">結果発表は あす 0:00</div>
+  <div class="sbPts">${sb?fmt(sb.pts):"—"}<small>点</small></div>${sb?rkOf(sb.k||g.k,null,sb.pts):""}<div class="mute">結果発表は あす 0:00</div>
   <button style="width:100%;margin-top:12px" onclick="shobuResView()">${IC("kourou")} 勝負の結果を見る</button><button class="pri" style="margin-top:8px" onclick="navBack()">${YA("l")} もどる</button></div>`;if(fresh)try{SE("rank")}catch(e){}}
 function shobuCard(){const r=dayRec(),g=shobuToday(),x=shobuRes();shobuClaim();
   return `<div class="card" data-sec="shobu"><h2 class="row" style="align-items:center;gap:6px">${IC("gunbai")} きょうの勝負 ${DEMO_T()}</h2>
