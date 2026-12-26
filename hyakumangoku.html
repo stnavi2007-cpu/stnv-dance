@@ -170,7 +170,7 @@ hr{border:0;border-top:1px solid #2a2318;margin:12px 0}
 .buyw{position:relative;width:100%}.buyw img{opacity:.7;filter:saturate(.7)}.buyt{white-space:nowrap;position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:#f3ede0;color:#8a2f2a;border:2px solid #8a6a3a;border-radius:4px;padding:1px 8px;font-family:"DotGothic16",sans-serif;font-size:15px}
 .buildt{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:linear-gradient(135deg,#d8b45a,#9c7a2a);color:#1b1711;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:900;white-space:nowrap;box-shadow:0 2px 6px #0008}.buyw.b2 img{opacity:1;filter:none}.stars{letter-spacing:0;font-size:14px;white-space:nowrap}.stars i{font-style:normal;color:#4a3c24}.stars.big{font-size:24px;letter-spacing:3px}.stars.kiwa img{filter:hue-rotate(228deg) saturate(2.4) brightness(1.08) drop-shadow(0 0 2px #b57cff) drop-shadow(0 0 5px #b57cffaa)}.dan.kiwa,.lvup.kiwa b{color:#d7b4ff;text-shadow:0 0 6px #b57cff}.lvup.kiwa{background:linear-gradient(#3e2366,#24133f);color:#ead9ff;box-shadow:0 0 12px #b57cff66}.kiwaNote{color:#d7b4ff;font-size:13px;font-weight:700;margin-top:4px}.dans{display:block;color:var(--gold2);font-size:11px;font-weight:700}
 .backb{display:block;width:100%;margin:4px 0 12px;background:#2a2318;border:1px solid #4a3c24}
-.testp{border-color:#3a7ac8!important;background:#141c26}.testp h2{color:#9cc8ec!important}.testp button{background:#1f3a5a}
+.testp{border-color:#3a7ac8!important;background:#141c26}.testp h2{color:#9cc8ec!important}.testp button{background:#1f3a5a;touch-action:manipulation;min-height:44px}.testp button:active{background:#4f86c0}.testp .admHit{animation:admHit .5s ease-out}@keyframes admHit{0%{background:#ffe08a;color:#1a1208}}
 .irr{border-color:#5a7a3a}.irr.bad{border-color:#8a3a2a}.irt{font-family:"DotGothic16",sans-serif;font-size:19px;margin:2px 0 4px}.irres{margin-top:8px;background:#241d12;border-radius:8px;padding:8px 10px;font-weight:800;color:var(--gold2)}.irr button{margin-top:8px}
 .bcard.big{max-width:260px;margin:0 auto}
 canvas{display:none}img.share{width:100%;border-radius:12px;margin-top:8px}
@@ -2441,16 +2441,18 @@ var NH_POS={};
 /* ホームの横めくり（2026-12-26 運営「横にスワイプしても移動しづらい」）：前は画面の仕組み（スクロール）まかせで、指が少しでも下へずれると「引っぱって再読み込み」止めが横の動きまで止め、半分こえないと戻っていた
    → 指にぴったり付いて動かし、少し（画面の12%）動かすか、軽くはじけば隣へ。1回で1画面。たてのスクロールはこれまでどおり */
 function nhMove(pg,i,an){if(an&&!pg._an){pg._an=1}if(!an&&pg._an)return;/* めくっている途中は置き直しで飛ばさない */clearTimeout(pg._t);pg.style.transition=an?"transform .28s cubic-bezier(.2,.75,.25,1)":"none";pg.style.transform=`translate3d(${-100*i}%,0,0)`;if(an)pg._t=setTimeout(()=>{pg._an=0;pg.style.transition="none"},300)}
-function nhSwipe(pg,mark){const nh=$("#nh");let on=0,x0=0,y0=0,b0=0,dx=0,W=1,P=[];
+function nhSwipe(pg,mark){const nh=$("#nh");let on=0,x0=0,y0=0,b0=0,dx=0,W=1,P=[],tg=null,mx=0;
   const at=()=>{const m=getComputedStyle(pg).transform.match(/matrix(3d)?\(([^)]+)\)/);if(!m)return 0;const v=m[2].split(",");return +(m[1]?v[12]:v[4])||0};
   nh.addEventListener("touchstart",e=>{if(e.touches.length!==1||e.target.closest(".nhTabs,input,select,textarea")){if(on===2)end(1);on=0;return}
-    on=1;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;W=pg.clientWidth||1;P=[[e.timeStamp,x0]];
+    on=1;tg=e.target;mx=0;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0;W=pg.clientWidth||1;P=[[e.timeStamp,x0]];
     if(pg._an){b0=at();clearTimeout(pg._t);pg._an=0;pg.style.transition="none";pg.style.transform=`translate3d(${b0}px,0,0)`;pg._hold=1}else b0=-NH_TAB*W},{passive:true});
   nh.addEventListener("touchmove",e=>{if(!on||on===3||e.touches.length!==1)return;const x=e.touches[0].clientX,y=e.touches[0].clientY;
-    if(on===1){const ax=Math.abs(x-x0),ay=Math.abs(y-y0);if(ax<7&&ay<7)return;if(ax>ay*.9){on=2;pg._sw=1;x0+=Math.sign(x-x0)*Math.min(7,ax)}else{on=3;if(pg._hold){pg._hold=0;nhMove(pg,NH_TAB,1)}return}}
-    if(e.cancelable)e.preventDefault();dx=x-x0;P.push([e.timeStamp,x]);while(P.length>2&&e.timeStamp-P[0][0]>90)P.shift();
+    if(on===1){const ax=Math.abs(x-x0),ay=Math.abs(y-y0);if(ax<12&&ay<12)return;/* 2026-12-27 運営「ボタン反応しない時ある」：指が7px横にぶれただけで、押したことにならなかった → 12pxまでは押したとみなす */if(ax>ay*.9){on=2;pg._sw=1;x0+=Math.sign(x-x0)*Math.min(12,ax)}else{on=3;if(pg._hold){pg._hold=0;nhMove(pg,NH_TAB,1)}return}}
+    if(e.cancelable)e.preventDefault();dx=x-x0;mx=Math.max(mx,Math.abs(dx));P.push([e.timeStamp,x]);while(P.length>2&&e.timeStamp-P[0][0]>90)P.shift();
     let t=b0+dx;const mn=-4*W;if(t>0)t*=.3;else if(t<mn)t=mn+(t-mn)*.3;pg.style.transform=`translate3d(${t}px,0,0)`;const c=Math.max(0,Math.min(4,Math.round(-(b0+dx)/W+(dx<0?.25:-.25))));if(c!==NH_TAB)nhBg(c)},{passive:false});
-  const end=c=>{const was=on,h=pg._hold;on=0;pg._hold=0;if(was!==2){if(h)nhMove(pg,NH_TAB,1);return}pg._sw=0;pg._cl=Date.now();
+  const end=c=>{const was=on,h=pg._hold;on=0;pg._hold=0;if(was!==2){if(h)nhMove(pg,NH_TAB,1);return}pg._sw=0;
+    if(!c&&mx<=10&&tg&&tg.isConnected){nhMove(pg,NH_TAB,1);const t=tg.closest("button,a,[onclick]");if(t&&!t.disabled){t.click();return}}/* ほとんど動いていないときは、めくらずに押したことにする */
+    pg._cl=Date.now();
     const a=P[0],z=P[P.length-1],v=z[0]>a[0]?(z[1]-a[1])/(z[0]-a[0]):0;let i=NH_TAB;if(!c){if(dx<0&&v<.1&&(-dx>W*.12||v<-.25))i++;else if(dx>0&&v>-.1&&(dx>W*.12||v>.25))i--}
     i=Math.max(0,Math.min(4,i));nhMove(pg,i,1);if(i!==NH_TAB){NH_POS[NH_TAB]=($("#nhP"+NH_TAB)||{}).scrollTop||0;mark(i)}};
   nh.addEventListener("touchend",()=>end(0));nh.addEventListener("touchcancel",()=>end(1));
@@ -2898,7 +2900,7 @@ function homeNew(){
  /* 2026-12-16 運営「偉人札から戻るためホームを押すと画面が上下に揺れる」：長い画面から戻ると、iPhoneのブラウザの上下のバーが出たり引っこんだりして画面の高さが何度も変わり、そのたびに札の並べ直しが走って揺れていた
     → 横幅が変わった時はすぐ、高さだけの小さな変化（ブラウザのバー）は、止まってから1回だけ並べ直す。ホームの裏のページは動かさない（body:has(#nh) で固定） */
  {let W0=innerWidth,H0=innerHeight,tm=0;window.onresize=()=>{if(!$("#nh"))return;if(innerWidth!==W0){W0=innerWidth;H0=innerHeight;return lay()}if(Math.abs(innerHeight-H0)<4)return;clearTimeout(tm);tm=setTimeout(()=>{H0=innerHeight;if($("#nh"))lay()},300)}}
- [0,1,3,4].forEach(i=>{const p=$("#nhP"+i);if(p&&NH_POS[i])p.scrollTop=NH_POS[i]});
+ [0,1,3,4].forEach(i=>{const p=$("#nhP"+i);if(p&&NH_POS[i])p.scrollTop=NH_POS[i]});if(ADM_RET)admAlign();
 }
 function nhRoad(D,rec,all,got){const R=$("#nhRoad");if(!R)return;const F=$(".nhFix");if(F)R.style.bottom=(F.offsetHeight+24)+"px";const T=$(".nhTop");if(T)R.style.top=(T.offsetTop+T.offsetHeight+6)+"px";
  /* 2026-12-16 運営「ガタガタすんねん。画面が」：前は札を作り直して高さを測り、1枚ずつ置き直していた（開くたびに3回）。絵やふりがなが読みこまれる途中で高さが変わり、そのたびに位置がずれて揺れていた
@@ -2919,7 +2921,7 @@ function nhPrize(){const r=dayRec();if(r.nhPrize){toast("きょうの御褒美�
  r.nhPrize=1;const g="+"+f1(addKoku(15,"きょうの御褒美",0,1))+"石"/* 倍率をかけず15石ちょうど *//* 2026-12-09 運営：50→15石 */;save();hd();try{SE("win")}catch(e){}
  infoPop({title:"きょうの御褒美",body:`<div class="nhPzBig"></div><p style="text-align:center;font-size:22px;font-weight:900;color:#ffd76a">${g}</p><p class="mute" style="text-align:center">6つ全部 遊びました。またあした！</p>`});homeNew()}
 
-function home(){srvTick();if(typeof ktSrv==="function")setTimeout(ktSrv,0);if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQuit==="function"&&document.getElementById("sohoW"))sohoQuit(true);if(typeof hsBonusGive==="function")setTimeout(hsBonusGive,400);if(typeof fbPendPop==="function")setTimeout(fbPendPop,900);if(typeof shobuResPop==="function")setTimeout(shobuResPop,700);abar.className="abar";seasonCheck();if(S.lock&&S.name&&seasonOver())return seasonResult();if(VIEW!=="home"&&!HUB_KEEP){HUB_SEC="";HUB_GRP=HUB_RET||""}HUB_RET="";HUB_KEEP=0;if(!S.lock)return (!S.name&&!S.trialDay&&!S.hsBonus)?trial():register();/* 10問クイズ・札バトルから来た人は、もう遊んでいるので試しの一問は出さない（2026-12-25） */if(REG.fin||!S.name||!S.age){REG.fin=1;REG.step=1;return register()}trialPay();bgTick();msDay("login");
+function home(){{const p=document.getElementById("nhP"+NH_TAB);if(p)NH_POS[NH_TAB]=p.scrollTop}/* 描き直しても、見ていた高さのまま（2026-12-27 運営「画面トップに移動させるな」） */srvTick();if(typeof ktSrv==="function")setTimeout(ktSrv,0);if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQuit==="function"&&document.getElementById("sohoW"))sohoQuit(true);if(typeof hsBonusGive==="function")setTimeout(hsBonusGive,400);if(typeof fbPendPop==="function")setTimeout(fbPendPop,900);if(typeof shobuResPop==="function")setTimeout(shobuResPop,700);abar.className="abar";seasonCheck();if(S.lock&&S.name&&seasonOver())return seasonResult();if(VIEW!=="home"&&!HUB_KEEP){HUB_SEC="";HUB_GRP=HUB_RET||""}HUB_RET="";HUB_KEEP=0;if(!S.lock)return (!S.name&&!S.trialDay&&!S.hsBonus)?trial():register();/* 10問クイズ・札バトルから来た人は、もう遊んでいるので試しの一問は出さない（2026-12-25） */if(REG.fin||!S.name||!S.age){REG.fin=1;REG.step=1;return register()}trialPay();bgTick();msDay("login");
   dailyTick();kayoiStamp();
   const r=dayRec(),rk=ranking(),myI=rk.findIndex(x=>x.k===kF()),my=rk[myI],t=totals();rkSnap(rk);const rem=Math.max(0,GOAL-t.koku),fin=rem>0&&rem<=FIN_REM;
   const nk=nyQ();
@@ -3472,6 +3474,17 @@ function admLvRows(){const L=(S.town||[]).map((b,i)=>b&&bdef(b.id)?[b,i]:null).f
   return `<div class="mute" style="margin-top:10px">${IC("fushin")} 建物の段をかえる（星の数を押す）</div>${L.map(([b,i])=>`<div class="admlv"><span>${bdef(b.id).n}</span><span>${[1,2,3,4,5,6].map(n=>`<button class="${(b.lv||1)===n?"on":""}" onclick="admLv(${i},${n})">${n>=KIWA?'<span class="stars kiwa">'+IC("hoshi","1em")+'極</span>':IC("hoshi","1em").repeat(n)}</button>`).join("")}</span></div>`).join("")}`}
 /* ブラウザの確認ダイアログは使わない（iPhoneで「このページのダイアログを表示しない」を選ぶと押しても何も起きなくなる・2026-12-09 運営「リセット効かない」） */
 function gConfirm(msg,okT,fn){infoPop({title:"確認",body:msg,btn:okT||"はい",onClose:fn,back:()=>{},backT:"やめる"})}
+/* テスト用パネル（2026-12-27 運営「ボタン反応しない時ある。画面トップに移動させるな。その場に戻ってこい」）：
+   押したボタンと、画面の中での高さを覚え、描き直したあとも・遊んで戻ったあとも、同じボタンが同じ高さに来るようにする。押したら必ず光って一言出す */
+var ADM_RET=null,ADM_LAST=null;
+function admBtn(o){const L=[...document.querySelectorAll("#nhP4 .testp button")].filter(b=>b.getAttribute("onclick")===o.k);return L[o.n]||L[0]}
+function admAlign(){const o=ADM_RET;if(!o)return;const go=()=>{if(ADM_RET!==o||NH_TAB!==4)return;const b=admBtn(o),p=document.getElementById("nhP4");if(b&&p){const d=b.getBoundingClientRect().top-o.top;if(Math.abs(d)>1)p.scrollTop+=d}};
+ go();requestAnimationFrame(go);[60,220,420].forEach(t=>setTimeout(go,t));setTimeout(()=>{if(ADM_RET===o)ADM_RET=null},460)}
+if(ADMIN_ON)document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".testp button");if(!b)return;const k=b.getAttribute("onclick"),L=[...document.querySelectorAll(".testp button")].filter(x=>x.getAttribute("onclick")===k),r=b.getBoundingClientRect(),inH=!!b.closest("#nh");
+ const o={k,n:Math.max(0,L.indexOf(b)),top:inH?r.top:innerHeight*.45};ADM_LAST=ADM_RET=o;NH_TAB=4;const T=$("#toast"),t0=T&&T.textContent,lab=(b.firstChild&&b.childNodes.length>1&&b.querySelector("small")?b.cloneNode(true):b);
+ setTimeout(()=>{if(document.getElementById("nh")){admAlign();const z=admBtn(o);if(z){z.classList.remove("admHit");void z.offsetWidth;z.classList.add("admHit")}
+   if(!document.querySelector("#ipop,.nhRoomOv,#hrRev")&&!(T&&T.classList.contains("on")&&T.textContent!==t0)&&!document.querySelector(".ntHost,#sohoW")&&!/NT\.play|tkGo|TST_LV/.test(k)){const c=b.cloneNode(true);c.querySelectorAll("rt,rp,small").forEach(x=>x.remove());toast(c.textContent.trim())}}},0)},true);
+document.addEventListener("touchstart",()=>{ADM_RET=null},{capture:true,passive:true});
 function admReset(){gConfirm("全部消して最初からにしますか？<br>（石・札・町・能力・記録がすべて消えます）","消して最初から",()=>{window.__RST=1;try{[KEY,KEY+"_broken","hmq_kzauto","hmq_rank","hmq_skew"].forEach(k=>localStorage.removeItem(k))}catch(e){}try{sessionStorage.clear()}catch(e){}location.replace(location.pathname)})}
 function admLv(i,n){const b=S.town[i];b.lv=n;b.exp=0;save();home();toast(`${bdef(b.id).n}を${DAN[n]}にした`)}
 
@@ -4736,9 +4749,11 @@ function mgGeo(){const lv=MG.lv;MG.R=6;MG.r=0;MG.sc=0;MG.b=geoPrep();MG.z=lv<=2?
   app.innerHTML=`<div class="card">${mgHead(IC("chizu")+(MG.kOnly?" 校下さがし":" 道案内"),90)}<div class="mute">${MG.kOnly?"言われた校下が地図のどこにあるか、":"旅のお方に道をたずねられた。"}<b>地図でその場所をタップ</b>せよ（2本指で拡大・指でずらせる）。近いほど上出来じゃ。</div><div class="geoQ" id="geoQ"></div>
   <div class="mzbar"><button onclick="geoZoom(-1)">－</button><span id="gzv"></span><button onclick="geoZoom(1)">＋</button></div><div class="geoZ" id="geoZ"${MG.kOnly?` style="background:#3a2f22 url(${MGP("kq_washi")}) center/cover"`:""}><div class="geoIn" id="geoIn"></div></div>${MG.kOnly?`<div class="geoLg"><span style="color:#5aa0d8">━ 川</span><span style="color:#f6f0e0">┅ JR・北陸新幹線</span><span style="color:#f3dc9a">◆ 金沢城公園・金沢駅</span></div>`:`<div class="geoLg"><span style="color:#5aa0d8">━ 川</span><span style="color:#f6f0e0">┅ JR・新幹線</span><span style="color:#7fd06a">━ 北陸道</span><span style="color:#e8a040">━ 環状道路</span><span style="color:#e86a5a">━ 国道8号</span><span style="color:#d8a060">━ 北鉄（浅電・石川線）</span><span class="mute">線は駅・橋・ICなどを結んだ目安</span></div>`}<div class="mute center">得点 <b id="geoN">0</b> / ${MG.R}</div></div>`;
   geoDraw();geoAsk();geoPinch($("#geoZ"));geoZoom(0,true);mgTimer(90,()=>mgEnd(MG.sc/MG.R))}
-function geoDraw(hl,ans){const b=MG.b,lv=MG.lv,P=rg=>rg.map(([lo,la])=>geoXY(b,lo,la).map(v=>v.toFixed(1)).join(",")).join(" "),q=MG.qs[MG.r]||{};
+/* 本体の区域：学校のある所をふくむ1つ（なければ一番大きいもの）。十一屋（3か所）・富樫（2か所）は山の中に離れた区域があり、全部光ると答えがどこかわからない（2026-12-27 運営「十一屋 3つくらい光ったぞ」）→ 光らせるのは本体だけ。離れた所を押しても正解で、そのときは押した区域も光らせる */
+function geoMain(n){const R=RINGS(KAREA[n]);if(R.length<2)return R[0];const k=KDATA.find(x=>x.n===n),m=k&&R.find(g=>geoIn([k.lon,k.lat],g));if(m)return m;const ar=g=>{let t=0;for(let i=0,j=g.length-1;i<g.length;j=i++)t+=g[j][0]*g[i][1]-g[i][0]*g[j][1];return Math.abs(t)};return R.slice().sort((a,b)=>ar(b)-ar(a))[0]}
+function geoDraw(hl,ans,hit){const HM=hl?geoMain(hl):null,isH=(n,rg)=>n===hl&&(rg===HM||rg===hit);const b=MG.b,lv=MG.lv,P=rg=>rg.map(([lo,la])=>geoXY(b,lo,la).map(v=>v.toFixed(1)).join(",")).join(" "),q=MG.qs[MG.r]||{};
   const KO=MG.kOnly,showB=lv<=4,lab=lv<=2&&!KO;let s=`<svg viewBox="0 0 ${b.W} ${b.H}" class="geoS" id="geoS" onclick="geoTap(event)"${KO?` xmlns:xlink="http://www.w3.org/1999/xlink"`:""}>${KO?geoDeco(b):`<rect width="${b.W}" height="${b.H}" fill="#18261a"/>`}`;
-  let hs="";Object.entries(KAREA).forEach(([n,a])=>RINGS(a).forEach(rg=>{if(KO){if(n===hl)hs+=`<polygon points="${P(rg)}" fill="#e2b23a" stroke="#8a1c0c" stroke-width="1.1" stroke-linejoin="round"/>`;else s+=`<polygon points="${P(rg)}" fill="url(#gpK)" stroke="#20301a" stroke-width="${showB?.55:.15}" stroke-opacity="${showB?.85:.5}"/>`;return}s+=`<polygon points="${P(rg)}" fill="${n===hl?"#d8b04a":"#3a5a2a"}" stroke="${showB?"#1b2a1a":"#3a5a2a"}" stroke-width="${showB?.5:0}"/>`}));s+=hs;
+  let hs="";Object.entries(KAREA).forEach(([n,a])=>RINGS(a).forEach(rg=>{if(KO){if(isH(n,rg))hs+=`<polygon points="${P(rg)}" fill="#e2b23a" stroke="#8a1c0c" stroke-width="1.1" stroke-linejoin="round"/>`;else s+=`<polygon points="${P(rg)}" fill="url(#gpK)" stroke="#20301a" stroke-width="${showB?.55:.15}" stroke-opacity="${showB?.85:.5}"/>`;return}s+=`<polygon points="${P(rg)}" fill="${isH(n,rg)?"#d8b04a":"#3a5a2a"}" stroke="${showB?"#1b2a1a":"#3a5a2a"}" stroke-width="${showB?.5:0}"/>`}));s+=hs;
   if(lab)KDATA.forEach(x=>{if(q.t==="k"&&x.n===q.n&&!ans)return;const[X,Y]=geoXY(b,x.lon,x.lat);s+=`<text x="${X.toFixed(1)}" y="${Y.toFixed(1)}" font-size="3.2" fill="#cfe0b0" text-anchor="middle">${x.n}</text>`});
   // 目安の線（段が上がると減る）
   GEOLINE.forEach(L=>{if(!KO&&lv>L.lv)return;  /* 校下さがしでは、川とJRはどの段でも出す */if(KO&&L.c!=="#5aa0d8"&&L.n!=="JR・北陸新幹線")return;const pts=L.p.map(([lo,la])=>geoXY(b,lo,la).map(v=>v.toFixed(1)).join(",")).join(" ");if(KO)s+=`<polyline points="${pts}" fill="none" stroke="#1a2414" stroke-width="${L.w+1.1}" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/>`;s+=`<polyline points="${pts}" fill="none" stroke="${L.c}" stroke-width="${L.w}" ${L.dash?`stroke-dasharray="${L.dash}"`:""} stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>`;
@@ -4758,8 +4773,8 @@ function geoPinch(el){let d0=0,z0=1;const dist=t=>Math.hypot(t[0].clientX-t[1].c
 function geoAsk(){MG.lock=false;sbT0();const q=MG.qs[MG.r];$("#geoQ").innerHTML=`第${MG.r+1}問：「<b>${q.t==="k"?q.n+"校下":q.n}</b>は、どこにあるかの？」`}
 function geoTap(ev){if(!MG||MG.lock||MG._gate)return;const sv=$("#geoS"),r=sv.getBoundingClientRect(),b=MG.b,x=(ev.clientX-r.left)/r.width*b.W,y=(ev.clientY-r.top)/r.height*b.H;
   const lo=b.x0+x/b.W*(b.x1-b.x0),la=b.y1-y/b.H*(b.y1-b.y0),q=MG.qs[MG.r];MG.lock=true;const km=(a,c)=>Math.hypot((a-lo)*111*b.c,(c-la)*111);let pt,d,msg;
-  if(q.t==="k"){const rings=RINGS(KAREA[q.n]),inside=rings.some(rg=>geoIn([lo,la],rg));d=inside?0:Math.min(...rings.flat().map(([a,c])=>km(a,c)));const tol=10;pt=inside?1:Math.max(0,1-d/tol);/* 校下の外は、10kmまで はなれるほど少しずつ減る（2026-12-25 運営「せめて10キロ・グラデーション」） */
-    msg=inside?`${IC("maru")} 見事、そこが<b>${q.n}校下</b>じゃ！`:`${q.n}校下は金色の所。あと <b>${d.toFixed(1)}km</b> じゃった。`;geoDraw(q.n,1)}
+  if(q.t==="k"){const rings=RINGS(KAREA[q.n]),hit=rings.find(rg=>geoIn([lo,la],rg)),inside=!!hit;d=inside?0:Math.min(...geoMain(q.n).map(([a,c])=>km(a,c)));const tol=10;pt=inside?1:Math.max(0,1-d/tol);/* 校下の外は、10kmまで はなれるほど少しずつ減る（2026-12-25 運営「せめて10キロ・グラデーション」） */
+    msg=inside?`${IC("maru")} 見事、そこが<b>${q.n}校下</b>じゃ！`:`${q.n}校下は金色の所。あと <b>${d.toFixed(1)}km</b> じゃった。`;geoDraw(q.n,1,hit)}
   else{d=km(q.m[1],q.m[2]);const ok=Math.max(.15,.4-MG.lv*.05),tol=Math.max(.8,2-MG.lv*.25);pt=d<=ok?1:Math.max(0,1-(d-ok)/tol);
     msg=`${d<=ok?IC("maru")+" 見事！ ":""}<b>${q.n}</b>はここ（赤い印）。${d<=ok?"":`あと <b>${d.toFixed(1)}km</b>。`}<br><small>${q.m[3]}</small>`;geoDraw(null,1)}
   MG.sc+=pt;try{SE(pt>=1?"ok":"ng")}catch(e){}sbOk(pt*100,80*pt,1,12);$("#geoN").textContent=MG.sc.toFixed(1);$("#geoMk").innerHTML=`<circle cx="${x}" cy="${y}" r="2.6" fill="#4fa3e0" stroke="#fff" stroke-width=".8"/>`;$("#geoQ").innerHTML=msg;
@@ -4966,7 +4981,7 @@ function tstMini(k){const m=MINI.find(x=>x.k===k);if(!m)return;MINI_CUR=m;TEST_R
   MG={i:-1,id:k,gk:k,lv:1,home:true,test:1,score:0,t:0,timers:[]};mgPre()}
 function tstFushin(id){if(!MASTER[id])return;TST_LV=Math.min(5,TST_LV);TEST_RUN={kind:"fushin",id,lv:TST_LV};MG={i:-1,id,lv:FS_DLV[TST_LV],dan:TST_LV,test:1,score:0,t:0,timers:[]};mgPre()}
 function tstAgain(){const t=TEST_RUN;if(!t)return home();if(t.kind==="mini")return tstMini(t.k);TST_LV=t.lv;tstFushin(t.id)}
-function tstBack(){TEST_RUN=null;home();setTimeout(()=>{const e=document.querySelector(".testp");if(e)e.scrollIntoView({block:"start"})},80)}
+function tstBack(){TEST_RUN=null;if(ADM_LAST){ADM_RET=ADM_LAST;NH_TAB=4}home()}
 function tstName(){const t=TEST_RUN;if(!t)return "";return t.kind==="mini"?(MINI.find(x=>x.k===t.k)||{}).n:`${MASTER[t.id].g}（${DAN[t.lv]}）`}
 function tstEnd(ratio,pts){const word=PRAISE.find(x=>ratio>=x[0]);const p=pts!=null?pts:window.__pts;MG=null;hd();abar.className="abar";
   app.innerHTML=`<div class="card center"><h2>🧪 試作：${tstName()}</h2>${p!=null?`<div class="sbPts">${fmt(Math.round(p))}<small>点</small></div>`:""}<div class="master big2">出来：<b>${word?word[1]:"未熟"}</b></div><div class="mute">試作なので、石・回数・腕前には入りません。</div>
@@ -6870,14 +6885,14 @@ const YS_NM=["辰巳用水","鞍月用水","大野庄用水","長坂用水","寺
 function mnYosui(){const lv=MG.lv;Object.assign(MG,{n:[0,4,5,5,6,6][lv],ok:0,goal:[0,2,2,3,3,3][lv],k:0,blk:0});
   app.innerHTML=`<div class="card">${mgHead(IC("mizu")+" 用水つなぎ",60)}<div class="mute">板を<b>タップして回し</b>、左の用水から右の城下まで水路をつなげよう。</div>
   <div class="yrBar"><span>水を通した板 <b id="ysOk">0</b>枚</span><span id="ysNm"></span></div><div id="ysW" style="position:relative;z-index:0;border-radius:12px;padding:6px 0;margin:8px -12px"></div></div>`;
-  ysNew();mgTimer(60,()=>{const w=MG.lock?0:Math.min((MG.L||1)-1,ysWet());MG.blk+=w;sbAdd(w*40);mnFin(MG.blk,MG.goal*(MG.n+3))})}  /* 時間切れの途中の板は「その面の板数−1」まで */
+  ysNew();mgTimer(60,()=>{const w=MG.lock?0:Math.min((MG.L||1)-1,ysWet());MG.blk+=w;sbAdd(w*40);mnFin(MG.blk,MG.goal*(MG.n0+3))})}  /* 時間切れの途中の板は「その面の板数−1」まで */
 /* 得点は「水を通した板の枚数」（つないだ面の数ではない）。つなぎ終えた面の板＋時間切れのときに水が届いていた板（2026-11-19 運営） */
 const YS_D=[[-1,0],[0,1],[1,0],[0,-1]]; // 0上 1右 2下 3左
 const ysCon=t=>t.k==="S"?(t.r%2===0?[0,2]:[1,3]):[t.r,(t.r+1)%4];
 /* 盤のそろえ方（2026-12-02 運営「どの人がやっても最高得点は同じにしろ」）：
    盤の形（入口・出口・板の向き）は毎回ちがうが、どの面も「用意した水路＝板9枚」「どの道で通しても最少10回まわし」の盤だけを出す（4×4のとき。もとの平均とほぼ同じ）。
    点は1面につき水路の板数ぶん（別の道で通しても同じ点）。これで面ごとの点も手間も全員同じ */
-const YS_TG={4:[9,10]};
+const YS_TG={3:[5,5],4:[9,10]};/* 2026-12-27 1面目だけ3×3（板5枚・5回まわし）。だんだん難しく */
 function ysGen(n){const s=Math.floor(Math.random()*n),e=Math.floor(Math.random()*n);let path=null;
   const dfs=(r,c,vis,p)=>{if(path)return;p.push([r,c]);vis.add(r*n+c);if(r===e&&c===n-1&&p.length>=n+1){path=p.slice();return}
     for(const d of shuffle([0,1,2,3])){const R=r+YS_D[d][0],C=c+YS_D[d][1];if(R<0||C<0||R>=n||C>=n||vis.has(R*n+C))continue;dfs(R,C,vis,p);if(path)return}p.pop();vis.delete(r*n+c)};
@@ -6896,7 +6911,7 @@ function ysMinT(q){const n=q.n,vis=new Set();let best=1e9;
       if(r===q.e&&c===n-1&&d===1){best=acc+k;continue}const R=r+YS_D[d][0],C=c+YS_D[d][1];if(R<0||C<0||R>=n||C>=n||vis.has(R*n+C))continue;go(R,C,(d+2)%4,acc+k)}
     vis.delete(r*n+c)};go(q.s,0,3,0);return best}
 function ysPathT(q){const p=q.path,dir=(a,b)=>YS_D.findIndex(d=>d[0]===b[0]-a[0]&&d[1]===b[1]-a[1]);return p.reduce((s,[r,c],i)=>s+ysCost(q.g[r*q.n+c],i===0?3:dir(p[i],p[i-1]),i===p.length-1?1:dir(p[i],p[i+1])),0)}
-function ysNew(){const m=MG,n=m.n,tg=YS_TG[n];let q=null;
+function ysNew(){const m=MG;if(!m.n0)m.n0=m.n;m.n=m.k===0&&m.n0===4?3:m.n0;const n=m.n,tg=YS_TG[n];let q=null;
   for(let k=0;k<20000&&!q;k++){const c=ysGen(n);if(!c)continue;const mt=ysMinT(c);if(mt<1)continue;if(tg&&(c.path.length!==tg[0]||mt!==tg[1]||ysPathT(c)!==mt))continue;q=c}
   if(!q)for(;;){const c=ysGen(n);if(c&&ysMinT(c)>=1){q=c;break}}
   Object.assign(m,{g:q.g,s:q.s,e:q.e,path:q.path,L:q.path.length});sbT0();
@@ -6928,7 +6943,7 @@ function mnKokuin(){const lv=MG.lv;Object.assign(MG,{ok:0,ng:0,goal:[0,6,7,8,9,1
   app.innerHTML=`<div class="card">${mgHead(IC("ishigaki")+" 石垣の刻印さがし",45)}<div class="mute">金沢城の石垣には、石工が刻んだ<b>印（刻印）</b>が残っている。よく似た印の中から、<b>言われた印</b>の石を1つだけさがしてタップ。</div>
   <div class="yrBar"><span>見つけた <b id="kkOk">0</b></span><span>まちがい <b id="kkNg">0</b></span></div><div class="kkQ" id="kkQ"></div><div class="kkW" id="kkW" style="background:linear-gradient(rgba(28,24,18,.3),rgba(28,24,18,.3)),#3a3329 url(${mgBgUrl("bg_kokuin")}) center/cover"></div></div>`;
   kkNew();mgTimer(45,()=>mnFin(MG.ok-MG.ng*.5,MG.goal))}
-function kkNew(){const m=MG,N=30,g=KK_GR[Math.floor(Math.random()*KK_GR.length)],tg=g[Math.floor(Math.random()*g.length)],oth=g.filter(x=>x!==tg);m.tg=tg;
+function kkNew(){const m=MG,N=[12,16,20,25][m.kn=(m.kn??-1)+1]||30,/* 2026-12-27 石は12→16→20→25→30個と、だんだん増える */g=KK_GR[Math.floor(Math.random()*KK_GR.length)],tg=g[Math.floor(Math.random()*g.length)],oth=g.filter(x=>x!==tg);m.tg=tg;
   const ans=Math.floor(Math.random()*N);$("#kkQ").innerHTML=`この刻印をさがせ <b class="kkMk big" data-noruby="1">${tg}</b>`;
   $("#kkW").innerHTML=[...Array(N)].map((_,i)=>{const w=60+Math.random()*40,rot=(Math.random()*6-3).toFixed(1),br=`${30+Math.random()*20}% ${30+Math.random()*20}% ${30+Math.random()*20}% ${30+Math.random()*20}%`,mk=i===ans?tg:oth[Math.floor(Math.random()*oth.length)];
     return `<button class="kkS" data-fast style="flex-grow:${w};border-radius:${br};background-image:url(${MGP("kk_ishi"+(1+Math.floor(Math.random()*3)))});transform:rotate(${rot}deg);filter:brightness(${(.8+Math.random()*.35).toFixed(2)})" onclick="kkTap(this,${i})"><span class="kkMk" data-noruby="1" style="transform:rotate(${Math.floor(Math.random()*50-25)}deg)">${mk}</span></button>`}).join("");m.ans=ans;sbT0()}
@@ -7042,12 +7057,15 @@ function mnKutani(){const lv=MG.lv;Object.assign(MG,{n:lv>=3?4:3,sc:0,r:0,see:[0
   <div class="yrBar"><span>合った色 <b id="ktSc">0</b></span><span id="ktR"></span></div><div class="ktMsg" id="ktMsg"></div><div class="ktPlate" style="background-image:url(${MGP("kt_sara")})"><div class="ktG" id="ktG"></div></div>
   <div class="ktPal" id="ktPal">${KT_C.map((c,i)=>`<button class="ktP${i===0?" on":""}" data-fast style="background:${c[1]}" onclick="ktPen(${i})"><img class="ktFude" src="${MGP("kt_fude")}" alt="">${c[0]}</button>`).join("")}</div><button class="gold" id="ktGo" data-fast style="width:100%;margin-top:8px" onclick="ktCheck()">できた</button></div>`;
   ktNew();mgTimer(60,()=>mnFin(MG.sc,MG.n*MG.n*2.2))}
-function ktNew(){const m=MG,N=m.n*m.n;m.r++;{const p=shuffle([0,1,2,3,4]);m.ans=shuffle([...Array(N)].map((_,i)=>p[i%5]))}  /* 色の数は毎回同じ（五彩ぜんぶ・2・2・2・2・1）。場所と、1つだけの色は毎回ちがう（2026-12-02 運営「どの人がやっても最高得点は同じにしろ」） */m.cur=Array(N).fill(-1);m.show=1;m.lock=1;$("#ktR").textContent=`${m.r}枚目`;
-  $("#ktMsg").textContent="見本をおぼえよう";ktDraw();mgPeek(m.see,()=>{m.show=0;m.lock=0;sbT0();$("#ktMsg").textContent="同じに塗ろう";ktDraw()})}
+function ktNew(){const m=MG,N=m.n*m.n;m.r++;const C=KT_LV[Math.min(m.r,KT_LV.length)-1];m.C=C;{const p=shuffle([0,1,2,3,4]).slice(0,C);m.use=p;m.ans=shuffle([...Array(N)].map((_,i)=>p[i%C]))}ktPal();  /* 色の数は 2→3→3→4→4→5色 と、だんだん増える（2026-12-27 運営「なんで最初から最後まで全部同じねんて。最初は簡単に。2色とか3色。徐々に」）。何枚目に何色かは全員同じ。場所と、1つだけの色は毎回ちがう（2026-12-02 運営「どの人がやっても最高得点は同じにしろ」） */m.cur=Array(N).fill(-1);m.show=1;m.lock=1;$("#ktR").textContent=`${m.r}枚目`;
+  $("#ktMsg").textContent="見本をおぼえよう";ktDraw();mgPeek([0,0,2500,3000,3500,3500][C],()=>{m.show=0;m.lock=0;sbT0();$("#ktMsg").textContent="同じに塗ろう";ktDraw()})}
 function ktDraw(){const m=MG,a=m.show?m.ans:m.cur;$("#ktG").style.gridTemplateColumns=`repeat(${m.n},1fr)`;$("#ktG").innerHTML=a.map((c,i)=>`<button class="ktC" data-fast style="background:${c<0?"#f3ecdc":KT_C[c][1]}" onclick="ktTap(${i})"></button>`).join("")}
-function ktPen(i){MG.pen=i;document.querySelectorAll(".ktP").forEach((b,k)=>b.classList.toggle("on",k===i))}
+const KT_LV=[2,3,3,4,4,5];
+/* その枚で使う色だけ押せる */
+function ktPal(){const m=MG;if(!m.use.includes(m.pen))m.pen=Math.min(...m.use);document.querySelectorAll(".ktP").forEach((b,k)=>{const u=m.use.includes(k);b.disabled=!u;b.style.visibility=u?"":"hidden";b.classList.toggle("on",k===m.pen)})}
+function ktPen(i){if(!MG.use.includes(i))return;MG.pen=i;document.querySelectorAll(".ktP").forEach((b,k)=>b.classList.toggle("on",k===i))}
 function ktTap(i){const m=MG;if(!m||m.ended||m.lock)return;m.cur[i]=m.pen;const e=$("#ktG").children[i];if(e)e.style.background=KT_C[m.pen][1];else ktDraw()}
-function ktCheck(){const m=MG;if(!m||m.ended||m.lock)return;m.lock=1;let ok=0;m.ans.forEach((c,i)=>{if(m.cur[i]===c)ok++});m.sc+=ok;sbAdd(ok*20+sbS(sbNow()-m.t0,1.5,30,100)*ok/m.ans.length);$("#ktSc").textContent=m.sc;
+function ktCheck(){const m=MG;if(!m||m.ended||m.lock)return;m.lock=1;let ok=0;m.ans.forEach((c,i)=>{if(m.cur[i]===c)ok++});m.sc+=ok;sbAdd(ok*(10+4*m.C)+sbS(sbNow()-m.t0,1.5,30,100)*ok/m.ans.length);/* 色が多い枚ほど1マスの点が高い：2色18・3色22・4色26・5色30 */$("#ktSc").textContent=m.sc;
   $("#ktG").innerHTML=m.ans.map((c,i)=>`<div class="ktC${m.cur[i]===c?"":" ng"}" style="background:${KT_C[c][1]}"></div>`).join("");$("#ktMsg").textContent=`${m.ans.length}マス中 ${ok}マス合った`;try{SE(ok===m.ans.length?"ok":"flip")}catch(e){}
   mnT(ktNew,1300)}
 
@@ -7144,7 +7162,7 @@ function hyRun(t0,dur,fn){const m=MG;const step=()=>{if(MG!==m||m.ended)return;c
 /* 入りの合図：1・2・3・&・4 の5つの「ぴ」。4だけ高い音。数字も出す */
 function hyCount(at,rd,lab){const m=MG,b=m.bt;[[0,"1"],[b,"2"],[2*b,"3"],[2.5*b,"&"],[3*b,"4"]].forEach(([d,w])=>mnT(()=>{if(MG!==m||m.rd!==rd)return;w==="4"?hyTickHi():hyPi();$("#hyMsg").textContent=(lab?lab+"　":"")+w},at+d))}
 function hyPi(){try{tone(1500,0,.05,"square",.05)}catch(e){}}
-function hyNew(){const m=MG;if(m.q>=HY_N)return mnFin(m.ok,m.goal);m.q++;const tm=$("#tm");if(tm)tm.textContent=m.q;
+function hyNew(){const m=MG;if(m.q>=HY_N)return mnFin(m.ok,m.goal);m.q++;if(m.lv<=2)m.L=[2,3,3,3,3,4][m.q-1]||3;/* 2026-12-27 最初は2音、最後は4音（合計18音は前と同じ＝最高点も同じ） */const tm=$("#tm");if(tm)tm.textContent=m.q;
   const G=[1,1,.5,1.5,2];m.seq=[...Array(m.L)].map(()=>Math.floor(Math.random()*3));let s=0;m.at=m.seq.map((_,k)=>k?(s+=G[Math.floor(Math.random()*G.length)]*m.bt):0);m.p=0;m.tapI=[];m.lock=1;m.inT0=0;const rd=m.rd=(m.rd||0)+1;
   const last=m.at[m.at.length-1],b=m.bt,B0=sbNow();
   // 見本：ぴ・ぴ・ぴ・ぴぴ → 次の拍から見本の音
@@ -7173,7 +7191,7 @@ function sbT0(){if(MG)MG.t0=sbNow()}
 function sbOk(base,mx,fast,slow,since){if(!MG)return;const rt=sbNow()-(since!=null?since:(MG.t0||sbNow()));MG.pts=(MG.pts||0)+base+sbS(rt,fast,slow,mx);MG.t0=sbNow()}
 function sbAdd(p){if(MG)MG.pts=(MG.pts||0)+p}
 // 最高点＝「上手な大人が本気で遊んだときの点」（計算の理論値ではなく、人がやって届く上限の目安）。その95%以上で出来100%
-const SB_MAX={/* 2026-12-25 速さの点を0秒からのグラデーションにしたので、速さの点がある種目は上手な人の点（1回ごとに約 最大点×満点秒÷0秒点秒 減る）に合わせて引き直し */cut:2750,kouka:950,kaga:4050,vname:1810,kotoba:1500,kutani:1550,yuki:1700/* 2026-12-07 点検：完成すれば理論上1,800点未満なので、満点の石に届かなかった */,ysui:2900,haku:2850/* 2026-12-25 0.5秒ずれで0点に広げた：上手な人（平均0.06秒ずれ）＝36拍×88点 */,hashigo:1300/* 2026-12-07 中心ほど高い採点＋技の揺れ1.5倍にしたので、上手な人の点（約1,240点）に合わせて引き直し */,kokuin:1650,oden:1265,yuzen:1080/* 2026-12-25 速さの点を0〜8秒のグラデーションに：上手な大人（1つ約3.7秒）＝100×8＋60×(8−3.7)/8≒32×8＋のこり10秒×5 ≒1110 → 1080 */,hayashi:3100,toshokan:840,ichiba:810,koen:790,shobo:975,bijutsukan:1100,kinpaku:900,kageki:1650/* 2026-12-25 遠くで倒すほど+最大30点・外れ手裏剣−5点を足した */,eki:1970/* 2026-12-09 40秒ずっと集める形に。最短で拾う完璧な人：一の段1960・三の段2070・五の段2440点 */,shogakko:905,yosui:2350/* 2026-12-25 面ごとの速さ点（最大120×3）を足した：田1枚0.6秒ペースの人で+約270点 */,chaya:978/* 2026-12-25 速さ点0を5秒に（1つ約0.7秒の人で+約125点） */,kenroku:710,shiro:1100};  /* 石垣普請は3面（2026-12-02 運営）：上手な大人（一の段90秒）＝石材17個×約24点＋埋め500＋のこり約45秒×5 ≒1130 */
+const SB_MAX={/* 2026-12-25 速さの点を0秒からのグラデーションにしたので、速さの点がある種目は上手な人の点（1回ごとに約 最大点×満点秒÷0秒点秒 減る）に合わせて引き直し */cut:2750,kouka:950,kaga:4050,vname:1810,kotoba:1500,kutani:1770,yuki:1700/* 2026-12-07 点検：完成すれば理論上1,800点未満なので、満点の石に届かなかった */,ysui:2900,haku:2850/* 2026-12-25 0.5秒ずれで0点に広げた：上手な人（平均0.06秒ずれ）＝36拍×88点 */,hashigo:1300/* 2026-12-07 中心ほど高い採点＋技の揺れ1.5倍にしたので、上手な人の点（約1,240点）に合わせて引き直し */,kokuin:1760,oden:1265,yuzen:1080/* 2026-12-25 速さの点を0〜8秒のグラデーションに：上手な大人（1つ約3.7秒）＝100×8＋60×(8−3.7)/8≒32×8＋のこり10秒×5 ≒1110 → 1080 */,hayashi:3100,toshokan:840,ichiba:810,koen:790,shobo:975,bijutsukan:1100,kinpaku:900,kageki:1650/* 2026-12-25 遠くで倒すほど+最大30点・外れ手裏剣−5点を足した */,eki:1970/* 2026-12-09 40秒ずっと集める形に。最短で拾う完璧な人：一の段1960・三の段2070・五の段2440点 */,shogakko:905,yosui:2350/* 2026-12-25 面ごとの速さ点（最大120×3）を足した：田1枚0.6秒ペースの人で+約270点 */,chaya:978/* 2026-12-25 速さ点0を5秒に（1つ約0.7秒の人で+約125点） */,kenroku:710,shiro:1100};  /* 石垣普請は3面（2026-12-02 運営）：上手な大人（一の段90秒）＝石材17個×約24点＋埋め500＋のこり約45秒×5 ≒1130 */
 /* 新田ひらきは3面（2026-12-02 運営）：上手な大人（一の段100秒）＝3面とも全部耕す（32マス×15点＋150点）×3＝1890点＋のこり約52秒×5 ≒2150 */
 const SB_BASE=Object.fromEntries(Object.entries(SB_MAX).map(([k,v])=>[k,Math.round(v*.95)]));
 /* 普請の出来の線を段ごとに（2026-12-25 総チェック：上の段ほど最高点が増えるのに線が同じで「見事」が楽に出ていた）。五の段÷一の段（自動の打ち手で測った最高点）。あいだの段はまっすぐ結ぶ。庭石はこび（816→703）・茶器・算術・大名ドロー・商いは据え置き */
