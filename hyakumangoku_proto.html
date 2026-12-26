@@ -2589,7 +2589,7 @@ const NT_DZ=`/* ===== 脳トレの見た目「加賀の からくり修行」（
 #stage[data-k=bird] .bv{background:radial-gradient(circle at 22% 30%,transparent 18px,#ffffff10 19px 20px,transparent 21px 30px,#ffffff0a 31px 32px,transparent 33px),radial-gradient(circle at 75% 70%,transparent 14px,#ffffff10 15px 16px,transparent 17px 26px,#ffffff0a 27px 28px,transparent 29px),radial-gradient(ellipse at 30% 20%,#285468,#10232b 75%);box-shadow:inset 0 0 0 4px #4a3a22,inset 0 0 0 6px #6b5a3a}
 /* 雨と雷：夜の城下町・赤い番傘 */
 #stage[data-k=rain] .rn::after{content:"";position:absolute;left:0;right:0;bottom:0;height:52px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath d='M0 40V26l10-8 10 8v-4l14-10 14 10v6l8-6 8 6V18l16-12 16 12v8l10-7 10 7v-6l12-9 12 9v8l8-6 8 6v-4l10-8 10 8V40Z' fill='%23050307'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
-#stage[data-k=rain] .rn{background:radial-gradient(circle at 80% 12%,#fff6c833 0 14px,transparent 15px),linear-gradient(#18243a,#0e0b10)}
+#stage[data-k=rain] .rn{background:linear-gradient(#18243a,#0e0b10)}
 #stage[data-k=rain] .rn b{color:#e0452f;text-shadow:0 0 10px #000;z-index:2}
 /* かけらはめ：木の板と組子の枠（ピースの形は変えない） */
 #stage[data-k=missing] .qb.mp2{background:repeating-linear-gradient(90deg,#00000008 0 3px,transparent 3px 12px),linear-gradient(#e2c890,#c9a96a);box-shadow:inset 0 0 0 4px #8a5a1d,inset 0 0 0 7px #e2c890,inset 0 0 0 9px #8a5a1d}
@@ -2610,7 +2610,7 @@ const NT=(()=>{
  const GL=[["sisoku","記号あて","keisan","？に入る記号をえらぶ"],["yontaku","答え選び","keisan","答えをえらぶ"],["panel","札たし算","keisan","パネルを足して、上の数にする"],["drag","なぞりたし算","keisan","なぞって、合計を上の数にする"],["numplus","数じゅん＋合計","keisan","小さい順にタップして、さいごに合計"],
   ["flick","向きはじき","handan","青はその向き、赤は逆へフリック"],["touchnum","数じゅんタッチ","handan","青は小さい順、赤は大きい順にタップ"],["hilo","上か下か","handan","前の数より大きければ上、小さければ下へ"],["doubt","色ちがい見やぶり","handan","文字と色が合っていないものをタップ"],["colorsw","色の輪くぐり","handan","同じ色の輪を通す"],
   ["shinkei","神経衰弱","kioku","場所をおぼえて、同じ2枚をそろえる"],["block","光った順","kioku","出た順にタップ"],["blockr","光った逆順","kioku","あとに出た順にタップ"],["touchcolor","色の順おぼえ","kioku","色の順番をおぼえて、その順にタップ"],["ninja","忍者寺の抜け道","kioku","落とし穴を覚えて、入口から出口までなぞる"],
-  ["pair","ふたつ組さがし","kansatsu","同じ文字の2枚をタップ"],["bird","いちばん多い色","kansatsu","いちばん多い色をえらぶ"],["quickeye","同じ字さがし","kansatsu","上の左はしの文字と同じパネルをタップ"],["rain","雨と雷","kansatsu","水は受けて、雷はよける"],["missing","かけらはめ","kansatsu","穴にはまるピースをえらぶ"],["hexa","六角つなぎ","kansatsu","つながった同じ色をタップ"]];
+  ["pair","ふたつ組さがし","kansatsu","同じ文字の2枚をタップ"],["bird","いちばん多い色","kansatsu","いちばん多い色をえらぶ"],["quickeye","同じ字さがし","kansatsu","上の左はしの文字と同じパネルをタップ"],["rain","雨と雷","kansatsu","水は受けて、雷はよける"],["missing","かけらはめ","kansatsu","穴にはまるピースをえらぶ"],["hexa","六角つなぎ","kansatsu","いちばん おおきい かたまりは？"]];
  const GM={};GL.forEach(x=>GM[x[0]]={n:x[1],ab:x[2],rule:x[3]});
  const st=()=>{S.nt=S.nt||{};S.nt.best=S.nt.best||{};S.nt.avg=S.nt.avg||{};return S.nt};
  const rec=d=>{const r=d?(S.days[d]=S.days[d]||{}):dayRec();r.nt=r.nt||{};return r.nt};
@@ -2737,7 +2737,7 @@ const NT=(()=>{
    S.innerHTML=`<div class="lab">同じ文字の2枚をタップ</div><div class="og g3">${L.map((c,j)=>`<button class="ob pop" data-j="${j}">${c}</button>`).join("")}</div>`;
    G.cur={go:()=>{const b=[...S.querySelectorAll(".ob:not(.used)")].find(b=>b.textContent===dup);b&&b.click()}};
    btns(S,".ob",b=>{if(b.classList.contains("used"))return;if(L[+b.dataset.j]!==dup){a=null;S.querySelectorAll(".used").forEach(e=>e.classList.remove("used"));return bad()}b.classList.add("used");if(a===null)a=b;else{good(100);i++;next()}})};next()}}),
-  bird:R=>({start(S){ask(S,i=>{const k=i<8?3:4,m=ri(R,7,10),cs=shuf([0,1,2,3,4],R).slice(0,k),cnt=cs.map((c,j)=>j===0?m:ri(R,Math.max(2,m-(i<8?5:3)),m-(i<8?2:1))),dots=[];cs.forEach((c,j)=>{for(let q=0;q<cnt[j];q++)dots.push(c)});const o=shuf(cs,R);
+  bird:R=>({start(S){ask(S,i=>{const k=i<8?3:4,m=ri(R,7,10),cs=shuf([0,1,2,3,4],R).slice(0,k),cnt=cs.map((c,j)=>j===0?m:ri(R,Math.max(2,m-(i<4?5:i<8?4:i<14?3:2)),m-(i<4?4:i<8?3:i<14?2:1))/* 2026-12-27 運営「最初の方は差をつけて」：差は4〜5個→3〜4個→2〜3個→1〜2個 */),dots=[];cs.forEach((c,j)=>{for(let q=0;q<cnt[j];q++)dots.push(c)});const o=shuf(cs,R);
    return {h:`<div class="lab">いちばん多い色は？</div><div class="bv pop">${shuf(dots,R).map(c=>`<i style="background:${COL[c]};left:${4+R()*86}%;top:${4+R()*82}%"></i>`).join("")}</div>`,o:o.map(c=>`<i class="sw" style="background:${COL[c]}"></i>`),a:o.indexOf(cs[0]),cls:"g4 dk"}})}}),
   quickeye:R=>({start(S){let i=0,P=[],Q=[];const CH="ABCDEFHKLMNPRSTWXY23456789".split("");const fill=()=>{while(Q.length<3)Q.push(P[ri(R,0,8)])},panel=()=>{P=shuf(CH,R).slice(0,9);Q=[];fill()};
    const draw=()=>{S.innerHTML=`<div class="qe">${Q.map((c,j)=>`<span class="${j?"":"now"}">${c}</span>`).join("")}</div><div class="og g3">${P.map(c=>`<button class="ob" data-c="${c}">${c}</button>`).join("")}</div>`;
@@ -2748,16 +2748,19 @@ const NT=(()=>{
    on(box,"pointerdown",e=>{if(g.end)return;const r=box.getBoundingClientRect();pos=Math.max(0,Math.min(2,Math.floor((e.clientX-r.left)/r.width*3)));draw()});
    G.cur={go:()=>{const f=items.filter(r=>!r.b).sort((a,b)=>b.y-a.y)[0];if(f)pos=f.l;if(items.some(r=>r.b&&r.y>62&&r.l===pos))pos=(pos+1)%3}};
    const loop=()=>{if(G!==g||g.end)return;const t=now(),dt=Math.min(.1,(t-last)/1000);last=t;
-    if(t-lastSpawn>Math.max(300,820-cnt*20)){lastSpawn=t;const x=R(),l=ri(R,0,2);items.push({l,b:x<(cnt<5?.18:cnt<15?.33:.45),y:0});if(cnt>=24&&R()<.45)items.push({l:(l+1+ri(R,0,1))%3,b:R()<.5,y:0})}
-    items.forEach(r=>r.y+=Math.min(120,46+cnt*2.2)*dt);/* 2026-12-15 運営「簡単すぎ」：速さ・出る間隔の上がり方を2倍以上に（上限あり）。雷は5個目から3割・15個目から4割5分、24個目からは2つ同時に降ることがある */const dn=items.filter(r=>r.y>=80);items=items.filter(r=>r.y<80);dn.forEach(r=>{cnt++;if(r.l===pos)r.b?miss():good(100)});draw();requestAnimationFrame(loop)};loop()}}),
+    if(t-lastSpawn>Math.max(230,680-cnt*18)){lastSpawn=t;const x=R(),l=ri(R,0,2);items.push({l,b:x<(cnt<5?.25:cnt<15?.4:.5),y:0});if(cnt>=14&&R()<.45)items.push({l:(l+1+ri(R,0,1))%3,b:!items[items.length-1].b||R()<.5,y:0})/* 2つ同時のとき、両方が水になることはない（片方しか受けられないため） */}
+    items.forEach(r=>r.y+=Math.min(150,60+cnt*3)*dt);/* 2026-12-15 運営「簡単すぎ」：速さ・出る間隔の上がり方を2倍以上に（上限あり）。雷は5個目から3割・15個目から4割5分、24個目からは2つ同時に降ることがある */const dn=items.filter(r=>r.y>=80);items=items.filter(r=>r.y<80);dn.forEach(r=>{cnt++;if(r.l===pos)r.b?miss():good(100);else if(!r.b){G.cb=0;fxCombo(0)}});/* 2026-12-27 運営「簡単すぎ」：速さ・数を上げ、水を取りのがすと「れんぞく」が切れる */draw();requestAnimationFrame(loop)};loop()}}),
   missing:R=>({start(S){ask(S,i=>{const E=[0,1,2,3].map(()=>R()<.5?1:-1),c=[E];shuf([0,1,2,3],R).slice(0,3).forEach(j=>{const x=E.slice();x[j]*=-1;c.push(x)});const o=shuf(c,R);
    return {h:`<div class="qb mp2 pop">${pc(E,"#120d07")}<small style="color:#2a1a00">この穴にはまるのは？</small></div>`,o:o.map(x=>pc(x,"#b8860b")),a:o.indexOf(E),cls:"g4"}})}}),
-  hexa:R=>({start(S){const W=6,H=6;let V=[...Array(W*H)].map(()=>ri(R,0,3));
+  /* 六角つなぎ（2026-12-27 運営「ただ連打するゲームやん。何箇所しか正解ないとか工夫を」）：1つの盤に正解は1か所＝いちばん大きいかたまり。押したら次の盤。
+     2番目との差：1〜4問目は3個以上・5〜10問目は2個・11問目からは1個。色は4色→11問目から3色（かたまりが大きく入り組む） */
+  hexa:R=>({start(S){const W=6,H=6;let V=[],i=0,ans=[];
    const nb=k=>{const c=k%W,r=Math.floor(k/W),o=r%2;return [[c-1,r],[c+1,r],[c-1+o,r-1],[c+o,r-1],[c-1+o,r+1],[c+o,r+1]].filter(([x,y])=>x>=0&&x<W&&y>=0&&y<H).map(([x,y])=>y*W+x)};
-   const clus=k=>{const col=V[k],seen=[k],st=[k];while(st.length){const u=st.pop();nb(u).forEach(v=>{if(V[v]===col&&!seen.includes(v)){seen.push(v);st.push(v)}})}return seen};
-   const draw=()=>{S.innerHTML=`<div class="lab">つながった同じ色をタップ（大きいほど高得点）</div><div class="hx">${V.map((v,k)=>`<button class="hc" data-k="${k}" style="background:${COL[v]};left:${(k%W)*15.2+(Math.floor(k/W)%2?7.6:0)}%;top:${Math.floor(k/W)*14.6}%"></button>`).join("")}</div>`;
-    G.cur={go:()=>{let best=0,bs=0;for(let k=0;k<W*H;k++){const s=clus(k).length;if(s>bs){bs=s;best=k}}S.querySelector(`.hc[data-k="${best}"]`).click()}};
-    btns(S,".hc",b=>{const cl=clus(+b.dataset.k);if(cl.length<3)return bad();/* 2026-12-25 総チェック6班：でたらめ連打で最高点が取れたので、2個のかたまりはミス */good(Math.min(600,cl.length*cl.length*10));cl.forEach(k=>V[k]=ri(R,0,3));draw()})};draw()}})};
+   const all=()=>{const seen=new Set(),L=[];for(let k=0;k<W*H;k++){if(seen.has(k))continue;const c=[k];seen.add(k);for(let q=0;q<c.length;q++)nb(c[q]).forEach(v=>{if(V[v]===V[k]&&!seen.has(v)){seen.add(v);c.push(v)}});L.push(c)}return L.sort((a,b)=>b.length-a.length)};
+   const next=()=>{const nc=i<10?4:3,g=i<4?3:i<10?2:1;let L,fb=null;for(let t=0;t<600;t++){V=[...Array(W*H)].map(()=>ri(R,0,nc-1));L=all();const d=L[0].length-L[1].length;if(L[0].length>=5&&L[0].length<=14&&(g===3?d>=3&&d<=6:d===g)){fb=null;break}if(d>0&&!fb)fb=V.slice()}if(fb){V=fb;L=all()}ans=L[0];
+    S.innerHTML=`<div class="lab">いちばん おおきい かたまりは？</div><div class="hx">${V.map((v,k)=>`<button class="hc" data-k="${k}" style="background:${COL[v]};left:${(k%W)*15.2+(Math.floor(k/W)%2?7.6:0)}%;top:${Math.floor(k/W)*14.6}%"></button>`).join("")}</div>`;
+    G.cur={go:()=>S.querySelector(`.hc[data-k="${ans[0]}"]`).click()};
+    btns(S,".hc",b=>{ans.includes(+b.dataset.k)?good(100,4):bad();i++;next()})};next()}})};
  function open(){if(host)return;host=document.createElement("div");host.id="ntW";host.style.cssText="position:fixed;inset:0;z-index:99990;overflow:auto;background:#120d07;-webkit-overflow-scrolling:touch";root=host.attachShadow({mode:"open"});
   root.innerHTML=`<style>${NT_CSS}${NT_RCSS}${NT_DZ}</style><div class="wrap" id="app"></div>`;app=root.querySelector("#app");document.body.appendChild(host);furiMO=null;furiWatch();menu()}
  function close(){if(G&&!G.end){G.end=1;G.off.forEach(f=>f())}G=null;if(host){host.remove();host=root=app=null}home()}
@@ -2795,7 +2798,7 @@ const NT=(()=>{
  /* 2026-12-16 運営「何点取っても+0.65？意味ない」「自分と比べるなら最初は頑張らない方がいい。おかしい」→ 自分の平均・最高との比べをやめ、種目ごとの目安点（全員同じ）と比べる。
      のび＝0.1＋0.4×（点÷目安点、1.5倍で頭打ち）。0点0.1・目安点で0.5・目安の1.5倍以上で0.7（2026-12-16 運営「1日1も伸びたら60日で70。頭打ちは0.7」→ 毎日最高でも60日で10→52）。
      目安点＝1秒に1問ずつまちがえずに答えた30秒の点（WebKitで21種目を実際に遊ばせて測った）。速さ・れんぞくの倍率をかけた最終の点（g.pt）そのもの。まちがいなしで測ったので、まちがいの引き点の大きさには左右されない */
-  /* 2026-12-25 速さの上乗せを0秒からのグラデーションにした分（1秒1問で約0.91倍）、目安点も0.91倍に *//* 2026-12-25 1回で答える8種目は速さの上乗せが0になる秒数を4秒に → その8種目の目安点を測り直し *//* 2026-12-25 記憶4種目（光った順・逆順・色の順おぼえ・神経衰弱）は「1タップ0.45秒」で測り直し（上手＝0.3秒で約0.65〜0.7） */const NT_RK=[.8,.6,.4,.2]/* 2026-12-27 運営「ノーミスで24問（1問1.25秒）でまずまずはおかしい」：前の見事は1問0.74秒が要った。24問ノーミスで見事に */,NT_REF={sisoku:7000,yontaku:6500,panel:4375,drag:5500,numplus:1750,flick:7625,touchnum:7125,hilo:7500,doubt:4750,colorsw:7000,shinkei:4250,block:6250,blockr:5625,touchcolor:5625,ninja:6000,pair:2750,bird:5500,quickeye:7500,rain:4375,missing:4375,hexa:12500}/* 2026-12-27 運営「札たし算 6問ノーミスでまだまだにも届かない」：1問にかかる時間（読む・考える・押す）を1種目ずつ見積もって引き直し。見事＝この0.8倍 */;
+  /* 2026-12-25 速さの上乗せを0秒からのグラデーションにした分（1秒1問で約0.91倍）、目安点も0.91倍に *//* 2026-12-25 1回で答える8種目は速さの上乗せが0になる秒数を4秒に → その8種目の目安点を測り直し *//* 2026-12-25 記憶4種目（光った順・逆順・色の順おぼえ・神経衰弱）は「1タップ0.45秒」で測り直し（上手＝0.3秒で約0.65〜0.7） */const NT_RK=[.8,.6,.4,.2]/* 2026-12-27 運営「ノーミスで24問（1問1.25秒）でまずまずはおかしい」：前の見事は1問0.74秒が要った。24問ノーミスで見事に */,NT_REF={sisoku:7000,yontaku:6500,panel:4375,drag:5500,numplus:1750,flick:7625,touchnum:7125,hilo:7500,doubt:4750,colorsw:8125,shinkei:4250,block:6250,blockr:5625,touchcolor:5625,ninja:6000,pair:2750,bird:4250,quickeye:7500,rain:11250,missing:4375,hexa:4250}/* 2026-12-27 運営「札たし算 6問ノーミスでまだまだにも届かない」：1問にかかる時間（読む・考える・押す）を1種目ずつ見積もって引き直し。見事＝この0.8倍 */;
   function finish(){const g=G;if(!g||g.end)return;g.end=1;g.off.forEach(f=>f());const s=st(),k=g.k,gr=GM[k].ab,pt=g.pt,r=rec(g.day);let up=null,gain=0,nb=0;
   if(g.mode==="day"&&r[gr]&&r[gr].run){const a=s.avg[k]||[0,0],first=!a[0],avg=first?0:a[1]/a[0];nb=!first&&pt>(s.best[k]||0);gain=Math.round((.1+.4*Math.min(1.5,pt/(NT_REF[k]||5000)))*100)/100;
    up=abUp(GRP[gr][1],gain/AB_RATE,1);r[gr]={k,pt,gain:up?up.add:0};s.avg[k]=[a[0]+1,a[1]+pt];s.best[k]=Math.max(s.best[k]||0,pt);save()}
