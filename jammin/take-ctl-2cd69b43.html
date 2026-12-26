@@ -274,7 +274,8 @@ const YOMI0={"飴谷橙矢": "あめたにとうや", "長末絆愛": "ながす
 let YOMI={};const yomiOf=n=>(YOMI[n]!=null?YOMI[n]:(YOMI0[n]||''));
 /* 2026-12-20 運営「今踊る組の名前、並び順にしてくれ。ぐちゃぐちゃ」：ステージの立ち位置どおり（客席から見て左→右、上の段＝後ろ、下の段＝前）。2回目は前後が入れ替わる */
 const yomiOk=n=>YOMI[n]!=null&&YOMI[n]!=='';
-function nmBtn(n){const L=[...n].length;return `<button class="nmb ${yomiOk(n)?'ok':''}" data-nm="${esc(n)}" ><small>${esc(yomiOf(n))||'＋よみ'}</small><b style="font-size:${L>=6?9:L>=5?10.5:L>=4?12.5:14}px">${esc(n)}</b></button>`}
+/* 2026-12-26 出場キャンセルは灰色（Macから roll.x で届く） */const isCx=n=>!!(S&&S.roll&&Array.isArray(S.roll.x)&&S.roll.x.includes(n));
+function nmBtn(n){const L=[...n].length;return `<button class="nmb ${yomiOk(n)?'ok':''}" data-nm="${esc(n)}" ${isCx(n)?'style="opacity:.3;filter:grayscale(1)"':''}><small>${esc(yomiOf(n))||'＋よみ'}</small><b style="font-size:${L>=6?9:L>=5?10.5:L>=4?12.5:14}px">${esc(n)}</b></button>`}
 function floorHTML(g,r2){const n=g.length;const cell=(i,row)=>`<div class="fc" style="grid-column:${i+1};grid-row:${row}">${nmBtn(g[i])}</div>`;let h='';
   for(let i=0;i<n;i++){const kk=n-1-i,front=(kk%2===0)!==!!r2;h+=cell(i,front?2:1)}
   return `<div class="fl2"><div class="fh"><span>後ろ</span><span>${r2?'2回目':'1回目'}</span></div><div class="fg" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${h}</div><div class="fh"><span>前（客席側）</span><span>客席から見て 左 → 右</span></div></div>`}

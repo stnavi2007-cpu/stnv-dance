@@ -103,6 +103,7 @@ h1{font-size:22px;font-weight:900}
 #pad .tb button:disabled{opacity:.35}#pad .nm{color:#fff;font-weight:900;font-size:14px;max-width:30vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #pad canvas{flex:1;width:100%;touch-action:none;display:block;background:#fff}
 .bx .hw{position:absolute;right:3px;bottom:2px;font-size:11px}.bx{position:relative}
+.bx.cx,.e.cx{opacity:.35;filter:grayscale(1);border-style:dashed;cursor:default}.bx.cx .gv,.bx.cx .sn{text-decoration:line-through}.bx .cxl{display:block;margin-top:auto;font-size:10px;font-weight:900;color:#bbb;letter-spacing:-.02em}
 </style>
 </head>
 <body>
@@ -192,7 +193,7 @@ h1{font-size:22px;font-weight:900}
 </div></div>
 <script type="module">
 /* 2026-12-20 運営「講師また白紙になってない」：スマホが古いページを覚えたままだと直しが届かない。新しい版が出ていたら自動で読み直す */
-const BUILD='20261221023411';async function verCheck(){try{const h=await fetch(location.pathname+'?n='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!/^\/\*/.test(BUILD))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
+const BUILD='20261226225454';async function verCheck(){try{const h=await fetch(location.pathname+'?n='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/const BUILD='(\d+)'/);if(m&&m[1]!==BUILD&&!/^\/\*/.test(BUILD))location.replace(location.pathname+'?v='+m[1])}catch(e){}}
 verCheck();setInterval(verCheck,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.1/firebase-app.js";
@@ -212,7 +213,10 @@ const show=id=>{document.querySelectorAll('.scr').forEach(s=>s.classList.remove(
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let st=null,me=localStorage.getItem('sb_judge')||'',my={},cur=null,ranks={},pickI=-1,unsubMy=null;
 const MAXR=8;
-const need=g=>Math.min(MAXR,g.entries.length);
+/* 2026-12-26 出場キャンセル（進行HTMLがサーバーの cancel に入れる）：名前は残して灰色・順位はつけられない */
+const cx=(g,i)=>!!(st&&Array.isArray(st.cancel)&&st.cancel.includes(g.entries[i]));
+const actN=g=>g.entries.filter((_,i)=>!cx(g,i)).length;
+const need=g=>Math.min(MAXR,actN(g));
 const pts=r=>MAXR+1-r;
 function allJudges(){const s=[...((st&&st.staff)||[])];(st?st.divisions:[]).forEach(d=>[d.choreo,...d.judges].forEach(j=>{if(j&&!s.includes(j))s.push(j)}));return s}
 function myDivs(){return st.divisions.filter(d=>d.choreo===me||d.judges.includes(me)||!d.judges.length)}
@@ -228,11 +232,11 @@ function renderList(){try{renderKoBanner();if(me)kAuto()}catch(e){}
   $('gList').innerHTML=ds.map(g=>{
     const lk=st.locked&&st.locked[g.id], dn=my[g.id];
     const s=lk?'<span class="s lock">締切</span>':dn?'<span class="s done">✅ 送信済み</span>':'<span class="s todo">まだ</span>';
-    return `<div class="g" data-g="${g.id}"><div><div class="nm">${esc(g.name)}${g.choreo===me?'<span class="tagc">振付師</span>':''}${liveG(g)?'<span class="dlive">いま予選中</span>':''}</div><div class="sub">${g.entries.length}人・${need(g)}位まで</div></div>${s}</div>`}).join('')||'<div class="note">担当の部門がありません。運営に確認してください。</div>';
+    return `<div class="g" data-g="${g.id}"><div><div class="nm">${esc(g.name)}${g.choreo===me?'<span class="tagc">振付師</span>':''}${liveG(g)?'<span class="dlive">いま予選中</span>':''}</div><div class="sub">${actN(g)}人・${need(g)}位まで</div></div>${s}</div>`}).join('')||'<div class="note">担当の部門がありません。運営に確認してください。</div>';
   $('gList').querySelectorAll('.g').forEach(d=>d.onclick=()=>openG(d.dataset.g));
 }
 function openG(id){cur=st.divisions.find(g=>g.id===id);if(!cur)return;ranks={};loadMemo();
-  const dr=getDraft(id);if(dr){Object.keys(dr).forEach(k=>{if(+k<cur.entries.length)ranks[k]=dr[k]})}else if(my[id])my[id].order.forEach((ix,k)=>{if(ix<cur.entries.length)ranks[ix]=k+1});renderRank();show('sRank');lastLive='';setTimeout(followLive,50)}
+  const dr=getDraft(id);if(dr){Object.keys(dr).forEach(k=>{if(+k<cur.entries.length)ranks[k]=dr[k]})}else if(my[id])my[id].order.forEach((ix,k)=>{if(ix<cur.entries.length)ranks[ix]=k+1});Object.keys(ranks).forEach(k=>{if(cx(cur,+k)||ranks[k]>need(cur))delete ranks[k]});renderRank();show('sRank');lastLive='';setTimeout(followLive,50)}
 const giv=(g,i)=>(g.given&&g.given[i])||g.entries[i];
 const sur=(g,i)=>{const f=g.entries[i],v=giv(g,i);return v!==f&&f.endsWith(v)?f.slice(0,f.length-v.length):''};
 const MARKS=['◎','○','●','△','×'];
@@ -259,10 +263,10 @@ function renderRank(){
   $('slots').innerHTML=sl;
   const gs=g.groups||[],L='ABCDEFGHIJKLMN',lv=liveG(g);
   if(gs.length){let i0=0;$('eList').innerHTML='<div class="sec">ステージを客席から見た並び（左→右）</div>'+gs.map((n,gi)=>{const ids=[...Array(n)].map((_,k)=>i0+k);i0+=n;
-      return `<div class="grp ${lv&&lv.g===gi?'live':''}" id="grp${gi}"><div class="gh"><b>${L[gi]}組</b><span>${n}人</span>${lv&&lv.g===gi?`<em>いま踊っている（${lv.r?'2回目':'1回目'}）</em>`:''}</div>
-        <div class="row ${lv&&lv.g===gi?'lv':''}" style="grid-template-columns:repeat(${n},1fr);--fs:${n>5?14:16}px">${ids.map((i,k)=>{const r=ranks[i],on=lv&&lv.g===gi,f=on&&isFront(n,k,lv.r);return `<button class="bx ${r?'r':''} ${r===1?'r1':''} ${on?(f?'fr':'bk'):''}" data-i="${i}"><span class="rk">${r?r+'位':'□'}</span><span class="pos">${on?(f?'FRONT':'BACK'):''}</span><span class="mk">${mSvg(memo(g.id,i))}</span><span class="yo">${esc(yomiOf(g.entries[i]))}</span><span class="sn">${esc(sur(g,i))}</span><span class="gv">${esc(giv(g,i))}</span>${hwHas(g.id,g.entries[i])?'<span class="hw">✏️</span>':''}</button>`}).join('')}</div></div>`}).join('');}
-  else $('eList').innerHTML=g.entries.map((e,i)=>{const r=ranks[i];return `<button class="e ${r?'r':''} ${r===1?'r1':''}" data-i="${i}"><span class="rk">${r?r+'位':''}</span><span><span class="no">No.${i+1}</span><br>${esc(e)}</span></button>`}).join('');
-  $('eList').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(lk)return;openPick(+b.dataset.i)});
+      return `<div class="grp ${lv&&lv.g===gi?'live':''}" id="grp${gi}"><div class="gh"><b>${L[gi]}組</b><span>${ids.filter(i=>!cx(g,i)).length}人${ids.some(i=>cx(g,i))?'（キャンセル'+ids.filter(i=>cx(g,i)).length+'）':''}</span>${lv&&lv.g===gi?`<em>いま踊っている（${lv.r?'2回目':'1回目'}）</em>`:''}</div>
+        <div class="row ${lv&&lv.g===gi?'lv':''}" style="grid-template-columns:repeat(${n},1fr);--fs:${n>5?14:16}px">${ids.map((i,k)=>{const r=ranks[i],on=lv&&lv.g===gi,f=on&&isFront(n,k,lv.r);if(cx(g,i))return `<button class="bx cx" disabled><span class="rk">欠</span><span class="pos"></span><span class="mk"></span><span class="yo">${esc(yomiOf(g.entries[i]))}</span><span class="sn">${esc(sur(g,i))}</span><span class="gv">${esc(giv(g,i))}</span><span class="cxl">キャンセル</span></button>`;return `<button class="bx ${r?'r':''} ${r===1?'r1':''} ${on?(f?'fr':'bk'):''}" data-i="${i}"><span class="rk">${r?r+'位':'□'}</span><span class="pos">${on?(f?'FRONT':'BACK'):''}</span><span class="mk">${mSvg(memo(g.id,i))}</span><span class="yo">${esc(yomiOf(g.entries[i]))}</span><span class="sn">${esc(sur(g,i))}</span><span class="gv">${esc(giv(g,i))}</span>${hwHas(g.id,g.entries[i])?'<span class="hw">✏️</span>':''}</button>`}).join('')}</div></div>`}).join('');}
+  else $('eList').innerHTML=g.entries.map((e,i)=>{const r=ranks[i];if(cx(g,i))return `<button class="e cx" disabled><span class="rk">欠</span><span><span class="no">No.${i+1}</span><br>${esc(e)}（キャンセル）</span></button>`;return `<button class="e ${r?'r':''} ${r===1?'r1':''}" data-i="${i}"><span class="rk">${r?r+'位':''}</span><span><span class="no">No.${i+1}</span><br>${esc(e)}</span></button>`}).join('');
+  $('eList').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(lk||cx(cur,+b.dataset.i))return;openPick(+b.dataset.i)});
   $('prog').textContent=lk?'締切済み':(filled<n?`あと${n-filled}つ（${filled}/${n}）`:'全部の順位が入りました！');
   $('sendBtn').disabled=lk||filled<n;
 }

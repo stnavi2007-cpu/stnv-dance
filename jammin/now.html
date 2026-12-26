@@ -135,8 +135,8 @@ function render(){
     let grp='';
     if(live&&live.div&&x.k==='solo'&&x.t.startsWith(live.div)&&/予選/.test(x.t)&&live.g>=0){
       const d=S&&S.divisions&&S.divisions.find(d=>d.name===live.div);
-      let nm='';if(d&&d.groups&&d.groups.length){let k=0;for(let i=0;i<live.g;i++)k+=d.groups[i];const n=d.groups[live.g];nm=d.entries.slice(k,k+n).map(v=>(d.given&&d.given[d.entries.indexOf(v)])||v).join('・')}
-      grp=`<div class="grp"><b>${L8[live.g]}組</b>　${live.r?'2回目':'1回目'}${d&&d.groups?'<span style="color:#888;font-size:13px">（'+(live.g+1)+' / '+d.groups.length+'組）</span>':''}${nm?'<div class="nm">'+esc(nm)+'</div>':''}</div>`}
+      let nm='';if(d&&d.groups&&d.groups.length){let k=0;for(let i=0;i<live.g;i++)k+=d.groups[i];const n=d.groups[live.g];nm=d.entries.slice(k,k+n).map(v=>{const t=esc((d.given&&d.given[d.entries.indexOf(v)])||v);return Array.isArray(S.cancel)&&S.cancel.includes(v)?'<s style="color:#555">'+t+'</s>':t}).join('・')}
+      grp=`<div class="grp"><b>${L8[live.g]}組</b>　${live.r?'2回目':'1回目'}${d&&d.groups?'<span style="color:#888;font-size:13px">（'+(live.g+1)+' / '+d.groups.length+'組）</span>':''}${nm?'<div class="nm">'+nm+'</div>':''}</div>`}
     const late=Math.round(E[c].t-(sc[c]||E[c].t));
     h=`<div class="now"><div class="h"><span class="live">NOW ON STAGE</span><span class="lab ${lb[1]}">${lb[0]}</span></div>
       <div class="ttl">${esc(x.t)}</div>${x.s&&x.s!==KN[x.k]?'<div class="sub">'+esc(x.s)+'</div>':(KN[x.k]?'<div class="sub">'+esc(KN[x.k])+'</div>':'')}
