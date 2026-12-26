@@ -46,6 +46,7 @@ const clean = (v, n) => S(v, n).replace(/[<>"'&\u0000-\u001f]/g, "").trim();  //
 const NM = (v) => String(v == null ? "" : v).normalize("NFKC").replace(/[\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff\u00ad]/g, "").replace(/[<>"'&\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim().slice(0, 12);
 const NK = (v) => NM(v).replace(/\s/g, "").toLowerCase();
 const NAI = ["chisui", "nogyo", "shogyo", "kogyo", "kogei", "gakumon"];  // 内政の6つ
+const WIN_DAY = 200;  // 1日にふやせる勝ち数の上限（クイズ番付・札バトル番付）
 const KOKU_DAY = 2500;  // 1日にふやせる石の上限（ゲームの最大は荒山合戦の日の約1,800石）
 
 async function sha(t) {
@@ -71,6 +72,7 @@ export class HmqDB extends DurableObject {
     `);
     try { this.sql.exec("ALTER TABLE users ADD COLUMN nk TEXT"); } catch (e) {}
     try { this.sql.exec("ALTER TABLE stats ADD COLUMN inv TEXT"); } catch (e) {}
+    try { this.sql.exec("ALTER TABLE stats ADD COLUMN base TEXT"); } catch (e) {}
     this.sql.exec("CREATE INDEX IF NOT EXISTS users_nk ON users(nk)");
     for (const r of this.sql.exec("SELECT uid,name FROM users WHERE nk IS NULL").toArray()) this.sql.exec("UPDATE users SET nk=? WHERE uid=?", NK(r.name), r.uid);
   }
@@ -136,19 +138,22 @@ export class HmqDB extends DurableObject {
   async sync(b) {
     const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 };
     const season = S(b.season, 8), day = jday();
-    if (!season) return { ok: 0, err: "bad", status: 400 };
-    const last = this.one("SELECT koku,inv,updated FROM stats WHERE uid=? AND season=?", u.uid, season);
+    if (!/^S\d{1,3}$/.test(season)) return { ok: 0, err: "bad", status: 400 };
+    const last = this.one("SELECT koku,quiz,battle,inv,updated,base FROM stats WHERE uid=? AND season=?", u.uid, season);
     if (last && Date.now() - last.updated < 20000) return { ok: 1, skip: 1 };  // 20秒に1回まで
-    let koku = N(b.koku, 0, 1e7) ?? 0;const quiz = N(b.quiz, 0, 1e5) ?? 0, battle = N(b.battle, 0, 1e5) ?? 0;
-    const days = last ? Math.max(1, Math.ceil((Date.now() - last.updated) / 864e5)) : 1;
-    { const prev = last ? last.koku : 0, mx = prev + KOKU_DAY * days; if (koku > mx) koku = mx; }  // 石の急なふえ方は上限で止める
     let pinv = {}; try { pinv = JSON.parse((last && last.inv) || "{}") || {}; } catch (e) {}
+    // 1日の上限は「その日の始めの記録」からの差で止める（2026-12-26：前は送るたびに上限が増えていた）。days＝前に送った日からの日数
+    let base = null; try { base = JSON.parse((last && last.base) || "null"); } catch (e) {}
+    if (!base || base.d !== day) base = { d: day, k: last ? last.koku : 0, q: last ? last.quiz : 0, b: last ? last.battle : 0, iv: pinv, n: last ? Math.max(1, Math.round((Date.parse(day) - Date.parse(new Date(last.updated + 9 * 3600e3).toISOString().slice(0, 10))) / 864e5)) : 1 };
+    const days = base.n || 1;
+    const koku = Math.min(N(b.koku, 0, 1e7) ?? 0, base.k + KOKU_DAY * days);
+    const quiz = Math.min(N(b.quiz, 0, 1e5) ?? 0, base.q + WIN_DAY * days), battle = Math.min(N(b.battle, 0, 1e5) ?? 0, base.b + WIN_DAY * days);
     const inv = {}; let add = 0;
-    for (const id of NAI) { const v = N(b.inv && b.inv[id], 0, 1e7); inv[id] = Math.round(v ?? (+pinv[id] || 0)); add += Math.max(0, inv[id] - (+pinv[id] || 0)); }
-    if (add > KOKU_DAY * days) { const f = (KOKU_DAY * days) / add; for (const id of NAI) { const p0 = +pinv[id] || 0; if (inv[id] > p0) inv[id] = Math.floor(p0 + (inv[id] - p0) * f); } }  // 内政も1日にふやせる上限で止める
+    for (const id of NAI) { const v = N(b.inv && b.inv[id], 0, 1e7), p0 = +(base.iv || {})[id] || 0; inv[id] = Math.round(v ?? (+pinv[id] || 0)); add += Math.max(0, inv[id] - p0); }
+    if (add > KOKU_DAY * days) { const f = (KOKU_DAY * days) / add; for (const id of NAI) { const p0 = +(base.iv || {})[id] || 0; if (inv[id] > p0) inv[id] = Math.floor(p0 + (inv[id] - p0) * f); } }  // 内政も1日にふやせる上限で止める
     { const tot = NAI.reduce((t, id) => t + inv[id], 0), lim = koku + 200; if (tot > lim) { const f = lim / tot; for (const id of NAI) inv[id] = Math.floor(inv[id] * f); } }  // 今季の石より多くは入れられない（札を売った分などの少しのゆとり）
-    this.sql.exec("INSERT INTO stats(uid,season,koku,quiz,battle,updated,inv) VALUES(?,?,?,?,?,?,?) ON CONFLICT(uid,season) DO UPDATE SET koku=excluded.koku,quiz=excluded.quiz,battle=excluded.battle,updated=excluded.updated,inv=excluded.inv",
-      u.uid, season, koku, Math.round(quiz), Math.round(battle), Date.now(), JSON.stringify(inv));
+    this.sql.exec("INSERT INTO stats(uid,season,koku,quiz,battle,updated,inv,base) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(uid,season) DO UPDATE SET koku=excluded.koku,quiz=excluded.quiz,battle=excluded.battle,updated=excluded.updated,inv=excluded.inv,base=excluded.base",
+      u.uid, season, koku, Math.round(quiz), Math.round(battle), Date.now(), JSON.stringify(inv), JSON.stringify(base));
     if (b.kouka && clean(b.kouka, 20) !== u.kouka) this.sql.exec("UPDATE users SET kouka=? WHERE uid=?", clean(b.kouka, 20), u.uid);
     this.sql.exec("INSERT OR IGNORE INTO days VALUES(?,?)", u.uid, day);
     // 援軍：さそわれて来た人が合計3日遊んだら、さそった人に1回だけ知らせる
@@ -174,7 +179,9 @@ export class HmqDB extends DurableObject {
   // 番付：全員分の集計は60秒に1回だけ作り直して覚えておく（開くたびに全員分を読まない＝無料枠の読み込みを使い切らない）
   build(season, kd, sd) {
     const td = jday(), key = season + "|" + kd + "|" + sd + "|" + td, now = Date.now();
-    if (this.cache && this.cache.key === key && now - this.cache.at < 60000) return this.cache;
+    // 人数が増えたら作り直しの間をあける（無料枠：1日500万行の読み込みに収める）。日付ちがいの問い合わせが混ざっても作り直しが続かないよう、4つまで覚える
+    this.caches = this.caches || new Map();
+    { const c = this.caches.get(key); if (c && now - c.at < (c.players < 600 ? 60000 : c.players < 1500 ? 120000 : 300000)) return c; }
     const rows = this.all("SELECT s.uid,u.name,u.kouka,u.age,s.koku,s.quiz,s.battle,s.inv,s.updated FROM stats s JOIN users u ON u.uid=s.uid WHERE s.season=?", season);
     const C = { key, at: now, season, players: rows.length, top: {}, rk: {}, kouka: [], mates: {}, kourou: {}, inv: {}, ages: [], has: {} };
     for (const col of ["koku", "quiz", "battle"]) {
@@ -204,11 +211,12 @@ export class HmqDB extends DurableObject {
     if (DAY.test(sd)) C.shobu = sb(sd);
     if (td !== sd) C.shobuT = sb(td);  // きょうの勝負（いまの順位）
     C.tkkill = this.one("SELECT COUNT(*) AS n FROM tkkill").n;
-    this.cache = C; return C;
+    this.caches.delete(key); this.caches.set(key, C); while (this.caches.size > 4) this.caches.delete(this.caches.keys().next().value); return C;
   }
   rank(q) {
     const season = S(q.season, 8), uid = S(q.uid, 40), kd = S(q.kdate, 10), sd = S(q.sday, 10), myk = S(q.kouka, 20);
-    const C = this.build(season, DAY.test(kd) ? kd : "", DAY.test(sd) ? sd : "");
+    const near = (d) => DAY.test(d) && d >= jday(-8) && d <= jday(1);
+    const C = this.build(/^S\d{1,3}$/.test(season) ? season : "S1", near(kd) ? kd : "", near(sd) ? sd : "");
     const out = { ok: 1, season, players: C.players, koku: C.top.koku, quiz: C.top.quiz, battle: C.top.battle, kouka: C.kouka, tkkill: C.tkkill,
       me: uid ? { koku: C.rk.koku[uid] || null, quiz: C.rk.quiz[uid] || null, battle: C.rk.battle[uid] || null, inv: C.inv[uid] || null, has: !!C.has[uid] } : null, ages: C.ages };
     if (myk) { out.mates = (C.mates[myk] || []).filter((x) => x.uid !== uid).slice(0, 60).map(({ name, v }) => ({ name, v })); out.kourou = (C.kourou[myk] || []).filter((x) => x.uid !== uid).slice(0, 10).map(({ name, kt }) => ({ name, v: kt })); }
@@ -226,7 +234,7 @@ export class HmqDB extends DurableObject {
     const u = await this.auth(b);
     if (b.sync && u) out.sync = await this.sync({ ...b.sync, uid: b.uid, key: b.key });
     if (b.rank) out.rank = this.rank({ ...b.rank, uid: S(b.uid, 40) });
-    if (u) out.inbox = await this.inbox({ uid: b.uid, key: b.key });
+    if (u) out.inbox = await this.inbox({ uid: b.uid, key: b.key, ack: b.ack });
     out.reg = !!u;
     return out;
   }
@@ -242,7 +250,10 @@ export class HmqDB extends DurableObject {
     const sn = this.one("SELECT n FROM sent WHERE fr=? AND too=? AND kind=? AND day=?", from.uid, to, kind, jday());
     if (sn && sn.n >= 3) return { ok: 0, err: "limit" };  // 同じ相手へは1日3通まで
     if (!["hs", "fb"].includes(kind) || !to) return { ok: 0, err: "bad", status: 400 };
-    const body = JSON.stringify(b.body || {}).slice(0, 2000);
+    const o = b.body && typeof b.body === "object" ? b.body : {}, id = S(o.id, 20);
+    const bo = { id, rid: from.uid + id, nm: from.name, k: from.kouka };  // 名前・校下・控えの番号はサーバーの記録から（名前をかたる・同じ勝負を何度も数えさせるのを防ぐ：2026-12-26）
+    if (kind === "hs") { const v = N(o.s, 0, 1000); if (!id || v == null) return { ok: 0, err: "bad", status: 400 }; bo.s = Math.round(v * 10) / 10; } else { if (!id) return { ok: 0, err: "bad", status: 400 }; bo.win = o.win ? 1 : 0; }
+    const body = JSON.stringify(bo);
     const cnt = this.one("SELECT COUNT(*) AS n FROM inbox WHERE uid=?", to).n;
     if (cnt > 300) return { ok: 0, err: "full" };
     this.sql.exec("INSERT INTO inbox(uid,kind,body,created) VALUES(?,?,?,?)", to, kind, body, Date.now());
@@ -268,8 +279,11 @@ export class HmqDB extends DurableObject {
 
   async inbox(b) {
     const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 };
+    // ack＝前の回までに受け取った番号。そこまでを消し、残りを渡す（渡した分は、次に「受け取った」と言われるまで消さない＝返事が途中で切れても無くならない：2026-12-26）
+    const ack = b.ack == null ? null : N(b.ack, 0, 1e15);
+    if (ack) this.sql.exec("DELETE FROM inbox WHERE uid=? AND id<=?", u.uid, ack);
     const rows = this.all("SELECT id,kind,body,created FROM inbox WHERE uid=? ORDER BY id LIMIT 100", u.uid);
-    if (rows.length) this.sql.exec("DELETE FROM inbox WHERE uid=? AND id<=?", u.uid, rows[rows.length - 1].id);
-    return { ok: 1, msgs: rows.map((r) => ({ kind: r.kind, at: r.created, body: JSON.parse(r.body) })) };
+    if (ack == null && rows.length) this.sql.exec("DELETE FROM inbox WHERE uid=? AND id<=?", u.uid, rows[rows.length - 1].id);
+    return { ok: 1, msgs: rows.map((r) => ({ id: r.id, kind: r.kind, at: r.created, body: JSON.parse(r.body) })) };
   }
 }
