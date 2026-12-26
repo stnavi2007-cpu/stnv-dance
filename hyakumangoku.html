@@ -3491,17 +3491,11 @@ function navInit(){
     w._nav=1;window[n]=w});
   /* 覚えていない画面（クイズなど）が開いているかは、画面の中身が入れかわったかで見る（navDirty） */}
 /* ブラウザ（スマホ）の「戻る」：ページの外へ出ないようにし、その画面にある「戻る」ボタン（なければ「ホームへ」）を押したのと同じ動きにする。クイズ中・確認の窓が出ているときは何もしない（2026-12-25 MUSE第214回・第215回） */
-try{if(!history.state)history.replaceState({hmq:0},"")}catch(e){}
-document.addEventListener("click",()=>{try{if(!history.state||history.state.hmq!==1)history.pushState({hmq:1},"")}catch(e){}},true);/* 履歴の足場は、指で押したときに積む（押さずに積んだ足場は、ブラウザが「戻る」で飛ばすため） */
+try{if(!history.state)history.replaceState({hmq:0},"");if(history.state.hmq!==1)history.pushState({hmq:1},"")}catch(e){}/* 開いた時点で足場を1つ積む（iPhoneのSafari・Chromeでは、まだ何も押していなくても戻るスワイプでページの外へ出ない） */
+document.addEventListener("click",()=>{try{if(!history.state||history.state.hmq!==1)history.pushState({hmq:1},"")}catch(e){}},true);document.addEventListener("touchend",()=>{try{if(!history.state||history.state.hmq!==1)history.pushState({hmq:1},"")}catch(e){}},{capture:true,passive:true});/* 指を離したときにも足場を積む（押さずにスワイプだけした人も、戻るでページの外へ出ないように） *//* 履歴の足場は、指で押したときに積む（押さずに積んだ足場は、ブラウザが「戻る」で飛ばすため） */
 /* 2026-12-25 総チェック1班：戻るボタンの探し方を広げる（ホームへ・やめる・NT.close など）。窓が出ていれば窓を閉じる。動いたあとは足場を積み直す */
-window.addEventListener("popstate",()=>{
-  const re=()=>{try{history.pushState({hmq:1},"")}catch(e){}};
-  if(document.querySelector(".qCard,.qGuard"))return re();
-  const vis=b=>b&&b.offsetParent!==null&&!b.disabled;
-  const ip=document.getElementById("ipop");if(ip&&!ip.classList.contains("out")){const x=[ip.querySelector(".ipba"),ip.querySelector(".ipx")].find(vis);if(x)x.click();return re()}
-  const all=[...document.querySelectorAll("button,[onclick]")].filter(vis),oc=e=>e.getAttribute("onclick")||"",tx=e=>(e.textContent||"").replace(/\s+/g,"");
-  const b=all.find(e=>/navBack\(/.test(oc(e)))||all.find(e=>/NT\.close\(|sohoQuit\(|nhRoomX\(|(^|;)\s*home\(\)/.test(oc(e)))||all.find(e=>e.classList.contains("secBack")||e.classList.contains("backb"))||all.find(e=>/^(◀)?(ホームへ|もどる|やめる)$/.test(tx(e)));
-  if(b)b.click();re()});
+/* 2026-12-26 運営「左から右にスワイプすると一番最初に戻る。なくせ。右から左にスワイプしても何も起きない。それと同じにしろ」→ ブラウザの「戻る」（スワイプ・戻るボタン）では何もしない。足場を積み直して、いまの画面のまま */
+window.addEventListener("popstate",()=>{try{history.pushState({hmq:1},"")}catch(e){}});
 /* 「始める」を続けて2回押したとき、2回目が1問目の答えに当たらないようにする（2026-12-25 総チェック1班） */
 var OPT_LOCK=0;document.addEventListener("click",e=>{const t=e.target&&e.target.closest&&e.target.closest(".opt");if(t&&performance.now()<OPT_LOCK){e.stopPropagation();e.preventDefault()}},true);
 function navBack(){let p;if(navDirty()&&NAV_CUR){p=NAV_CUR}else p=NAV.pop();NAV_BK=1;try{if(p)window[p.n](...p.a);else home()}finally{NAV_BK=0}}
