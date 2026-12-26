@@ -2795,7 +2795,7 @@ const NT=(()=>{
  /* 2026-12-16 運営「何点取っても+0.65？意味ない」「自分と比べるなら最初は頑張らない方がいい。おかしい」→ 自分の平均・最高との比べをやめ、種目ごとの目安点（全員同じ）と比べる。
      のび＝0.1＋0.4×（点÷目安点、1.5倍で頭打ち）。0点0.1・目安点で0.5・目安の1.5倍以上で0.7（2026-12-16 運営「1日1も伸びたら60日で70。頭打ちは0.7」→ 毎日最高でも60日で10→52）。
      目安点＝1秒に1問ずつまちがえずに答えた30秒の点（WebKitで21種目を実際に遊ばせて測った）。速さ・れんぞくの倍率をかけた最終の点（g.pt）そのもの。まちがいなしで測ったので、まちがいの引き点の大きさには左右されない */
-  /* 2026-12-25 速さの上乗せを0秒からのグラデーションにした分（1秒1問で約0.91倍）、目安点も0.91倍に *//* 2026-12-25 1回で答える8種目は速さの上乗せが0になる秒数を4秒に → その8種目の目安点を測り直し *//* 2026-12-25 記憶4種目（光った順・逆順・色の順おぼえ・神経衰弱）は「1タップ0.45秒」で測り直し（上手＝0.3秒で約0.65〜0.7） */const NT_RK=[.8,.6,.4,.2]/* 2026-12-27 運営「ノーミスで24問（1問1.25秒）でまずまずはおかしい」：前の見事は1問0.74秒が要った。24問ノーミスで見事に */,NT_REF={sisoku:6986,yontaku:6985,panel:6300,drag:8200,numplus:2300,flick:6985,touchnum:9100,hilo:6984,doubt:6985,colorsw:7966,shinkei:5140,block:7350,blockr:7350,touchcolor:5320,ninja:11200,pair:3300,bird:6972,quickeye:6992,rain:4430,missing:6983,hexa:30000};
+  /* 2026-12-25 速さの上乗せを0秒からのグラデーションにした分（1秒1問で約0.91倍）、目安点も0.91倍に *//* 2026-12-25 1回で答える8種目は速さの上乗せが0になる秒数を4秒に → その8種目の目安点を測り直し *//* 2026-12-25 記憶4種目（光った順・逆順・色の順おぼえ・神経衰弱）は「1タップ0.45秒」で測り直し（上手＝0.3秒で約0.65〜0.7） */const NT_RK=[.8,.6,.4,.2]/* 2026-12-27 運営「ノーミスで24問（1問1.25秒）でまずまずはおかしい」：前の見事は1問0.74秒が要った。24問ノーミスで見事に */,NT_REF={sisoku:7000,yontaku:6500,panel:4375,drag:5500,numplus:1750,flick:7625,touchnum:7125,hilo:7500,doubt:4750,colorsw:7000,shinkei:4250,block:6250,blockr:5625,touchcolor:5625,ninja:6000,pair:2750,bird:5500,quickeye:7500,rain:4375,missing:4375,hexa:12500}/* 2026-12-27 運営「札たし算 6問ノーミスでまだまだにも届かない」：1問にかかる時間（読む・考える・押す）を1種目ずつ見積もって引き直し。見事＝この0.8倍 */;
   function finish(){const g=G;if(!g||g.end)return;g.end=1;g.off.forEach(f=>f());const s=st(),k=g.k,gr=GM[k].ab,pt=g.pt,r=rec(g.day);let up=null,gain=0,nb=0;
   if(g.mode==="day"&&r[gr]&&r[gr].run){const a=s.avg[k]||[0,0],first=!a[0],avg=first?0:a[1]/a[0];nb=!first&&pt>(s.best[k]||0);gain=Math.round((.1+.4*Math.min(1.5,pt/(NT_REF[k]||5000)))*100)/100;
    up=abUp(GRP[gr][1],gain/AB_RATE,1);r[gr]={k,pt,gain:up?up.add:0};s.avg[k]=[a[0]+1,a[1]+pt];s.best[k]=Math.max(s.best[k]||0,pt);save()}
@@ -3646,7 +3646,7 @@ const MASTER={bijutsukan:{who:"御用絵師",g:"大名ドロー",d:"歴代の殿
  ichiba:{who:"商人頭",g:"商い",d:"買った品の合計を出し、お金をならべておつりを渡せ。少ない枚数ほど上手。"},
  koen:{who:"庭師の親方",g:"加賀野菜あわせ",d:"伏せた札をめくり、同じ加賀野菜の組をそろえよ。"},
  shobo:{who:"加賀鳶の頭",g:"線を引いて水を運ぶ",d:"指で線を引いて、用水の水を火事の家まで流せ。全10幕、面は毎回かわる。段が上がると見たことのない難しい面が出て、墨が減り、火が強くなるぞ。水の流れを読むのが火消しの腕よ。"}};
-const PRAISE=[[.9,"見事",["見事であった！","天晴れじゃ。","申し分のない腕前よ。"]],[.7,"上々",["上々じゃな。","なかなかやるのう。","筋がよい。"]],[.5,"まずまず",["まずまずといったところか。","悪くはないが、まだ伸びるはずじゃ。","もうひと踏ん張りじゃな。"]],[.3,"まだまだ",["まだまだじゃのう。","精進が足らぬ。","出直してまいれ。"]],[0,"未熟",["話にならぬ！","なんじゃ、その体たらくは。"]]];
+const PRAISE=[[.9,"見事",["見事であった！","天晴れじゃ。","申し分のない腕前よ。"]],[.7,"上々",["上々じゃな。","なかなかやるのう。","筋がよい。"]],[.5,"まずまず",["まずまずといったところか。","悪くはないが、まだ伸びるはずじゃ。","もうひと踏ん張りじゃな。"]],[.3,"まだまだ",["まだまだじゃのう。","精進が足らぬ。","出直してまいれ。"]],[0,"まだまだ",["話にならぬ！","なんじゃ、その体たらくは。"]]];
 // 「見事」なら3〜4回で次の段（どの段でも同じ）。成績が下がるほど回数が増える
 const EXPG=[[.9,25,34],[.7,15,20],[.5,8,12],[.3,3,6],[0,0,2]];
 const FUSHIN_TEST=false; // 本番（2026-11-22 運営決定）。試すときだけ true
@@ -3688,8 +3688,8 @@ function mgPre(){const base={...MG,timers:[]};const W=window,o=[W.setInterval,W.
   if(!rule){mgStart();return}rule+=rkOf(MG.gk||MG.id,MG);MG.rule=rule;
   infoPop({title:mgHowT(title),body:rule,btn:"はじめる",back:mgBack,onClose:()=>{const t=MG.title,ru=MG.rule;MG={...base,timers:[],rule:ru,title:t};mgStart(mgRuleChip)}})}
 /* 評価の目安の点（2026-12-27 運営「何点から何点は上々とか、評価値を出した方がいい」）。遊び方と結果の画面に出す。pts があれば、とった評価を光らせる */
-function rkTbl(b,pts,T){if(!b)return "";T=T||PRAISE.slice(0,4).map(x=>x[0]);let hit=-1;if(pts!=null)hit=T.findIndex(x=>pts>=Math.ceil(b*x));
-  return `<div class="rkT" style="display:flex;gap:4px;margin:10px 0 4px">${T.map((x,i)=>[x,i]).reverse().map(([x,i])=>`<div style="flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;border-radius:8px;padding:6px 1px;line-height:1.35;border:1px solid ${i===hit?"#ffd76a":"#5a4a22"};background:${i===hit?"#ffd76a":"#2a2211"};color:${i===hit?"#241a06":"#d8c8a8"}"><b style="display:block;font-size:12px;white-space:nowrap">${PRAISE[i][1]}</b><span style="font-size:12px;font-weight:800;white-space:nowrap">${fmt(Math.ceil(b*x))}〜</span></div>`).join("")}</div>`}
+function rkTbl(b,pts,T){if(!b)return "";T=T||PRAISE.slice(0,4).map(x=>x[0]);let hit=-1;if(pts!=null){hit=T.findIndex(x=>pts>=Math.ceil(b*x));if(hit<0)hit=T.length-1}/* いちばん下の評価は「〜○点」：どんなに低くても まだまだ（2026-12-27 運営） */
+  return `<div class="rkT" style="display:flex;gap:4px;margin:10px 0 4px">${T.map((x,i)=>[x,i]).reverse().map(([x,i])=>`<div style="flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;border-radius:8px;padding:6px 1px;line-height:1.35;border:1px solid ${i===hit?"#ffd76a":"#5a4a22"};background:${i===hit?"#ffd76a":"#2a2211"};color:${i===hit?"#241a06":"#d8c8a8"}"><b style="display:block;font-size:12px;white-space:nowrap">${PRAISE[i][1]}</b><span style="font-size:12px;font-weight:800;white-space:nowrap">${i===T.length-1?"〜"+fmt(Math.ceil(b*T[i-1])-1):fmt(Math.ceil(b*x))+"〜"}</span></div>`).join("")}</div>`}
 const rkOf=(k,m,pts)=>rkTbl((SB_BASE[k]||0)*(m?fsGrow(k,m):1),pts);
 function mgRuleEl(){const h=app.querySelector(".card > .row");const r=h&&h.nextElementSibling;return r&&r.classList.contains("mute")?r:null}
 const mgHowT=t=>t+'　<span style="white-space:nowrap">遊び方</span>';  /* 「遊び方」の途中で折り返さない */
@@ -4992,7 +4992,7 @@ function tstAgain(){const t=TEST_RUN;if(!t)return home();if(t.kind==="mini")retu
 function tstBack(){TEST_RUN=null;if(ADM_LAST){ADM_RET=ADM_LAST;NH_TAB=4}home()}
 function tstName(){const t=TEST_RUN;if(!t)return "";return t.kind==="mini"?(MINI.find(x=>x.k===t.k)||{}).n:`${MASTER[t.id].g}（${DAN[t.lv]}）`}
 function tstEnd(ratio,pts){const word=PRAISE.find(x=>ratio>=x[0]);const p=pts!=null?pts:window.__pts,rk=p!=null&&TEST_RUN?rkOf(TEST_RUN.k||TEST_RUN.id,MG,Math.round(p)):"";MG=null;hd();abar.className="abar";
-  app.innerHTML=`<div class="card center"><h2>🧪 試作：${tstName()}</h2>${p!=null?`<div class="sbPts">${fmt(Math.round(p))}<small>点</small></div>`+rk:""}<div class="master big2">出来：<b>${word?word[1]:"未熟"}</b></div><div class="mute">試作なので、石・回数・腕前には入りません。</div>
+  app.innerHTML=`<div class="card center"><h2>🧪 試作：${tstName()}</h2>${p!=null?`<div class="sbPts">${fmt(Math.round(p))}<small>点</small></div>`+rk:""}<div class="master big2">出来：<b>${word?word[1]:"まだまだ"}</b></div><div class="mute">試作なので、石・回数・腕前には入りません。</div>
   <button class="pri" style="margin-top:10px" onclick="tstAgain()">もう一度</button><button class="backb" onclick="tstBack()">${YA("l")} 試作パネルへもどる</button></div>`}
 
 /* ===== 効果音と振動（音源ファイルなし・その場で鳴らす） ===== */
