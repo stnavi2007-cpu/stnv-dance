@@ -28,7 +28,7 @@ export default {
       if (t.length > 20000) return json(req, { ok: 0, err: "big" }, 413);
       try { body = JSON.parse(t || "{}"); } catch { return json(req, { ok: 0, err: "json" }, 400); }
     }
-    const stub = env.DB.get(env.DB.idFromName("main"));
+    const stub = env.DB.get(env.DB.idFromName("s1"));
     const res = await stub.api(url.pathname.slice(5), Object.fromEntries(url.searchParams), body, req.headers.get("CF-Connecting-IP") || "");
     return json(req, res, res && res.status ? res.status : 200);
   },
@@ -67,6 +67,7 @@ export class HmqDB extends DurableObject {
       CREATE TABLE IF NOT EXISTS inbox(id INTEGER PRIMARY KEY AUTOINCREMENT, uid TEXT, kind TEXT, body TEXT, created INT);
       CREATE INDEX IF NOT EXISTS inbox_uid ON inbox(uid);
       CREATE TABLE IF NOT EXISTS credited(uid TEXT PRIMARY KEY, inviter TEXT, at INT);
+      CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
       CREATE TABLE IF NOT EXISTS tkkill(uid TEXT PRIMARY KEY, at INT);
       CREATE TABLE IF NOT EXISTS shobu(uid TEXT, day TEXT, pts INT, PRIMARY KEY(uid,day));
     `);
@@ -98,13 +99,15 @@ export class HmqDB extends DurableObject {
 
   async api(path, q, b, ip) {
     try {
+      if (b && b.v !== "s1") return { ok: 0, err: "old", status: 400 }; // 前の版を開いたままのスマホの記録は、新しい季の箱に入れない（石や名前が混ざるため）
       switch (path) {
+        case "open": return await this.open();
         case "time": return { ok: 1, now: Date.now() };
         case "name": { const k = NK(S(q.name, 40)); const u = k && this.one("SELECT uid FROM users WHERE nk=? AND uid<>?", k, S(q.uid, 40)); return { ok: 1, taken: !!u }; }
         case "reg": return await this.reg(b);
         case "sync": return await this.sync(b);
         case "kentei": return await this.kentei(b);
-        case "shobu": { const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 }; const d = S(b.day, 10), p = N(b.pts, 0, 100000); if (!DAY.test(d) || (d !== jday() && d !== jday(-1)) || p == null) return { ok: 0, err: "bad", status: 400 }; this.sql.exec("INSERT OR IGNORE INTO shobu VALUES(?,?,?)", u.uid, d, Math.round(p * 10) / 10); return { ok: 1 }; }
+        case "shobu": { const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 }; const d = S(b.day, 10), p = N(b.pts, 0, 3000); if (!DAY.test(d) || (d !== jday() && d !== jday(-1)) || p == null) return { ok: 0, err: "bad", status: 400 }; this.sql.exec("INSERT OR IGNORE INTO shobu VALUES(?,?,?)", u.uid, d, Math.round(p * 10) / 10); return { ok: 1 }; }
         case "rank": return this.rank(q);
         case "tick": return await this.tick(b);
         case "send": return await this.send(b, ip);
@@ -113,6 +116,31 @@ export class HmqDB extends DurableObject {
         default: return { ok: 0, err: "path", status: 404 };
       }
     } catch (e) { return { ok: 0, err: "server", msg: String(e && e.message || e).slice(0, 120), status: 500 }; }
+  }
+
+  // 開幕の門（2026-12-26 たけさん「あくまでもトレイラーのあとに公開で！」）。ジャミンでトレイラーの再生を押すと remote/hq に {on:true, at:押した時刻} が入る。
+  // 押してから33秒（動画30秒＋終わりの画面）たつまでは開けない。時刻だけでは絶対に開かない。12/27 15:00 より前の合図はリハーサルとみなして無視。
+  // go:true は、たけさんのスマホの「いますぐ開く」。開いて2時間たったら meta に残し、あとは合図の置き場が無くなっても開いたまま。
+  async open() {
+    if (this.opened || (this.opened = !!this.one("SELECT v FROM meta WHERE k='open'"))) return { ok: 1, open: true };
+    const now = Date.now();
+    if (!this.hq || (Math.abs(now - this.hqAt) > 2000 && Math.abs(now - this.hqTry) > 1500)) {  // 1人が聞きに行くあいだ、ほかの人には直前の答えを返す
+      this.hqTry = now;
+      try {
+          const r = await fetch("https://firestore.googleapis.com/v1/projects/jammin-game/databases/(default)/documents/remote/hq?key=AIzaSyAwEDo3jiR8Gcju5LFHvd1hQbhdonKm7dM", { signal: AbortSignal.timeout(5000) });
+          if (r.status !== 200 && r.status !== 404) throw 0;
+          const f = (r.status === 200 && (await r.json()).fields) || {};
+          this.hq = { on: !!(f.on && f.on.booleanValue), go: !!(f.go && f.go.booleanValue), at: Number((f.at && (f.at.integerValue || f.at.doubleValue)) || 0) }; this.hqAt = Date.now();
+      } catch (e) {}
+    }
+    if (!this.hq || now - this.hqAt > 60000) return { ok: 0, err: "hq" };
+    const h = this.hq;
+    if (!h.on || h.at < Date.UTC(2026, 11, 27, 6)) { this.hqOpen = false; return { ok: 1, open: false, sig: h.on ? 1 : 0 }; }
+    const wait = h.go || this.hqOpen ? 0 : Math.max(0, h.at + 33000 - Date.now());
+    if (wait) return { ok: 1, open: false, wait };
+    this.hqOpen = true;
+    if (Date.now() - h.at > 7200e3) { this.sql.exec("INSERT OR IGNORE INTO meta VALUES('open',?)", String(Date.now())); this.opened = true; }
+    return { ok: 1, open: true };
   }
 
   // 登録・名前/校下の変更：はじめての uid は key を覚える。名前は全員でかぶらないように

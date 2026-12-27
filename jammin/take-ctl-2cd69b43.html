@@ -167,7 +167,7 @@ input.rng{padding:0;height:34px;border:0;background:none;accent-color:#e8ff00;ma
   <div id="roll2"></div>
 </div>
 <div class="pg tt hide" id="pTt"></div>
-<div class="pg hide" id="pAg"><button class="bt go" id="agRe" style="width:100%;font-size:17px;padding:12px">🔄 最新にする</button><div class="agst" id="agSt"></div><div id="agB"></div></div>
+<div class="pg hide" id="pAg"><button class="bt go" id="agRe" style="width:100%;font-size:17px;padding:12px">🔄 最新にする</button><div class="agst" id="agSt"></div><div id="agB"></div><div class="agh">⚔️ 百万石クエスト</div><div class="agc"><h4 id="hqSt">確かめています…</h4><div class="g2"><button class="bt go" id="hqGo">いますぐ開く</button><button class="bt stop" id="hqNo">閉じる</button></div></div></div>
 <div class="sheet hide" id="yomiSh"><div class="in"><div style="font-size:20px;font-weight:900" id="yomiNm"></div><input id="yomiTx" placeholder="ふりがな（ひらがな）" autocomplete="off" style="width:100%;margin-top:8px;background:#0b0b0b;color:#fff;border:1px solid #444;border-radius:10px;font-size:18px;padding:12px"><div class="g2"><button class="bt" id="yomiNo">閉じる</button><button class="bt go" id="yomiOk">保存</button></div></div></div>
 <div class="sheet hide" id="memoSh"><div class="in"><select id="memoSel"></select><textarea id="memoTx" placeholder="この場面で伝えること"></textarea><div class="g3"><button class="bt" id="memoDel">消す</button><button class="bt" id="memoNo">閉じる</button><button class="bt go" id="memoOk">保存</button></div></div></div>
 <div class="pg hide" id="pMon"><div class="hide"><div class="monw" id="monW"><iframe id="monF" srcdoc="<!DOCTYPE html><html><head></head><body></body></html>"></iframe><div class="monmsg" id="monMsg">つないでいます…</div></div><div id="roll"></div></div><div class="audw"><div class="audh">👀 観客のスマホに見えている画面</div><iframe id="audF" title="観客の画面"></iframe></div></div>
@@ -184,6 +184,11 @@ let S=null,at=0,tab='op',ttCur=-1;
 /* タブ */
 function go(t){tab=t;if(mode!=='main')return;$('tOp').classList.toggle('on',t==='op');$('tTt').classList.toggle('on',t==='tt');$('tAg').classList.toggle('on',t==='ag');$('pOp').classList.toggle('hide',t!=='op');$('pTt').classList.toggle('hide',t!=='tt');$('pAg').classList.toggle('hide',t!=='ag');agTimer(t==='ag');
   if(t==='tt'){renderTT(true)}scrollTo(0,0);if(t==='tt')setTimeout(()=>{const c=$('pTt').querySelector('.cur');if(c)c.scrollIntoView({block:'center'})},30)}
+/* 2026-12-26 百万石クエストの門：ふだんはトレイラーの再生で自動で開く。合図が届かなかったときだけ、ここで開く */
+let hqD=null;const HQ0=Date.UTC(2026,11,27,6,0);function hqPaint(){const d=hqD,on=!!(d&&d.on),w=on&&!d.go?Math.max(0,Math.ceil((d.at+33000-Date.now())/1000)):0;$('hqSt').textContent=!on?'🔒 閉じています':d.at<HQ0?'🔒 閉じています（リハーサルの合図は無視）':w?'🎬 トレイラー中　あと'+w+'秒で開きます':'✅ 開いています'}
+setInterval(hqPaint,1000);onSnapshot(doc(db,'remote','hq'),s=>{hqD=s.exists()?s.data():null;hqPaint()},()=>{$('hqSt').textContent='つながっていません'});
+$('hqGo').onclick=()=>{if(Date.now()<HQ0)return toast('12/27の15:00から使えます');if(confirm('百万石クエストを、いますぐ開きますか？\n（トレイラーのあとに押してください）'))setDoc(doc(db,'remote','hq'),{on:true,go:true,at:Date.now()}).then(()=>toast('開きました')).catch(()=>toast('できませんでした。電波を確かめてください。'))};
+$('hqNo').onclick=()=>{if(confirm('百万石クエストを閉じますか？\n（もう入った人は遊べます）'))setDoc(doc(db,'remote','hq'),{on:false,at:Date.now()}).then(()=>toast('閉じました')).catch(()=>toast('できませんでした。電波を確かめてください。'))};
 $('tOp').onclick=()=>go('op');$('tTt').onclick=()=>go('tt');$('tAg').onclick=()=>go('ag');
 /* 2026-12-26 運営「いいね対象とかどのチームがどれだけいいねが入ったかわかるのとか、ゲームで誰が一番なのとか見れるボタン」：たけさんだけが見る集計（観客・本番画面には出さない） */
 const QGN=[null,'向きはじき','加賀野菜あわせ','忍者寺の抜け道','加賀鳶はしご乗り'];let agT=null,agBusy=false;
