@@ -2093,7 +2093,14 @@ async function srvCall(p,body,ms){if(!SRV)return null;const c=typeof AbortContro
   try{const r=await fetch(SRV+"/api/"+p,body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,v:"s1"}),signal:c&&c.signal}:{signal:c&&c.signal});return await r.json()}catch(e){return null}finally{clearTimeout(t)}}
 let SRV_RANK=null;try{const c=JSON.parse(localStorage.getItem("hmq_rank")||"null");if(c&&c.ok)SRV_RANK=c}catch(e){}
 const srvRankOk=()=>srvOn()&&SRV_RANK&&SRV_RANK.season===SEASON_ID;
-async function srvReg(){if(!srvOn()||!S.name||!S.lock)return null;{const n=nmFix(S.name);if(n&&n!==S.name){S.name=n;save()}}const r=await srvCall("reg",{...srvAuth(),name:S.name,kouka:kF(),age:S.age||0,g:S.g||"",invBy:S.invBy||""});
+/* 人間かどうかの確認（Cloudflare Turnstile・2026-12-29 運営「やれ」）：はじめての登録のとき、サーバーが求めたときだけ動く。
+   ふつうは何も出ずに終わる。機械かもしれないと見られたときだけ、確認の箱を出す。遊んでいる最中は待つ */
+let TS_P=null;function tsLoad(){if(window.turnstile)return Promise.resolve(true);if(TS_P)return TS_P;TS_P=new Promise(ok=>{const s=document.createElement("script");const end=v=>{if(!v){TS_P=null;s.remove()}ok(v)};s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.async=true;s.onload=()=>end(!!window.turnstile);s.onerror=()=>end(false);setTimeout(()=>{if(!window.turnstile)end(false)},12000);document.head.appendChild(s)});return TS_P}
+async function tsToken(site){while(playing())await new Promise(r=>setTimeout(r,1000));if(!await tsLoad())return "";
+  return new Promise(ok=>{const w=document.createElement("div");w.id="tsW";w.setAttribute("data-noruby","");w.style.cssText="position:fixed;inset:0;z-index:2147482000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;pointer-events:none";w.innerHTML='<b style="display:none;color:#ffd76a;font-size:18px">参加の確認</b><div></div>';document.body.appendChild(w);
+    let id=null,done=0;const show=v=>{w.style.background=v?"rgba(10,7,4,.86)":"";w.style.pointerEvents=v?"auto":"none";w.firstChild.style.display=v?"":"none"},end=t=>{if(done)return;done=1;clearTimeout(tm);try{if(id!=null)turnstile.remove(id)}catch(e){}w.remove();ok(t||"")},tm=setTimeout(()=>end(""),120000);
+    try{id=turnstile.render(w.lastChild,{sitekey:site,action:"reg",theme:"dark",language:"ja",appearance:"interaction-only",callback:end,"before-interactive-callback":()=>show(1),"after-interactive-callback":()=>show(0),"error-callback":()=>{end("");return true},"timeout-callback":()=>end(""),"unsupported-callback":()=>end("")})}catch(e){end("")}})}
+async function srvReg(){if(!srvOn()||!S.name||!S.lock)return null;{const n=nmFix(S.name);if(n&&n!==S.name){S.name=n;save()}}const bd={...srvAuth(),name:S.name,kouka:kF(),age:S.age||0,g:S.g||"",invBy:S.invBy||""};let r=await srvCall("reg",bd);if(r&&r.err==="human"&&r.site){const t=await tsToken(r.site);r=t?await srvCall("reg",{...bd,ts:t},12000):r;if(!r||!r.ok&&!r.taken)toast("参加の確認ができませんでした")}
   if(r&&r.ok){if(r.name&&r.name!==S.name)S.name=r.name;S.srvReg=S.name+"|"+kF();save()}return r}
 /* 送る記録：前に送った分から変わっていなければ null（送らない＝無料枠の節約） */
 function srvSyncBody(){if(!S.lock||!S.name||S.srvReg!==S.name+"|"+kF())return null;

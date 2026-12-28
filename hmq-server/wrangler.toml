@@ -2,6 +2,11 @@ name = "hmq-server"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 
+# 人間かどうかの確認（Turnstile）。TS_SITE は公開してよい鍵。秘密の鍵 TS_SECRET は GitHub に書かず、Cloudflare の画面で Secret として入れる。
+# どちらかが空のあいだは、確認なしで登録できる（前と同じ）
+[vars]
+TS_SITE = ""
+
 [[durable_objects.bindings]]
 name = "DB"
 class_name = "HmqDB"

@@ -104,7 +104,7 @@ export class HmqDB extends DurableObject {
         case "open": return await this.open();
         case "time": return { ok: 1, now: Date.now() };
         case "name": { const k = NK(S(q.name, 40)); const u = k && this.one("SELECT uid FROM users WHERE nk=? AND uid<>?", k, S(q.uid, 40)); return { ok: 1, taken: !!u }; }
-        case "reg": return await this.reg(b);
+        case "reg": return await this.reg(b, ip);
         case "sync": return await this.sync(b);
         case "kentei": return await this.kentei(b);
         case "shobu": { const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 }; const d = S(b.day, 10), p = N(b.pts, 0, 3000); if (!DAY.test(d) || (d !== jday() && d !== jday(-1)) || p == null) return { ok: 0, err: "bad", status: 400 }; this.sql.exec("INSERT OR IGNORE INTO shobu VALUES(?,?,?)", u.uid, d, Math.round(p * 10) / 10); return { ok: 1 }; }
@@ -144,12 +144,32 @@ export class HmqDB extends DurableObject {
   }
 
   // 登録・名前/校下の変更：はじめての uid は key を覚える。名前は全員でかぶらないように
-  async reg(b) {
+  // 人間かどうかの確認（Cloudflare Turnstile・2026-12-29 たけさん「やれ」）：はじめて登録する人だけ。もう登録ずみの人には何も出ない。
+  // TS_SITE（wrangler.toml・公開してよい鍵）と TS_SECRET（Cloudflare の画面で入れる秘密の鍵）の両方が入ったときだけ働く。
+  async human(b, ip) {
+    if (!this.env.TS_SITE || !this.env.TS_SECRET) return null;
+    const ng = { ok: 0, err: "human", site: this.env.TS_SITE }, t = String((b && b.ts) || "");
+    if (!t || t.length > 2048) return ng;
+    try {
+      const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ secret: this.env.TS_SECRET, response: t, ...(ip ? { remoteip: ip } : {}) }), signal: AbortSignal.timeout(5000) });
+      const j = await r.json();
+      if (j.success) return null;
+      console.log("turnstile", JSON.stringify(j["error-codes"] || []));
+      return ng;
+    } catch (e) { return { ok: 0, err: "human_net" }; }  // 確認の窓口につながらないときは通さず、次の回にやり直す
+  }
+
+  async reg(b, ip) {
     const uid = S(b.uid, 40), key = S(b.key, 80), name = NM(S(b.name, 40)), nk = NK(name);
     if (uid.length < 8 || key.length < 16 || !name) return { ok: 0, err: "bad", status: 400 };
     const kh = await sha(uid + ":" + key);
-    const cur = this.one("SELECT * FROM users WHERE uid=?", uid);
+    let cur = this.one("SELECT * FROM users WHERE uid=?", uid);
     if (cur && cur.kh !== kh) return { ok: 0, err: "auth", status: 401 };
+    if (!cur) {
+      if (this.one("SELECT uid FROM users WHERE nk=? OR name=?", nk, name)) return { ok: 0, taken: 1 };  // 名前のかぶりは、確認の前に返す
+      const ng = await this.human(b, ip); if (ng) return ng;
+      cur = this.one("SELECT * FROM users WHERE uid=?", uid); if (cur && cur.kh !== kh) return { ok: 0, err: "auth", status: 401 };  // 確認を待つ間に同じ番号が入っていないか見直す
+    }
     const other = this.one("SELECT uid FROM users WHERE (nk=? OR name=?) AND uid<>?", nk, name, uid);
     if (other && other.uid !== uid) return { ok: 0, taken: 1 };
     const kouka = clean(b.kouka, 20), age = N(b.age, 0, 120) || 0, g = clean(b.g, 4);
