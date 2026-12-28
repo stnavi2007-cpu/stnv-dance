@@ -2371,7 +2371,7 @@ function invKeep(){const i=invRaw("i").slice(0,40);if(S.lock||!i||myUid().starts
 
 /* ---------- 位で開く（はじめての人から） ---------- */
 const RKFX={2:"すごろく・校下の内政"};
-const opn=r=>FUSHIN_TEST||!S.start||RL()>=r,lk=(r,h)=>opn(r)?h:"",LK=r=>opn(r)?"":' style="display:none"';
+const opn=r=>FUSHIN_TEST||ADMIN_ON||!S.start||RL()>=r,/* テスト版は位に関係なく全部開く（2026-12-28） */lk=(r,h)=>opn(r)?h:"",LK=r=>opn(r)?"":' style="display:none"';
 function unlockCard(){if(!S.start)return "";const nx=Object.keys(RKFX).map(Number).find(r=>RL()<r);
   return nx?`<div class="card"><div class="mute">🔒 「${TITLES[nx][1]}」になると${RKFX[nx]}が開きます</div></div>`:""}
 /* ---------- きょうの一問（登録の前にまず遊ぶ） ---------- */
@@ -2955,7 +2955,7 @@ function nhPrize(){const r=dayRec();if(r.nhPrize){toast("きょうの御褒美�
  r.nhPrize=1;const g="+"+f1(addKoku(15,"きょうの御褒美",0,1))+"石"/* 倍率をかけず15石ちょうど *//* 2026-12-09 運営：50→15石 */;save();hd();try{SE("win")}catch(e){}
  infoPop({title:"きょうの御褒美",body:`<div class="nhPzBig"></div><p style="text-align:center;font-size:22px;font-weight:900;color:#ffd76a">${g}</p><p class="mute" style="text-align:center">6つ全部 遊びました。またあした！</p>`});homeNew()}
 
-function home(){{const p=document.getElementById("nhP"+NH_TAB);if(p)NH_POS[NH_TAB]=p.scrollTop}/* 描き直しても、見ていた高さのまま（2026-12-27 運営「画面トップに移動させるな」） */srvTick();if(typeof ktSrv==="function")setTimeout(ktSrv,0);if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQuit==="function"&&document.getElementById("sohoW"))sohoQuit(true);if(typeof hsBonusGive==="function")setTimeout(hsBonusGive,400);if(typeof fbPendPop==="function")setTimeout(fbPendPop,900);if(typeof shobuResPop==="function")setTimeout(shobuResPop,700);abar.className="abar";seasonCheck();if(S.lock&&S.name&&seasonOver())return seasonResult();if(VIEW!=="home"&&!HUB_KEEP){HUB_SEC="";HUB_GRP=HUB_RET||""}HUB_RET="";HUB_KEEP=0;if(!S.lock)return (!S.name&&!S.trialDay&&!S.hsBonus)?trial():register();/* 10問クイズ・札バトルから来た人は、もう遊んでいるので試しの一問は出さない（2026-12-25） */if(REG.fin||!S.name||!S.age){REG.fin=1;REG.step=1;return register()}trialPay();bgTick();msDay("login");
+function home(){admPend();{const p=document.getElementById("nhP"+NH_TAB);if(p)NH_POS[NH_TAB]=p.scrollTop}/* 描き直しても、見ていた高さのまま（2026-12-27 運営「画面トップに移動させるな」） */srvTick();if(typeof ktSrv==="function")setTimeout(ktSrv,0);if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQuit==="function"&&document.getElementById("sohoW"))sohoQuit(true);if(typeof hsBonusGive==="function")setTimeout(hsBonusGive,400);if(typeof fbPendPop==="function")setTimeout(fbPendPop,900);if(typeof shobuResPop==="function")setTimeout(shobuResPop,700);abar.className="abar";seasonCheck();if(S.lock&&S.name&&seasonOver())return seasonResult();if(VIEW!=="home"&&!HUB_KEEP){HUB_SEC="";HUB_GRP=HUB_RET||""}HUB_RET="";HUB_KEEP=0;if(!S.lock)return (!S.name&&!S.trialDay&&!S.hsBonus)?trial():register();/* 10問クイズ・札バトルから来た人は、もう遊んでいるので試しの一問は出さない（2026-12-25） */if(REG.fin||!S.name||!S.age){REG.fin=1;REG.step=1;return register()}trialPay();bgTick();msDay("login");
   dailyTick();kayoiStamp();
   const r=dayRec(),rk=ranking(),myI=rk.findIndex(x=>x.k===kF()),my=rk[myI],t=totals();rkSnap(rk);const rem=Math.max(0,GOAL-t.koku),fin=rem>0&&rem<=FIN_REM;
   const nk=nyQ();
@@ -3443,9 +3443,13 @@ function kagaNext(){if(K.done||!$("#veg"))return;if(!K.deck.length)K.deck=deck()
 function kagaJudge(right){if(K.done||K._gate||K.lock||sbNow()<(K.frz||0))return;K.lock=1;const ok=right===K.cur.ok,f=$("#flash");try{SE(ok?"ok":"ng")}catch(e){}f.className="flash "+(ok?"ok":"ng");setTimeout(()=>f.className="flash",300);
   ok?K.ok++:K.ng++;{const rt=sbNow()-(K.t0||sbNow());K.pts=(K.pts||0)+(ok?60+sbS(rt,.5,2,40):-150);if(!ok)K.frz=sbNow()+800}$("#kok").textContent=K.ok;$("#kng").textContent=K.ng;if(!ok)toast(`${K.cur.v[0]} は ${K.cur.ok?"加賀野菜です":"加賀野菜ではありません"}`);
   const v=$("#veg");v.style.transition="transform .18s";v.style.transform=`translateX(${right?"120%":"-320%"})`;setTimeout(kagaNext,ok?180:800)}
-function swipe(el){let sx=0,dx=0;el.addEventListener("touchstart",e=>{sx=e.touches[0].clientX;dx=0},{passive:true});
-  el.addEventListener("touchmove",e=>{dx=e.touches[0].clientX-sx;el.style.transition="none";el.style.transform=`translateX(calc(-50% + ${dx}px)) rotate(${dx/15}deg)`},{passive:true});
-  el.addEventListener("touchend",()=>{if(Math.abs(dx)>70)kagaJudge(dx>0);else{el.style.transition="transform .15s";el.style.transform="translateX(-50%)"}})}
+/* 2026-12-28 運営「加賀野菜仕分け、スワイプさせてくれや。ボタンとスワイプどちらでも」：野菜の札だけでなく、絵の枠のどこからでも指で左右に払える（指について札が動く）。止まっている間に払ったら札は戻る */
+function swipe(el){const st=$("#stage")||el;st.style.touchAction="none";let sx=null,dx=0,id=null;
+  const back=()=>{el.style.transition="transform .15s";el.style.transform="translateX(-50%)"};
+  st.addEventListener("pointerdown",e=>{if(!K||K.done||K._gate)return;sx=e.clientX;dx=0;id=e.pointerId;try{st.setPointerCapture(id)}catch(x){}});
+  st.addEventListener("pointermove",e=>{if(sx==null||e.pointerId!==id)return;dx=e.clientX-sx;el.style.transition="none";el.style.transform=`translateX(calc(-50% + ${dx}px)) rotate(${dx/15}deg)`});
+  st.addEventListener("pointerup",e=>{if(sx==null||e.pointerId!==id)return;sx=null;if(Math.abs(dx)>55){const n=K.ok+K.ng;kagaJudge(dx>0);if(K.ok+K.ng===n)back()}else back()});
+  st.addEventListener("pointercancel",()=>{sx=null;back()})}
 function kagaQuit(){if(!K||K.done||K._gate)return;const k=K;infoPop({title:"確認",body:`<p class="center">やめますか？<br>この回は使ったことになり、石は0です。</p>`,btn:"やめる",onClose:()=>{if(K!==k||k.done||k._gate)return;k.done=true;k.timer&&k.timer();abar.className="abar";
   if(TEST_RUN)return tstEnd(0,0);if(k.shobu){MG={t:0,timers:[]};return shobuEnd(0,0)}secOpen("mini")},back:()=>{},backT:"つづける"})}
 function kagaFinish(){if(K.done||K._gate)return;K._gate=1;K.timer&&K.timer();endGate("終了！",kagaFinish0)}
@@ -3516,9 +3520,11 @@ function gConfirm(msg,okT,fn){infoPop({title:"確認",body:msg,btn:okT||"はい"
 var ADM_RET=null,ADM_LAST=null;
 function admBtn(o){const L=[...document.querySelectorAll("#nhP4 .testp button")].filter(b=>b.getAttribute("onclick")===o.k);return L[o.n]||L[0]}
 function admAlign(){const o=ADM_RET;if(!o)return;const go=()=>{if(ADM_RET!==o||NH_TAB!==4)return;const b=admBtn(o),p=document.getElementById("nhP4");if(b&&p){const d=b.getBoundingClientRect().top-o.top;if(Math.abs(d)>1)p.scrollTop+=d}};
- go();requestAnimationFrame(go);[60,220,420].forEach(t=>setTimeout(go,t));setTimeout(()=>{if(ADM_RET===o)ADM_RET=null},460)}
+ go();requestAnimationFrame(go);[60,220,420,700,1000,1400].forEach(t=>setTimeout(go,t));setTimeout(()=>{if(ADM_RET===o)ADM_RET=null;o.pend=0},1450)}
+/* 2026-12-28 運営「ここで押して戻るしたら上にずれる」：パネルのボタンで遊んで、どの「もどる」でホームへ戻っても、押したボタンが同じ高さに来るように */
+function admPend(){if(ADMIN_ON&&ADM_LAST&&ADM_LAST.pend&&!document.getElementById("nh")){ADM_RET=ADM_LAST;NH_TAB=4}}
 if(ADMIN_ON)document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".testp button");if(!b)return;const k=b.getAttribute("onclick"),L=[...document.querySelectorAll(".testp button")].filter(x=>x.getAttribute("onclick")===k),r=b.getBoundingClientRect(),inH=!!b.closest("#nh");
- const o={k,n:Math.max(0,L.indexOf(b)),top:inH?r.top:innerHeight*.45};ADM_LAST=ADM_RET=o;NH_TAB=4;const T=$("#toast"),t0=T&&T.textContent,lab=(b.firstChild&&b.childNodes.length>1&&b.querySelector("small")?b.cloneNode(true):b);
+ const o={k,n:Math.max(0,L.indexOf(b)),top:inH?r.top:innerHeight*.45,pend:1};ADM_LAST=ADM_RET=o;NH_TAB=4;const T=$("#toast"),t0=T&&T.textContent,lab=(b.firstChild&&b.childNodes.length>1&&b.querySelector("small")?b.cloneNode(true):b);
  setTimeout(()=>{if(document.getElementById("nh")){admAlign();const z=admBtn(o);if(z){z.classList.remove("admHit");void z.offsetWidth;z.classList.add("admHit")}
    if(!document.querySelector("#ipop,.nhRoomOv,#hrRev")&&!(T&&T.classList.contains("on")&&T.textContent!==t0)&&!document.querySelector(".ntHost,#sohoW")&&!/NT\.play|tkGo|TST_LV/.test(k)){const c=b.cloneNode(true);c.querySelectorAll("rt,rp,small").forEach(x=>x.remove());toast(c.textContent.trim())}}},0)},true);
 document.addEventListener("touchstart",()=>{ADM_RET=null},{capture:true,passive:true});
@@ -5452,7 +5458,7 @@ function sgMigrate(R){if(!R||R.v===2)return;const P=SG_PRE.length,old=R.pos<P?SG
 function sgPerk(){const c=AB("chiryaku"),k=AB("kyoyo"),s=AB("sanyo"),t=AB("tosotsu");return {rr:c>=60?2:c>=30?1:0,mk:k>=60?2:k>=30?1:0,bonus:Math.round(s*.5*10)/10,tos:t}}
 /* 試作のあいだ（ADMIN_ON）はサイコロ無限（2026-12-01 運営） */
 function sgLeft(){return (FUSHIN_TEST||(typeof ADMIN_ON!=="undefined"&&ADMIN_ON))?99:Math.max(0,SG_ROLL-(dayRec().sgr||0))}
-const sgLeftTxt=()=>sgLeft()>=99?"無制限（試作中）":`あと${sgLeft()}回`;
+const sgLeftTxt=()=>sgLeft()>=99?"サイコロ無制限（テスト版）":`あと${sgLeft()}回`;
 function sgHelp(){return `<p>サイコロで<b>縄文から令和</b>へ（全${SG_LEN}マス）。止まったマスで、その時代の出来事と問題（ジュニアかなざわ検定の過去問・${sgQCount()}マス）に出会う。</p><p><b>サイコロは1日${SG_ROLL}回</b>。旅は保存され、ゴールしたらまた縄文から（能力はそのまま）。</p><p><b>ほうび</b>：正解するたびに${ECN(SG_PT.ok)}石。ゴールで<b>${ECN(SG_PT.goal)}石と札券${SG_PT.tix}枚</b>。</p><p><b>関所</b>（赤い「関」）：大火・合戦など歴史が動いた出来事。通ると<b>必ず止まり</b>、<b>サイコロ2つ</b>の目の<b>かけ算の石</b>（${ECN(1)}〜${ECN(36)}石・倍率なし）がもらえる。</p><p><b>称号</b>：ゴールの正解率で決まり、ゴールの石が増える。${SG_TT.map(([n,r,m])=>`${n}（${r?`${r*100}%以上`:"それ未満"}）×${m}`).join("・")}</p><ul><li><b>知略</b>30で1回の旅に振り直し1回（60で2回）</li><li><b>教養</b>30で問題の見抜き1回（60で2回）</li></ul>${wordsHtml([["関所","昔、道の大事な所で人の出入りを調べた場所"],["倍率","もとの数を何倍にするか"],["称号","よくできた人に与えられる呼び名"]])}`}
 function sgCard(){const run=S.sg,left=sgLeft();sgMigrate(run);
   return `<div class="card sgHome" id="sgH"><h2 class="row" style="align-items:center;gap:6px">${IC("saikoro")} 金沢 時代すごろく ${infoBtn("時代すごろくとは",sgHelp())}</h2>
