@@ -49,6 +49,14 @@ const NAI = ["chisui", "nogyo", "shogyo", "kogyo", "kogei", "gakumon"];  // 内�
 const WIN_DAY = 200;  // 1日にふやせる勝ち数の上限（クイズ番付・札バトル番付）
 const KOKU_DAY = 1000;  // 1日にふやせる石の上限（石を半分にしたあとの最大は、荒山合戦の日で約900石（2026-12-26 第219回4：2500→1000））
 
+/* 見張り（2026-12-29 たけさん「監視をしておけばいい・このプレイヤーでこの石の増え方はないってわかるだろ」）
+   LIM(K)＝その人が1日にふやせる石の上限の見積もり。K＝その日の始めまでに稼いだ石の合計。
+   ゲームの計算式で出した「1日の遊びを全部満点・すごろくの関所3回とも最大の目」の石：始めたばかり 約113石、建物・能力・図鑑が全部最大 約465石。
+   物語の日の倍率と内政の分のゆとりを足して、始め160 → 育ちきって600 */
+const LIM = (K) => 160 + 440 * Math.sqrt(Math.min(1, Math.max(0, K) / 17500));
+const S1_DAY0 = "2026-12-27", GOAL_K = 400;  // すごろくのゴールは最大375石。443マスを1日3回×6マスで進むので、始めて24日より前には着かない
+const dnum = (d) => Math.round(Date.parse(d) / 864e5), jd = (ms) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
+
 async function sha(t) {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -74,6 +82,9 @@ export class HmqDB extends DurableObject {
     try { this.sql.exec("ALTER TABLE users ADD COLUMN nk TEXT"); } catch (e) {}
     try { this.sql.exec("ALTER TABLE stats ADD COLUMN inv TEXT"); } catch (e) {}
     try { this.sql.exec("ALTER TABLE stats ADD COLUMN base TEXT"); } catch (e) {}
+    try { this.sql.exec("ALTER TABLE users ADD COLUMN hold INT"); } catch (e) {}  // 1＝番付から外している人（たけさんが見張りの画面で決める）
+    this.sql.exec("CREATE TABLE IF NOT EXISTS kday(uid TEXT, day TEXT, gain REAL, lim REAL, ok REAL, PRIMARY KEY(uid,day))");  // 見張り：その日にふえたと言ってきた石と、上限の見積もり。ok＝「問題なし」にした時の石
+    this.sql.exec("CREATE INDEX IF NOT EXISTS kday_day ON kday(day)");
     this.sql.exec("CREATE INDEX IF NOT EXISTS users_nk ON users(nk)");
     for (const r of this.sql.exec("SELECT uid,name FROM users WHERE nk IS NULL").toArray()) this.sql.exec("UPDATE users SET nk=? WHERE uid=?", NK(r.name), r.uid);
   }
@@ -110,6 +121,8 @@ export class HmqDB extends DurableObject {
         case "kentei": return await this.kentei(b);
         case "shobu": { const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 }; const d = S(b.day, 10), p = N(b.pts, 0, 3000); if (!DAY.test(d) || (d !== jday() && d !== jday(-1)) || p == null) return { ok: 0, err: "bad", status: 400 }; this.sql.exec("INSERT OR IGNORE INTO shobu VALUES(?,?,?)", u.uid, d, Math.round(p * 10) / 10); return { ok: 1 }; }
         case "rank": return this.rank(q);
+        case "watch": { const u = await this.auth(b); if (!this.isAdm(u)) return { ok: 0, err: "auth", status: 401 }; return this.watch(); }
+        case "watchset": return await this.watchset(b);
         case "tick": return await this.tick(b);
         case "send": return await this.send(b, ip);
         case "inbox": return await this.inbox(b);
@@ -203,10 +216,11 @@ export class HmqDB extends DurableObject {
     { const tot = NAI.reduce((t, id) => t + inv[id], 0), lim = koku + 200; if (tot > lim) { const f = lim / tot; for (const id of NAI) inv[id] = Math.floor(inv[id] * f); } }  // 今季の石より多くは入れられない（札を売った分などの少しのゆとり）
     this.sql.exec("INSERT INTO stats(uid,season,koku,quiz,battle,updated,inv,base) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(uid,season) DO UPDATE SET koku=excluded.koku,quiz=excluded.quiz,battle=excluded.battle,updated=excluded.updated,inv=excluded.inv,base=excluded.base",
       u.uid, season, koku, Math.round(quiz), Math.round(battle), Date.now(), JSON.stringify(inv), JSON.stringify(base));
+    this.kdaySet(u, season, day, days, base.k, N(b.koku, 0, 1e7) ?? 0);
     if (b.kouka && clean(b.kouka, 20) !== u.kouka) this.sql.exec("UPDATE users SET kouka=? WHERE uid=?", clean(b.kouka, 20), u.uid);
     this.sql.exec("INSERT OR IGNORE INTO days VALUES(?,?)", u.uid, day);
     // 援軍：さそわれて来た人が合計3日遊んだら、さそった人に1回だけ知らせる
-    if (u.inv_by && !this.one("SELECT uid FROM credited WHERE uid=?", u.uid)) {
+    if (u.inv_by && !u.hold && !this.one("SELECT uid FROM credited WHERE uid=?", u.uid)) {
       const n = this.one("SELECT COUNT(*) AS n FROM days WHERE uid=?", u.uid).n;
       if (n >= 3) {
         this.sql.exec("INSERT INTO credited VALUES(?,?,?)", u.uid, u.inv_by, Date.now());
@@ -214,6 +228,56 @@ export class HmqDB extends DurableObject {
       }
     }
     return { ok: 1 };
+  }
+
+  /* ---------- 見張り ---------- */
+  isAdm(u) { return !!(u && this.env.ADMIN_UID && u.uid === this.env.ADMIN_UID); }
+  // 記録が届くたびに、その日のふえ方（上限で切る前の、スマホが言ってきた数）と見積もりの上限を残す
+  kdaySet(u, season, day, n, k0, now) {
+    const gain = Math.round((now - k0) * 10) / 10; if (gain <= 0) return;
+    const past = this.one("SELECT SUM(koku) AS s FROM stats WHERE uid=? AND season<>?", u.uid, season);
+    let lim = LIM(((past && past.s) || 0) + k0); lim += (n - 1) * lim * .25;  // 開かなかった日の収穫はまとめて入る
+    if (gain > lim * .7) {  // 多いときだけ、まとまって入る石を数えに行く
+      const from = Date.parse(day) - 9 * 3600e3 - n * 864e5;
+      lim += 110 * this.one("SELECT COUNT(*) AS n FROM credited WHERE inviter=? AND at>=?", u.uid, from - 864e5).n;  // 援軍（ふだん50石・物語の日は最大110石）
+      if (this.one("SELECT uid FROM kentei WHERE uid=? AND kdate>=?", u.uid, jd(from))) lim += 60;  // 百万石検定
+      if ((dnum(day) - dnum(S1_DAY0)) >= 49) lim += 900;  // 荒山合戦（50日目から）
+    }
+    this.sql.exec("INSERT INTO kday(uid,day,gain,lim) VALUES(?,?,?,?) ON CONFLICT(uid,day) DO UPDATE SET gain=MAX(gain,excluded.gain),lim=excluded.lim", u.uid, day, gain, Math.round(lim));
+  }
+  // lv 2＝ありえない（上限の見積もりをこえた）／1＝多い（7割をこえた）。goal＝すごろくのゴールの日ならありえる
+  watch() {
+    const t = Date.now(); if (this.wc && t - this.wc.at < 30000) return this.wc.v;
+    const L = [];
+    for (const r of this.all("SELECT k.uid,k.day,k.gain,k.lim,k.ok,u.name,u.kouka,u.created,s.koku FROM kday k JOIN users u ON u.uid=k.uid LEFT JOIN stats s ON s.uid=k.uid AND s.season='S1' WHERE k.day>=? AND k.gain>k.lim*.7 AND IFNULL(u.hold,0)=0", jday(-14))) {
+      if (r.ok != null && r.gain <= r.ok * 1.1 + 10) continue;
+      const goal = r.gain > r.lim && r.gain <= r.lim + GOAL_K && dnum(r.day) - dnum(jd(r.created)) >= 24 ? 1 : 0;
+      L.push({ uid: r.uid, day: r.day, name: r.name, kouka: r.kouka, gain: r.gain, lim: r.lim, koku: r.koku, lv: r.gain > r.lim && !goal ? 2 : 1, goal });
+    }
+    // 見張りを始める前の分：始めてからの日数で、合計がありえる数かを見る
+    for (const r of this.all("SELECT s.uid,s.koku,u.name,u.kouka,u.created,k.ok FROM stats s JOIN users u ON u.uid=s.uid LEFT JOIN kday k ON k.uid=s.uid AND k.day='all' WHERE s.season='S1' AND s.koku>110 AND IFNULL(u.hold,0)=0")) {
+      let K = 0; const d = Math.min(400, dnum(jday()) - Math.max(dnum(jd(r.created)), dnum(S1_DAY0)) + 1); for (let i = 0; i < d; i++) K += LIM(K);
+      if (r.koku > K) { K += 110 * this.one("SELECT COUNT(*) AS n FROM credited WHERE inviter=?", r.uid).n + (d >= 24 ? GOAL_K * Math.ceil(d / 24) : 0) + (d >= 50 ? 1800 : 0) + 60 * Math.ceil(d / 7); if (r.koku > K && !(r.ok != null && r.koku <= r.ok * 1.1 + 10)) L.push({ uid: r.uid, day: "all", name: r.name, kouka: r.kouka, gain: r.koku, lim: Math.round(K), koku: r.koku, lv: 2, goal: 0 }); }
+    }
+    L.sort((a, b) => b.lv - a.lv || b.gain / b.lim - a.gain / a.lim);
+    { const seen = new Set(); for (let i = 0; i < L.length; i++) { if (seen.has(L[i].uid)) L.splice(i--, 1); else seen.add(L[i].uid); } }  // 1人1枚（いちばんおかしい分だけ）
+    const v = { ok: 1, red: L.filter((x) => x.lv === 2).length, n: L.length, list: L.slice(0, 60),
+      top: this.all("SELECT u.name,u.kouka,k.gain,k.lim FROM kday k JOIN users u ON u.uid=k.uid WHERE k.day=? AND IFNULL(u.hold,0)=0 ORDER BY k.gain DESC LIMIT 5", jday()),
+      held: this.all("SELECT u.uid,u.name,u.kouka,s.koku FROM users u LEFT JOIN stats s ON s.uid=u.uid AND s.season='S1' WHERE u.hold=1 LIMIT 200") };
+    this.wc = { at: t, v }; return v;
+  }
+  // do：hold＝番付・校下の石高から外す／back＝もどす／ok＝問題なし（同じ日の印を消す）。記録そのものは消さない
+  async watchset(b) {
+    const u = await this.auth(b); if (!this.isAdm(u)) return { ok: 0, err: "auth", status: 401 };
+    const to = this.one("SELECT uid FROM users WHERE uid=?", S(b.to, 40)), day = b.day === "all" ? "all" : S(b.day, 10); if (!to) return { ok: 0, err: "bad", status: 400 };
+    if (b.do === "hold" || b.do === "back") { this.sql.exec("UPDATE users SET hold=? WHERE uid=?", b.do === "hold" ? 1 : 0, to.uid); this.caches = new Map(); }
+    else if (b.do === "ok" && (day === "all" || DAY.test(day))) {
+      const st = this.one("SELECT koku FROM stats WHERE uid=? AND season='S1'", to.uid);
+      this.sql.exec("INSERT INTO kday(uid,day,gain,lim,ok) VALUES(?,'all',0,0,?) ON CONFLICT(uid,day) DO UPDATE SET ok=excluded.ok", to.uid, (st && st.koku) || 0);
+      this.sql.exec("UPDATE kday SET ok=gain WHERE uid=? AND day<>'all'", to.uid);
+    }
+    else return { ok: 0, err: "bad", status: 400 };
+    this.wc = null; return this.watch();
   }
 
   async kentei(b) {
@@ -231,7 +295,7 @@ export class HmqDB extends DurableObject {
     // 人数が増えたら作り直しの間をあける（無料枠：1日500万行の読み込みに収める）。日付ちがいの問い合わせが混ざっても作り直しが続かないよう、4つまで覚える
     this.caches = this.caches || new Map();
     { const c = this.caches.get(key); if (c && now - c.at < (c.players < 600 ? 60000 : c.players < 1500 ? 120000 : 300000)) return c; }
-    const rows = this.all("SELECT s.uid,u.name,u.kouka,u.age,s.koku,s.quiz,s.battle,s.inv,s.updated FROM stats s JOIN users u ON u.uid=s.uid WHERE s.season=?", season);
+    const rows = this.all("SELECT s.uid,u.name,u.kouka,u.age,s.koku,s.quiz,s.battle,s.inv,s.updated FROM stats s JOIN users u ON u.uid=s.uid WHERE s.season=? AND IFNULL(u.hold,0)=0", season);
     const C = { key, at: now, season, players: rows.length, top: {}, rk: {}, kouka: [], mates: {}, kourou: {}, inv: {}, ages: [], has: {} };
     for (const col of ["koku", "quiz", "battle"]) {
       const L = rows.filter((r) => r[col] > 0).sort((a, b) => b[col] - a[col] || a.updated - b.updated);
@@ -251,12 +315,12 @@ export class HmqDB extends DurableObject {
     for (const k of Object.values(K)) { C.mates[k.kouka] = k.L.slice().sort((a, b) => b.v - a.v).slice(0, 61); C.kourou[k.kouka] = k.L.filter((x) => x.kt > 0).sort((a, b) => b.kt - a.kt).slice(0, 11); }
     C.ages = Object.values(A);  // [年齢, 人数, 石の合計]（年代の分け方は画面の側で）
     if (DAY.test(kd)) {
-      const kr = this.all("SELECT k.uid,u.name,u.kouka,k.score AS v,k.n AS n FROM kentei k JOIN users u ON u.uid=k.uid WHERE k.kdate=? ORDER BY k.score DESC", kd);
+      const kr = this.all("SELECT k.uid,u.name,u.kouka,k.score AS v,k.n AS n FROM kentei k JOIN users u ON u.uid=k.uid WHERE k.kdate=? AND IFNULL(u.hold,0)=0 ORDER BY k.score DESC", kd);
       const ka = {}; kr.forEach((r) => { const a = (ka[r.kouka] = ka[r.kouka] || { kouka: r.kouka, s: 0, n: 0 }); a.s += r.v; a.n++; });
       const km = {}; let prev = null, pos = 0; kr.forEach((r, i) => { if (r.v !== prev) { pos = i + 1; prev = r.v; } km[r.uid] = { v: r.v, rank: pos }; });
       C.kentei = { n: kr.length, top: kr.slice(0, 50).map(({ name, kouka, v, n }) => ({ name, kouka, v, n })), kouka: Object.values(ka).filter((a) => a.n >= 5).map((a) => ({ kouka: a.kouka, avg: a.s / a.n, n: a.n })).sort((a, b) => b.avg - a.avg), rk: km };
     }
-    const sb = (d) => ({ day: d, all: this.all("SELECT s.uid,s.pts,u.name,u.kouka FROM shobu s JOIN users u ON u.uid=s.uid WHERE s.day=? ORDER BY s.pts DESC LIMIT 2000", d) });
+    const sb = (d) => ({ day: d, all: this.all("SELECT s.uid,s.pts,u.name,u.kouka FROM shobu s JOIN users u ON u.uid=s.uid WHERE s.day=? AND IFNULL(u.hold,0)=0 ORDER BY s.pts DESC LIMIT 2000", d) });
     if (DAY.test(sd)) C.shobu = sb(sd);
     if (td !== sd) C.shobuT = sb(td);  // きょうの勝負（いまの順位）
     C.tkkill = this.one("SELECT COUNT(*) AS n FROM tkkill").n;
@@ -285,6 +349,7 @@ export class HmqDB extends DurableObject {
     if (b.rank) out.rank = this.rank({ ...b.rank, uid: S(b.uid, 40) });
     if (u) out.inbox = await this.inbox({ uid: b.uid, key: b.key, ack: b.ack });
     out.reg = !!u;
+    if (this.isAdm(u)) { const w = this.watch(); out.watch = { red: w.red, n: w.n }; }  // 見張りの数（たけさんのスマホにだけ）
     return out;
   }
 

@@ -6,6 +6,8 @@ compatibility_date = "2026-12-01"
 # どちらかが空のあいだは、確認なしで登録できる（前と同じ）
 [vars]
 TS_SITE = "0x4AAAAAAHGJh20CiL7cSd4D"
+# 見張り（石の増え方がおかしい人の一覧）を見られる人の番号。番号だけでは開けず、本人のスマホの合言葉も要る
+ADMIN_UID = "lotobimmmy5qielw"
 
 [[durable_objects.bindings]]
 name = "DB"
