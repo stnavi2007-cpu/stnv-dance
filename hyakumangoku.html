@@ -5842,6 +5842,25 @@ function kzQuiz(id){kzQOpen=1;const c=KZM[id],qs=kzQs(c),qi=qs[Math.floor(Math.r
 function kzQAns(id,qi,j){if(!kzQOpen)return;kzQOpen=0;const Q=QB[qi],ok=j===Q.a,z=kzSt();document.querySelectorAll("#ipop .opt").forEach(b=>{b.disabled=true;const k=+b.dataset.j;if(k===Q.a)b.classList.add("ok");else if(k===j)b.classList.add("ng")});
   SE(ok?"ok":"ng");let msg=ok?"正解！":"残念…";if(ok&&!z.quiz[id]&&z.own[id]){z.quiz[id]=1;const o=z.own[id],s0=kzStar(id);o.w=(o.w||0)+3;msg+=` ${KZM[id].n}の勝ち数 +3`;if(kzStar(id)>s0)msg+=`・★${kzStar(id)}に上がった！`;const up=abUp(ABG[Q.g],.05);save();if(up)msg+=`・${up.a.n}+${ad(up.add)}`}save();
   $("#kzQR").innerHTML=`<div class="sgRes ${ok?"ok":"ng"}">${msg}</div><div class="mute">${Q.e}</div><div class="mute srcL" style="font-size:11px">出典：${Q.src}</div>`}
+/* ---------- 最強の組み合わせ（2026-12-29 運営「持ち札の中で一番勝率の高い組み合わせを計算して」「最強ボタン作れ」） ----------
+   ものさし＝全員共通・固定の相手200組（全札から札まわしと同じ出やすさで、でたらめに組んだ4枚・決まった種で毎回同じ）。
+   ①強い順に戦う札8枚・補佐6枚を候補に、先鋒→中堅→大将の並べ方と補佐の全組を、ものさし24組と戦わせて上位20組にしぼる
+   ②上位20組を200組全部と戦わせ、いちばん勝った組を編成に入れる。どの組も同じ相手・同じ運（種）で戦わせるので公平 */
+let KZ_YARD=null;
+function kzYard(){if(KZ_YARD)return KZ_YARD;const R=rng(20261229),pick=ok=>{for(let t=0;t<200;t++){const tot=KZ_ORD.reduce((s,k)=>s+KZ_RAR[k].w,0);let x=R()*tot,rr="N";for(const k of KZ_ORD){if(x<KZ_RAR[k].w){rr=k;break}x-=KZ_RAR[k].w}const L=KZ.filter(c=>c.r===rr&&ok(c));if(L.length)return L[Math.floor(R()*L.length)]}return KZ.find(ok)};
+  const Y=[];for(let i=0;i<200;i++){const d=[];while(d.length<3){const c=pick(c=>c.ty!=="補"&&!d.includes(c.id));d.push(c.id)}const x=pick(c=>c.ty!=="戦"&&!d.includes(c.id)).id;Y.push({d,x,star:()=>1,gold:()=>false,fd:""})}return KZ_YARD=Y}
+async function kzBest(){const z=kzSt(),BG=bgSet(),own=Object.keys(z.own).filter(id=>!BG.has(id)),gd=id=>!!(z.own[id]&&z.own[id].gold);
+  const F=own.filter(id=>KZM[id].ty!=="補").sort((a,b)=>kzPow(b)-kzPow(a)).slice(0,8),Sx=own.filter(id=>KZM[id].ty!=="戦").sort((a,b)=>kzPow(b)-kzPow(a)).slice(0,6);
+  if(F.length<3||!Sx.length)return toast("札が足りません");
+  const btn=$("#kzBestB");if(btn){if(btn.disabled)return;btn.disabled=true}const Y=kzYard(),fd=fdMine(),ab=abSnap();
+  const me=(d,x)=>({d,x,star:id=>kzStar(id),gold:gd,fd,ab,skq:.7}),win=(c,a,b)=>{let w=0;for(let k=a;k<b;k++)if(kzSim(me(c.d,c.x),Y[k],rng(9000+k)).win===0)w++;return w};
+  const C=[];for(const a of F)for(const b of F)for(const c of F){if(a===b||b===c||a===c)continue;for(const x of Sx)if(x!==a&&x!==b&&x!==c)C.push({d:[a,b,c],x,w:0})}
+  const tot=C.length*24+20*200;let done=0,t0=performance.now();const pr=()=>{if(btn)btn.textContent=`計算中… ${Math.min(99,Math.floor(done/tot*100))}%`},yld=async()=>{if(performance.now()-t0>40){pr();await new Promise(r=>setTimeout(r,0));t0=performance.now()}};
+  try{for(const c of C){c.w=win(c,0,24);done+=24;await yld()}
+    C.sort((p,q)=>q.w-p.w);const T=C.slice(0,20);for(const c of T){c.w=win(c,0,200);done+=200;await yld()}
+    T.sort((p,q)=>q.w-p.w);const B=T[0],cur=z.deck.length===3&&z.x?win({d:z.deck,x:z.x},0,200):-1;
+    z.deck=[...B.d];z.x=B.x;save();KZD={d:[...B.d],x:B.x,m:"d"};kzDeck();toast(cur>=0?`最強の組にしました（200組のうち${B.w}組に勝ち・前は${cur}組）`:`最強の組にしました（200組のうち${B.w}組に勝ち）`)}
+  finally{const b2=$("#kzBestB");if(b2){b2.disabled=false;b2.textContent="⚡ 最強の組み合わせ"}}}
 /* ---------- 編成 ---------- */
 let KZD=null;
 function kzDeckInfo(d,x){const all=[...d,...(x?[x]:[])];if(d.length<3)return "";const z=kzSt(),gd=id=>!!(z.own[id]&&z.own[id].gold),Sd=kzSide(d,x,id=>kzStar(id),gd,false,fdMine(),abSnap()),spd=Sd.spd,card=all.reduce((a,id)=>a+kzStats(id,kzStar(id),gd(id)).spd,0),plus=spd-card;/* 2026-11-22 運営「速さの合計48？」：札に出ている速さの合計＋補佐・戦場の上乗せで、戦いで先手を決める数字と同じにする */
@@ -5858,6 +5877,7 @@ function kzDeck(){abar.className="abar";setTimeout(kzNwSeen,0);const z=kzSt();KZ
    <div id="kzFD">${fdSlot()}</div>
    <div id="kzDI">${kzDeckInfo(D.d,D.x)}</div>
    <button class="pri" id="kzDB" style="width:100%" ${D.d.length===3?"":"disabled"} onclick="kzSt().deck=[...KZD.d];kzSt().x=KZD.x;save();toast('編成を決めた');KZD=null;kzHomeGo()">この編成で決める</button>
+   <button id="kzBestB" style="width:100%;margin-top:6px" onclick="kzBest()">⚡ 最強の組み合わせ</button>
    <div class="mute" id="kzDH" style="font-size:12px;margin-top:6px">${kzDeckHint(D)}</div>
    ${kzSoBar("kzDeck()")}<div class="kzGrid" id="kzDG" style="margin-top:8px">${own.map(id=>`<div class="kzPickW${D.d.includes(id)||D.x===id?" on":""}${BG.has(id)?" bg":""}" data-id="${id}">${kzCard(id,{tap:`kzDTap('${id}')`})}<small class="kzSuS"${D.m==="x"?"":" hidden"}>${kzSuT(KZM[id],kzStar(id))}</small><small class="kzSkS"${D.m==="d"?"":" hidden"}>${kzSkT(KZM[id])}</small><i class="kzEnB" data-noruby${kzEnHit(id,D)?"":" hidden"}>縁</i></div>`).join("")}</div></div>
    <button class="backb" onclick="KZD=null;navBack()">${YA("l")} もどる</button>`}
