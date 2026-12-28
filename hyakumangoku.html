@@ -1926,9 +1926,9 @@ const BLD=[
  {id:"eki",rk:4,n:"金沢駅",c:"kotsu",cost:100,uniq:1,rep:1,lim:5,d:"旅の玄関口。すごろくのサイコロで大きな目が出る（段ごとに最大の目が1つ増える）"},
  {id:"kinpaku",rk:2,n:"金箔工房",c:"sangyo",cost:75,uniq:1,rep:1,lim:5,d:"金箔の町の誇り"},
  {id:"yosui",rk:3,n:"辰巳用水",c:"midori",cost:100,uniq:1,rep:1,lim:5,hv:8,d:"1632年の用水。毎朝の収穫が大きい"},
- {id:"chaya",rk:6,n:"ひがし茶屋街",c:"meisho",cost:125,uniq:1,rep:1,lim:5,d:"格子戸の町並み"},
+ {id:"chaya",uk:.25,rk:6,n:"ひがし茶屋街",c:"meisho",cost:125,uniq:1,rep:1,lim:5,d:"格子戸の町並み"},
  {id:"kenroku",rk:7,n:"兼六園",c:"meisho",cost:150,uniq:1,rep:1,lim:5,hv:3,d:"日本三名園。収穫もつく"},
- {id:"shiro",rk:9,n:"金沢城",c:"meisho",cost:150,uniq:1,rep:1,lim:5,d:"石垣の博物館"},
+ {id:"shiro",uk:.25,rk:9,n:"金沢城",c:"meisho",cost:150,uniq:1,rep:1,lim:5,d:"石垣の博物館"},
 ];
 // 援軍を呼んだ人だけの品（建物は維持費なし）
 /* 援軍のほうびの人数（2026-12-12 運営：インスタの果たし状から来た人も援軍に数えるので、1・3・5・10人→1・5・10・20人に） */
@@ -2222,7 +2222,8 @@ const cMax=c=>c.kmax||c.max*1.2;
 const disc=()=>(1-.05*myLv("kogyo"))*((storyToday()||{fx:{}}).fx.cost||1);
 const BLD_MUL=5;  // 建物の値段（もとの5倍。維持費はもとの値段で計算）
 const UPLV=[0,1,1.8,2.8,3.9,5,6.2]; // 段が上がるほど維持費が上がる（一の段×1 … 五の段×5・極×6.2）
-const bUp=b=>b.paid*UPKEEP*(UPLV[Math.min(6,b.lv||1)]||1)/(b.um||1);
+/* uk：維持費の割合。茶屋街・金沢城は維持費が効き目を上回り赤字だったので4分の1に（2026-12-28 運営決定） */
+const bUp=b=>b.paid*UPKEEP*((bdef(b.id)||{}).uk||1)*(UPLV[Math.min(6,b.lv||1)]||1)/(b.um||1);
 const nextCost=d=>Math.round(d.cost*BLD_MUL*disc()*(waza("sanyo",0)?.9:1)*10)/10;
 function units(cat,noBg){const seen={};return built().reduce((s,b)=>{const d=bdef(b.id);if(!d||d.c!==cat||seen[d.id])return s;seen[d.id]=1;const n=d.rep?Math.min(b.lv||1,bTop(d)):1;return s+(d.uniq?UW:(d.w||1))*n*(b.old?.5:1)*(noBg?1:1+bgB(b))},0)}
 function umax(cat){return BLD.filter(d=>d.c===cat).reduce((s,d)=>s+(d.uniq?UW:(d.w||1))*(d.rep?(d.lim||1):1),0)}
@@ -3292,7 +3293,7 @@ function buildMenu(i){
     else{const db=catBonus(d.c,units(d.c)+(d.uniq?UW:(d.w||1)))-catBonus(d.c);per=db*DAYMAX[CATS[d.c].base];gain=bonusAdd(CATS[d.c].base,db)}
     
     return `<div class="bcard ${done?"done":""} ${d.uniq?"rare":""}"><div class="bph">${pic(d.id)}<span class="chip">${CATS[d.c].n}</span>${d.uniq&&CATS[d.c].n!=="名所"?'<span class="chip r">名所</span>':""}</div>
-    <div class="bbody"><b>${d.n}</b>${d.rep?`<small class="mute"> 普請で極まで</small>`:""}<div class="mute">${d.d}</div><div class="eff">${gain}</div><div class="mute" style="font-size:11px">維持費 毎朝${f1(c*UPKEEP/BLD_MUL*(1-abFx("sanyo")))}石${d.c==="bousai"?"・守りの建物":""}</div>
+    <div class="bbody"><b>${d.n}</b>${d.rep?`<small class="mute"> 普請で極まで</small>`:""}<div class="mute">${d.d}</div><div class="eff">${gain}</div><div class="mute" style="font-size:11px">維持費 毎朝${f1(c*UPKEEP*(d.uk||1)/BLD_MUL*(1-abFx("sanyo")))}石${d.c==="bousai"?"・守りの建物":""}</div>
     ${rkOK(d)?`<button class="gold" ${done||S.kura<c?"disabled":""} onclick="doBuild(${i},'${d.id}')">${done?(d.rep?"建設済（普請で段を上げる）":"建設済"):f1(c)+"石で建てる"}</button>`:`<button disabled>${TITLES[d.rk][1].replace(/（.*?）/,"")}で解禁</button>`}</div></div>`}).join("")}</div></div><button class="backb" onclick="navBack()">${YA("l")} もどる</button>`}
 function doBuild(i,id){const d=bdef(id),c=nextCost(d);if(S.kura<c||owned(id)||!rkOK(d))return;S.kura-=c;S.town[i]={id,paid:c,um:BLD_MUL,lv:1,exp:0};save();toast(`${d.n} が建ちました！`);town()}
 
