@@ -2727,7 +2727,7 @@ const NT=(()=>{
    G.cur={go:()=>{[0,1].forEach(l=>{const f=rings.filter(r=>r.l===l).sort((a,b)=>b.y-a.y)[0];if(f)gate[l]=f.c})}};
    const loop=()=>{if(G!==g||g.end)return;const t=now(),dt=Math.min(.1,(t-last)/1000);last=t;
     if(t-lastSpawn>Math.max(420,1100-cnt*28)){lastSpawn=t;rings.push({l:lanes===1?0:ri(R,0,1),c:ri(R,0,cols-1),y:0})}
-    rings.forEach(r=>r.y+=Math.min(105,38+cnt*2.4)*dt);/* 2026-12-15 運営「簡単すぎ」：速さの上がり方を2倍に（上限あり）。5個通したら2本、16個通したら3色 */const dn=rings.filter(r=>r.y>=84);rings=rings.filter(r=>r.y<84);dn.forEach(r=>{cnt++;r.c===gate[r.l]?good(100):miss()});if(cnt>=5)lanes=2;if(cnt>=16)cols=3;draw();requestAnimationFrame(loop)};loop()}}),
+    rings.forEach(r=>r.y+=Math.min(105,38+cnt*2.4)*dt);/* 2026-12-15 運営「簡単すぎ」：速さの上がり方を2倍に（上限あり）。5個通したら2本、16個通したら3色 */const dn=rings.filter(r=>r.y>=84);rings=rings.filter(r=>r.y<84);dn.forEach(r=>{cnt++;r.c===gate[r.l]?good(100):miss()});if(cnt>=5)lanes=2;/* 2026-12-28 運営「2色でええよ。緑は無理」：3色目（緑）は出さない */draw();requestAnimationFrame(loop)};loop()}}),
   /* ---- 記憶 ---- */
   shinkei:R=>({start(S){let r=0;const face=k=>k<6?SHC(k):`<i style="color:${COL[(k-3)%6]}">${SH[k-6]}</i>`;
    const round=()=>{const n=Math.min(6,2+Math.floor(r/2)),ks=shuf([...Array(12)].map((_,k)=>k),R).slice(0,n),C=shuf([...ks,...ks],R);let a=null,done=0,ph=0;
