@@ -154,7 +154,7 @@ export class HmqDB extends DurableObject {
     try {
       const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ secret: this.env.TS_SECRET, response: t, ...(ip ? { remoteip: ip } : {}) }), signal: AbortSignal.timeout(5000) });
       const j = await r.json();
-      if (j.success) return null;
+      if (j.success && /(^|\.)stnv-dance\.com$/.test(j.hostname || "")) return null;  // 本番のサイトで受けた確認だけを通す（localhost などで作った分は通さない）
       console.log("turnstile", JSON.stringify(j["error-codes"] || []));
       return ng;
     } catch (e) { return { ok: 0, err: "human_net" }; }  // 確認の窓口につながらないときは通さず、次の回にやり直す
