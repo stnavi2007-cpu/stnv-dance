@@ -1,0 +1,11 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>百万石クエスト（テスト版）</title></head>
+<body style="background:#120d07;color:#e8d8b0;font-family:sans-serif;text-align:center;padding-top:40vh">読みこみ中…
+<script>
+/* たけさん専用のテスト版（2026-12-28）：本番の hyakumangoku.html をそのまま読みこみ、テスト版の印 HQ_TEST を立てて開く。
+   本番を直すと、このページも自動で同じ中身になる。保存は本番と別・サーバーにはつながない */
+window.HQ_TEST=1;
+fetch("hyakumangoku.html?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){
+  t=t.replace("<head>",'<head><script>window.HQ_TEST=1<\/script>').replace(/<title>[^<]*<\/title>/,"<title>百万石クエスト（テスト版）</title>");
+  document.open();document.write(t);document.close();
+}).catch(function(){document.body.textContent="読みこめませんでした。電波のよい所で開き直してください。"});
+</script></body></html>

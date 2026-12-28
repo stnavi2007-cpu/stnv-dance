@@ -1112,7 +1112,10 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 /* 開幕の門（2026-12-26 運営「あくまでもトレイラーのあとに公開で！」）：ジャミンでトレイラーを流し終わる合図（Firebase remote/hq）が来るまで、ゲームを始めない。
    時刻だけでは絶対に開かない。一度開いたスマホは次から門を通らない。下の2つの script は type="text/hq" にして止めてあり、hqBoot() で動かす。
 */
-var HQ_PREV=false;/* 2026-12-27 完全公開：試し見の入口は廃止 */
+/* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
+   テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
+var HQ_PREV=!!window.HQ_TEST;
+if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
 <script type="text/hq">
@@ -2056,7 +2059,7 @@ const fmt=n=>Math.round(n).toLocaleString("ja-JP"),f1=n=>(Math.round(n*10)/10).t
 /* ---------- 日付（JST） ---------- */
 /* 2026-11-22 運営「まだ試作中やからパネル出しとけ」：テストプレイ用のパネルを常に出す。公開の前に false にする
    【公開前チェック】①ADMIN_ON=false・FUSHIN_TEST/TEST_RUNを外す ②NT._g()がnullになるか ③公開時に保存の鍵（KEY）を変えて記録をリセットし、試作でついた金箔・2周目（gold/kill2）・旧条件の援軍の建物が残らないことを確かめる（2026-12-16 MUSE第205回・206回） ④サーバーの試し記録を消す：hmq-server/src/index.js の idFromName("main") を新しい名前に変えて新しい箱にする */
-const ADMIN_ON=false;/* 2026-12-27 完全公開：テスト用パネルは廃止 */
+const ADMIN_ON=HQ_PREV;/* テスト版だけ、テスト用パネルを出す */
 var TSKEW=0;try{TSKEW=+localStorage.getItem("hmq_skew")||0}catch(e){}  /* サーバーの時刻との差（端末の時計をずらしても日付は動かない・2026-12-09） */
 const jst=()=>new Date(Date.now()+TSKEW+9*3600e3+((FUSHIN_TEST||ADMIN_ON)?(S.dayShift||0):0)*864e5);
 const today=()=>jst().toISOString().slice(0,10);
@@ -3487,7 +3490,16 @@ function screen(name,fn){return fn}
 
 
 
-function adminPanel(){return ""}
+function adminPanel(){return `<div class="card testp"><h2>テスト版（本番の記録とは別）</h2><div class="mute">いまの日付：${today()}（${S.dayShift?`${S.dayShift>0?"+":""}${S.dayShift}日ずらしています`:"本日"}）</div><div class="mute">勝負の記録：${Object.keys(S.days||{}).filter(d=>S.days[d].shobu).sort().slice(-5).map(d=>`${d.slice(5)} ${S.days[d].shobu.tmp?"とちゅう":fmt(S.days[d].shobu.pts)+"点"}`).join("・")||"なし"}</div><div class="row" style="margin-top:6px">
+ <button onclick="S.kura+=100000;S.koku+=100000;S.total=(S.total||0)+100000;dayRec().k0=(dayRec().k0||0)+100000;save();home();toast('+10万石')">石高 +10万</button>
+ <button onclick="S.dayShift=(S.dayShift||0)-1;save();home()">1日もどす</button>
+ <button onclick="dayRec().fushin=0;save();toast('普請の回数をもどした')">普請の回数をもどす</button>
+ <button onclick="inviteArrived()">援軍が1人来た</button>
+ <button onclick="ABL.forEach(a=>S.ab[a.id]=Math.min(100,(S.ab[a.id]||0)+20));checkRank();save();home();toast('能力 +20')">能力 +20</button>
+ <button onclick="S.bosaiForce=1;delete dayRec().bosai;save();home()">防災の日を出す</button>
+ <button onclick="S.dayShift=(S.dayShift||0)+1;save();home()">1日すすめる</button><button onclick="{const e=new Date(new Date(SEASON_START+'T00:00:00Z').getTime()+SEASON_DAYS*864e5).toISOString().slice(0,10);S.dayShift=(S.dayShift||0)+dBetween(today(),e);save();home()}">季の結果発表を見る</button><button onclick="S.dayShift=0;save();home()">日付をきょうにもどす</button></div><div class="mute" style="margin-top:8px">位の間を試し見（石高は変わりません）</div><div class="row hrTest" style="margin-top:4px">${HOME_ROOMS.map((R,i)=>`<button onclick="homeRoomPreview(${i})">${TITLES[i][1]}</button>`).join("")}<button onclick="homeRoomPreview(null)">もとにもどす</button><button onclick="hrReveal(Math.max(0,RL()-1),Math.max(1,RL()))">昇進の演出</button></div><div class="row">
+ <button onclick="S.ktForce=1;delete dayRec().kentei;delete S.ktRun;save();home()">百万石検定を出す</button><button onclick="if(S.ktForce){S.ktForce=2;save();home()}else toast('先に「百万石検定を出す」')">検定の発表時間にする</button>
+ <button onclick="admReset()">リセット</button></div>${admLvRows()}${tstRows()}</div>`}
 // 試作：ミニゲーム・普請のゲームを直接、何度でも（石も回数も使わない）
 function tstRows(){return `<div class="mute" style="margin-top:12px">${IC("minigame")} ミニゲームを試す（何度でも・石や回数は使わない）</div><div class="tstG">${MINI.map(m=>`<button onclick="tstMini('${m.k}')">${m.n}</button>`).join("")}</div>
   <div class="mute" style="margin-top:12px">${IC("fushin")} 普請のゲームを試す（段をえらんでから押す）</div><div class="tstLv">${[1,2,3,4,5].map(n=>`<button class="${TST_LV===n?"on":""}" onclick="TST_LV=${n};document.querySelectorAll('.tstLv button').forEach((b,j)=>b.classList.toggle('on',j===${n-1}))">${DAN[n]}</button>`).join("")}</div>
@@ -5701,7 +5713,13 @@ function kzTestAll(star,gold){const z=kzSt();if(!z.tall){if(z.real==null)z.real=
 function kzCheat(on){const z=kzSt();
   if(on){if(!z.tall){z.real=JSON.stringify({own:z.own,deck:z.deck,x:z.x,starter:z.starter});z.tall=1}kzTestAll(z.tstar||5,z.tgold==null?1:z.tgold)}
   else{let r=null;try{r=z.real?JSON.parse(z.real):null}catch(e){}if(!r)r={own:{},deck:[],x:"",starter:false};z.own=r.own||{};z.deck=r.deck||[];z.x=r.x||"";z.starter=!!r.starter;z.tall=0;delete z.real;delete z.tstar;delete z.tgold;save()}}
-function kzTestBar(){return ""}
+function kzTestBar(){if(!(FUSHIN_TEST||(typeof ADMIN_ON!=="undefined"&&ADMIN_ON)))return "";const z=kzSt();
+  if(z.tall==null){/* 前の試作（自動で全札装填）からの切り替え：ノーチートのまっさらから */if(z.tstar!=null)kzCheat(false);z.tall=0;save()}
+  const seg=`<div class="kzFil" style="margin:6px 0 0">${[[0,"ノーチート"],[1,"全部所持"]].map(([v,t])=>`<button class="${(z.tall?1:0)===v?"on":""}" onclick="kzCheat(${v});toast('${t}にしました');kzHomeGo()">${t}</button>`).join("")}</div>`;
+  if(!z.tall)return `<div class="kzTest"><div class="mute" style="font-size:12px">🧪 試作：いまは<b>ノーチート</b>（ふつうの人と同じ・公開版では出ません）</div>${seg}</div>`;
+  return `<div class="kzTest"><div class="mute" style="font-size:12px">🧪 試作：<b>全部所持</b>（全${KZ.length}人を装填中・公開版では出ません）</div>${seg}
+   <div class="kzFil" style="margin:6px 0 0"><span class="mute" style="font-size:12px;align-self:center">★</span>${[1,2,3,4,5].map(n=>`<button class="${z.tstar===n?"on":""}" onclick="kzTestAll(${n},kzSt().tgold);toast('全札を★${n}にしました');kzHomeGo()">${n}</button>`).join("")}
+   <span class="mute" style="font-size:12px;align-self:center;margin-left:8px">金箔</span>${[[1,"あり"],[0,"なし"]].map(([g,t])=>`<button class="${z.tgold===g?"on":""}" onclick="kzTestAll(kzSt().tstar,${g});toast('金箔${t}にしました');kzHomeGo()">${t}</button>`).join("")}</div></div>`}
 function kzHomeCard(){const z=kzSt();kzTestBar();const n=Object.keys(z.own).filter(id=>!kzTou(id)).length;
   return `<div class="card kzHome" id="kzH"><h2 class="row" style="align-items:center;gap:6px">${IC("kzfuda")} 金沢偉人札 ${infoBtn("金沢偉人札とは",kzHelp())}</h2>
    <div class="mute">金沢検定に出てくる偉人たちの札を集めて、戦う札3枚＋補佐1枚で戦うカードバトル。</div>
