@@ -6646,16 +6646,14 @@ function hsMake(){const r=dayRec().quiz,st=hsSt();if(!r)return quiz();HS_BLOB=nu
   <div class="hsWhy"><b>ストーリーに出すと</b><ul><li>挑戦されるたびに<b>＋${ECN(HS_PT.try)}石</b>、返り討ちにすると<b>さらに＋${ECN(HS_PT.win)}石</b>（1日${ECN(BTL_CAP)}石まで）</li><li>返り討ちが続くと、連勝がのびる</li><li>10問クイズの勝ち数で決まる「クイズ番付」。季の1位には名所札「色絵雉香炉」（UR）</li></ul></div>
   ${mi.sent?`<button style="width:100%;margin-top:10px;font-size:18px" id="hsStoryB" disabled>📷 きょうはストーリーに出しました（また明日）</button>`:`<button class="gold" style="width:100%;margin-top:10px;font-size:18px" id="hsStoryB" onclick="hsStory()">📷 ストーリーに出す</button>`}
   ${storySteps("タップして答える")}
-  <label class="hsPub"><input type="checkbox" ${mi.pub?"checked":""} onchange="hsPubSet(this.checked)"><span>公式インスタで紹介してもいい<small style="display:block;opacity:.75;font-size:12px">運営がえらんで載せます（チェックしただけでは載りません）</small></span></label>
   <div class="hsSub"><button onclick="hsShareImg()">画像だけ保存</button><button onclick="hsCopy()">リンクだけコピー</button></div>
   ${btlBox(st,1)}${st.st?`<div class="center"><b class="hsW">${st.st}連勝中！</b></div>`:""}</div><button class="backb" onclick="home()">${YA("l")} ホームへもどる</button>`;
   hsDraw(QB[q[0]])}
 let HS_MK=null;
-/* リンクをつくる（公式に載せるかどうかの印 pub もリンクのデータに入れる：サーバーができたら運営の順番待ちへ渡す） */
+/* リンクをつくる（「公式インスタで紹介してもいい」の印は 2026-12-28 運営決定で廃止。pub はリンクの形を変えないため、いつも0） */
 function hsLink(){const st=hsSt(),k=HS_MK,mi=st.mine[k.id];
-  const code=hsEncS({u:myUid(),d:mi.d,q:k.q,c:hsQSum(k.q),s:mi.s,o:k.o,m:mi.m,nm:S.name||"",k:kF(),w:st.st||0,pub:mi.pub?1:0});save();
+  const code=hsEncS({u:myUid(),d:mi.d,q:k.q,c:hsQSum(k.q),s:mi.s,o:k.o,m:mi.m,nm:S.name||"",k:kF(),w:st.st||0,pub:0});save();
   HS_LAST=HS_SHORT+"?h="+code}
-function hsPubSet(v){const mi=hsSt().mine[HS_MK.id];mi.pub=v?1:0;hsLink();toast(v?"公式インスタで紹介してもいい、の印をつけました":"印をはずしました")}
 /* ストーリーに出す（iPhoneのSafari向け）：リンクのコピーは待ち時間のない方法で先にすませ、同じタップのうちに共有シートを開く。
    開けなかったら、ボタンを「画像をインスタへ」に変えて、もう一度押してもらう（2回目は共有だけ） */
 function copySync(t){const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:0;left:0;opacity:0;font-size:16px";document.body.appendChild(ta);
@@ -6806,14 +6804,12 @@ function fbMake(){const z=kzSt(),st=fbSt();if(!z.starter||z.deck.length<3){toast
   <div class="hsWhy"><b>ストーリーに出すと</b><ul><li>挑戦されるたびに<b>＋${ECN(HS_PT.try)}石</b>、返り討ちにすると<b>さらに＋${ECN(HS_PT.win)}石</b>（10問クイズと合わせて1日${ECN(BTL_CAP)}石まで）</li><li>返り討ちが続くと、連勝がのびる</li><li>札バトルの勝ち数で決まる「札バトル番付」。季の1位には名所札「剣 銘吉光」（UR）</li></ul></div>
   ${mi.sent?`<button style="width:100%;margin-top:10px;font-size:18px" id="fbStoryB" disabled>📷 きょうはストーリーに出しました（また明日）</button>`:`<button class="gold" style="width:100%;margin-top:10px;font-size:18px" id="fbStoryB" onclick="fbStory()">📷 ストーリーに出す</button>`}
   ${storySteps("タップして戦う")}
-  <label class="hsPub"><input type="checkbox" ${mi.pub?"checked":""} onchange="fbPubSet(this.checked)"><span>公式インスタで紹介してもいい<small style="display:block;opacity:.75;font-size:12px">運営がえらんで載せます（チェックしただけでは載りません）</small></span></label>
   <div class="hsSub"><button onclick="fbShareImg()">画像だけ保存</button><button onclick="fbCopy()">リンクだけコピー</button></div>
   ${btlBox(st,0)}${st.st?`<div class="center"><b class="hsW">${st.st}連勝中！</b></div>`:""}</div><button class="backb" onclick="navBack()">${YA("l")} もどる</button>`;
   fbDraw()}
 function fbLink(){const st=fbSt(),k=FB_MK,mi=st.mine[k.id];
-  const code=fbEncS({u:myUid(),dt:mi.d,d:k.d,x:k.x,s:k.s,g:k.g,fd:k.fd,ab:k.ab||abSnap(),nm:S.name||"",k:kF(),w:st.st||0,pub:mi.pub?1:0});save();
+  const code=fbEncS({u:myUid(),dt:mi.d,d:k.d,x:k.x,s:k.s,g:k.g,fd:k.fd,ab:k.ab||abSnap(),nm:S.name||"",k:kF(),w:st.st||0,pub:0});save();
   FB_LAST=HS_SHORT+"?f="+code}
-function fbPubSet(v){const mi=fbSt().mine[FB_MK.id];mi.pub=v?1:0;fbLink();toast(v?"公式インスタで紹介してもいい、の印をつけました":"印をはずしました")}
 function fbSent(){const mi=FB_MK&&fbSt().mine[FB_MK.id];if(mi&&!mi.sent){mi.sent=1;save()}storyDone("fbStoryB")}
 /* 灰色にするのは、共有シートで送り先を選んで送ったときだけ（とちゅうでやめたら、また出せる） 2026-11-25 運営 */
 function fbStory(){storyShare(FB_BLOB,"fuda-battle.png",FB_LAST,"fbStoryB",fbSent)}
