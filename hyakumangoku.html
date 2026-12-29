@@ -2998,7 +2998,7 @@ function nhPrize(){const r=dayRec();if(r.nhPrize){toast("きょうの御褒美�
  r.nhPrize=1;const g="+"+f1(addKoku(15,"きょうの御褒美",0,1))+"石"/* 倍率をかけず15石ちょうど *//* 2026-12-09 運営：50→15石 */;save();hd();try{SE("win")}catch(e){}
  infoPop({title:"きょうの御褒美",body:`<div class="nhPzBig"></div><p style="text-align:center;font-size:22px;font-weight:900;color:#ffd76a">${g}</p><p class="mute" style="text-align:center">6つ全部 遊びました。またあした！</p>`});homeNew()}
 
-function home(){admPend();{const p=document.getElementById("nhP"+NH_TAB);if(p)NH_POS[NH_TAB]=p.scrollTop}/* 描き直しても、見ていた高さのまま（2026-12-27 運営「画面トップに移動させるな」） */srvTick();setTimeout(watchBtn,0);if(typeof ktSrv==="function")setTimeout(ktSrv,0);if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQuit==="function"&&document.getElementById("sohoW"))sohoQuit(true);if(typeof hsBonusGive==="function")setTimeout(hsBonusGive,400);if(typeof fbPendPop==="function")setTimeout(fbPendPop,900);if(typeof shobuResPop==="function")setTimeout(shobuResPop,700);abar.className="abar";seasonCheck();if(S.lock&&S.name&&seasonOver())return seasonResult();if(VIEW!=="home"&&!HUB_KEEP){HUB_SEC="";HUB_GRP=HUB_RET||""}HUB_RET="";HUB_KEEP=0;if(!S.lock)return (!S.name&&!S.trialDay&&!S.hsBonus)?trial():register();/* 10問クイズ・札バトルから来た人は、もう遊んでいるので試しの一問は出さない（2026-12-25） */if(REG.fin||!S.name||!S.age){REG.fin=1;REG.step=1;return register()}trialPay();bgTick();msDay("login");
+function home(){admPend();{const p=document.getElementById("nhP"+NH_TAB);if(p)NH_POS[NH_TAB]=p.scrollTop}/* 描き直しても、見ていた高さのまま（2026-12-27 運営「画面トップに移動させるな」） */srvTick();setTimeout(watchBtn,0);if(typeof ktSrv==="function")setTimeout(ktSrv,0);if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQuit==="function"&&document.getElementById("sohoW"))sohoQuit(true);if(typeof hsBonusGive==="function")setTimeout(hsBonusGive,400);if(typeof fbPendPop==="function")setTimeout(fbPendPop,900);if(typeof shobuResPop==="function")setTimeout(shobuResPop,700);if(typeof newGamePop==="function")setTimeout(newGamePop,1100);abar.className="abar";seasonCheck();if(S.lock&&S.name&&seasonOver())return seasonResult();if(VIEW!=="home"&&!HUB_KEEP){HUB_SEC="";HUB_GRP=HUB_RET||""}HUB_RET="";HUB_KEEP=0;if(!S.lock)return (!S.name&&!S.trialDay&&!S.hsBonus)?trial():register();/* 10問クイズ・札バトルから来た人は、もう遊んでいるので試しの一問は出さない（2026-12-25） */if(REG.fin||!S.name||!S.age){REG.fin=1;REG.step=1;return register()}trialPay();bgTick();msDay("login");
   dailyTick();kayoiStamp();
   const r=dayRec(),rk=ranking(),myI=rk.findIndex(x=>x.k===kF()),my=rk[myI],t=totals();rkSnap(rk);const rem=Math.max(0,GOAL-t.koku),fin=rem>0&&rem<=FIN_REM;
   const nk=nyQ();
@@ -3065,7 +3065,7 @@ function home(){admPend();{const p=document.getElementById("nhP"+NH_TAB);if(p)NH
 
   ${shobuCard()}
   <div class="card" id="cMini" data-sec="mini">
-    <h2 class="row" style="align-items:center;gap:6px">${IC("minigame")} きょうのミニゲーム ${infoBtn("ミニゲームとは",`<p>ミニゲームは${MINI.length}種類あり、<b>1日1種類</b>が日替わりで出ます。1日1回あそべます。</p><p>${MINI.map(m=>m.n).join("・")}</p>`)}</h2>
+    <h2 class="row" style="align-items:center;gap:6px">${IC("minigame")} きょうのミニゲーム ${infoBtn("ミニゲームとは",`<p>ミニゲームは${miniL().length}種類あり、<b>1日1種類</b>が日替わりで出ます。1日1回あそべます。</p><p>${miniL().map(m=>m.n).join("・")}</p>`)}</h2>
     ${FUSHIN_TEST?`<div class="mute" style="font-size:12px;margin-bottom:6px">試作中は全種類えらべます（公開版は日替わりで1日1種類）。きょうの1種類：<b>${miniToday().n}</b></div><div class="miniAll">${MINI.map(m=>`<button class="gm1 sm" onclick="miniGo('${m.k}')"><span class="gi">${m.img?`<img src="hyakumangoku_img/${m.img}.webp?v=1114b" alt="">`:IC(m.ic||"minigame","36px")}</span><span><b>${m.n}</b></span></button>`).join("")}</div>`:(()=>{const m=miniToday(),done=miniDone(),got=r.mini;return `<button class="gm1" ${done?"disabled":""} onclick="miniGo()"><span class="gi">${m.img?`<img src="hyakumangoku_img/${m.img}.webp?v=1114b" alt="">`:IC(m.ic||"minigame","48px")}</span><span><b>${m.n}</b><small>${done?"本日 +"+f1(got)+"石（あすは別のゲーム）":FUSHIN_TEST&&got!=null?"本日 +"+f1(got)+"石・試作中はもう一度あそべる":"きょうの1回"}</small></span></button>`})()}
   </div>
 
@@ -3859,9 +3859,13 @@ const MINI=[{k:"cut",n:"加賀野菜スワイプカット",img:"thumb_cut",who:"
  {k:"haku",img:"mg/thumb_haku",n:"箔打ち",ic:"hakuuchi",who:"箔打ちの職人",ab:"sanyo"},{k:"kotoba",n:"金沢ことば合わせ",who:"城下の古老",ab:"kyoyo",img:"thumb_kotoba"},{k:"hashigo",img:"mg/thumb_hashigo",n:"加賀鳶はしご乗り",ic:"hikeshi",who:"加賀鳶の頭",ab:"tosotsu"},
  {k:"kokuin",img:"mg/thumb_kokuin",n:"石垣の刻印さがし",ic:"ishigaki",who:"穴太の石工",ab:"chiryaku"},{k:"oden",img:"mg/thumb_oden",n:"金沢おでん屋",ic:"ichiba",who:"おでん屋の大将",ab:"sanyo"},{k:"yuzen",img:"mg/thumb_kanji",n:"漢字さがし",ic:"makimono",who:"寺子屋の師匠",ab:"kyoyo"},
  {k:"vname",n:"加賀野菜 名前当て",img:"thumb_vname",who:"加賀野菜の農家",ab:"sanyo"},{k:"hayashi",img:"mg/thumb_hayashi",n:"素囃子",ic:"taiko",who:"囃子方の師匠",ab:"kyoyo"}];
-/* 利家を逃がせ：いまはテスト版だけ。本番に出すときは、この if を外す（日替わりの順が変わるので、日付の変わり目に出す） */
-if(HQ_PREV)MINI.push({k:"toshi",img:"mg/thumb_toshi",n:"利家を逃がせ",ic:"ishikawamon",who:"石川門の門番",ab:"chiryaku"});
-function miniToday(){const d=Math.floor(new Date(today()+"T00:00:00+09:00").getTime()/864e5);return MINI[((d%MINI.length)+MINI.length)%MINI.length]}
+/* 利家を逃がせ（2026-12-29 運営「OK装填してもいいよ」）：2026-12-30 から15種類目。
+   日替わりの順は、29日までは前の14種類のまま。30日は「利家を逃がせ」、31日からは前の順のつづき（同じゲームが続かないように）。そのあとは15種類を同じ順で回す */
+MINI.push({k:"toshi",img:"mg/thumb_toshi",n:"利家を逃がせ",ic:"ishikawamon",who:"石川門の門番",ab:"chiryaku"});
+const TG_DAY="2026-12-30",tgOn=d=>(d||today())>=TG_DAY,miniL=d=>tgOn(d)?MINI:MINI.filter(m=>m.k!=="toshi");
+const dMod=(a,b)=>((a%b)+b)%b,dNo=d=>Math.floor(new Date(d+"T00:00:00+09:00").getTime()/864e5);
+function miniOf(d){const o=MINI.filter(m=>m.k!=="toshi"),n=dNo(d);if(!tgOn(d))return o[dMod(n,o.length)];const b=dNo(TG_DAY),k=dMod(n-b,MINI.length);return k?o[dMod(b-1+k,o.length)]:MINI.find(m=>m.k==="toshi")}
+function miniToday(){return miniOf(today())}
 function miniDone(){const r=dayRec();return !FUSHIN_TEST&&r.mini!=null}
 let MINI_CUR=null;
 function miniGo(k){TEST_RUN=null;const m=(FUSHIN_TEST&&k&&MINI.find(x=>x.k===k))||miniToday();MINI_CUR=m;if(miniDone())return;if(m.k==="jibu")return jibu();if(m.k==="kaga")return kaga();
@@ -7463,9 +7467,13 @@ const SHOBU_RW=[["横綱",.15,0],["大関",.15,0],["関脇",.15,0],["小結",.15
 function shobuDay(d){return Math.floor(dBetween("2026-01-04",d||today()))}
 /* 2026-12-01 運営「順繰りにしてね」：27種類を決まった順に1日1つずつ回す。
    その日のミニゲームと同じゲームになる日だけ、順番の次のゲームにする（同じゲームが1日に2回出ないように） */
-function shobuToday(d){const G=SHOBU_G(),n=shobuDay(d),L=G.length,i=((n%L)+L)%L;
-  const dd=d||today(),md=Math.floor(new Date(dd+"T00:00:00+09:00").getTime()/864e5),mk=MINI[((md%MINI.length)+MINI.length)%MINI.length].k;
-  return G[i].k===mk?G[(i+1)%L]:G[i]}
+function shobuToday(d){const dd=d||today(),O=SHOBU_G().filter(g=>g.k!=="toshi");
+  if(!tgOn(dd)){const i=dMod(shobuDay(dd),O.length);return O[i].k===miniOf(dd).k?O[(i+1)%O.length]:O[i]}
+  /* 2026-12-30 から28種類：前の順のつづきのまま、8番目に「利家を逃がせ」を入れて回す。
+     ミニゲームとかぶる日は次のゲームにし、その次の日に、とばしたゲームを出す（2日続けて同じにならないように） */
+  const b=shobuDay(TG_DAY),p=dMod(b,O.length),G=[...O.slice(p),...O.slice(0,p)];G.splice(7,0,SHOBU_G().find(g=>g.k==="toshi"));
+  const n=shobuDay(dd)-b,g=q=>G[dMod(q,G.length)],mk=q=>miniOf(new Date(Date.parse(TG_DAY+"T00:00:00Z")+q*864e5).toISOString().slice(0,10)).k;
+  if(g(n).k===mk(n))return g(n+1);if(n>0&&g(n-1).k===mk(n-1)&&g(n-1).k!==mk(n))return g(n-1);return g(n)}
 // 見本（デモ）の相手：その日のゲームごとに100人ぶんの点数
 const sbSrv=d=>srvRankOk()&&[SRV_RANK.shobu,SRV_RANK.shobuT].find(z=>z&&z.day===d)||null;
 function shobuDemo(d){if(srvOn()){const X=sbSrv(d);return X?X.pts.slice():[]}const r=rng(hash("sbd"+d)),B=850;return [...Array(100)].map(()=>Math.round(Math.max(0,Math.min(1.25,.62+(r()+r()+r()-1.5)*.42))*B+r()*B*.06)).sort((a,b)=>b-a)}
@@ -7487,6 +7495,9 @@ function shobuStart(){const r=dayRec();if(r.shobu)return shobuView();const g=sho
 function shobuEnd(raw,P){const g=shobuToday();const pts=Math.max(0,Math.round((P!=null?P:raw*1000)*10)/10);mgClear();MG=null;const r=dayRec();if(!r.shobu||r.shobu.tmp){r.shobu={k:g.k,pts};save();srvLate()}msDay("shobu");shobuView(true)}
 const sbResHtml=x=>x?`<div class="sbRes"><b>きのうの勝負</b>（${(SHOBU_G().find(z=>z.k===x.k)||{}).n||""}） ${f1(x.pts)}点・${x.pos}位${x.title?`<span class="sbT">${x.title}</span>`:""}${x.b?`<div>きょう1日 十問・入魂・ミニゲームなどの石 <b>+${Math.round(x.b*100)}%</b>${x.tix?"・札券 +1枚":""}</div>`:""}</div>`:"";
 /* きのうの勝負の結果は、その日はじめてホームを開いたときに知らせる（2026-11-25 運営「出てない」） */
+/* 新ゲーム追加！のお知らせ（2026-12-29 運営「新ゲーム追加！って告知したい！」）：12/30〜1/5に、1人1回だけ */
+function newGamePop(){const t=today();if(S.nwTg||!S.lock||VIEW!=="home"||t<TG_DAY||t>"2027-01-05")return;S.nwTg=1;save();const go=miniToday().k==="toshi"&&!miniDone();
+  infoPop({wait:1,title:"新ゲーム追加！",body:`<div class="center"><img src="hyakumangoku_img/mg/thumb_toshi.webp" alt="" style="width:min(100%,250px);border-radius:12px;border:2px solid #d8b45a"><div style="font-size:24px;font-weight:900;color:var(--gold2);margin:16px 0 2px">利家を逃がせ</div><div>${go?"きょうのミニゲームで遊べます":"日替わりのミニゲームに出ます"}</div></div>`,...(go?{btn:"遊びに行く",onClose:()=>secOpen("mini"),back:()=>{},backT:"あとで"}:{})})}
 function shobuResPop(){const x=shobuRes(),r=dayRec();if(!x||r.sbPop||!S.lock||VIEW!=="home")return;r.sbPop=1;save();
   infoPop({wait:1,title:"きのうの勝負の結果",body:`<p class="center">${(SHOBU_G().find(z=>z.k===x.k)||{}).n||""}</p><p class="center" style="font-size:22px"><b>${f1(x.pts)}点・${x.pos}位</b>${x.title?`<br><span class="sbT">${x.title}</span>`:""}</p>${x.b?`<p class="center">きょう1日 十問・入魂・ミニゲームなどの石 <b>+${Math.round(x.b*100)}%</b>${x.tix?"・札券 +1枚":""}</p>`:`<p class="center mute">上位20%に入ると、次の日の石が増えます</p>`}`})}
 function shobuView(fresh){const r=dayRec(),g=shobuToday(),sb=r.shobu;hd();
