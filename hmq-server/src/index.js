@@ -57,6 +57,10 @@ const LIM = (K) => 160 + 440 * Math.sqrt(Math.min(1, Math.max(0, K) / 17500));
 const S1_DAY0 = "2026-12-27", GOAL_K = 400;  // すごろくのゴールは最大375石。443マスを1日3回×6マスで進むので、始めて24日より前には着かない
 const dnum = (d) => Math.round(Date.parse(d) / 864e5), jd = (ms) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
 
+/* 雪すかし（2026-12-30） */
+const YK_DAY = 3, YK_MATE = 60, YK_KI = ["ume", "momo", "kaki"], YK_P = ["bushi", "chonin", "kodomo", "musume"];
+const ykP = (uid) => { let h = 0; for (const c of uid) h = (h * 31 + c.charCodeAt(0)) >>> 0; return YK_P[h % 4]; };  // 来る人の絵は番号から決める（年齢・性別はほかの人に伝えない）
+
 async function sha(t) {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -85,6 +89,11 @@ export class HmqDB extends DurableObject {
     try { this.sql.exec("ALTER TABLE users ADD COLUMN hold INT"); } catch (e) {}  // 1＝番付から外している人（たけさんが見張りの画面で決める）
     this.sql.exec("CREATE TABLE IF NOT EXISTS kday(uid TEXT, day TEXT, gain REAL, lim REAL, ok REAL, PRIMARY KEY(uid,day))");  // 見張り：その日にふえたと言ってきた石と、上限の見積もり。ok＝「問題なし」にした時の石
     this.sql.exec("CREATE INDEX IF NOT EXISTS kday_day ON kday(day)");
+    // 雪すかし：1軒は1日1回だけ（to_uid,day）。seen＝本人が「あんやと」を押した／thx 1＝お礼が届いている・2＝すかした人が見た
+    this.sql.exec("CREATE TABLE IF NOT EXISTS yuki(to_uid TEXT, day TEXT, fr TEXT, ar TEXT, at INT, seen INT, thx INT, PRIMARY KEY(to_uid,day))");
+    this.sql.exec("CREATE INDEX IF NOT EXISTS yuki_fr ON yuki(fr,day)");
+    try { this.sql.exec("ALTER TABLE users ADD COLUMN yr INT"); } catch (e) {}  // 位（0〜4・家の絵）
+    try { this.sql.exec("ALTER TABLE users ADD COLUMN yk TEXT"); } catch (e) {}  // 庭の木
     // 瓦版（2026-12-29）：kday を作る前にその日の記録を送り終えていた人の分も、「その日の始め」との差から1回だけ起こす（初日の番付から抜けないように）
     try {
       if (!this.one("SELECT v FROM meta WHERE k='kwfill'")) {
@@ -130,6 +139,7 @@ export class HmqDB extends DurableObject {
         case "shobu": { const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 }; const d = S(b.day, 10), p = N(b.pts, 0, 3000); if (!DAY.test(d) || (d !== jday() && d !== jday(-1)) || p == null) return { ok: 0, err: "bad", status: 400 }; this.sql.exec("INSERT OR IGNORE INTO shobu VALUES(?,?,?)", u.uid, d, Math.round(p * 10) / 10); return { ok: 1 }; }
         case "rank": return this.rank(q);
         case "kw": return this.kw(q);
+        case "yk": return await this.yk(b);
         case "watch": { const u = await this.auth(b); if (!this.isAdm(u)) return { ok: 0, err: "auth", status: 401 }; return this.watch(); }
         case "watchset": return await this.watchset(b);
         case "watchrep": {  // Claude の定時の報告用（2026-12-29 たけさん「お前が俺に報告して俺が最終判断をする」）：読むだけ。番号（uid）は出さない
@@ -355,6 +365,40 @@ export class HmqDB extends DurableObject {
     return out;
   }
 
+  /* ---------- 雪すかし（2026-12-30 たけさん「装填して」） ----------
+     do：town＝町を見る／dig＝1軒すかす／thx＝「あんやと」を返す／got＝届いた「あんやと」を見た／ki＝庭の木 */
+  ykNews(uid) {
+    const g = this.all("SELECT u.uid,u.name FROM yuki y JOIN users u ON u.uid=y.fr WHERE y.to_uid=? AND y.seen=0 AND IFNULL(u.hold,0)=0 ORDER BY y.at DESC LIMIT 30", uid), t = this.all("SELECT u.name FROM yuki y JOIN users u ON u.uid=y.to_uid WHERE y.fr=? AND y.thx=1 ORDER BY y.at DESC LIMIT 30", uid);
+    const seen = new Set(), got = []; for (const r of g) if (!seen.has(r.uid)) { seen.add(r.uid); got.push([r.name, ykP(r.uid)]); }
+    return { got, thx: [...new Set(t.map((r) => r.name))] };
+  }
+  async yk(b) {
+    const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 };
+    const d = jday(), left = () => Math.max(0, YK_DAY - this.one("SELECT COUNT(*) AS n FROM yuki WHERE fr=? AND day=?", u.uid, d).n);
+    if (b.do === "thx") { this.sql.exec("UPDATE yuki SET seen=1,thx=1 WHERE to_uid=? AND seen=0", u.uid); return { ok: 1 }; }
+    if (b.do === "got") { this.sql.exec("UPDATE yuki SET thx=2 WHERE fr=? AND thx=1", u.uid); return { ok: 1 }; }
+    if (b.do === "ki") { if (!YK_KI.includes(b.ki)) return { ok: 0, err: "bad", status: 400 }; this.sql.exec("UPDATE users SET yk=? WHERE uid=?", b.ki, u.uid); return { ok: 1 }; }
+    if (b.do === "dig") {
+      const to = this.who(b.to); if (!to || to === u.uid || u.hold) return { ok: 0, err: "bad" };
+      if (!left()) return { ok: 0, err: "max", left: 0 };
+      if (this.one("SELECT uid FROM days WHERE uid=? AND day=?", to, d) || this.one("SELECT fr FROM yuki WHERE to_uid=? AND day=?", to, d)) return { ok: 0, err: "done", left: left() };  // 本人がもう来た・ほかの人が先にすかした
+      this.sql.exec("INSERT INTO yuki(to_uid,day,fr,ar,at,seen,thx) VALUES(?,?,?,?,?,0,0)", to, d, u.uid, this.one("SELECT kouka FROM users WHERE uid=?", to).kouka || "", Date.now());  // ar＝すかした家の校下
+      return { ok: 1, left: left() };
+    }
+    if (b.do !== "town") return { ok: 0, err: "bad", status: 400 };
+    const rk = N(b.r, 0, 4); if (rk != null && rk !== u.yr) this.sql.exec("UPDATE users SET yr=? WHERE uid=?", Math.round(rk), u.uid);
+    this.sql.exec("INSERT OR IGNORE INTO days VALUES(?,?)", u.uid, d);
+    // k＝見たい校下（たけさん「校下を選べて、そこにいるプレイヤーをみれたら」「全員どこで行けるように」）。だれでも、どの校下でも見られる・すかせる
+    const k = S(b.k, 24) || u.kouka || "", t0 = Date.parse(d), dug = new Set(this.all("SELECT to_uid FROM yuki WHERE day=?", d).map((r) => r.to_uid)), LS = {}, M = [];
+    for (const r of this.all("SELECT u.uid,u.name,u.kouka,u.yr,u.yk,u.created,(SELECT MAX(day) FROM days WHERE uid=u.uid) AS ld FROM users u WHERE IFNULL(u.hold,0)=0 OR u.uid=?", u.uid)) {
+      const c = r.kouka || "", l = r.ld || jd(r.created || 0), n = Math.max(0, Math.round((t0 - Date.parse(l)) / 864e5)), sn = n > 0 && !dug.has(r.uid) ? 1 : 0;
+      if (!c) continue; const e = LS[c] || (LS[c] = [c, 0, 0]); e[1]++; e[2] += sn; if (c === k && r.uid !== u.uid) M.push({ r, n, sn });
+    }
+    M.sort((x, y) => y.sn - x.sn || x.n - y.n || (x.r.uid < y.r.uid ? -1 : 1));
+    const mates = M.slice(0, YK_MATE).map(({ r, n }) => [r.name, r.yr || 0, Math.min(3, n), "", r.yk || "", r.uid.slice(0, 10), n > 0 && dug.has(r.uid) ? 1 : 0]);
+    return { ok: 1, day: d, k, mates, ls: Object.values(LS), left: left(), y: this.one("SELECT COUNT(*) AS n FROM yuki WHERE ar=?", k).n, ki: u.yk || "", ...this.ykNews(u.uid) };
+  }
+
   // 百万石瓦版（2026-12-29 たけさん「前日の稼いだ石のトップ10」）：きのう（日本時間）にふえた石の上位10人と、聞いた本人の順位。
   // きのうの記録はもう増えないので、1度作ったら日が変わるまで覚えておく。番付から外した人は出さない（外す・もどすのときは watchset で作り直し）
   kw(q) {
@@ -376,6 +420,7 @@ export class HmqDB extends DurableObject {
     if (b.rank) out.rank = this.rank({ ...b.rank, uid: S(b.uid, 40) });
     if (u) out.inbox = await this.inbox({ uid: b.uid, key: b.key, ack: b.ack });
     out.reg = !!u;
+    if (u) { const w = this.ykNews(u.uid); if (w.got.length || w.thx.length) out.yk = { g: w.got.length, t: w.thx }; }  // 雪すかしの知らせ
     if (this.isAdm(u)) { const w = this.watch(); out.watch = { red: w.red, n: w.n }; }  // 見張りの数（たけさんのスマホにだけ）
     return out;
   }

@@ -1112,11 +1112,12 @@ html,body{touch-action:manipulation}/* 2回タップで画面が拡大されて�
 .kwP .go{cursor:pointer}
 .kwP .fg .frt{-webkit-text-stroke:0}
 .kwX{position:absolute;right:-6px;top:-8px;width:46px;height:46px;border-radius:50%;border:2.5px solid #ecd9b0;background:#211914;color:#fbeed0;font-size:22px;line-height:1;padding:0;z-index:2}
-/* 雪すかし（2026-12-29・まだテスト版だけ） */
+/* 雪すかし（2026-12-29） */
 #ykO{position:fixed;inset:0;z-index:88;background:#7f95c2;overflow:hidden;font-family:KwFude,"Hiragino Mincho ProN","Noto Serif CJK JP",serif;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;animation:kwBg .3s}
 #ykO b,#ykO span{font-weight:400}
 #ykO canvas{display:block}
 #ykO img{-webkit-user-drag:none;pointer-events:none}
+.ykNw{height:150px;border-radius:12px;background:url(hyakumangoku_img/yk/yk_bg.webp?v=1229c) 50% 6%/cover;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}.ykNw img{width:190px;max-width:none;margin-bottom:4px}
 .nhBox.ykE{background:linear-gradient(90deg,rgba(14,22,48,.86),rgba(14,22,48,.15)),url(hyakumangoku_img/yk/yk_bg.webp?v=1229c) 50% 12%/cover;padding:18px 14px}
 .ykT{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none}
 .ykG{position:relative;margin:0 auto;background:#a9b9da url(hyakumangoku_img/yk/yk_bg.webp?v=1229c) 50% 0/100% auto no-repeat}
@@ -1140,6 +1141,10 @@ html,body{touch-action:manipulation}/* 2回タップで画面が拡大されて�
 .ykK .ks{display:flex;gap:8px;margin-top:8px}.ykK .ks div{flex:1;font-size:24px;padding:8px 4px 6px;border:2px solid #a07a45;border-radius:8px;background:#5c6d99;color:#fff;cursor:pointer}.ykK .ks div.on{border-color:#a82a1c;box-shadow:0 0 0 2px #a82a1c}.ykK .ks img{display:block;height:84px;width:auto;margin:0 auto 12px}
 .ykB{position:absolute;z-index:4;pointer-events:none;left:0;right:0;bottom:0;padding:10px 14px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;background:linear-gradient(rgba(16,26,56,0),rgba(16,26,56,.82) 45%)}
 .ykB button{pointer-events:auto;width:auto;min-height:0;margin:0;padding:11px 20px;font-family:inherit;font-size:19px;line-height:1.2;color:#fbeed0;background:#2a1a0e;border:1.5px solid #a07a45;border-radius:8px}
+.ykB button.sel{padding:11px 14px}.ykB button.sel.hot{background:#a82a1c;border-color:#ffd98a;color:#fff}.pk .ykB .sel{visibility:hidden}
+.ykC~.ykB .sel{visibility:hidden}
+.ykP{position:absolute;inset:0;z-index:3;background:rgba(20,30,62,.93);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;padding:calc(20px + env(safe-area-inset-top)) 14px calc(90px + env(safe-area-inset-bottom));animation:kwBg .22s}.ykP .ti{text-align:center;font-size:32px;margin-bottom:16px}.ykP .g{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:452px;margin:0 auto}
+.ykP button{min-height:78px;margin:0;padding:8px 6px;border:1.5px solid #6478a8;border-radius:8px;background:#33426f;box-shadow:none;color:#dfe7fb;font-family:inherit;line-height:1.3;width:auto}.ykP button.sn{background:#5670ab;border-color:#cfdcf8;color:#fff}.ykP button.on{border-color:#ffd98a;box-shadow:0 0 0 1px #ffd98a}.ykP button b{display:block;font-size:22px}.ykP button small{display:block;font-size:16px;color:inherit;opacity:1}.ykP button i{font-style:normal;margin-left:10px;color:#ffe9a8}
 .ykB span{font-size:22px;text-shadow:0 2px 6px rgba(0,0,0,.7)}
 .ykS{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 .ykC{position:absolute;inset:0;z-index:3;touch-action:none;background:#a9b9da url(hyakumangoku_img/yk/yk_bg.webp?v=1229c) 50% 0/cover no-repeat;animation:kwBg .22s}
@@ -2207,7 +2212,7 @@ async function srvTick(force){if(!srvOn()||SRV_BUSY)return;const now=Date.now();
     if(!r||!r.ok){SRV_NG=1;return}SRV_NG=0;
     if(sy&&r.sync&&r.sync.ok&&!r.sync.skip){S.srvSent={s:sy.season,d:sy.day,koku:sy.koku,quiz:sy.quiz,battle:sy.battle,iv:JSON.stringify(sy.inv||{})};save()}
     if(r.reg===false&&S.srvReg){S.srvReg="";S.inAck=0;save()}/* サーバーに登録が無い（作り直したなど）→ 次の回に登録し直す */
-    srvRankIn(r.rank);srvInboxIn(r.inbox);if(r.watch){SRV_W=r.watch;watchBtn()}outFlush();srvLate()}finally{SRV_BUSY=0}}
+    srvRankIn(r.rank);srvInboxIn(r.inbox);SRV_YK=r.yk||null;if(SRV_YK&&VIEW==="home")ykHome();if(r.watch){SRV_W=r.watch;watchBtn()}outFlush();srvLate()}finally{SRV_BUSY=0}}
 /* 見張り（2026-12-29 運営「監視をしておけばいい」）：石の増え方がおかしい人の一覧。サーバーが運営のスマホにだけ数を返すので、ほかの人には何も出ない */
 let SRV_W=null;
 function watchBtn(){if(!SRV_W)return;const h=document.getElementById("nh");if(!h)return;let b=document.getElementById("wchB");if(!b){b=document.createElement("button");b.id="wchB";b.setAttribute("data-noruby","");b.onclick=e=>{e.stopPropagation();watchOpen()};h.appendChild(b)}
@@ -3006,7 +3011,7 @@ function homeNew(){
   <button class="nhBox" onclick="nhGo(&quot;secOpen('rank')&quot;)"><small>わが${isMuni()?"市町":"校下"}</small><div class="nhRow"><b class="big">${kName()}</b><span class="nhBz">番付 <b>${BANZUKE(tieI(rk,myI,"koku"))}</b></span></div>
    ${upG?`<small>${tieI(rk,tie0-1,"koku")+1}位 ${tN(upG)}まで あと <b class="gd">${fmt(upG.koku-my.koku)}石</b></small><div class="nhBar"><i style="width:${Math.max(4,Math.min(100,my.koku/upG.koku*100))}%"></i></div>`:(up?`<small>${my.koku>0?"同じ石で並んでいます":"まだ石がありません"}</small>`:dn?`<small>2番手の${tN(dn)}と <b class="gd">${fmt(my.koku-dn.koku)}石</b> の差</small>`:"")}
    <div class="nhRks"><small class="nhMore">番付をぜんぶ見る ▶</small>${rowK(up,myI-1)}${rowK(my,myI,1)}${rowK(dn,myI+1)}</div><small>${fmt(my.m)}人が参加${srvOn()?"":"（デモ）"}</small>${SRV_NG_T()}</button>
-  ${ykOn()?`<button class="nhBox ykE" onclick="ykOpen()"><b class="big">雪すかし</b><small>${ykTown()}</small></button>`:""}
+  ${ykOn()?`<button class="nhBox ykE" onclick="ykOpen()"><b class="big">雪すかし</b><small>${SRV_YK&&SRV_YK.g?`<b class="gd">だれかが来てくれた</b>`:SRV_YK&&SRV_YK.t&&SRV_YK.t.length?`<b class="gd">「あんやと」が届いた</b>`:"仲間の家へ"}</small></button>`:""}
   ${(()=>{const L=kgMates(),i=L.findIndex(x=>x.me),me=L[i],up=L[i-1];return `<button class="nhBox" onclick="kgPop()"><small>わが${isMuni()?"市町":"校下"}の中で</small><div class="nhRow"><b class="big">${tieI(L,i,"p")+1}位</b><span class="nhBz">${L.length}人中</span></div>${up?`<small>${i}位まで あと <b class="gd">${fmt(up.p-me.p)}石</b></small><div class="nhBar"><i style="width:${Math.max(4,Math.min(100,me.p/Math.max(1,up.p)*100))}%"></i></div>`:`<small><b class="gd">わが${isMuni()?"市町":"校下"}の一番手</b>${L.length<2?"（仲間がふえると順位が動きます）":""}</small>`}<div class="nhRks"><small class="nhMore">上位10人を見る ▶</small></div><small>このシーズンの石で比べます${srvOn()?"":"（デモ）"}</small></button>`})()}
   ${nhCard({n:"援軍をよぶ",s:"LINEで誘う・3日遊んだら +"+fmt(ECN(inviteReward(1)))+"石",img:"ic_engun",fit:"contain",w:1,js:"secOpen('inv')"})}
  </div></section>
@@ -3059,7 +3064,7 @@ function nhPrize(){const r=dayRec();if(r.nhPrize){toast("きょうの御褒美�
  r.nhPrize=1;const g="+"+f1(addKoku(15,"きょうの御褒美",0,1))+"石"/* 倍率をかけず15石ちょうど *//* 2026-12-09 運営：50→15石 */;save();hd();try{SE("win")}catch(e){}
  infoPop({title:"きょうの御褒美",body:`<div class="nhPzBig"></div><p style="text-align:center;font-size:22px;font-weight:900;color:#ffd76a">${g}</p><p class="mute" style="text-align:center">6つ全部 遊びました。またあした！</p>`});homeNew()}
 
-function home(){admPend();{const p=document.getElementById("nhP"+NH_TAB);if(p)NH_POS[NH_TAB]=p.scrollTop}/* 描き直しても、見ていた高さのまま（2026-12-27 運営「画面トップに移動させるな」） */srvTick();setTimeout(watchBtn,0);if(typeof ktSrv==="function")setTimeout(ktSrv,0);if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQuit==="function"&&document.getElementById("sohoW"))sohoQuit(true);if(typeof hsBonusGive==="function")setTimeout(hsBonusGive,400);if(typeof fbPendPop==="function")setTimeout(fbPendPop,900);if(typeof kwPop==="function"&&kwOn())setTimeout(kwPop,700);else{if(typeof shobuResPop==="function")setTimeout(shobuResPop,700);if(typeof newGamePop==="function")setTimeout(newGamePop,1100);}abar.className="abar";seasonCheck();if(S.lock&&S.name&&seasonOver())return seasonResult();if(VIEW!=="home"&&!HUB_KEEP){HUB_SEC="";HUB_GRP=HUB_RET||""}HUB_RET="";HUB_KEEP=0;if(!S.lock)return (!S.name&&!S.trialDay&&!S.hsBonus)?trial():register();/* 10問クイズ・札バトルから来た人は、もう遊んでいるので試しの一問は出さない（2026-12-25） */if(REG.fin||!S.name||!S.age){REG.fin=1;REG.step=1;return register()}trialPay();bgTick();msDay("login");
+function home(){admPend();{const p=document.getElementById("nhP"+NH_TAB);if(p)NH_POS[NH_TAB]=p.scrollTop}/* 描き直しても、見ていた高さのまま（2026-12-27 運営「画面トップに移動させるな」） */srvTick();setTimeout(watchBtn,0);if(typeof ktSrv==="function")setTimeout(ktSrv,0);if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQuit==="function"&&document.getElementById("sohoW"))sohoQuit(true);if(typeof hsBonusGive==="function")setTimeout(hsBonusGive,400);if(typeof fbPendPop==="function")setTimeout(fbPendPop,900);if(typeof ykHome==="function"&&ykOn()&&!HQ_PREV){clearTimeout(ykHome.t);ykHome.t=setTimeout(ykHome,1500)}if(typeof kwPop==="function"&&kwOn())setTimeout(kwPop,700);else{if(typeof shobuResPop==="function")setTimeout(shobuResPop,700);if(typeof newGamePop==="function")setTimeout(newGamePop,1100);}abar.className="abar";seasonCheck();if(S.lock&&S.name&&seasonOver())return seasonResult();if(VIEW!=="home"&&!HUB_KEEP){HUB_SEC="";HUB_GRP=HUB_RET||""}HUB_RET="";HUB_KEEP=0;if(!S.lock)return (!S.name&&!S.trialDay&&!S.hsBonus)?trial():register();/* 10問クイズ・札バトルから来た人は、もう遊んでいるので試しの一問は出さない（2026-12-25） */if(REG.fin||!S.name||!S.age){REG.fin=1;REG.step=1;return register()}trialPay();bgTick();msDay("login");
   dailyTick();kayoiStamp();
   const r=dayRec(),rk=ranking(),myI=rk.findIndex(x=>x.k===kF()),my=rk[myI],t=totals();rkSnap(rk);const rem=Math.max(0,GOAL-t.koku),fin=rem>0&&rem<=FIN_REM;
   const nk=nyQ();
@@ -7559,15 +7564,16 @@ const sbResHtml=x=>x?`<div class="sbRes"><b>きのうの勝負</b>（${(SHOBU_G(
 /* ---------- 雪すかし（2026-12-29 運営「校下のメンバーで繋がれる何か。心が少しでも通う何かが」→「面白い。金沢らしく、時期もピッタリ」「やってみろ！」）
    休んでいる仲間の家に雪が積もる → だれかがすかす → 本人が開くと足あとと名前 → 「あんやと」。石は付けない（作業にしないため）。
    位が高くても、雪の量とこする手間は同じ。人数が増えるまでは、市の除雪の9地域（KDATA の r）を1つの町にする。
-   いまはテスト版だけ（仲間は見本）。本番に出すときは、仲間・すかした記録・あんやとをサーバーから受け取る ---------- */
-const ykOn=()=>HQ_PREV,YKI=n=>"hyakumangoku_img/yk/yk_"+n+".webp?v=1229d",YK_DAY=3;
+   本番は 2026-12-30 から（仲間・すかした記録・あんやとはサーバーの yk）。テスト版は見本の仲間。雪は2月末まで。来る人の絵は番号で決まり、年齢・性別は伝わらない ---------- */
+const YK_END="2027-02-28",ykOn=()=>HQ_PREV||(srvOn()&&!!S.lock&&!!S.srvReg&&today()>="2026-12-30"&&today()<=YK_END),ykCall=(d,o)=>srvCall("yk",{...srvAuth(),do:d,...o});let SRV_YK,YK_L=[];
+const YKI=n=>"hyakumangoku_img/yk/yk_"+n+".webp?v=1229d",YK_DAY=3;
 /* 位（0足軽 1組頭 2侍大将 3家老 4大名）→ 家の絵（足軽・家老は2026-12-29 MUSE第224回。足軽の家は石置き屋根・生垣） */
 const YK_HOME=["A",3,4,"K",5],YK_AR={A:369/560,K:335/560,3:259/560,4:310/560,5:281/560},YK_W={A:.88,3:.98,4:.98,K:1,5:1.04};
 /* 門の位置・庭の木を植える場所（家の絵の中の割合）*/const YK_GT={A:[.30,.80],3:[.27,.9],4:[.27,.9],K:[.27,.9],5:[.27,.9]},YK_KP={A:[.832,.585],3:[.70,.60],4:[.70,.78],K:[.66,.78],5:[.60,.84]};
 /* 庭の木（足軽の庭には梅・桃・柿があった：観光庁 多言語解説文「高西家 足軽の住居」）*/const YK_KI=[["ume","梅"],["momo","桃"],["kaki","柿"]];
 /* [名前, 位, 雪の深さ（0＝きょう来た）, 人の絵, 庭の木] */
-const YK_SAMPLE=[["けんろく",0,2,"bushi","kaki"],["さくら",1,0,"musume","ume"],["うめばち太郎",0,1,"chonin","ume"],["まめだ",0,0,"kodomo","kaki"],["かが丸",0,3,"kodomo","momo"],["ゆきつり",3,2,"bushi","ume"],["はくうち名人",0,0,"chonin","momo"]];
-const ykTown=()=>isMuni()?"市外の町":((KDATA.find(x=>x.n===S.kouka)||{}).r||S.kouka)+"の町";
+const YK_SAMPLE=[["けんろく",0,2,"bushi","kaki"],["さくら",1,0,"musume","ume"],["うめばち太郎",0,1,"chonin","ume"],["まめだ",0,1,"kodomo","kaki",,,"長町"],["かが丸",0,3,"kodomo","momo",,,"長町"],["ゆきつり",3,2,"bushi","ume",,,"小立野"],["はくうち名人",0,0,"chonin","momo",,,"かほく市"]];
+/* 校下の名前（市外は市町の名前のまま） */const ykNm=k=>KDATA.some(x=>x.n===k)?k+"校下":k;
 function ykSt(){const t=today();if(!S.yk||S.yk.d!==t)S.yk={d:t,left:YK_DAY,cl:{},got:[["さくら","musume"]],seen:0,th:0};return S.yk}
 function ykFont(txt){if(!document.getElementById("kwF")){const l=document.createElement("link");l.id="kwF";l.rel="stylesheet";l.href="hyakumangoku_img/kw/f/fude.css?v=1229b";document.head.appendChild(l)}
   const lk=document.getElementById("kwF"),c=lk.sheet?Promise.resolve():new Promise(o=>{lk.addEventListener("load",o);lk.addEventListener("error",o)});return c.then(()=>document.fonts&&document.fonts.load?document.fonts.load("20px KwFude",txt).catch(()=>{}):0)}
@@ -7579,11 +7585,25 @@ const ykPrint=(x,y,ang,r,u)=>`<svg class="ykF" style="left:${x-5*u}px;top:${y-7*
 /* 足あとの道：外から門まで */
 function ykPath(h,u,k){const L=[],s=k%2?1:-1,x1=h.gx,y1=h.gy,x0=x1+s*(70+k*16)*u,y0=y1+(46+k*6)*u,n=9;for(let i=0;i<n;i++){const t=i/(n-1),x=x0+(x1-x0)*t,y=y0+(y1-y0)*Math.pow(t,1.25),dx=(x1-x0),dy=(y1-y0)*1.25*Math.pow(Math.max(.05,t),.25),a=Math.atan2(dy,dx)*180/Math.PI+90,q=(i%2?1:-1)*3.2*u,ra=(a)*Math.PI/180;L.push([x+Math.cos(ra)*q,y+Math.sin(ra)*q,a,i%2])}return L}
 let YK=null;
-async function ykOpen(){if(!ykOn()||YK)return;const st=ykSt();save();YK={};const O=document.createElement("div");O.id="ykO";O.innerHTML=`<div class="ykT"></div><canvas class="ykS"></canvas><div class="ykB"><button onclick="YK.C?YK.back():ykClose()">もどる</button><span id="ykN"></span></div>`;
-  document.body.appendChild(O);document.body.classList.add("ipon");YK={O,T:O.firstChild,st,sp:[]};ykSnow();ykDraw();
-  const im=[...new Set(["bg","yama","s_musume","y1","y2","y3","y4","y5",...YK_KI.map(k=>"k_"+k[0]),...[Math.min(4,RA())].concat(YK_SAMPLE.map(x=>x[1])).flatMap(r=>["d","c","l"].map(m=>"h"+YK_HOME[r]+m))])].map(n=>{const i=new Image();i.src=YKI(n);return i.decode?i.decode().catch(()=>{}):0});
-  await Promise.race([Promise.all([...im,ykFont("雪すかしあと軒もどるまたあしたさんがをてくれたあんやと！の町ほか1人・庭の木・梅・桃・柿・さんの家・わが家"+ykTown()+S.name+YK_SAMPLE.map(x=>x[0]).join(""))]),new Promise(o=>setTimeout(o,2500))]);
-  if(!YK||YK.O!==O)return;if(st.got.length&&!st.seen)setTimeout(()=>YK&&ykCome(),500)}
+/* 校下の中身：テスト版は見本、本番はサーバー。YK_L＝[名前, 位, 雪の深さ, , 庭の木, 番号, きょうもうすかしてある]／ls＝[校下, 人数, 雪の家の数]
+   だれでも、どの校下へも行ける（2026-12-30 たけさん「校下を選べて、そこにいるプレイヤーをみれたら」「全員どこで行けるように」） */
+const YK_YT=[1,4,10,25];
+async function ykLoad(k){if(HQ_PREV){const st=ykSt(),A=YK_SAMPLE.map(m=>[m[7]||kF(),m]),o={};A.push([kF(),0]);A.forEach(([c,m])=>{const e=o[c]=o[c]||[c,0,0];e[1]++;if(m&&m[2]&&!(st.cl[m[0]]||[]).length)e[2]++});YK_L=A.filter(x=>x[0]===k&&x[1]).map(x=>x[1]);st.ls=Object.values(o);return st}
+  const w=await ykCall("town",{r:Math.min(4,RA()),k});if(!w||!w.ok)return null;if(w.ki)S.ykKi=w.ki;else if(S.ykKi)ykCall("ki",{ki:S.ykKi});YK_L=w.mates;const cl={};w.mates.forEach(m=>{if(m[6])cl[m[0]]=[1]});SRV_YK=null;
+  const g=YK&&YK.got0;/* きょう「あんやと」を返したあとも、わが家の足あとは残す */return {left:w.left,cl,ls:w.ls,got:w.got.length?w.got:g||[],seen:!w.got.length&&g?1:0,thx:w.thx,y:YK_YT.filter(n=>w.y>=n).length,n:w.y}}
+/* 絵と筆の字をそろえてから見せる（長くても2.5秒） */
+const ykReady=st=>{const im=[...new Set(["bg","yama",...(st.got.length?["s_"+st.got[0][1]]:[]),"y1","y2","y3","y4","y5",...YK_KI.map(k=>"k_"+k[0]),...[Math.min(4,RA())].concat(YK_L.map(x=>x[1])).flatMap(r=>["d","c","l"].map(m=>"h"+YK_HOME[r]+m))])].map(n=>{const i=new Image();i.src=YKI(n);return i.decode?i.decode().catch(()=>{}):0});
+  return Promise.race([Promise.all([...im,ykFont("雪すかしあと軒もどるまたあしたさんがをてくれたあんやと！の町ほか1人・庭の木・梅・桃・柿・さんの家・わが家校下をえらぶ"+(st.ls||[]).map(x=>x[0]).join("")+S.name+YK_L.map(x=>x[0]).join(""))]),new Promise(o=>setTimeout(o,2500))])};
+let YK_B=0;async function ykOpen(){if(!ykOn()||YK||YK_B)return;YK_B=1;let st=null;const k=kF();try{st=await ykLoad(k)}finally{YK_B=0}if(!st)return toast("つながりませんでした");if(YK)return;if(VIEW!=="home"&&!HQ_PREV)return;save();YK={};const O=document.createElement("div");O.id="ykO";O.innerHTML=`<div class="ykT"></div><canvas class="ykS"></canvas><div class="ykB"><button onclick="YK.C?YK.back():ykClose()">もどる</button><button class="sel" onclick="ykSel()">校下をえらぶ</button><span id="ykN"></span></div>`;
+  document.body.appendChild(O);document.body.classList.add("ipon");YK={O,T:O.firstChild,st,k,sp:[]};ykSnow();ykDraw();await ykReady(st);
+  if(!YK||YK.O!==O||YK.k!==k||YK.C)return;ykArr()}
+/* 着いたとき：わが家に来た人がいれば先に見せる。自分の校下に雪の家が無ければ、そのまま校下えらびへ */
+function ykArr(){const st=YK.st,O=YK.O,my=YK.k===kF();if(my&&st.got.length&&!st.seen)return void setTimeout(()=>YK&&YK.O===O&&YK.k===kF()&&!YK.C&&ykCome(),500);ykGetAll();if(my&&!YK.sel1&&!O.querySelector(".ykK")&&st.left&&!YK_L.some(m=>m[2]&&!(st.cl[m[0]]||[]).length))ykSel()}
+/* 校下えらび */
+function ykSel(){if(!YK||YK.C||YK.O.querySelector(".ykK"))return;YK.sel1=1;const me=kF(),L=[...YK.st.ls].sort((a,b)=>(b[0]===me)-(a[0]===me)||b[2]-a[2]||b[1]-a[1]||(a[0]<b[0]?-1:1)),P=document.createElement("div");YK_LS=L;P.className="ykP";
+  P.innerHTML=`<div class="ti">校下をえらぶ</div><div class="g">${L.map((x,i)=>`<button class="${x[2]?"sn":""} ${x[0]===YK.k?"on":""}" onclick="ykTo(${i})"><b>${escH(ykNm(x[0]))}</b><small>${x[1]}人${x[2]?`<i>雪 ${x[2]}軒</i>`:""}</small></button>`).join("")}</div>`;
+  YK.O.insertBefore(P,YK.O.querySelector(".ykS"));YK.C=P;YK.O.classList.add("pk");YK.back=()=>{P.remove();if(YK){YK.C=null;YK.O.classList.remove("pk")}};SE("flip")}
+let YK_LS=[];async function ykTo(i){const x=YK_LS[i];if(!x||!YK||YK.go)return;const Y=YK,k=x[0];if(k===Y.k)return Y.back();Y.go=1;const st=await ykLoad(k);Y.go=0;if(YK!==Y)return;if(!st)return toast("つながりませんでした");Y.st=st;Y.k=k;Y.back();Y.T.scrollTop=0;ykDraw();SE("sr");await ykReady(st);if(YK===Y&&Y.k===k&&!Y.C)ykArr()}
 function ykClose(){if(!YK)return;cancelAnimationFrame(YK.raf);const O=YK.O;YK=null;O.remove();document.body.classList.remove("ipon");save()}
 /* 降る雪（1枚のキャンバスだけで描く） */
 function ykSnow(){const c=YK.O.querySelector(".ykS"),x=c.getContext("2d"),D=Math.min(2,devicePixelRatio||1);let W=0,H=0;const P=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:.8+Math.random()*2.4,s:.02+Math.random()*.05,w:Math.random()*6}));let t0=0;
@@ -7595,28 +7615,37 @@ const ykKi=(k,hi,w,ht,x,y)=>{if(!k)return "";const p=YK_KP[hi],kw=w*(hi==="A"?.3
 /* 雪だるま：みんながすかした雪で育つ（1〜5） */
 const YK_YH=[0,20,30,46,62,80];
 function ykDaruma(up){const o=$("#ykY");if(!o)return;const u=YK.u,k=Math.min(5,1+(YK.st.y||0)),h=YK_YH[k]*u;o.innerHTML=`<img src="${YKI("y"+k)}" style="height:${h}px" class="${up?"up":""}">`;if(up)SE("ok")}
-function ykDraw(){if(!YK)return;const st=YK.st,W=Math.min(YK.O.clientWidth,480),u=W/390,wait=st.got.length&&!st.seen,L=[{n:S.name||"あなた",r:Math.min(4,RA()),dp:0,me:1,ki:S.ykKi||"",by:st.seen?st.got.map(g=>g[0]):[]},...YK_SAMPLE.map(m=>({n:m[0],r:m[1],dp:m[2],ki:m[4],by:st.cl[m[0]]||[]}))],top=176,P=156;let h="",f="";YK.hs={};
+function ykDraw(){if(!YK)return;const st=YK.st,W=Math.min(YK.O.clientWidth,480),u=W/390,wait=st.got.length&&!st.seen,L=[...(YK.k===kF()?[{n:S.name||"あなた",r:Math.min(4,RA()),dp:0,me:1,ki:S.ykKi||"",by:st.seen?st.got.map(g=>g[0]):[]}]:[]),...YK_L.map((m,q)=>({n:m[0],r:m[1],dp:m[2],ki:m[4],id:m[5],q,by:st.cl[m[0]]||[]}))],top=176,P=156;let h="",f="";YK.hs={};
   L.forEach((m,i)=>{const cx=(i%2?293:97)*u,row=Math.floor(i/2),hi=YK_HOME[m.r],w=182*YK_W[hi]*u,ht=w*YK_AR[hi],by=(top+row*P+108+(i%2?14:0))*u,x=cx-w/2,y=by-ht,sn=m.dp&&!m.by.length,k=sn?"d":m.dp?"c":"l",g=YK_GT[hi],X=92*u-w/2,Y=6*u,yama=(n,c)=>`<img src="${YKI("yama")}" class="${c||""}" style="left:${92*u-w*.44}px;top:${Y+ht*.62}px;width:${w*(.70+n*.06)}px">`;
     YK.hs[m.me?"*":m.n]={cx,x,y,w,ht,by,gx:x+w*g[0],gy:y+ht*g[1],hi,m};
-    h+=`<button class="ykH ${sn?"sn":""}" ${sn?`onclick="ykGo('${escH(m.n)}')"`:m.me?'onclick="ykKiSel()"':""} style="left:${cx-92*u}px;top:${y-6*u}px;width:${184*u}px;height:${ht+34*u}px"><div class="gl" style="${k==="l"?"":"display:none;"}left:${18*u}px;top:${ht*.1}px;width:${148*u}px;height:${ht*1.05}px"></div><img src="${YKI("h"+hi+k)}" style="left:${X}px;top:${Y}px;width:${w}px">${m.me&&wait?`<img class="ykM" src="${YKI("h"+hi+"d")}" style="left:${X}px;top:${Y}px;width:${w}px">`:""}${ykKi(m.ki,hi,w,ht,X,Y)}${sn?yama(m.dp):m.me&&wait?yama(2,"ykM"):""}<span class="nm" data-noruby style="top:${ht+8*u}px;font-size:${(m.n.length>7?13:16)*u}px;padding:${2*u}px ${8*u}px ${3*u}px">${m.me?"わが家":escH(m.n)}</span></button>`;
+    h+=`<button class="ykH ${sn?"sn":""}" ${sn?`onclick="ykGo(${m.q})"`:m.me?'onclick="ykKiSel()"':""} style="left:${cx-92*u}px;top:${y-6*u}px;width:${184*u}px;height:${ht+34*u}px"><div class="gl" style="${k==="l"?"":"display:none;"}left:${18*u}px;top:${ht*.1}px;width:${148*u}px;height:${ht*1.05}px"></div><img src="${YKI("h"+hi+k)}" style="left:${X}px;top:${Y}px;width:${w}px">${m.me&&wait?`<img class="ykM" src="${YKI("h"+hi+"d")}" style="left:${X}px;top:${Y}px;width:${w}px">`:""}${ykKi(m.ki,hi,w,ht,X,Y)}${sn?yama(m.dp):m.me&&wait?yama(2,"ykM"):""}<span class="nm" data-noruby style="top:${ht+8*u}px;font-size:${(m.n.length>7?13:16)*u}px;padding:${2*u}px ${8*u}px ${3*u}px">${m.me?"わが家":escH(m.n)}</span></button>`;
     m.by.forEach((_,q)=>ykPath(YK.hs[m.me?"*":m.n],u,q).forEach(a=>f+=ykPrint(...a,u)))});
-  YK.u=u;const G=(top+Math.ceil(L.length/2)*P+66)*u;YK.T.innerHTML=`<div class="ykG" style="width:${W}px;height:${Math.max(G,YK.O.clientHeight)}px"><div class="hd" style="top:${24*u}px;font-size:${38*u}px">雪すかし<div style="font-size:${17*u}px;margin-top:${9*u}px;-webkit-text-stroke:0">${ykTown()}</div></div><div id="ykY" style="left:${195*u}px;top:${212*u}px"></div>${h}<div id="ykFt">${f.replace(/class="ykF"/g,'class="ykF" data-k')}</div></div>`;ykDaruma();
-  $("#ykN").innerHTML=st.left?`あと ${st.left}軒`:"またあした"}
+  YK.u=u;const G=(top+Math.ceil(L.length/2)*P+66)*u;YK.T.innerHTML=`<div class="ykG" style="width:${W}px;height:${Math.max(G,YK.O.clientHeight)}px"><div class="hd" style="top:${24*u}px;font-size:${38*u}px">雪すかし<div style="font-size:${17*u}px;margin-top:${9*u}px;-webkit-text-stroke:0">${escH(ykNm(YK.k))}</div></div><div id="ykY" style="left:${195*u}px;top:${212*u}px"></div>${h}<div id="ykFt">${f.replace(/class="ykF"/g,'class="ykF" data-k')}</div></div>`;ykDaruma();
+  $("#ykN").innerHTML=st.left?`あと ${st.left}軒`:"またあした";ykHot()}
+/* ここに雪の家がもう無くて、まだすかせるときは「校下をえらぶ」を赤くする */
+function ykHot(){const st=YK.st;YK.O.querySelector(".sel").classList.toggle("hot",!!st.left&&!YK_L.some(m=>m[2]&&!(st.cl[m[0]]||[]).length))}
 /* わが家を押す：庭の木をえらぶ（何回でも変えられる） */
 function ykKiSel(){if(!YK||YK.C||YK.O.querySelector(".ykK"))return;ykCard(`<div class="a">庭の木</div><div class="ks">${YK_KI.map(k=>`<div class="${S.ykKi===k[0]?"on":""}" onclick="ykKiSet('${k[0]}')"><img src="${YKI("k_"+k[0])}">${k[1]}</div>`).join("")}</div>`,"とじる")}
-function ykKiSet(k){if(!YK)return;S.ykKi=k;save();YK.O.querySelector(".ykK")?.remove();const s=YK.T.scrollTop;ykDraw();YK.T.scrollTop=s;SE("sr");const e=YK.T.querySelector(".ykH .ki");if(e)e.classList.add("up")}
+function ykKiSet(k){if(!YK)return;S.ykKi=k;save();if(!HQ_PREV)ykCall("ki",{ki:k});YK.O.querySelector(".ykK")?.remove();const s=YK.T.scrollTop;ykDraw();YK.T.scrollTop=s;SE("sr");const e=YK.T.querySelector(".ykH .ki");if(e)e.classList.add("up")}
 /* だれかが来てくれた：歩いてきて、足あとが付く → 札 */
 function ykCome(){const st=YK.st,h=YK.hs["*"],u=YK.u,g=st.got[0],pt=ykPath(h,u,0),ft=$("#ykFt");YK.T.scrollTop=0;const sz={bushi:[232,216],chonin:[176,205],kodomo:[184,199],musume:[210,275]}[g[1]],pw=sz[0]*.235*u,ph=sz[1]*.235*u;/* 人の足もとを足あとに合わせる */
   const w=document.createElement("img");w.className="ykW";w.src=YKI("s_"+g[1]);const at=p=>{w.style.left=p[0]-pw*.42+"px";w.style.top=p[1]-ph*.97+"px"};w.style.width=pw+"px";at(pt[0]);ft.parentNode.appendChild(w);let i=0;const alive=()=>YK&&w.isConnected,M=[...YK.T.querySelectorAll(".ykM")];
-  const card=()=>{if(!alive())return;st.seen=1;save();const n=st.got.length;ykCard(`<div class="a"><span data-noruby>${escH(g[0])}</span>さん${n>1?`ほか${n-1}人`:""}が<br>雪をすかしてくれた</div>`,"あんやと",()=>{st.th=1;save();w.style.transition="opacity .8s";w.style.opacity=0;setTimeout(()=>w.remove(),900);ykThx()})};
+  const card=()=>{if(!alive())return;st.seen=1;save();const n=st.got.length;ykCard(`<div class="a"><span data-noruby>${escH(g[0])}</span>さん${n>1?`ほか${n-1}人`:""}が<br>雪をすかしてくれた</div>`,"あんやと",()=>{st.th=1;save();if(YK)YK.got0=st.got;if(!HQ_PREV)ykCall("thx");w.style.transition="opacity .8s";w.style.opacity=0;setTimeout(()=>w.remove(),900);ykThx();setTimeout(ykGetAll,1700)})};
   const dig=k=>{if(!alive())return;if(k>=4){w.classList.remove("dig");M.forEach(e=>e.style.opacity=0);SE("ok");return setTimeout(card,650)}w.classList.remove("dig");void w.offsetWidth;w.classList.add("dig");setTimeout(()=>{if(!alive())return;ykZa(1);const r=w.getBoundingClientRect();for(let q=0;q<9;q++)YK.sp.push({x:r.right-6,y:r.bottom-10,vx:60+Math.random()*190,vy:-190-Math.random()*150,r:1.4+Math.random()*2.8,l:.75});M.forEach(e=>e.style.opacity=1-(k+1)*.24)},190);setTimeout(()=>dig(k+1),560)};
   const go=()=>{if(!alive())return;if(i<pt.length){const p=pt[i++];ft.insertAdjacentHTML("beforeend",ykPrint(...p,u));at(p);ykStep();return setTimeout(go,210)}dig(0)};go()}
 function ykThx(){if(!YK)return;SE("sr");const a=document.createElement("div");a.className="ykA";a.textContent="あんやと";YK.O.appendChild(a);setTimeout(()=>a.remove(),1550)}
 function ykCard(b,t,fn){if(!YK)return;YK.O.querySelector(".ykK")?.remove();const k=document.createElement("div");k.className="ykK";k.innerHTML=b+`<button>${t}</button>`;YK.O.appendChild(k);SE("flip");k.lastChild.onclick=()=>{if(k._d)return;k._d=1;k.remove();fn&&fn()}}
 /* すかした相手から「あんやと」が届いた */
-function ykGet(n){if(!YK)return;ykCard(`<div class="a"><span data-noruby>${escH(n)}</span>さんから</div><div class="big">あんやと</div>`,"とじる");SE("sr")}
+function ykGet(n,k){if(!YK)return;ykCard(`<div class="a"><span data-noruby>${escH(n)}</span>さん${k>1?`ほか${k-1}人`:""}から</div><div class="big">あんやと</div>`,"とじる",()=>{if(!HQ_PREV)ykCall("got")});SE("sr")}
+function ykGetAll(){const t=YK&&YK.st.thx;if(!t||!t.length||YK.C||YK.O.querySelector(".ykK"))return;YK.st.thx=[];ykGet(t[0],t.length)}
+/* ホームで：雪をすかしてもらっていたら町を開く／「あんやと」が届いていたら一言／はじまったお知らせ（12/30〜1/5・1人1回） */
+function ykHome(n){n=n||0;if(HQ_PREV||!ykOn()||VIEW!=="home"||YK||n>150)return;const r=dayRec(),p=$("#ipop"),w=SRV_YK;if((p&&!p.classList.contains("out"))||HG||HGP||playing()||KW_B||(kwOn()&&!r.kwP&&n<20))return void(ykHome.t&&clearTimeout(ykHome.t),ykHome.t=setTimeout(()=>ykHome(n+1),700));
+  if(w&&w.g&&r.ykA!==w.g){r.ykA=w.g;S.ykNw=1;save();return ykOpen()}
+  if(w&&w.t&&w.t.length&&!r.ykT){r.ykT=1;save();return toast(`${w.t[0]}さんから「あんやと」`)}
+  if(!S.ykNw&&today()<="2027-01-05"&&S.start!==today()){if(n<20&&w===undefined)return void(ykHome.t&&clearTimeout(ykHome.t),ykHome.t=setTimeout(()=>ykHome(n+1),700));/* 先に、すかしてもらった知らせが無いかを待つ */S.ykNw=1;save();
+    infoPop({wait:1,title:"雪すかし",body:`<div class="ykNw"><img src="${YKI("hAd")}" alt=""></div><div class="center" style="font-size:19px;font-weight:900;margin-top:12px">仲間の家の雪を<br>すかしてあげよう</div>`,btn:"町へ行く",onClose:()=>ykOpen(),back:()=>{},backT:"あとで"})}}
 /* 1軒をすかす：指でこすると雪がどく */
-function ykGo(n){const st=YK&&YK.st,h=YK&&YK.hs[n];if(!h||YK.C)return;if(!st.left)return toast("きょうは 3軒すかしました");if(YK.O.querySelector(".ykK"))return;
+function ykGo(q){const st=YK&&YK.st,m0=YK_L[q],n=m0&&m0[0],h=YK&&n!=null&&YK.hs[n];if(!h||YK.C)return;if(!st.left)return toast("きょうは 3軒すかしました");if(YK.O.querySelector(".ykK"))return;
   const W=YK.O.clientWidth,H=YK.O.clientHeight,hi=h.hi,w=Math.min(W-24,430),ht=w*YK_AR[hi],my=w*.31,x0=(W-w)/2,y0=Math.max(150,H*.44-ht/2),pad=16,cw=w+pad*2,ch=ht+my*.75+pad*2,D=2;
   const C=document.createElement("div");C.className="ykC";C.innerHTML=`<div class="ti" style="top:46px"><span data-noruby>${escH(n)}</span>さんの家</div><img src="${YKI("h"+hi+"c")}" style="position:absolute;left:${x0}px;top:${y0}px;width:${w}px">${ykKi(h.m.ki,hi,w,ht,x0,y0)}<div class="pf"></div><canvas width="${cw*D}" height="${ch*D}" style="left:${x0-pad}px;top:${y0-pad}px;width:${cw}px;height:${ch}px"></canvas>`;
   YK.O.insertBefore(C,YK.O.querySelector(".ykS"));YK.C=C;const c=C.querySelector("canvas"),x=c.getContext("2d");let ready=0,done=0,cells=null,cell=20,tot=0,hit=0,last=null;
@@ -7628,9 +7657,10 @@ function ykGo(n){const st=YK&&YK.st,h=YK&&YK.hs[n];if(!h||YK.C)return;if(!st.lef
   const mv=e=>{if(!ready||done||!last)return;const r=c.getBoundingClientRect();for(const v of (e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e])){const px=v.clientX-r.left,py=v.clientY-r.top,d=Math.hypot(px-last[0],py-last[1]),s=Math.max(1,Math.ceil(d/(R*.35)));for(let i=1;i<=s;i++)rub(last[0]+(px-last[0])*i/s,last[1]+(py-last[1])*i/s);if(d>3){ykZa();for(let i=0;i<2;i++)if(YK.sp.length<90)YK.sp.push({x:v.clientX,y:v.clientY,vx:(px-last[0])*9+(Math.random()-.5)*160,vy:-120-Math.random()*170,r:1.5+Math.random()*3.5,l:.7})}last=[px,py]}if(hit>=tot*.8)fin()};
   C.onpointerdown=e=>{if(e.isPrimary===false)return;e.preventDefault();const r=c.getBoundingClientRect();last=[e.clientX-r.left,e.clientY-r.top];try{C.setPointerCapture(e.pointerId)}catch(z){}if(ready&&!done){rub(...last);ykZa();if(hit>=tot*.8)fin()}};
   C.onpointermove=mv;C.onpointerup=C.onpointercancel=()=>{last=null};
-  const back=()=>{if(!YK||YK.C!==C)return;YK.C=null;C.remove();const s=YK.T.scrollTop;ykDraw();YK.T.scrollTop=s;if(done){st.y=(st.y||0)+1;save();setTimeout(()=>YK&&ykDaruma(1),350)}};
+  const back=()=>{if(!YK||YK.C!==C)return;YK.C=null;C.remove();const s=YK.T.scrollTop;ykDraw();YK.T.scrollTop=s;if(done&&!bad){const y0=st.y||0;st.y=HQ_PREV?y0+1:YK_YT.filter(q=>(st.n||0)>=q).length;save();if(st.y>y0)setTimeout(()=>YK&&ykDaruma(1),350)}};
   YK.back=()=>{if(!done)back()};
-  function fin(){if(done)return;done=1;st.left--;(st.cl[n]=st.cl[n]||[]).push(S.name||"");save();$("#ykN").innerHTML=st.left?`あと ${st.left}軒`:"またあした";ykZa(1);c.style.transition="opacity .35s";c.style.opacity=0;SE("ok");
+  let bad=0;function fin(){if(done)return;done=1;st.left--;(st.cl[n]=st.cl[n]||[]).push(S.name||"");const le=(st.ls||[]).find(x=>x[0]===YK.k);if(le&&le[2])le[2]--;save();
+    if(!HQ_PREV)ykCall("dig",{to:m0[5]}).then(w=>{if(w&&w.ok){st.left=w.left;st.n=(st.n||0)+1;if(YK)$("#ykN").innerHTML=st.left?`あと ${st.left}軒`:"またあした";return}bad=1;if(w&&w.left!=null)st.left=w.left;else st.left++;if(!w){delete st.cl[n];if(le)le[2]++}toast(w&&w.err==="done"?"だれかが先に すかしていました":w&&w.err==="max"?"きょうは 3軒すかしました":"つながりませんでした");if(YK&&!YK.C)ykDraw()});$("#ykN").innerHTML=st.left?`あと ${st.left}軒`:"またあした";ykZa(1);c.style.transition="opacity .35s";c.style.opacity=0;SE("ok");
     /* 帰っていく自分の足あと */const u=w/200,hh={gx:x0+w*YK_GT[hi][0],gy:y0+ht*YK_GT[hi][1]},pf=C.querySelector(".pf");ykPath(hh,u*.95,0).reverse().forEach((p,i)=>setTimeout(()=>{if(C.isConnected){pf.insertAdjacentHTML("beforeend",ykPrint(p[0],p[1],p[2]+180,p[3],u*.95));ykStep()}},350+i*110));
     setTimeout(()=>{if(C.isConnected)C.insertAdjacentHTML("beforeend",`<div class="ok" style="top:${Math.min(H-190,y0+ht+80)}px">すかした！</div>`)},420);setTimeout(back,2300)}}
 /* テスト用：何回でもやり直せる */
