@@ -58,6 +58,7 @@ const S1_DAY0 = "2026-12-27", GOAL_K = 400;  // すごろくのゴールは最�
 const dnum = (d) => Math.round(Date.parse(d) / 864e5), jd = (ms) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
 
 /* 雪すかし（2026-12-30） */
+const KW_FIRST = "2026-12-29";  // 瓦版の最初の号にのせた日
 const YK_DAY = 3, YK_MATE = 60, YK_KI = ["ume", "momo", "kaki"], YK_P = ["bushi", "chonin", "kodomo", "musume"];
 const ykP = (uid) => { let h = 0; for (const c of uid) h = (h * 31 + c.charCodeAt(0)) >>> 0; return YK_P[h % 4]; };  // 来る人の絵は番号から決める（年齢・性別はほかの人に伝えない）
 
@@ -402,13 +403,15 @@ export class HmqDB extends DurableObject {
   // 百万石瓦版（2026-12-29 たけさん「前日の稼いだ石のトップ10」）：きのう（日本時間）にふえた石の上位10人と、聞いた本人の順位。
   // きのうの記録はもう増えないので、1度作ったら日が変わるまで覚えておく。番付から外した人は出さない（外す・もどすのときは watchset で作り直し）
   kw(q) {
-    const day = jday(-1), uid = S(q.uid, 40);
-    if (!this.kwc || this.kwc.day !== day) {
+    // day＝見返したい日（2026-12-30 たけさん「瓦版 どこかで見返せるように」）。最初の号（12/29の番付）から、きのうまで
+    const y = jday(-1), uid = S(q.uid, 40), day = /^\d{4}-\d\d-\d\d$/.test(q.day || "") && q.day >= KW_FIRST && q.day <= y ? q.day : y;
+    if (!this.kwc || this.kwc.y !== y) this.kwc = { y, days: this.all("SELECT DISTINCT k.day FROM kday k JOIN users u ON u.uid=k.uid WHERE k.day>=? AND k.day<=? AND k.gain>0 AND IFNULL(u.hold,0)=0 ORDER BY k.day", KW_FIRST, y).map((r) => r.day), D: {} };
+    if (!this.kwc.D[day]) {
       const L = this.all("SELECT k.uid,u.name,u.kouka,MIN(k.gain,?) AS v FROM kday k JOIN users u ON u.uid=k.uid WHERE k.day=? AND k.gain>0 AND IFNULL(u.hold,0)=0 ORDER BY v DESC,u.created", KOKU_DAY, day);
       const m = new Map(); let prev = null, pos = 0; L.forEach((r, i) => { if (r.v !== prev) { pos = i + 1; prev = r.v; } m.set(r.uid, { v: r.v, pos }); });
-      this.kwc = { day, n: L.length, m, top: L.slice(0, 10).map(({ uid, name, kouka, v }) => ({ name, kouka, v, pos: m.get(uid).pos })) };
+      this.kwc.D[day] = { n: L.length, m, top: L.slice(0, 10).map(({ uid, name, kouka, v }) => ({ name, kouka, v, pos: m.get(uid).pos })) };
     }
-    const C = this.kwc; return { ok: 1, day, n: C.n, top: C.top, me: (uid && C.m.get(uid)) || null };
+    const C = this.kwc.D[day]; return { ok: 1, day, days: this.kwc.days, n: C.n, top: C.top, me: (uid && C.m.get(uid)) || null };
   }
 
   // まとめて1回：記録の送信（変わったときだけ）・番付の受け取り・届いた知らせの受け取りを1つの通信で（無料枠の回数を3分の1に：2026-12-25 MUSE第214回）
