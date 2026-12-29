@@ -6663,7 +6663,7 @@ function btlAdd(n,label){if(!S.lock)return 0;const r=dayRec(),v=Math.max(0,Math.
 const HS_JOIN=200*ECO;  /* 10問クイズから参加した人の特典：蔵の石に200石（ふだんの約8日分）。自分で稼いだ石ではないので、累計・石高・その日の稼ぎには入れない（2026-11-25 運営） */
 const HS_IG="https://www.instagram.com/hyakumangoku_quest/";  /* 百万石クエストのインスタのURL：アカウントを作ってから入れる（入れると挑戦後の画面にボタンが出る） */
 const HS_GAME="https://www.stnv-dance.com/hyakumangoku.html";
-const HS_MSG=["ぜひ挑戦してみてください！","挑戦をお待ちしています！","いっしょに金沢を学びませんか？","10問、挑戦してみませんか？","いっしょに金沢クイズをしませんか？","10問、やってみませんか？","金沢のこと、いっしょに知りませんか？"];
+const HS_MSG=["ぜひチャレンジしてね！","気軽にトライしてね！","いっしょに金沢を楽しもう！","10問にチャレンジしてね！","いっしょに金沢クイズしよう！","楽しく10問、トライしてね！","待ってるね！"];
 const HS_SALT="hmg-hatashi-3";  /* 3：リンクの中身をかき混ぜる形に変更（2026-11-22）。2以前のリンクは読めない */
 let HS=null,HS_LAST="",HS_BLOB=null;
 /* リンクの中身（点数など）がそのまま読めないよう、文字をかき混ぜてから base64 にする。先頭6文字は混ぜ方の種 */
@@ -6863,7 +6863,7 @@ function stSlot(x,rr,gold,GO,w){const W=640,H=156,Y=960-H/2;x.save();x.textAlign
   x.save();x.shadowColor="rgba(240,190,80,.55)";x.shadowBlur=38;rr(540-W/2,Y,W,H,34);x.fillStyle=gold(Y,Y+H);x.fill();x.restore();rr(540-W/2+9,Y+9,W-18,H-18,26);x.fillStyle="#1a120a";x.fill();
   x.fillStyle="rgba(240,207,116,.6)";x.font=`700 38px ${GO}`;x.textAlign="center";x.fillText("ここにリンク",540,973)}
 /* LINE・DMで送る：相手を選ぶだけ。何人に送ってもよい（1日1回なのはストーリーだけ） */
-function stSend(h){const u=(h?HS_LAST:FB_LAST)+"&openExternalBrowser=1",/* 2026-12-30 運営「もっと丁寧に誘う言葉に変えろ」→ 援軍の誘い文（運営指定）と同じ調子 */t=h?`10問クイズへのお誘いです！\n金沢のことを楽しく学べる、完全無料のゲーム「百万石クエスト」のクイズです。\nよろしければ、ぜひ挑戦してみてください。\nご参加お待ちしています！${S.name?`\n${S.name}より`:""}\n${u}`:`札バトルへのお誘いです！\n金沢の偉人の札で対戦する、完全無料のゲーム「百万石クエスト」です。\nよろしければ、ぜひ一度お手合わせをお願いします。\nご参加お待ちしています！${S.name?`\n${S.name}より`:""}\n${u}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else if(copySync(t))toast("コピーしました");else toast("コピーできませんでした")}
+function stSend(h){const u=(h?HS_LAST:FB_LAST)+"&openExternalBrowser=1",/* 2026-12-30 運営「もっと丁寧に誘う言葉に変えろ」「トライしてね、チャレンジしてねとか優しく誘え」 */t=h?`${S.name?`${S.name}から、`:""}10問クイズのおさそいです！\n金沢のことが楽しくわかる、無料のゲームだよ。\n気軽にチャレンジしてね！\n${u}`:`${S.name?`${S.name}から、`:""}札バトルのおさそいです！\n金沢の偉人の札で対戦する、無料のゲームだよ。\n気軽にトライしてね！\n${u}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else if(copySync(t))toast("コピーしました");else toast("コピーできませんでした")}
 const stSendB=h=>`<button class="gold" style="width:100%;margin-top:10px;font-size:18px" onclick="stSend(${h})">LINE・DMで送る</button>`;
 const ST_NEW=["右上のスタンプのボタン","「リンク」","「ペースト」→ 右上の✓","左下の「ストーリーズ」"],stNewImg=(k,h)=>`hyakumangoku_img/story/n${k===1||k===4?(h?"h":"s"):""}${k}.webp?v=1230a`;
 const stStepsN=w=>{const h=/答える/.test(w)?1:0;return `<div class="stHd">インスタを開いたら<small>リンクはコピー済み・文字は打たなくてOK</small></div><div class="stN4">${ST_NEW.map((c,k)=>`<figure onclick="stZoomN(${k},${h})"><img src="${stNewImg(k+1,h)}" alt="" draggable="false" style="object-position:50% ${[8,50,6,100][k]}%"><figcaption><b>${k+1}</b>${c}</figcaption></figure>`).join("")}</div>`};
@@ -6926,7 +6926,7 @@ function hsCopy(){const t=HS_LAST+"&openExternalBrowser=1";(navigator.clipboard?
    ・石は10問クイズと合わせて1日30石まで（挑戦 2石・勝ち さらに3石）。勝敗はいくらでも数える
    ・結果は出した本人にも届く（サーバーで届ける。届いたら fbReceive）→ 返り討ちで連勝がのびる */
 let FB=null,FB_MK=null,FB_LAST="",FB_BLOB=null;
-const FB_MSG=["ぜひお手合わせください！","札バトル、お待ちしています！","いっしょに札バトルをしませんか？","札バトル、やってみませんか？","影の札に挑戦してみませんか？"];
+const FB_MSG=["気軽にチャレンジしてね！","札バトル、トライしてね！","いっしょに札バトルしよう！","ぜひチャレンジしてね！","待ってるね！"];
 const fbSt=()=>{S.fb=S.fb||{};const h=S.fb;h.mine=h.mine||{};h.done=h.done||{};h.vs=h.vs||{};h.seen=h.seen||{};h.rec=h.rec||{w:0,l:0};h.def=h.def||{w:0,l:0};h.st=h.st||0;h.best=h.best||0;return h};
 function fbCheck(p){if(!p||p.v!==1||!Array.isArray(p.d)||p.d.length!==3||p.d.some(id=>!KZM[id])||(p.x&&!KZM[p.x])||typeof p.id!=="string"||typeof p.u!=="string")return null;
   const st={},gd={};[...p.d,...(p.x?[p.x]:[])].forEach((id,k)=>{st[id]=Math.max(1,Math.min(5,(p.s||[])[k]|0||1));gd[id]=!!(p.g||[])[k]});p.st=st;p.gd=gd;p.fd=p.fd&&typeof MSM!=="undefined"&&MSM[p.fd]?p.fd:"";p.nm=String(p.nm||"").slice(0,20);if(typeof nameNG==="function"&&nameNG(p.nm))p.nm="名無し";p.k=String(p.k||"").slice(0,20);return p}
