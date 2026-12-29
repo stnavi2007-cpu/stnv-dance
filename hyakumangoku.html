@@ -5943,7 +5943,7 @@ function kzRevTap(i,id){const f=$("#kzF"+i);if(!f)return;if(!f.classList.contain
 function kzPow(id){const s=kzStats(id,kzStar(id),kzSt().own[id]?.gold);return s.hp+s.atk*4+s.spd*3+(KZM[id].sk?20+KZM[id].tr*15:0)}
 function kzReveal(out){const ov=document.createElement("div");ov.className="kzRev";ov.id="kzRev";
   ov.innerHTML=`<div class="kzRevIn"><div class="kzRevT">札まわし</div><div class="kzRevG n${out.length}">${out.map((x,i)=>`<div class="kzFlip r${KZM[x.id].r}" data-r="${KZM[x.id].r}" id="kzF${i}" onclick="kzRevTap(${i},'${x.id}')"><div class="kzBack"><span>偉</span></div><div class="kzFace">${kzCard(x.id,{size:out.length>1?"mid":"big",star:x.star,gold:x.gold})}${x.isNew?`<i class="kzNew">NEW</i>`:x.up?`<i class="kzNew up">★UP</i>`:`<i class="kzNew dup">+${KZ_DUPW}勝</i>`}</div></div>`).join("")}</div>
-   <button class="pri big" style="margin-top:10px;visibility:hidden" id="kzEnd" onclick="kzRevClose()">とじる</button><span id="kzAll" hidden></span></div>`;
+   <button class="pri big" style="margin-top:10px;visibility:hidden" id="kzEnd" onclick="kzRevClose()">${FB_TRY&&(FB_TRY.live===1||(S.kzTrial&&!S.lock))?"つぎへ":"とじる"}</button><span id="kzAll" hidden></span></div>`;
   document.body.appendChild(ov);document.body.classList.add("ipon");setTimeout(kzFlipAll,250)}
 function kzFlip(i){const f=$("#kzF"+i);if(!f||f.classList.contains("open"))return;f.classList.add("open");const r=f.dataset.r;SE(r==="UR"||r==="SSR"?"rare":r==="SR"?"sr":"flip");if(r==="SSR"||r==="UR")kzSpark(r==="UR");
   if(![...document.querySelectorAll(".kzFlip")].some(x=>!x.classList.contains("open"))){setTimeout(()=>{const e=$("#kzEnd");if(e)e.style.visibility="visible"},500)}}
@@ -5951,7 +5951,7 @@ function kzSpark(big){const box=$("#kzRev");if(!box)return;const w=document.crea
   for(let i=0;i<n;i++){const p=document.createElement("i"),a=Math.random()*Math.PI*2,d=(big?45:30)+Math.random()*(big?55:35);p.style.setProperty("--x",Math.cos(a)*d+"vmin");p.style.setProperty("--y",Math.sin(a)*d+"vmin");p.style.animationDelay=Math.random()*.25+"s";p.style.background=big?["#fff","#ffd76a","#ffe9a8","#ffb0e0"][i%4]:["#ffb0e0","#fff","#e0a0ff"][i%3];w.appendChild(p)}
   if(big){const fl=document.createElement("b");fl.className="kzFlash";w.appendChild(fl);const t=document.createElement("div");t.className="kzURT";t.textContent="UR";w.appendChild(t)}box.appendChild(w);setTimeout(()=>w.remove(),1800)}
 function kzFlipAll(){document.querySelectorAll(".kzFlip").forEach((f,i)=>setTimeout(()=>kzFlip(i),i*70))}
-function kzRevClose(){if([...document.querySelectorAll(".kzFlip")].some(x=>!x.classList.contains("open")))return kzFlipAll();$("#kzRev")?.remove();document.body.classList.remove("ipon");if(S.kzTrial&&!S.lock&&typeof fbTrialDeck==="function")return fbTrialDeck();kzGacha()}
+function kzRevClose(){if([...document.querySelectorAll(".kzFlip")].some(x=>!x.classList.contains("open")))return kzFlipAll();$("#kzRev")?.remove();document.body.classList.remove("ipon");if(S.kzTrial&&!S.lock&&typeof fbTrialDeck==="function")return fbTrialDeck();if(FB_TRY&&FB_TRY.live===1){FB_TRY.live=2;return fbTrialDeck()}kzGacha()}
 /* ---------- 図鑑 ---------- */
 let KZF="all",KZSO="std";
 // 並べ替え：標準／体力／攻撃／速（★・金を含めた今の強さで、多い順）
@@ -6960,17 +6960,19 @@ function fbIntro(code){abar.className="abar";const p=fbCheck(hsDec(code));if(!p)
   const btn=mine?`<div class="notice">自分の果たし状です。</div><button class="pri" style="width:100%;margin-top:10px" onclick="fbGoHome()">ホームへ</button>`
     :again?`<div class="notice">この人とは、きょうはもう勝負しました。また明日挑戦してください。</div><button class="pri" style="width:100%;margin-top:10px" onclick="fbGoHome()">ホームへ</button>`
     :!S.lock?`<button class="gold hsGo" onclick="fbTrial('${code}')">10連をひいて受けて立つ</button>`
-    :!ready?`<div class="notice">先に札をそろえて、編成で3枚えらんでください。</div><button class="pri" style="width:100%;margin-top:10px" onclick="S.fbPend='${code}';save();history.replaceState(null,'',location.pathname);secOpen('kz')">偉人札へ</button>`
+    :!ready?`<button class="gold hsGo" onclick="fbLive('${code}')">${z.starter?"札をえらんで受けて立つ":"10連（無料）をひいて受けて立つ"}</button>`
     :`<button class="gold hsGo" onclick="fbGo('${code}')">受けて立つ</button>`;
   app.innerHTML=`<div class="card center hsIn"><img class="hsMark" src="hyakumangoku_img/mark_clear.webp${IMGQ}" alt="百万石クエスト"><div class="hsFrom">${hsDono(p)}からの</div><div class="hsT">札バトル</div>
   ${fbCards(p)}
   <ul class="hsHow"><li>${hsDono(p)}の札は、戦うまでわからない</li><li><b>自分の編成</b>で、先鋒→中堅→大将の順に戦う</li></ul>${btn}</div>`}
 function fbPendPop(){if(!S.fbPend||!S.lock||!S.name||S.fbPendPop===S.fbPend||VIEW!=="home")return;const p=fbCheck(hsDec(S.fbPend));if(!p){delete S.fbPend;save();return}S.fbPendPop=S.fbPend;save();const z=kzSt();
-  infoPop({wait:1,title:"札バトルの果たし状が届いています",body:`<p class="center">${hsDono(p)}からの札バトルです。</p>${z.starter?"":`<p class="center">まず「はじめの10連（無料）」で札を10枚もらいましょう。</p>`}`,btn:z.starter?"受けて立つ":"はじめの10連（無料）をまわす",onClose:()=>z.starter?fbIntro(S.fbPend):kzGacha()})}
+  infoPop({wait:1,title:"札バトルの果たし状が届いています",body:`<p class="center">${hsDono(p)}からの札バトルです。</p>`,btn:"受けて立つ",onClose:()=>fbIntro(S.fbPend)})}
 /* まだ参加していない人：お試しの10連（はじめの10連と同じ中身）→出た札から編成→出陣。参加すると、お試しの札は消えて、はじめの10連をあらためてひける（2026-11-25 運営） */
 let FB_TRY=null;
 function fbTrial(code){if(S.lock)return fbIntro(code);FB_TRY={code,pick:[null,null,null,null]};delete S.kz;S.kzTrial=1;const z=kzSt();z.tstar=0;save();kzPull(10,"starter")}
-function fbTrialDeck(){if(!FB_TRY)return home();const z=kzSt(),ids=Object.keys(z.own).filter(id=>KZM[id]);const P=FB_TRY.pick;
+/* 参加しているのに札がまだ無い人（2026-12-30 運営「挑戦する人の流れはどうなってる？カード持ってないぞ」）：前は「先に札をそろえて」と偉人札のページへ送っていた → その場で「はじめの10連（無料）」をひいて、編成→出陣まで続けて進む。ひいた札は本人のもの */
+function fbLive(code){if(!S.lock)return fbTrial(code);const z=kzSt();FB_TRY={code,pick:[null,null,null,null],live:1};if(z.starter)return fbTrialDeck();kzPull(10,"starter")}
+function fbTrialDeck(){if(!FB_TRY)return home();const z=kzSt(),bz=S.lock?bgSet():new Set(),ids=Object.keys(z.own).filter(id=>KZM[id]&&!bz.has(id));const P=FB_TRY.pick;
   if(P.every(v=>!v)){const f=ids.filter(id=>KZM[id].ty!=="補").sort((a,b)=>kzPow(b)-kzPow(a)).slice(0,3);f.forEach((id,i)=>P[i]=id);P[3]=ids.filter(id=>KZM[id].ty!=="戦"&&!f.includes(id)).sort((a,b)=>kzPow(b)-kzPow(a))[0]||null}
   const lab=["先鋒","中堅","大将","補佐"],ok=P.slice(0,3).every(v=>v);
   abar.className="abar";app.innerHTML=`<div class="card center"><div class="hsT">${IC("katana")} 編成</div>
@@ -6980,7 +6982,7 @@ function fbTrialDeck(){if(!FB_TRY)return home();const z=kzSt(),ids=Object.keys(z
   <button class="gold hsGo" ${ok?"":"disabled"} onclick="fbTrialGo()">出陣！</button></div>`}
 function fbTrialPick(k,id){const P=FB_TRY.pick;if(k>=0){P[k]=null;return fbTrialDeck()}const c=KZM[id];
   let i=c.ty==="補"?3:P.slice(0,3).findIndex(v=>!v);if(i<0)i=c.ty==="戦"?2:(P[3]?2:3);P[i]=id;fbTrialDeck()}
-function fbTrialGo(){const P=FB_TRY.pick,z=kzSt();if(!P.slice(0,3).every(v=>v))return;z.deck=P.slice(0,3);z.x=P[3]||"";save();fbGo(FB_TRY.code)}
+function fbTrialGo(){const P=FB_TRY.pick,z=kzSt();if(!P.slice(0,3).every(v=>v))return;z.deck=P.slice(0,3);z.x=P[3]||"";save();const c=FB_TRY.code;if(FB_TRY.live)FB_TRY=null;fbGo(c)}
 function fbGoHome(){history.replaceState(null,"",location.pathname);home()}
 function fbJoin(){if(S.kzTrial){delete S.kz;delete S.kzTrial}delete S.fbPend;if(!S.hsBonus)S.hsBonus=1;FB_TRY=null;save();fbGoHome()}
 function fbGo(code){const p=fbCheck(hsDec(code)),st=fbSt();if(!p||st.done[p.id]||st.vs[p.u]===today())return fbIntro(code);
