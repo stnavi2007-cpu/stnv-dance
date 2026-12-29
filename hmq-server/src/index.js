@@ -95,6 +95,7 @@ export class HmqDB extends DurableObject {
     this.sql.exec("CREATE INDEX IF NOT EXISTS yuki_fr ON yuki(fr,day)");
     try { this.sql.exec("ALTER TABLE users ADD COLUMN yr INT"); } catch (e) {}  // 位（0〜4・家の絵）
     try { this.sql.exec("ALTER TABLE users ADD COLUMN yk TEXT"); } catch (e) {}  // 庭の木
+    for (const c of ["fr2 TEXT", "thx2 INT"]) try { this.sql.exec("ALTER TABLE yuki ADD COLUMN " + c); } catch (e) {}  // 大雪の日の2人目
     // 瓦版（2026-12-29）：kday を作る前にその日の記録を送り終えていた人の分も、「その日の始め」との差から1回だけ起こす（初日の番付から抜けないように）
     try {
       if (!this.one("SELECT v FROM meta WHERE k='kwfill'")) {
@@ -368,36 +369,63 @@ export class HmqDB extends DurableObject {
 
   /* ---------- 雪すかし（2026-12-30 たけさん「装填して」） ----------
      do：town＝町を見る／dig＝1軒すかす／thx＝「あんやと」を返す／got＝届いた「あんやと」を見た／ki＝庭の木 */
+  // 金沢の天気（2026-12-30 たけさん「天気の装填よろしく」）：気象庁 アメダス金沢（56227）。15分に1回だけ取りに行く。取れないときは前の天気（3時間まで）、それも無ければ無し
+  async wx() {
+    const now = Date.now(), c = this.wxc;
+    if (c && now - c.t < (c.ok ? 15 : 3) * 60e3) return c.v;
+    if (this.wxp) return this.wxp;
+    this.wxp = (async () => {
+      let v = null;
+      try {
+        const g = (u) => fetch("https://www.jma.go.jp/bosai/amedas/data/" + u, { signal: AbortSignal.timeout(2500) });
+        const t = (await (await g("latest_time.txt")).text()).trim(), h = String(Math.floor(+t.slice(11, 13) / 3) * 3).padStart(2, "0");
+        const P = await (await g(`point/56227/${t.slice(0, 10).replace(/-/g, "")}_${h}.json`)).json(), L = Object.keys(P).sort().map((k) => P[k]);
+        const x = (k) => { for (let i = L.length - 1; i >= 0; i--) { const a = L[i][k]; if (a && a[0] != null && !(a[1] > 1)) return a[0]; } return null; };  // [値, 品質]：0・1が使える値
+        const w = x("weather"), T = x("temp"), pr = x("precipitation10m") || 0;
+        let k = w == null ? "" : w === 0 ? "hare" : w <= 3 ? "kumori" : w === 9 ? "mizore" : w === 16 ? "kaminari" : [10, 11, 12, 14].includes(w) ? "yuki" : "ame";
+        if (!k) k = pr > 0 ? (T != null && T < 1.5 ? "yuki" : "ame") : (x("sun10m") || 0) > 3 ? "hare" : "kumori";
+        const s24 = x("snow24h") || 0, s12 = x("snow12h") || 0, d = jday();
+        if (s24 >= 10 || s12 >= 10) this.sql.exec("INSERT INTO meta VALUES('wxh',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", d);  // 大雪の日：24時間で10cm以上積もった日。その日の終わりまで
+        v = { k, t: T, s: x("snow") };
+      } catch (e) {}
+      const old = c && now - c.g < 3 * 3600e3 ? c.v : null;
+      this.wxc = { t: Date.now(), g: v ? Date.now() : c ? c.g : 0, ok: !!v, v: v || old }; this.wxp = null; return this.wxc.v;
+    })();
+    return this.wxp;
+  }
+  ykHeavy(d) { const m = this.one("SELECT v FROM meta WHERE k='wxh'"); return !!m && m.v === d; }
   ykNews(uid) {
-    const g = this.all("SELECT u.uid,u.name FROM yuki y JOIN users u ON u.uid=y.fr WHERE y.to_uid=? AND y.seen=0 AND IFNULL(u.hold,0)=0 ORDER BY y.at DESC LIMIT 30", uid), t = this.all("SELECT u.name FROM yuki y JOIN users u ON u.uid=y.to_uid WHERE y.fr=? AND y.thx=1 ORDER BY y.at DESC LIMIT 30", uid);
+    const g = this.all("SELECT u.uid,u.name FROM yuki y JOIN users u ON (u.uid=y.fr OR u.uid=y.fr2) WHERE y.to_uid=? AND y.seen=0 AND IFNULL(u.hold,0)=0 ORDER BY y.at DESC LIMIT 30", uid), t = this.all("SELECT u.name FROM yuki y JOIN users u ON u.uid=y.to_uid WHERE (y.fr=? AND y.thx=1) OR (y.fr2=? AND y.thx2=1) ORDER BY y.at DESC LIMIT 30", uid, uid);
     const seen = new Set(), got = []; for (const r of g) if (!seen.has(r.uid)) { seen.add(r.uid); got.push([r.name, ykP(r.uid)]); }
     return { got, thx: [...new Set(t.map((r) => r.name))] };
   }
   async yk(b) {
     const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 };
-    const d = jday(), left = () => Math.max(0, YK_DAY - this.one("SELECT COUNT(*) AS n FROM yuki WHERE fr=? AND day=?", u.uid, d).n);
-    if (b.do === "thx") { this.sql.exec("UPDATE yuki SET seen=1,thx=1 WHERE to_uid=? AND seen=0", u.uid); return { ok: 1 }; }
-    if (b.do === "got") { this.sql.exec("UPDATE yuki SET thx=2 WHERE fr=? AND thx=1", u.uid); return { ok: 1 }; }
+    const d = jday(), left = () => Math.max(0, YK_DAY - this.one("SELECT COUNT(*) AS n FROM yuki WHERE (fr=? OR fr2=?) AND day=?", u.uid, u.uid, d).n);
+    if (b.do === "thx") { this.sql.exec("UPDATE yuki SET seen=1,thx=1,thx2=1 WHERE to_uid=? AND seen=0", u.uid); return { ok: 1 }; }
+    if (b.do === "got") { this.sql.exec("UPDATE yuki SET thx=2 WHERE fr=? AND thx=1", u.uid); this.sql.exec("UPDATE yuki SET thx2=2 WHERE fr2=? AND thx2=1", u.uid); return { ok: 1 }; }
     if (b.do === "ki") { if (!YK_KI.includes(b.ki)) return { ok: 0, err: "bad", status: 400 }; this.sql.exec("UPDATE users SET yk=? WHERE uid=?", b.ki, u.uid); return { ok: 1 }; }
     if (b.do === "dig") {
       const to = this.who(b.to); if (!to || to === u.uid || u.hold) return { ok: 0, err: "bad" };
       if (!left()) return { ok: 0, err: "max", left: 0 };
-      if (this.one("SELECT uid FROM days WHERE uid=? AND day=?", to, d) || this.one("SELECT fr FROM yuki WHERE to_uid=? AND day=?", to, d)) return { ok: 0, err: "done", left: left() };  // 本人がもう来た・ほかの人が先にすかした
+      const y0 = this.one("SELECT fr,fr2 FROM yuki WHERE to_uid=? AND day=?", to, d), hv = this.ykHeavy(d);
+      if (this.one("SELECT uid FROM days WHERE uid=? AND day=?", to, d) || (y0 && (!hv || y0.fr2 || y0.fr === u.uid))) return { ok: 0, err: "done", left: left() };  // 本人がもう来た・ほかの人が先にすかした
+      if (y0) { this.sql.exec("UPDATE yuki SET fr2=?,thx2=0,seen=0,at=? WHERE to_uid=? AND day=?", u.uid, Date.now(), to, d); return { ok: 1, left: left() }; }  // 大雪の日：2人がかり
       this.sql.exec("INSERT INTO yuki(to_uid,day,fr,ar,at,seen,thx) VALUES(?,?,?,?,?,0,0)", to, d, u.uid, this.one("SELECT kouka FROM users WHERE uid=?", to).kouka || "", Date.now());  // ar＝すかした家の校下
-      return { ok: 1, left: left() };
+      return { ok: 1, left: left(), half: hv ? 1 : 0 };
     }
     if (b.do !== "town") return { ok: 0, err: "bad", status: 400 };
     const rk = N(b.r, 0, 4); if (rk != null && rk !== u.yr) this.sql.exec("UPDATE users SET yr=? WHERE uid=?", Math.round(rk), u.uid);
     this.sql.exec("INSERT OR IGNORE INTO days VALUES(?,?)", u.uid, d);
     // k＝見たい校下（たけさん「校下を選べて、そこにいるプレイヤーをみれたら」「全員どこで行けるように」）。だれでも、どの校下でも見られる・すかせる
-    const k = S(b.k, 24) || u.kouka || "", t0 = Date.parse(d), dug = new Set(this.all("SELECT to_uid FROM yuki WHERE day=?", d).map((r) => r.to_uid)), LS = {}, M = [];
+    const k = S(b.k, 24) || u.kouka || "", t0 = Date.parse(d), wx = await this.wx(), hv = this.ykHeavy(d), dug = new Map(this.all("SELECT to_uid,fr,fr2 FROM yuki WHERE day=?", d).map((r) => [r.to_uid, hv && !r.fr2 ? (r.fr === u.uid ? 3 : 2) : 1])), LS = {}, M = [];
     for (const r of this.all("SELECT u.uid,u.name,u.kouka,u.yr,u.yk,u.created,(SELECT MAX(day) FROM days WHERE uid=u.uid) AS ld FROM users u WHERE IFNULL(u.hold,0)=0 OR u.uid=?", u.uid)) {
-      const c = r.kouka || "", l = r.ld || jd(r.created || 0), n = Math.max(0, Math.round((t0 - Date.parse(l)) / 864e5)), sn = n > 0 && !dug.has(r.uid) ? 1 : 0;
+      const c = r.kouka || "", l = r.ld || jd(r.created || 0), n = Math.max(0, Math.round((t0 - Date.parse(l)) / 864e5)), sn = n > 0 && ![1, 3].includes(dug.get(r.uid)) ? 1 : 0;
       if (!c) continue; const e = LS[c] || (LS[c] = [c, 0, 0]); e[1]++; e[2] += sn; if (c === k && r.uid !== u.uid) M.push({ r, n, sn });
     }
     M.sort((x, y) => y.sn - x.sn || x.n - y.n || (x.r.uid < y.r.uid ? -1 : 1));
-    const mates = M.slice(0, YK_MATE).map(({ r, n }) => [r.name, r.yr || 0, Math.min(3, n), "", r.yk || "", r.uid.slice(0, 10), n > 0 && dug.has(r.uid) ? 1 : 0]);
-    return { ok: 1, day: d, k, mates, ls: Object.values(LS), left: left(), y: this.one("SELECT COUNT(*) AS n FROM yuki WHERE ar=?", k).n, ki: u.yk || "", ...this.ykNews(u.uid) };
+    const mates = M.slice(0, YK_MATE).map(({ r, n }) => [r.name, r.yr || 0, Math.min(3, n), "", r.yk || "", r.uid.slice(0, 10), n > 0 ? dug.get(r.uid) || 0 : 0]);
+    return { ok: 1, day: d, wx: wx || hv ? { ...(wx || {}), h: hv ? 1 : 0 } : null, k, mates, ls: Object.values(LS), left: left(), y: this.one("SELECT COUNT(*) AS n FROM yuki WHERE ar=?", k).n, ki: u.yk || "", ...this.ykNews(u.uid) };
   }
 
   // 百万石瓦版（2026-12-29 たけさん「前日の稼いだ石のトップ10」）：きのう（日本時間）にふえた石の上位10人と、聞いた本人の順位。
