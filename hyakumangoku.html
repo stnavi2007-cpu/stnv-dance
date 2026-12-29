@@ -944,6 +944,7 @@ img.hrPic{display:block;object-fit:cover;object-position:50% 50%}
  box-shadow:0 0 0 1.5px #b58b3e,0 0 0 4px #2a1d0d,0 0 0 5px #6b5228,0 6px 14px rgba(0,0,0,.55);margin:0 0 14px;aspect-ratio:1/1.05;transition:transform .1s}
 .nhC.w{aspect-ratio:16/8}
 .nhC:active{transform:scale(.97)}
+/* 今は開いていない札（2026-12-30 運営「復習の間は土日以外はグレーアウトにしろよ」） */.nhC.off{filter:grayscale(1) brightness(.62);cursor:default;opacity:1}.nhC.off:active{transform:none}
 .nhCi{position:absolute;inset:0;background:#2a1f10 center/cover no-repeat;background-color:#2a1f10}
 .nhC::before{content:"";position:absolute;inset:0;background:url(hyakumangoku_img/home/washi_kinpaku.webp);background-size:200px;opacity:.55;z-index:0}
 .nhCi{z-index:1}
@@ -2970,7 +2971,7 @@ function nhDaily(){const r=dayRec(),st=stToday();return [
 /* カードの絵は、そのページを開いた時に読む（ほかのページは2.5秒後）2026-12-25 */
 function nhBg(i){const go=p=>{if(p)p.querySelectorAll(".nhCi[data-bg]").forEach(e=>{e.style.backgroundImage=`url(${e.dataset.bg})`;e.removeAttribute("data-bg")})};go(document.getElementById("nhP"+i));clearTimeout(nhBg.t);nhBg.t=setTimeout(()=>go(document),2500)}
 function nhCard(o){/* 絵を大きく見せるカード */
- return `<button class="nhC${o.w?" w":""}${o.lock?" lk":""}" onclick="${o.lock?`toast('${o.lock}')`:`nhGo(&quot;${o.js}&quot;)`}"><span class="nhCi" data-bg="${NHI(o.img)}" style="${o.pos?`background-position:${o.pos}`:""}${o.fit?`;background-size:${o.fit}`:""}"></span>${o.dot?'<i class="nhDot"></i>':""}<span class="nhCt"><b>${o.n}</b>${o.s?`<small>${o.s}</small>`:""}</span></button>`}
+ return `<button ${o.off?"disabled":""} class="nhC${o.off?" off":""}${o.w?" w":""}${o.lock?" lk":""}" onclick="${o.lock?`toast('${o.lock}')`:`nhGo(&quot;${o.js}&quot;)`}"><span class="nhCi" data-bg="${NHI(o.img)}" style="${o.pos?`background-position:${o.pos}`:""}${o.fit?`;background-size:${o.fit}`:""}"></span>${o.dot?'<i class="nhDot"></i>':""}<span class="nhCt"><b>${o.n}</b>${o.s?`<small>${o.s}</small>`:""}</span></button>`}
 /* 校下の中の個人の順位（2026-12-06 運営「個人のその校下での順位ってどこで見れる？」→ もろもろ入れて）。
    いまは集計の仕組み（サーバー）が無いので、勝負の番付と同じく見本の仲間＋自分。TODO サーバーをつないだら本物の同じ校下の人に差しかえる。名前は呼び名だけ */
 const KG_NM=["じーま","まつ","ひでお","はるな","こうた","さち","りん","げん","みお","そう","ゆい","たく","かえで","しん","あおい","けい","なな","りく","ほのか","だい","もも","しょう","さくら","ゆう","あや","はやと","こはる","れん","まな","とし","ちひろ","かい","ひなた","じん","つむぎ"];
@@ -3029,7 +3030,7 @@ function homeNew(){
  <section class="nhPg" id="nhP4"><div class="nhIn">
   <div class="nhH"><span>あそぶ</span></div>
   ${nhCard({n:"すごろく",s:`金沢マラソンのコース・${typeof sgLeftTxt==="function"?sgLeftTxt():""}`,img:"sg_komap.webp",pos:"center 40%",w:1,dot:opn(2)&&sgLeft()>0,js:"sgOpen()",lock:lock(2)})}
-  ${nhCard({n:"復習の間",s:fukuDay()?(r.fuku?"きょうは済み":fukuList().length?"きょう開いています":"復習する問題なし"):"土・日だけ開きます",img:"ic_oboe",fit:"contain",w:1,js:fukuDay()?(r.fuku?"toast('きょうは済み')":"fuku()"):"toast('土・日だけ開きます')"})}
+  ${nhCard({n:"復習の間",s:fukuDay()?(r.fuku?"きょうは済み":fukuList().length?"きょう開いています":"復習する問題なし"):"土・日だけ開きます",img:"ic_oboe",fit:"contain",w:1,js:fukuDay()?(r.fuku?"toast('きょうは済み')":"fuku()"):"",off:!fukuDay()})}
   <div class="nhH"><span>よむ・しらべる</span></div>
   <div class="nhG2">
    ${ky?nhCard({n:"きょうは何の日",s:ky.n,img:kzArt(ky).replace("hyakumangoku_img/","").split("?")[0],pos:"center 20%",js:"secOpen('kyou')"}):""}
