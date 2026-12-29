@@ -6819,11 +6819,11 @@ function hsGoQuiz(){history.replaceState(null,"",location.pathname);quiz()}
 function btlBox(st,dr){const z={w:0,l:0,d:0},td=(Object.values(st.mine).find(m=>m.d===today())||{}).def||z,al=st.def||z,
   row=(lab,o,x,wn)=>`<div class="bsK"><div class="bsL">${lab}</div><div class="bsG"><div><b>${o.w+o.l+(o.d||0)}</b><small>挑戦</small></div><div><b>${o.w}</b><small>${wn||"返り討ち"}</small></div><div><b>${o.l}</b><small>負け</small></div>${dr?`<div><b>${o.d||0}</b><small>引き分け</small></div>`:""}${x||""}</div></div>`;
   return `<div class="bsBox">${row("📷 きょうのストーリー",td)}${row("📷 ストーリーの通算",al,`<div><b>${st.best||0}</b><small>最高連勝</small></div>`)}${row("⚔️ 自分から挑んだ勝負（通算）",st.rec||z,"","勝ち")}</div>`}
-function hsSentToday(){return !stNew()&&Object.values(hsSt().mine).some(m=>m.d===today()&&m.sent)}
+function hsSentToday(){return !HQ_PREV&&Object.values(hsSt().mine).some(m=>m.d===today()&&m.sent)}
 /* 戦歴はいつでも見られるように（2026-12-26 運営「10問クイズの戦歴はどこで見れる？」→「やれ」）。十問をといていない日も、戦歴の箱だけは出す */
 const hsAny=()=>{const s=hsSt(),n=o=>o.w+o.l+(o.d||0);return n(s.rec)+n(s.def)>0};
-function hsHomeBtn(){if(!dayRec().quiz)return btlBox(hsSt(),1);return (hsSentToday()?`<button style="width:100%;margin-top:8px" disabled>📷 きょうの10問クイズはストーリーに出しました（また明日）</button>`:`<button class="gold" style="width:100%;margin-top:8px" onclick="hsMake()">📷 10問クイズをストーリーに出す</button>`)+btlBox(hsSt(),1)}
-const storyDone=id=>{if(stNew())return;const b=document.getElementById(id);if(b){b.disabled=true;b.className="";b.innerHTML="📷 きょうはストーリーに出しました（また明日）"}};
+function hsHomeBtn(){if(!dayRec().quiz)return btlBox(hsSt(),1);return (hsSentToday()?`<button style="width:100%;margin-top:8px" disabled>📷 きょうの10問クイズはストーリーに出しました（また明日）</button><button class="gold" style="width:100%;margin-top:8px" onclick="hsMake()">LINE・DMで送る</button>`:`<button class="gold" style="width:100%;margin-top:8px;font-size:14.5px;letter-spacing:-.02em;white-space:nowrap;padding-left:4px;padding-right:4px" onclick="hsMake()">📷 10問クイズをInstagramのストーリーに出す</button>`)+btlBox(hsSt(),1)}
+const storyDone=id=>{if(HQ_PREV)return;const b=document.getElementById(id);if(b){b.disabled=true;b.className="";b.innerHTML="📷 きょうはストーリーに出しました（また明日）"}};
 function hsSent(){const mi=HS_MK&&hsSt().mine[HS_MK.id];if(mi&&!mi.sent){mi.sent=1;save()}storyDone("hsStoryB")}
 function hsQuizBtns(){return `<button class="gold" style="margin-top:10px;width:100%" onclick="hsMake()">${IC("katana")} 自分の10問クイズをつくる</button>`}
 
@@ -6834,10 +6834,10 @@ function hsMake(){const r=dayRec().quiz,st=hsSt();if(!r)return quiz();HS_BLOB=nu
   if(!id){id=myUid().slice(0,6)+d.replace(/-/g,"").slice(2);st.mine[id]={d,s:hsSum(o,r.tl),m:Math.floor(Math.random()*HS_MSG.length)}}srvTick();
   const mi=st.mine[id];HS_MK={id,q,o};hsLink();
   abar.className="abar";app.innerHTML=`<div class="card center"><div class="hsT">${IC("katana")} 10問クイズ</div><div class="mute" style="margin-bottom:6px"><span data-noruby>${escH(S.name||"")}</span>殿からの10問クイズ（今日の十問と同じ10問）</div><div style="font-weight:800;margin-bottom:6px">自分の点数 ${hsP(mi.s)}（${[...o].filter(x=>x==="1").length}問正解）</div><div id="hsImg" class="mute">画像をつくっています…</div>
-  <div class="hsWhy"><b>ストーリーに出すと</b><ul><li>挑戦されるたびに<b>＋${ECN(HS_PT.try)}石</b>、返り討ちにすると<b>さらに＋${ECN(HS_PT.win)}石</b>（1日${ECN(BTL_CAP)}石まで）</li><li>返り討ちが続くと、連勝がのびる</li><li>10問クイズの勝ち数で決まる「クイズ番付」。季の1位には名所札「色絵雉香炉」（UR）</li></ul></div>
-  ${mi.sent&&!stNew()?`<button style="width:100%;margin-top:10px;font-size:18px" id="hsStoryB" disabled>📷 きょうはストーリーに出しました（また明日）</button>`:`<button class="gold" style="width:100%;margin-top:10px;font-size:18px" id="hsStoryB" onclick="hsStory()">📷 ストーリーに出す</button>`}
+  <div class="hsWhy"><b>Instagramのストーリーに出すと</b><ul><li>挑戦されるたびに<b>＋${ECN(HS_PT.try)}石</b>、返り討ちにすると<b>さらに＋${ECN(HS_PT.win)}石</b>（1日${ECN(BTL_CAP)}石まで）</li><li>返り討ちが続くと、連勝がのびる</li><li>10問クイズの勝ち数で決まる「クイズ番付」。季の1位には名所札「色絵雉香炉」（UR）</li></ul></div>
+  ${mi.sent&&!HQ_PREV?`<button style="width:100%;margin-top:10px;font-size:18px" id="hsStoryB" disabled>📷 きょうはストーリーに出しました（また明日）</button>`:`<button class="gold" style="width:100%;margin-top:10px;font-size:18px" id="hsStoryB" onclick="hsStory()">📷 Instagramのストーリーに出す</button>`}
   ${stSendB(1)}
-  ${storySteps("タップして答える")}
+  ${stStepsN("タップして答える")}
   <div class="hsSub"><button onclick="hsShareImg()">画像だけ保存</button><button onclick="hsCopy()">リンクだけコピー</button></div>
   ${btlBox(st,1)}${st.st?`<div class="center"><b class="hsW">${st.st}連勝中！</b></div>`:""}</div><button class="backb" onclick="home()">${YA("l")} ホームへもどる</button>`;
   hsDraw(QB[q[0]])}
@@ -6854,30 +6854,22 @@ function storyShare(blob,name,link,btn,done){if(!blob)return toast("画像をつ
   if(!again){const ok=copySync(link);if(b)b.dataset.cp=ok?"1":"";if(!ok)try{navigator.clipboard&&navigator.clipboard.writeText(link).then(()=>{if(b)b.dataset.cp="1"}).catch(()=>{})}catch(e){}}
   const f=new File([blob],name,{type:"image/png"});
   if(!(navigator.canShare&&navigator.canShare({files:[f]})))return toast("画像を長押しして保存し、インスタに載せてください（リンクはコピーしました）");
-  navigator.share({files:[f]}).then(()=>{if(done)done();stNew()||toast("リンクはコピー済み。スタンプ「リンク」で貼り付け→「スタンプのテキストをカスタマイズ」で挑戦の文字を入れてください")})
+  navigator.share({files:[f]}).then(()=>{if(done)done()})
    .catch(e=>{if(e&&e.name==="AbortError")return;if(b){b.dataset.cp="1";b.innerHTML="📷 画像をインスタへ（リンクはコピー済み）"}toast("もう一度ボタンを押してください")})}
-/* 手順を短く（2026-12-30 運営「ストーリーに載せる手順が面倒くさすぎる。もっと簡潔にできんのか」・いまはテスト版だけ）：
+/* 手順を短く（2026-12-30 運営「ストーリーに載せる手順が面倒くさすぎる。もっと簡潔にできんのか」・同日「オッケー」で本番へ）：
    ①リンクのスタンプがそのまま（「STNV-DANCE.COM」のまま）でも変に見えないよう、画像のど真ん中にスタンプがはまる枠を空ける → 文字を打つ手順が要らない ②LINE・DMへは、リンク付きの文をそのまま送る */
-const stNew=()=>HQ_PREV;
 function stSlot(x,rr,gold,GO,w){const W=640,H=156,Y=960-H/2;x.save();x.textAlign="center";x.shadowColor="rgba(0,0,0,.8)";x.shadowBlur=16;x.fillStyle=gold(790,850);x.font=`900 66px ${GO}`;x.fillText(w,540,846);const tw=x.measureText(w).width;
   for(const d of[-1,1]){const X=540+d*(tw/2+58);x.beginPath();x.moveTo(X-24,806);x.lineTo(X+24,806);x.lineTo(X,846);x.closePath();x.fill()}x.restore();
   x.save();x.shadowColor="rgba(240,190,80,.55)";x.shadowBlur=38;rr(540-W/2,Y,W,H,34);x.fillStyle=gold(Y,Y+H);x.fill();x.restore();rr(540-W/2+9,Y+9,W-18,H-18,26);x.fillStyle="#1a120a";x.fill();
   x.fillStyle="rgba(240,207,116,.6)";x.font=`700 38px ${GO}`;x.textAlign="center";x.fillText("ここにリンク",540,973)}
 /* LINE・DMで送る：相手を選ぶだけ。何人に送ってもよい（1日1回なのはストーリーだけ） */
 function stSend(h){const u=(h?HS_LAST:FB_LAST)+"&openExternalBrowser=1",t=`${S.name||"名無し"}からの${h?"10問クイズ":"札バトル"}！\n勝てるかな？\n${u}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else if(copySync(t))toast("コピーしました");else toast("コピーできませんでした")}
-const stSendB=h=>stNew()?`<button class="gold" style="width:100%;margin-top:10px;font-size:18px" onclick="stSend(${h})">LINE・DMで送る</button>`:"";
+const stSendB=h=>`<button class="gold" style="width:100%;margin-top:10px;font-size:18px" onclick="stSend(${h})">LINE・DMで送る</button>`;
 const ST_NEW=["右上のスタンプのボタン","「リンク」","「ペースト」→ 右上の✓","左下の「ストーリーズ」"],stNewImg=(k,h)=>`hyakumangoku_img/story/n${k===1||k===4?(h?"h":"s"):""}${k}.webp?v=1230a`;
 const stStepsN=w=>{const h=/答える/.test(w)?1:0;return `<div class="stHd">インスタを開いたら<small>リンクはコピー済み・文字は打たなくてOK</small></div><div class="stN4">${ST_NEW.map((c,k)=>`<figure onclick="stZoomN(${k},${h})"><img src="${stNewImg(k+1,h)}" alt="" draggable="false" style="object-position:50% ${[8,50,6,100][k]}%"><figcaption><b>${k+1}</b>${c}</figcaption></figure>`).join("")}</div>`};
 function stZoomN(k,h){const o=document.createElement("div");o.className="stZ";o.innerHTML=`<div class="stZc">${ST_NEW.map((c,i)=>`<figure><figcaption><b>${i+1}/4</b>${c}</figcaption><img src="${stNewImg(i+1,h)}" alt="" draggable="false"></figure>`).join("")}</div><button class="stZx" aria-label="とじる">×</button>`;o.querySelector(".stZx").onclick=()=>o.remove();document.body.appendChild(o);const c=o.querySelector(".stZc");requestAnimationFrame(()=>{c.scrollLeft=c.clientWidth*k})}
 /* テスト用：いつでも出す画面へ */
 function stTest(h){document.querySelector("#ipop")?.remove();if(h){const r=dayRec();if(!r.quiz||!r.quiz.ox)r.quiz={n:7,q:tenQ(),ox:"🟡🟡⬛🟡🟡⬛🟡⬛🟡🟡",koku:0};return hsMake()}fbMake()}
-/* ストーリーに載せる手順：運営が撮った実際の画面7枚（2026-11-27 MUSE第103・105回「文字だけやと無理」）。よこにスワイプ、タップで大きく */
-const ST_CAP=w=>["「📷 ストーリーに出す」を押す","共有画面で「Instagram」を押す","「ストーリーズ」を選ぶ","右上のスタンプのボタンを押す","「リンク」を選ぶ",`URLの欄で「ペースト」。その下の「スタンプのテキストをカスタマイズ」を押して「${/答える/.test(w)?"10問クイズに挑戦":"札バトルに挑戦"}」と入れる（入れないと「Stnv-dance.com」と出ます）→ 右上の✓`,`リンクは真ん中の「${w}」に重なって出るので、動かさずに左下の「ストーリーズ」で投稿`];
-/* 10問クイズは3・4・7枚目に10問クイズの画面を使う（2026-11-27 運営の装填）。ほかは共通 */
-const stImg=(k,w)=>`hyakumangoku_img/story/${/答える/.test(w||"")&&[3,4,7].includes(k)?"h":"s"}${k}.webp?v=1228`;
-const storySteps=w=>stNew()?stStepsN(w):`<div class="stHd">📷 ストーリーに載せる手順<small>よこにスワイプ・タップで大きく</small></div><div class="stWarn">⚠️ <b>リンクの文字は自分で入れてください</b><br>リンクのスタンプは、そのままだと「Stnv-dance.com」と出ます。6枚目の手順で「スタンプのテキストをカスタマイズ」を押し、<b>「${/答える/.test(w)?"10問クイズに挑戦":"札バトルに挑戦"}」</b>と入れてから投稿してください。</div><div class="stCar">${ST_CAP(w).map((c,k)=>`<figure class="stF" onclick="stZoom(${k},'${w}')"><img src="${stImg(k+1,w)}" alt="" loading="lazy" draggable="false"><figcaption><b>${k+1}</b>${c}</figcaption></figure>`).join("")}</div>`;
-function stZoom(k,w){const o=document.createElement("div");o.className="stZ";o.innerHTML=`<div class="stZc">${ST_CAP(w).map((c,i)=>`<figure><figcaption><b>${i+1}/7</b>${c}</figcaption><img src="${stImg(i+1,w)}" alt="" draggable="false"></figure>`).join("")}</div><button class="stZx" aria-label="とじる">×</button>`;
-  o.querySelector(".stZx").onclick=()=>o.remove();document.body.appendChild(o);const c=o.querySelector(".stZc");requestAnimationFrame(()=>{c.scrollLeft=c.clientWidth*k})}
 function hsStory(){storyShare(HS_BLOB,"10mon-quiz.png",HS_LAST,"hsStoryB",hsSent)}
 // 10問クイズの画像（1080×1920・ストーリー用）：黒漆に金箔、公式マークを紋章に、出した人の名前、1問目（答えは出さない）、リンクスタンプを置く「タップして答える」
 async function hsDraw(q1){const c=document.createElement("canvas");c.width=1080;c.height=1920;const x=c.getContext("2d");
@@ -6919,10 +6911,8 @@ async function hsDraw(q1){const c=document.createElement("canvas");c.width=1080;
   x.textAlign="center";
   // タップして答える（ここにリンクスタンプを置く目印。スタンプの標準の大きさに合わせる）
   const BY=960-65,BW=600,BH=130;
-  if(stNew())stSlot(x,rr,gold,GO,"タップして答える");else{
-  x.save();x.shadowColor="rgba(240,190,80,.45)";x.shadowBlur=36;rr(540-BW/2,BY,BW,BH,BH/2);x.fillStyle=gold(BY,BY+BH);x.fill();x.restore();
-  x.fillStyle="#2a1a06";x.font=`900 56px ${GO}`;x.fillText("タップして答える",540,BY+BH/2+20);}
-  if(!stNew()){ume(540-BW/2-65,BY+BH/2,90,gold(BY+20,BY+BH-20));ume(540+BW/2+65,BY+BH/2,90,gold(BY+20,BY+BH-20))}
+  stSlot(x,rr,gold,GO,"タップして答える");
+  
   x.fillStyle="#a8987a";x.font=`500 30px ${GO}`;x.fillText("百万石クエスト　#金沢クイズ",540,Math.max(top+H+56,1800));
   const box=$("#hsImg");try{if(box)box.innerHTML=`<img class="share" src="${c.toDataURL("image/png")}" alt="10問クイズの画像">`}catch(e){if(box)box.textContent="画像をつくれませんでした"}
   c.toBlob(b=>{HS_BLOB=b})}
@@ -6940,9 +6930,9 @@ const FB_MSG=["だれの札か、わかるかな？","札バトル、挑戦待�
 const fbSt=()=>{S.fb=S.fb||{};const h=S.fb;h.mine=h.mine||{};h.done=h.done||{};h.vs=h.vs||{};h.seen=h.seen||{};h.rec=h.rec||{w:0,l:0};h.def=h.def||{w:0,l:0};h.st=h.st||0;h.best=h.best||0;return h};
 function fbCheck(p){if(!p||p.v!==1||!Array.isArray(p.d)||p.d.length!==3||p.d.some(id=>!KZM[id])||(p.x&&!KZM[p.x])||typeof p.id!=="string"||typeof p.u!=="string")return null;
   const st={},gd={};[...p.d,...(p.x?[p.x]:[])].forEach((id,k)=>{st[id]=Math.max(1,Math.min(5,(p.s||[])[k]|0||1));gd[id]=!!(p.g||[])[k]});p.st=st;p.gd=gd;p.fd=p.fd&&typeof MSM!=="undefined"&&MSM[p.fd]?p.fd:"";p.nm=String(p.nm||"").slice(0,20);if(typeof nameNG==="function"&&nameNG(p.nm))p.nm="名無し";p.k=String(p.k||"").slice(0,20);return p}
-function fbSentToday(){const st=fbSt();return !stNew()&&Object.values(st.mine).some(m=>m.d===today()&&m.sent)}
+function fbSentToday(){const st=fbSt();return !HQ_PREV&&Object.values(st.mine).some(m=>m.d===today()&&m.sent)}
 /* ストーリーに出すのは1日1回（2026-11-27 運営「一回だけにしろや一日」）。共有画面からインスタへ送れたら灰色。送る前に離れたときは、ここから出し直せる（MUSE第103回） */
-function fbHomeBtn(){const st=fbSt(),sent=fbSentToday();return `${sent?`<button style="width:100%;margin-top:8px" disabled>${IC("katana")} きょうの札バトルの果たし状は出しました（また明日）</button>`:`<button class="gold" style="width:100%;margin-top:8px" onclick="fbMake()">${IC("katana")} 札バトルの果たし状を出す</button>`}${S.fbPend?`<button class="pri" style="width:100%;margin-top:8px" onclick="fbIntro(S.fbPend)">届いた札バトルの果たし状に挑む</button>`:""}${btlBox(st,0)}`}
+function fbHomeBtn(){const st=fbSt(),sent=fbSentToday();return `${sent?`<button style="width:100%;margin-top:8px" disabled>${IC("katana")} きょうの札バトルの果たし状は出しました（また明日）</button><button class="gold" style="width:100%;margin-top:8px" onclick="fbMake()">LINE・DMで送る</button>`:`<button class="gold" style="width:100%;margin-top:8px" onclick="fbMake()">${IC("katana")} 札バトルの果たし状を出す</button>`}${S.fbPend?`<button class="pri" style="width:100%;margin-top:8px" onclick="fbIntro(S.fbPend)">届いた札バトルの果たし状に挑む</button>`:""}${btlBox(st,0)}`}
 /* 起動時：リンクに札バトルの果たし状（f）がついていたら */
 function fbBoot(){const f=Q_.get("f");if(!f)return false;const p=fbCheck(hsDec(f));if(p)HS_INV={k:p.k,from:p.nm,i:p.u};
   if(!p){setTimeout(()=>infoPop({title:"札バトルの果たし状を読めませんでした",body:"<p>リンクが途中で切れているか、書きかえられています。</p>"}),300);return false}
@@ -7009,10 +6999,10 @@ function fbMake(){const z=kzSt(),st=fbSt();if(!z.starter||z.deck.length<3){toast
   /* 1日1通：その日はじめて出したときの編成で固定（出し直しで別の編成の果たし状が出回らないように） */
   const mi=st.mine[id];if(!mi.mk){const ids=[...z.deck,...(z.x?[z.x]:[])];mi.mk={d:z.deck.slice(),x:z.x||"",s:ids.map(i=>Math.max(1,kzStar(i))),g:ids.map(i=>z.own[i]&&z.own[i].gold?1:0),fd:fdMine(),ab:abSnap(),m:Math.floor(Math.random()*FB_MSG.length)}}FB_MK={id,...mi.mk};fbLink();
   abar.className="abar";app.innerHTML=`<div class="card center"><div class="hsT">${IC("katana")} 札バトル</div><div class="mute" style="margin-bottom:6px"><span data-noruby>${escH(S.name||"")}</span>殿からの札バトル</div><div id="hsImg" class="mute">画像をつくっています…</div>
-  <div class="hsWhy"><b>ストーリーに出すと</b><ul><li>挑戦されるたびに<b>＋${ECN(HS_PT.try)}石</b>、返り討ちにすると<b>さらに＋${ECN(HS_PT.win)}石</b>（10問クイズと合わせて1日${ECN(BTL_CAP)}石まで）</li><li>返り討ちが続くと、連勝がのびる</li><li>札バトルの勝ち数で決まる「札バトル番付」。季の1位には名所札「剣 銘吉光」（UR）</li></ul></div>
-  ${mi.sent&&!stNew()?`<button style="width:100%;margin-top:10px;font-size:18px" id="fbStoryB" disabled>📷 きょうはストーリーに出しました（また明日）</button>`:`<button class="gold" style="width:100%;margin-top:10px;font-size:18px" id="fbStoryB" onclick="fbStory()">📷 ストーリーに出す</button>`}
+  <div class="hsWhy"><b>Instagramのストーリーに出すと</b><ul><li>挑戦されるたびに<b>＋${ECN(HS_PT.try)}石</b>、返り討ちにすると<b>さらに＋${ECN(HS_PT.win)}石</b>（10問クイズと合わせて1日${ECN(BTL_CAP)}石まで）</li><li>返り討ちが続くと、連勝がのびる</li><li>札バトルの勝ち数で決まる「札バトル番付」。季の1位には名所札「剣 銘吉光」（UR）</li></ul></div>
+  ${mi.sent&&!HQ_PREV?`<button style="width:100%;margin-top:10px;font-size:18px" id="fbStoryB" disabled>📷 きょうはストーリーに出しました（また明日）</button>`:`<button class="gold" style="width:100%;margin-top:10px;font-size:18px" id="fbStoryB" onclick="fbStory()">📷 Instagramのストーリーに出す</button>`}
   ${stSendB(0)}
-  ${storySteps("タップして戦う")}
+  ${stStepsN("タップして戦う")}
   <div class="hsSub"><button onclick="fbShareImg()">画像だけ保存</button><button onclick="fbCopy()">リンクだけコピー</button></div>
   ${btlBox(st,0)}${st.st?`<div class="center"><b class="hsW">${st.st}連勝中！</b></div>`:""}</div><button class="backb" onclick="navBack()">${YA("l")} もどる</button>`;
   fbDraw()}
@@ -7048,9 +7038,7 @@ async function fbDraw(){const c=document.createElement("canvas");c.width=1080;c.
     rr(X,Y,CW,CH,16);x.lineWidth=6;x.strokeStyle="#c9a24e";x.stroke();
     x.fillStyle="#2a1f14";x.font=`900 34px ${GO}`;x.fillText(i<3?KZ_POS[i]:"補佐",X+CW/2,Y+CH-22)});
   const BY=960-65,BW=600,BH=130;  /* リンクはまず画面のど真ん中に出る→ボタンをど真ん中に（2026-11-27） */
-  if(stNew())stSlot(x,rr,gold,GO,"タップして戦う");else{
-  x.save();x.shadowColor="rgba(240,190,80,.45)";x.shadowBlur=36;rr(540-BW/2,BY,BW,BH,BH/2);x.fillStyle=gold(BY,BY+BH);x.fill();x.restore();
-  x.fillStyle="#2a1a06";x.font=`900 56px ${GO}`;x.fillText("タップして戦う",540,BY+BH/2+20);}
+  stSlot(x,rr,gold,GO,"タップして戦う");
   x.fillStyle="#a8987a";x.font=`500 30px ${GO}`;x.fillText("百万石クエスト　#金沢偉人札",540,Y+CH+90);
   const box=$("#hsImg");try{if(box)box.innerHTML=`<img class="share" src="${c.toDataURL("image/png")}" alt="札バトルの果たし状の画像">`}catch(e){if(box)box.textContent="画像をつくれませんでした"}
   c.toBlob(b=>{FB_BLOB=b})}
