@@ -123,6 +123,12 @@ export class HmqDB extends DurableObject {
         case "rank": return this.rank(q);
         case "watch": { const u = await this.auth(b); if (!this.isAdm(u)) return { ok: 0, err: "auth", status: 401 }; return this.watch(); }
         case "watchset": return await this.watchset(b);
+        case "watchrep": {  // Claude の定時の報告用（2026-12-29 たけさん「お前が俺に報告して俺が最終判断をする」）：読むだけ。番号（uid）は出さない
+          if (!this.env.WATCH_H || (await sha("hmqw:" + S(q.t, 80))) !== this.env.WATCH_H) return { ok: 0, err: "auth", status: 401 };
+          const w = this.watch(), t = JST();
+          return { ok: 1, jst: t.toISOString().slice(0, 16).replace("T", " "), players: this.one("SELECT COUNT(*) AS n FROM users").n, red: w.red, n: w.n,
+            list: w.list.map(({ name, kouka, day, gain, lim, koku, lv, goal }) => ({ name, kouka, day, gain, lim, koku, lv, goal })), held: w.held.map(({ name, kouka, koku }) => ({ name, kouka, koku })) };
+        }
         case "tick": return await this.tick(b);
         case "send": return await this.send(b, ip);
         case "inbox": return await this.inbox(b);

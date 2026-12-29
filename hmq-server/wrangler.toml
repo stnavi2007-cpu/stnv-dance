@@ -8,6 +8,8 @@ compatibility_date = "2026-12-01"
 TS_SITE = "0x4AAAAAAHGJh20CiL7cSd4D"
 # 見張り（石の増え方がおかしい人の一覧）を見られる人の番号。番号だけでは開けず、本人のスマホの合言葉も要る
 ADMIN_UID = "lotobimmmy5qielw"
+# 見張りの報告（Claude の定時の報告）が読むための合言葉の「ハッシュ」。合言葉そのものはここに書かない。読むだけで、番付から外すなどの操作はできない
+WATCH_H = "b35d1a36386e39bf9f1351e06e4dd80ddc411f50181c722d6b681f18a27fe5d8"
 
 [[durable_objects.bindings]]
 name = "DB"
