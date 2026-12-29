@@ -3605,9 +3605,10 @@ document.addEventListener("click",e=>{if(HUB.has(VIEW)&&!(VIEW==="home"&&HUB_SEC
   if(name===prev&&!ALWAYS_TOP.has(name))window.scrollTo(0,y);
   else if(HUB.has(name)&&name!==prev&&name!=="home")viewRestore(VIEW_POS[name]);/* 2026-12-16 運営の画面収録で判明「偉人札の道場から もどる で画面が上下にガタガタ」：ホーム（偉人札などの部屋も home で描く）に戻るたび、ホームの一覧で押した札の位置を、別の画面の同じ番号のボタンに当てはめて下へ動かし（0・次のコマ・0.25秒・0.7秒の4回）、別の所が上へ戻すので行ったり来たりしていた → ホームは今の一覧（固定の画面）なので、ここで位置をもどさない */
   else window.scrollTo(0,0);backDup()}})}
-/* 2026-12-16 運営「開いたらホームへが見えない・いちいちスワイプして戻す」→ 上に戻るボタンがある画面で、中身が画面より長いときは一番下にも同じボタンを置く */
+/* 2026-12-16 運営「開いたらホームへが見えない・いちいちスワイプして戻す」→ 上に戻るボタンがある画面で、一番下にも同じボタンを置く。
+   2026-12-30 運営「下の戻るボタンが消えてる」：前は中身が画面より長いときだけだったので、ちょうど収まる画面（今日の十問の結果など）では出なかった → 収まる長さでも必ず出す（中身がほとんど無い画面だけは出さない） */
 function backDup(){const run=()=>{const at=app.getBoundingClientRect().top,top=[...app.children].slice(0,3).find(e=>e.classList.contains("backb")&&!e.classList.contains("backbBot")&&e.getBoundingClientRect().top-at<140),old=app.querySelector(":scope>.backbBot");if(!top){if(old)old.remove();return}
-  const oh=old?old.offsetHeight+16:0,ab=app.getBoundingClientRect().bottom,need=ab+window.scrollY-oh>innerHeight+4&&![...app.querySelectorAll(".backb:not(.backbBot)")].some(e=>e!==top&&e.getBoundingClientRect().bottom>ab-oh-170);
+  const oh=old?old.offsetHeight+16:0,ab=app.getBoundingClientRect().bottom,need=ab-oh-top.getBoundingClientRect().bottom>110&&![...app.querySelectorAll(".backb:not(.backbBot)")].some(e=>e!==top&&e.getBoundingClientRect().bottom>ab-oh-170);
   if(need&&!old){const b=top.cloneNode(true);b.classList.add("backbBot");b.removeAttribute("onclick");b.removeAttribute("id");b.style.margin="14px 0 6px";b.onclick=()=>top.click();app.append(b)}else if(!need&&old)old.remove()};
   clearTimeout(backDup.t1);clearTimeout(backDup.t2);run();requestAnimationFrame(run);backDup.t1=setTimeout(run,350);backDup.t2=setTimeout(run,1000)}
 function screen(name,fn){return fn}
