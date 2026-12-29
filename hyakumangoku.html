@@ -1095,6 +1095,22 @@ html,body{touch-action:manipulation}/* 2回タップで画面が拡大されて�
 .nhRoomMon{position:absolute;left:50%;top:7%;width:22%;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))}
 .nhBz{font-size:12px;color:#d8c393;border:1px solid #8a6a32;border-radius:10px;padding:3px 10px;white-space:nowrap}.nhBz b{color:#ffd76a;font-size:16px}
 .nhMore{text-align:right;color:#ffd76a!important;margin:0 0 4px!important}
+/* 百万石瓦版（2026-12-29・まだテスト版だけ） */
+.kwO{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(12,9,6,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:kwBg .25s ease-out}
+.kwO.out{opacity:0;transition:opacity .16s}
+@keyframes kwBg{from{opacity:0}}
+@keyframes kwIn{0%{transform:translateY(-34px) rotate(-3.2deg) scale(1.06);opacity:0}65%{transform:translateY(3px) rotate(.5deg);opacity:1}100%{transform:none}}
+.kwS{position:relative;flex:none}
+.kwP{position:absolute;left:0;top:0;width:358px;height:650px;transform-origin:0 0}
+.kwP>div{position:absolute;inset:0;background:url(hyakumangoku_img/kw/kw_kami.webp?v=1229a) 0 0/100% 100% no-repeat;filter:drop-shadow(0 14px 22px rgba(0,0,0,.6));animation:kwIn .5s cubic-bezier(.2,.8,.3,1)}
+.kwP b,.kwP i,.kwP span{font-weight:400;font-style:normal}
+.kwP .z{position:absolute;color:#211914;font-family:KwFude,"Hiragino Mincho ProN","Noto Serif CJK JP",serif;-webkit-text-stroke:.35px currentColor;line-height:1.05}
+.kwP .v{writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;word-break:break-all}
+.kwP .c{display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.kwP .r{color:#a02a1c;font-weight:900}.kwP .r span{font-weight:900}
+.kwP .w{color:#fbeed0}
+.kwP .fg .frt{-webkit-text-stroke:0}
+.kwX{position:absolute;right:-6px;top:-8px;width:46px;height:46px;border-radius:50%;border:2.5px solid #ecd9b0;background:#211914;color:#fbeed0;font-size:22px;line-height:1;padding:0;z-index:2}
 .ipop{z-index:90}
 /* 2026-12-16 運営「黄金の間の背景がイマイチ合ってない」：横長の絵のまん中（月夜の窓）だけが切り出され、外に立っているように見えた → 黄金の間は、金の襖と金の床が大きく見える左寄りを切り出す */
 .nhRoomPic.wide>img:first-child{object-position:20% 50%}
@@ -2998,7 +3014,7 @@ function nhPrize(){const r=dayRec();if(r.nhPrize){toast("きょうの御褒美�
  r.nhPrize=1;const g="+"+f1(addKoku(15,"きょうの御褒美",0,1))+"石"/* 倍率をかけず15石ちょうど *//* 2026-12-09 運営：50→15石 */;save();hd();try{SE("win")}catch(e){}
  infoPop({title:"きょうの御褒美",body:`<div class="nhPzBig"></div><p style="text-align:center;font-size:22px;font-weight:900;color:#ffd76a">${g}</p><p class="mute" style="text-align:center">6つ全部 遊びました。またあした！</p>`});homeNew()}
 
-function home(){admPend();{const p=document.getElementById("nhP"+NH_TAB);if(p)NH_POS[NH_TAB]=p.scrollTop}/* 描き直しても、見ていた高さのまま（2026-12-27 運営「画面トップに移動させるな」） */srvTick();setTimeout(watchBtn,0);if(typeof ktSrv==="function")setTimeout(ktSrv,0);if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQuit==="function"&&document.getElementById("sohoW"))sohoQuit(true);if(typeof hsBonusGive==="function")setTimeout(hsBonusGive,400);if(typeof fbPendPop==="function")setTimeout(fbPendPop,900);if(typeof shobuResPop==="function")setTimeout(shobuResPop,700);if(typeof newGamePop==="function")setTimeout(newGamePop,1100);abar.className="abar";seasonCheck();if(S.lock&&S.name&&seasonOver())return seasonResult();if(VIEW!=="home"&&!HUB_KEEP){HUB_SEC="";HUB_GRP=HUB_RET||""}HUB_RET="";HUB_KEEP=0;if(!S.lock)return (!S.name&&!S.trialDay&&!S.hsBonus)?trial():register();/* 10問クイズ・札バトルから来た人は、もう遊んでいるので試しの一問は出さない（2026-12-25） */if(REG.fin||!S.name||!S.age){REG.fin=1;REG.step=1;return register()}trialPay();bgTick();msDay("login");
+function home(){admPend();{const p=document.getElementById("nhP"+NH_TAB);if(p)NH_POS[NH_TAB]=p.scrollTop}/* 描き直しても、見ていた高さのまま（2026-12-27 運営「画面トップに移動させるな」） */srvTick();setTimeout(watchBtn,0);if(typeof ktSrv==="function")setTimeout(ktSrv,0);if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQuit==="function"&&document.getElementById("sohoW"))sohoQuit(true);if(typeof hsBonusGive==="function")setTimeout(hsBonusGive,400);if(typeof fbPendPop==="function")setTimeout(fbPendPop,900);if(typeof kwPop==="function"&&kwOn())setTimeout(kwPop,700);else{if(typeof shobuResPop==="function")setTimeout(shobuResPop,700);if(typeof newGamePop==="function")setTimeout(newGamePop,1100);}abar.className="abar";seasonCheck();if(S.lock&&S.name&&seasonOver())return seasonResult();if(VIEW!=="home"&&!HUB_KEEP){HUB_SEC="";HUB_GRP=HUB_RET||""}HUB_RET="";HUB_KEEP=0;if(!S.lock)return (!S.name&&!S.trialDay&&!S.hsBonus)?trial():register();/* 10問クイズ・札バトルから来た人は、もう遊んでいるので試しの一問は出さない（2026-12-25） */if(REG.fin||!S.name||!S.age){REG.fin=1;REG.step=1;return register()}trialPay();bgTick();msDay("login");
   dailyTick();kayoiStamp();
   const r=dayRec(),rk=ranking(),myI=rk.findIndex(x=>x.k===kF()),my=rk[myI],t=totals();rkSnap(rk);const rem=Math.max(0,GOAL-t.koku),fin=rem>0&&rem<=FIN_REM;
   const nk=nyQ();
@@ -3541,7 +3557,7 @@ function screen(name,fn){return fn}
 
 
 
-function adminPanel(){return `<div class="card testp"><h2>テスト版（本番の記録とは別）</h2><div class="mute">いまの日付：${today()}（${S.dayShift?`${S.dayShift>0?"+":""}${S.dayShift}日ずらしています`:"本日"}）</div><div class="mute">勝負の記録：${Object.keys(S.days||{}).filter(d=>S.days[d].shobu).sort().slice(-5).map(d=>`${d.slice(5)} ${S.days[d].shobu.tmp?"とちゅう":fmt(S.days[d].shobu.pts)+"点"}`).join("・")||"なし"}</div><div class="row" style="margin-top:6px">
+function adminPanel(){return `<div class="card testp"><h2>テスト版（本番の記録とは別）</h2><button class="pri" style="width:100%;margin:6px 0" onclick="kwPop(1)">瓦版を見る（何回でも）</button><div class="mute">いまの日付：${today()}（${S.dayShift?`${S.dayShift>0?"+":""}${S.dayShift}日ずらしています`:"本日"}）</div><div class="mute">勝負の記録：${Object.keys(S.days||{}).filter(d=>S.days[d].shobu).sort().slice(-5).map(d=>`${d.slice(5)} ${S.days[d].shobu.tmp?"とちゅう":fmt(S.days[d].shobu.pts)+"点"}`).join("・")||"なし"}</div><div class="row" style="margin-top:6px">
  <button onclick="S.kura+=100000;S.koku+=100000;S.total=(S.total||0)+100000;dayRec().k0=(dayRec().k0||0)+100000;save();home();toast('+10万石')">石高 +10万</button>
  <button onclick="S.dayShift=(S.dayShift||0)-1;save();home()">1日もどす</button>
  <button onclick="dayRec().fushin=0;save();toast('普請の回数をもどした')">普請の回数をもどす</button>
@@ -7495,6 +7511,37 @@ function shobuStart(){const r=dayRec();if(r.shobu)return shobuView();const g=sho
 function shobuEnd(raw,P){const g=shobuToday();const pts=Math.max(0,Math.round((P!=null?P:raw*1000)*10)/10);mgClear();MG=null;const r=dayRec();if(!r.shobu||r.shobu.tmp){r.shobu={k:g.k,pts};save();srvLate()}msDay("shobu");shobuView(true)}
 const sbResHtml=x=>x?`<div class="sbRes"><b>きのうの勝負</b>（${(SHOBU_G().find(z=>z.k===x.k)||{}).n||""}） ${f1(x.pts)}点・${x.pos}位${x.title?`<span class="sbT">${x.title}</span>`:""}${x.b?`<div>きょう1日 十問・入魂・ミニゲームなどの石 <b>+${Math.round(x.b*100)}%</b>${x.tix?"・札券 +1枚":""}</div>`:""}</div>`:"";
 /* きのうの勝負の結果は、その日はじめてホームを開いたときに知らせる（2026-11-25 運営「出てない」） */
+/* ---------- 百万石瓦版（2026-12-29 運営「前日の稼いだ石のトップ10・窓・瓦版的に」「もっと見た目にこだわって」）
+   いまはテスト版だけ（名前は見本）。本番に出すときは、サーバーから前の日の番付を受け取り、kwData で返す。
+   きのうの勝負・新ゲームの窓は、瓦版の下の段にまとめる（朝に窓が続けて出ないように） ---------- */
+const kwOn=()=>HQ_PREV;
+const KW_SAMPLE=[["さくら","米丸",41.2],["けんろく","小立野",38.7],["うめばち太郎","長町",36.1],["まめだ","味噌蔵",33.4],["かが丸","大徳",31.9],["ゆきつり","泉野",30.2],["はくうち名人","森山",28.8],["つるま","崎浦",27.5],["ひゃくまんごくだいすき","額",26.3],["くわい","諸江",25]];
+function kwData(){const y=shobuYday(),me=((S.days||{})[y]||{}).inc||0;return {top:KW_SAMPLE,me,pos:me?KW_SAMPLE.filter(x=>x[2]>me).length+1:0,n:0}}
+const kwNum=n=>{const K="〇一二三四五六七八九";return n<10?K[n]:(n<20?"":K[Math.floor(n/10)])+"十"+(n%10?K[n%10]:"")};
+const kwFit=(t,w,h,mx,mn)=>{const n=[...t].length,one=h/(n*1.04);if(one>=(mn||0))return [Math.min(mx,one),n];const c=Math.ceil(n/2);return [Math.min(mx,h/(c*1.04),w/2.15),c]};/* 縦書き：1行に入る大きさ。小さくなりすぎる長い名前は、2行に半分ずつ */
+const kwNm=(t,z)=>{const c=[...t];return `<span data-noruby>${escH(c.slice(0,z).join(""))}${c.length>z?"<br>"+escH(c.slice(z).join("")):""}</span>`};
+function kwPop(force){const r=dayRec();if(!kwOn()||!S.lock||(!force&&(r.kwP||VIEW!=="home")))return;
+  if(document.querySelector(".kwO"))return;const cur=$("#ipop");if(!force&&((cur&&!cur.classList.contains("out"))||HG||HGP||playing())){setTimeout(()=>kwPop(),400);return}
+  r.kwP=1;const d=kwData(),sb=shobuRes(),t=today(),nw=t>=TG_DAY&&t<="2027-01-05";r.sbPop=1;if(nw)S.nwTg=1;save();
+  const L=(x,y,w,h,c,st,b)=>`<div class="z ${c}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${st||""}">${b}</div>`;
+  let h="";d.top.forEach((x,i)=>{const big=i<3,w=big?89:316/7,rx=big?358-71-(i+1)*89:358-21-(i-2)*w,k=escH(x[1]);
+    if(big){const [f,z]=kwFit(x[0],48,112,29,15);h+=L(rx+5,296,48,116,"v","font-size:"+f+"px;-webkit-text-stroke-width:.7px",kwNm(x[0],z))+L(rx+57,325,24,84,"v","font-size:"+kwFit(x[1],16,80,14)[0]+"px",`<span data-noruby>${k}</span>`)+L(rx+2,414,w-4,24,"c r","font-size:19px",`<span data-noruby>${x[2].toFixed(1)}石</span>`)}
+    else{const [f,z]=kwFit(x[0],w-5,60,18,11.5);h+=L(rx+2,463,w-4,62,"v","font-size:"+f+"px",kwNm(x[0],z))+L(rx+1,524,w-2,13,"c","font-size:"+Math.min(11,(w-4)/[...x[1]].length)+"px",`<span data-noruby>${k}</span>`)+L(rx+1,537,w-2,17,"c r","font-size:11.5px;letter-spacing:-.03em",`<span data-noruby>${x[2].toFixed(1)}石</span>`)}});
+  const D=new Date(t+"T00:00:00Z"),ds=`${kwNum(D.getUTCMonth()+1)}月${kwNum(D.getUTCDate())}日`;
+  h+=L(31,32,25,104,"v w","font-size:"+Math.min(15,98/ds.length)+"px",`<span data-noruby>${ds}</span>`);
+  h+=L(40,563,278,32,"c w","justify-content:space-between;font-size:19px",d.me?`<span>あなた　${d.pos}位</span><span>${f1(d.me)}石</span>`:`<span>あなた</span><span>きのうは お休み</span>`);
+  const N=[];if(nw)N.push(`新ゲーム「利家を逃がせ」`);if(sb)N.push(`きのうの勝負 ${sb.pos}位`);if(!N.length){const T=totals();N.push(`みんなで百万石 ${(Math.min(100,T.koku/GOAL*100)).toFixed(1)}%`)}
+  N.forEach((x,i)=>{const w=308/N.length;h+=L(25+i*w,599,w,29,"c","padding-top:7px;font-size:"+(N.length>1?12.5:17)+"px;"+(i?"border-left:1px solid #211914":""),`<span>${x}</span>`)});
+  const ov=document.createElement("div");ov.className="kwO";ov.innerHTML=`<div class="kwS" role="dialog" aria-label="百万石瓦版"><div class="kwP"><div>${h}</div></div><button class="kwX" aria-label="閉じる">✕</button></div>`;
+  const fit=()=>{const z=Math.min(1.25,(innerWidth-20)/358,(innerHeight-28)/650),b=ov.querySelector(".kwS");b.style.width=358*z+"px";b.style.height=650*z+"px";ov.querySelector(".kwP").style.transform=`scale(${z})`};
+  const close=()=>{if(ov._cl)return;ov._cl=1;removeEventListener("resize",fit);ov.classList.add("out");setTimeout(()=>ov.remove(),170);document.body.classList.remove("ipon")};
+  ov.addEventListener("click",e=>{if(e.target===ov||e.target.closest(".kwX"))close()});
+  /* 紙と筆の字がそろってから出す（最大2.5秒） */
+  if(!document.getElementById("kwF")){const l=document.createElement("link");l.id="kwF";l.rel="stylesheet";l.href="hyakumangoku_img/kw/f/fude.css?v=1229b";document.head.appendChild(l)}
+  const im=new Image();im.src="hyakumangoku_img/kw/kw_kami.webp?v=1229a";const lk=document.getElementById("kwF"),css=lk.sheet?Promise.resolve():new Promise(o=>{lk.onload=lk.onerror=o});
+  const txt=ds+"石位0123456789.%あなた"+d.top.map(x=>x[0]+x[1]).join("")+N.join("");let shown=0;
+  const show=()=>{if(shown)return;shown=1;if(!force&&VIEW!=="home"){r.kwP=0;return}fit();document.body.appendChild(ov);document.body.classList.add("ipon");addEventListener("resize",fit)};
+  Promise.all([im.decode?im.decode().catch(()=>{}):0,css.then(()=>document.fonts&&document.fonts.load?document.fonts.load("20px KwFude",txt).catch(()=>{}):0)]).then(show);setTimeout(show,2500)}
 /* 新ゲーム追加！のお知らせ（2026-12-29 運営「新ゲーム追加！って告知したい！」）：12/30〜1/5に、1人1回だけ */
 function newGamePop(){const t=today();if(S.nwTg||!S.lock||VIEW!=="home"||t<TG_DAY||t>"2027-01-05")return;S.nwTg=1;save();const go=miniToday().k==="toshi"&&!miniDone();
   infoPop({wait:1,title:"新ゲーム追加！",body:`<div class="center"><img src="hyakumangoku_img/mg/thumb_toshi.webp" alt="" style="width:min(100%,250px);border-radius:12px;border:2px solid #d8b45a"><div style="font-size:24px;font-weight:900;color:var(--gold2);margin:16px 0 2px">利家を逃がせ</div><div>${go?"きょうのミニゲームで遊べます":"日替わりのミニゲームに出ます"}</div></div>`,...(go?{btn:"遊びに行く",onClose:()=>secOpen("mini"),back:()=>{},backT:"あとで"}:{})})}
