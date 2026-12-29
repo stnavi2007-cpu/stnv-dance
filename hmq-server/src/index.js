@@ -85,6 +85,14 @@ export class HmqDB extends DurableObject {
     try { this.sql.exec("ALTER TABLE users ADD COLUMN hold INT"); } catch (e) {}  // 1＝番付から外している人（たけさんが見張りの画面で決める）
     this.sql.exec("CREATE TABLE IF NOT EXISTS kday(uid TEXT, day TEXT, gain REAL, lim REAL, ok REAL, PRIMARY KEY(uid,day))");  // 見張り：その日にふえたと言ってきた石と、上限の見積もり。ok＝「問題なし」にした時の石
     this.sql.exec("CREATE INDEX IF NOT EXISTS kday_day ON kday(day)");
+    // 瓦版（2026-12-29）：kday を作る前にその日の記録を送り終えていた人の分も、「その日の始め」との差から1回だけ起こす（初日の番付から抜けないように）
+    try {
+      if (!this.one("SELECT v FROM meta WHERE k='kwfill'")) {
+        const d = jday();
+        for (const r of this.all("SELECT uid,koku,base FROM stats")) { let o = null; try { o = JSON.parse(r.base || "null"); } catch (e) {} const g = o && o.d === d ? Math.round((r.koku - o.k) * 10) / 10 : 0; if (g > 0) this.sql.exec("INSERT OR IGNORE INTO kday(uid,day,gain,lim) VALUES(?,?,?,?)", r.uid, d, g, Math.round(LIM(o.k) * (1 + ((o.n || 1) - 1) * .25))); }
+        this.sql.exec("INSERT OR IGNORE INTO meta VALUES('kwfill',?)", d);
+      }
+    } catch (e) { console.log("kwfill", String(e)); }
     this.sql.exec("CREATE INDEX IF NOT EXISTS users_nk ON users(nk)");
     for (const r of this.sql.exec("SELECT uid,name FROM users WHERE nk IS NULL").toArray()) this.sql.exec("UPDATE users SET nk=? WHERE uid=?", NK(r.name), r.uid);
   }
@@ -121,6 +129,7 @@ export class HmqDB extends DurableObject {
         case "kentei": return await this.kentei(b);
         case "shobu": { const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 }; const d = S(b.day, 10), p = N(b.pts, 0, 3000); if (!DAY.test(d) || (d !== jday() && d !== jday(-1)) || p == null) return { ok: 0, err: "bad", status: 400 }; this.sql.exec("INSERT OR IGNORE INTO shobu VALUES(?,?,?)", u.uid, d, Math.round(p * 10) / 10); return { ok: 1 }; }
         case "rank": return this.rank(q);
+        case "kw": return this.kw(q);
         case "watch": { const u = await this.auth(b); if (!this.isAdm(u)) return { ok: 0, err: "auth", status: 401 }; return this.watch(); }
         case "watchset": return await this.watchset(b);
         case "watchrep": {  // Claude の定時の報告用（2026-12-29 たけさん「お前が俺に報告して俺が最終判断をする」）：読むだけ。番号（uid）は出さない
@@ -276,7 +285,7 @@ export class HmqDB extends DurableObject {
   async watchset(b) {
     const u = await this.auth(b); if (!this.isAdm(u)) return { ok: 0, err: "auth", status: 401 };
     const to = this.one("SELECT uid FROM users WHERE uid=?", S(b.to, 40)), day = b.day === "all" ? "all" : S(b.day, 10); if (!to) return { ok: 0, err: "bad", status: 400 };
-    if (b.do === "hold" || b.do === "back") { this.sql.exec("UPDATE users SET hold=? WHERE uid=?", b.do === "hold" ? 1 : 0, to.uid); this.caches = new Map(); }
+    if (b.do === "hold" || b.do === "back") { this.sql.exec("UPDATE users SET hold=? WHERE uid=?", b.do === "hold" ? 1 : 0, to.uid); this.caches = new Map(); this.kwc = null; }
     else if (b.do === "ok" && (day === "all" || DAY.test(day))) {
       const st = this.one("SELECT koku FROM stats WHERE uid=? AND season='S1'", to.uid);
       this.sql.exec("INSERT INTO kday(uid,day,gain,lim,ok) VALUES(?,'all',0,0,?) ON CONFLICT(uid,day) DO UPDATE SET ok=excluded.ok", to.uid, (st && st.koku) || 0);
@@ -344,6 +353,18 @@ export class HmqDB extends DurableObject {
     if (C.shobuT) out.shobuT = sbo(C.shobuT);
     if (C.kentei) { out.kentei = { n: C.kentei.n, top: C.kentei.top, kouka: C.kentei.kouka }; if (uid && C.kentei.rk[uid]) out.kentei.me = C.kentei.rk[uid]; }
     return out;
+  }
+
+  // 百万石瓦版（2026-12-29 たけさん「前日の稼いだ石のトップ10」）：きのう（日本時間）にふえた石の上位10人と、聞いた本人の順位。
+  // きのうの記録はもう増えないので、1度作ったら日が変わるまで覚えておく。番付から外した人は出さない（外す・もどすのときは watchset で作り直し）
+  kw(q) {
+    const day = jday(-1), uid = S(q.uid, 40);
+    if (!this.kwc || this.kwc.day !== day) {
+      const L = this.all("SELECT k.uid,u.name,u.kouka,MIN(k.gain,?) AS v FROM kday k JOIN users u ON u.uid=k.uid WHERE k.day=? AND k.gain>0 AND IFNULL(u.hold,0)=0 ORDER BY v DESC,u.created", KOKU_DAY, day);
+      const m = new Map(); let prev = null, pos = 0; L.forEach((r, i) => { if (r.v !== prev) { pos = i + 1; prev = r.v; } m.set(r.uid, { v: r.v, pos }); });
+      this.kwc = { day, n: L.length, m, top: L.slice(0, 10).map(({ uid, name, kouka, v }) => ({ name, kouka, v, pos: m.get(uid).pos })) };
+    }
+    const C = this.kwc; return { ok: 1, day, n: C.n, top: C.top, me: (uid && C.m.get(uid)) || null };
   }
 
   // まとめて1回：記録の送信（変わったときだけ）・番付の受け取り・届いた知らせの受け取りを1つの通信で（無料枠の回数を3分の1に：2026-12-25 MUSE第214回）
