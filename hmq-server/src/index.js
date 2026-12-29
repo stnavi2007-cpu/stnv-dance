@@ -141,6 +141,7 @@ export class HmqDB extends DurableObject {
         case "shobu": { const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 }; const d = S(b.day, 10), p = N(b.pts, 0, 3000); if (!DAY.test(d) || (d !== jday() && d !== jday(-1)) || p == null) return { ok: 0, err: "bad", status: 400 }; this.sql.exec("INSERT OR IGNORE INTO shobu VALUES(?,?,?)", u.uid, d, Math.round(p * 10) / 10); return { ok: 1 }; }
         case "rank": return this.rank(q);
         case "kw": return this.kw(q);
+        case "wx": { const v = await this.wx(); return { ok: v ? 1 : 0, wx: v, h: this.ykHeavy(jday()) ? 1 : 0 }; }  // 金沢の天気（確認用）
         case "yk": return await this.yk(b);
         case "watch": { const u = await this.auth(b); if (!this.isAdm(u)) return { ok: 0, err: "auth", status: 401 }; return this.watch(); }
         case "watchset": return await this.watchset(b);
