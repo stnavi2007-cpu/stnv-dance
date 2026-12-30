@@ -166,8 +166,9 @@ export class HmqDB extends DurableObject {
         case "toi": return await this.toi(b, ip);
         case "toilist": {  // お便りを読む（たけさんのスマホだけ）
           const u = await this.auth(b); if (!this.isAdm(u)) return { ok: 0, err: "auth", status: 401 };
-          const L = this.all("SELECT * FROM toi ORDER BY id DESC LIMIT 100"); if (L.length) this.sql.exec("UPDATE toi SET seen=1 WHERE id<=?", L[0].id);
-          return { ok: 1, list: L.map((x) => ({ ...x, jst: new Date(x.at + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " ") })) };
+          const up = N(b.upto, 1, 1e9); if (up != null) { this.sql.exec("UPDATE toi SET seen=1 WHERE id<=?", Math.floor(up)); return { ok: 1, toi: this.one("SELECT COUNT(*) AS n FROM toi WHERE seen=0").n }; }  // 画面に出し終わってから「読んだ」にする。お便りは消さない
+          const L = this.all("SELECT * FROM toi ORDER BY id DESC LIMIT 300");
+          return { ok: 1, all: this.one("SELECT COUNT(*) AS n FROM toi").n, list: L.map(({ ih, ua, ...x }) => ({ ...x, jst: new Date(x.at + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " ") })) };
         }
         case "tick": return await this.tick(b);
         case "send": return await this.send(b, ip);
@@ -480,7 +481,7 @@ export class HmqDB extends DurableObject {
     if (u) out.inbox = await this.inbox({ uid: b.uid, key: b.key, ack: b.ack });
     out.reg = !!u;
     if (u) { const w = this.ykNews(u.uid); if (w.got.length || w.thx.length) out.yk = { g: w.got.length, t: w.thx }; }  // 雪すかしの知らせ
-    if (this.isAdm(u)) { const w = this.watch(); out.watch = { red: w.red, n: w.n, toi: this.one("SELECT COUNT(*) AS n FROM toi WHERE seen=0").n }; }  // 見張りの数（たけさんのスマホにだけ）
+    if (this.isAdm(u)) { const w = this.watch(); out.watch = { red: w.red, n: w.n, toi: this.one("SELECT COUNT(*) AS n FROM toi WHERE seen=0").n, toiAll: this.one("SELECT COUNT(*) AS n FROM toi").n }; }  // 見張りの数（たけさんのスマホにだけ）
     return out;
   }
 
