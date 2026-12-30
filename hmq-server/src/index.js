@@ -114,6 +114,7 @@ export class HmqDB extends DurableObject {
         this.sql.exec("INSERT OR IGNORE INTO meta VALUES('kwfill',?)", d);
       }
     } catch (e) { console.log("kwfill", String(e)); }
+    this.sql.exec("CREATE TABLE IF NOT EXISTS toi(id INTEGER PRIMARY KEY AUTOINCREMENT, at INT, day TEXT, ih TEXT, name TEXT, kouka TEXT, kurai TEXT, w TEXT, t TEXT, m TEXT, ua TEXT, ver TEXT, seen INT)");  // お便り
     this.sql.exec("CREATE INDEX IF NOT EXISTS users_nk ON users(nk)");
     for (const r of this.sql.exec("SELECT uid,name FROM users WHERE nk IS NULL").toArray()) this.sql.exec("UPDATE users SET nk=? WHERE uid=?", NK(r.name), r.uid);
   }
@@ -159,7 +160,14 @@ export class HmqDB extends DurableObject {
           if (!this.env.WATCH_H || (await sha("hmqw:" + S((b && b.t) || q.t, 80)))  /* 合言葉は送る中身（b.t）で受ける。アドレスに入れない */ !== this.env.WATCH_H) return { ok: 0, err: "auth", status: 401 };
           const w = this.watch(), t = JST();
           return { ok: 1, jst: t.toISOString().slice(0, 16).replace("T", " "), players: this.one("SELECT COUNT(*) AS n FROM users").n, red: w.red, n: w.n,
+            toi: this.all("SELECT at,name,kouka,w,t,ver,seen,CASE WHEN m='' THEN 0 ELSE 1 END AS mail FROM toi WHERE at>? ORDER BY id DESC LIMIT 30", Date.now() - 3 * 864e5).map(({ at, ...x }) => ({ ...x, jst: new Date(at + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " ") })),  // お便り（返信先のメールそのものは出さない）
             list: w.list.map(({ name, kouka, day, gain, lim, koku, lv, goal }) => ({ name, kouka, day, gain, lim, koku, lv, goal })), held: w.held.map(({ name, kouka, koku }) => ({ name, kouka, koku })) };
+        }
+        case "toi": return await this.toi(b, ip);
+        case "toilist": {  // お便りを読む（たけさんのスマホだけ）
+          const u = await this.auth(b); if (!this.isAdm(u)) return { ok: 0, err: "auth", status: 401 };
+          const L = this.all("SELECT * FROM toi ORDER BY id DESC LIMIT 100"); if (L.length) this.sql.exec("UPDATE toi SET seen=1 WHERE id<=?", L[0].id);
+          return { ok: 1, list: L.map((x) => ({ ...x, jst: new Date(x.at + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " ") })) };
         }
         case "tick": return await this.tick(b);
         case "send": return await this.send(b, ip);
@@ -269,6 +277,15 @@ export class HmqDB extends DurableObject {
   }
 
   /* ---------- 見張り ---------- */
+  // お便り（問い合わせ・2026-12-31 たけさん「送れませんでした。調べて直せ」）。だれでも送れる。1つの回線から1日10通・全部で1日300通まで
+  async toi(b, ip) {
+    const cut = (v, n) => String(v == null ? "" : v).replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").trim().slice(0, n);
+    const t = cut(b && b.t, 1000); if (!t) return { ok: 0, err: "bad", status: 400 };
+    const d = jday(), h = (await sha("toi" + d + ip)).slice(0, 16);
+    if (this.one("SELECT COUNT(*) AS n FROM toi WHERE day=? AND ih=?", d, h).n >= 10 || this.one("SELECT COUNT(*) AS n FROM toi WHERE day=?", d).n >= 300) return { ok: 0, err: "many", status: 429 };
+    this.sql.exec("INSERT INTO toi(at,day,ih,name,kouka,kurai,w,t,m,ua,ver,seen) VALUES(?,?,?,?,?,?,?,?,?,?,?,0)", Date.now(), d, h, NM(b.name), clean(b.kouka, 20), clean(b.kurai, 20), cut(b.w, 60), t, cut(b.m, 80), cut(b.ua, 200), cut(b.ver, 40));
+    return { ok: 1 };
+  }
   isAdm(u) { return !!(u && this.env.ADMIN_UID && u.uid === this.env.ADMIN_UID); }
   // 記録が届くたびに、その日のふえ方（上限で切る前の、スマホが言ってきた数）と見積もりの上限を残す
   kdaySet(u, season, day, n, k0, now) {
@@ -463,7 +480,7 @@ export class HmqDB extends DurableObject {
     if (u) out.inbox = await this.inbox({ uid: b.uid, key: b.key, ack: b.ack });
     out.reg = !!u;
     if (u) { const w = this.ykNews(u.uid); if (w.got.length || w.thx.length) out.yk = { g: w.got.length, t: w.thx }; }  // 雪すかしの知らせ
-    if (this.isAdm(u)) { const w = this.watch(); out.watch = { red: w.red, n: w.n }; }  // 見張りの数（たけさんのスマホにだけ）
+    if (this.isAdm(u)) { const w = this.watch(); out.watch = { red: w.red, n: w.n, toi: this.one("SELECT COUNT(*) AS n FROM toi WHERE seen=0").n }; }  // 見張りの数（たけさんのスマホにだけ）
     return out;
   }
 
