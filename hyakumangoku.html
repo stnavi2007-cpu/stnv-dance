@@ -1254,7 +1254,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-646・12/30";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-647・12/30";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -3285,7 +3285,7 @@ function home(){admPend();{const p=document.getElementById("nhP"+NH_TAB);if(p)NH
     <h2>${IC("engun")} 援軍をよぶ</h2>
     <div class="mute">あなたのURLから参戦した人が<b>3日遊んだら、1人につき +${fmt(ECN(inviteReward(1)))}石</b>。合計3日でよく、休んだ日があってもOK。どの校下に参戦しても入ります${isMuni()?"":`（${S.kouka}校下の石高にも入ります）`}。呼んだ人数で、援軍を呼んだ人しか手に入らない品ももらえます。次は <b>+${fmt(ECN(inviteMul(inviteReward(S.invites+1))))}石</b></div>
     <div style="margin:8px 0;font-weight:800">呼んだ援軍：${S.invites}人</div>
-    ${HQ_PREV?`<button class="gold" style="width:100%;margin:0 0 10px" onclick="ybMake()">📷 ストーリーで仲間をよぶ</button>`:""}
+    <button class="gold" style="width:100%;margin:0 0 10px" onclick="ybMake()">📷 ストーリーで仲間をよぶ</button>
     <div class="items">${INV_ITEMS.map(it=>`<div class="item ${S.invites>=it.need?"on":""}"><div class="ii">${it.kind==="bld"?pic(it.id):`<span class="iipair">${avatar("m",S.a,RA(),undefined,true)}${avatar("f",S.a,RA(),undefined,true)}</span>`}</div><b>${it.n}</b><small>${S.invites>=it.need?IC("sumi","1.1em")+" 入手":`援軍${it.need}人`}</small><small class="mute">${it.d}</small></div>`).join("")}</div>
     <button class="gold" style="width:100%;margin-top:8px" onclick="invite()">${IC("fumi")} 援軍を呼ぶURLを送る</button>
     ${srvOn()?SRV_NG_T():`<div class="notice" style="margin-top:6px">※ 呼んだ人数の集計は本番のサーバー接続後に動きます。</div>`}
@@ -3316,7 +3316,7 @@ function row(x,i){const me=x.k===kF();return `<div class="rank ${me?"me":""}"><d
 function invite(){const u=location.origin+location.pathname+(isMuni()?"?":"?k="+encodeURIComponent(S.kouka)+"&")+"from="+encodeURIComponent(S.name)+"&i="+myUid()+"&openExternalBrowser=1";
   /* 誘う文面（2026-11-25 運営指定の文） */
   const txt=isMuni()?`百万石クエストへのゲーム参加のお願いです！\n金沢のクイズ・ミニゲーム・偉人札バトルで遊べる、完全無料のゲーム「百万石クエスト」。\nいっしょにゲームしませんか？\nご参加お待ちしています！\n${u}`:`${S.kouka}校下へのゲーム参加のお願いです！\n金沢のクイズ・ミニゲーム・偉人札バトルで、校下どうしが石高をきそう完全無料のゲーム「百万石クエスト」。\nいっしょに${S.kouka}校下でゲームしませんか？\nご参加お待ちしています！\n${u}`;if(navigator.share)navigator.share({text:txt}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(txt).then(()=>toast("コピーしました"),()=>toast("コピーできませんでした"));else toast("コピーできませんでした")}
-/* ストーリーで仲間をよぶ（2026-12-30 たけさん「ストーリーで参加を呼びかけたい。俺の援軍を増やしたい」「頼む」）：高札の絵に名前と校下を入れ、援軍のリンクを同じタップでコピーする。まずテスト版だけ */
+/* ストーリーで仲間をよぶ（2026-12-30 たけさん「ストーリーで参加を呼びかけたい。俺の援軍を増やしたい」「頼む」・同日「オッケー」で本番へ。絵のデザインは1週間ごとに替える：1回目 12/30〜1/5 高札／次は 2027-01-06）：高札の絵に名前と校下を入れ、援軍のリンクを同じタップでコピーする */
 let YB_BLOB=null;const ybLink=()=>HS_SHORT+"?"+(isMuni()?"":"k="+encodeURIComponent(S.kouka)+"&")+"from="+encodeURIComponent(S.name||"")+"&i="+myUid();
 function ybMake(){YB_BLOB=null;abar.className="abar";app.innerHTML=`<div class="card center"><div class="hsT">${IC("engun")} 仲間をよぶ</div><button class="gold" style="width:100%;margin-top:4px;font-size:18px" id="ybStoryB" onclick="ybStory()">📷 Instagramのストーリーに出す</button>
   <button class="gold" style="width:100%;margin-top:10px;font-size:18px" onclick="invite()">LINE・DMで送る</button>
