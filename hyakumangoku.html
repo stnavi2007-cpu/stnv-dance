@@ -6884,12 +6884,14 @@ function hsLink(){const st=hsSt(),k=HS_MK,mi=st.mine[k.id];
    開けなかったら、ボタンを「画像をインスタへ」に変えて、もう一度押してもらう（2回目は共有だけ） */
 function copySync(t){const ta=document.createElement("textarea");ta.value=t;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:0;left:0;opacity:0;font-size:16px";document.body.appendChild(ta);
   let ok=false;try{ta.focus();ta.select();ta.setSelectionRange(0,t.length);ok=document.execCommand("copy")}catch(e){}ta.remove();return ok}
-function storyShare(blob,name,link,btn,done){if(!blob)return toast("画像をつくっています");const b=document.getElementById(btn),again=b&&b.dataset.cp==="1";
+/* ストーリーは1日1回（2026-12-30 運営「果たし状は1日に何回も出せる状態。直した方がいい」）：共有の画面が開いた時点で「出しました」にする。インスタへ移ったまま「送り終わった」の返事が来ないと、灰色にならず何回でも出せていた。
+   送らずに閉じたとき（AbortError）と、開けなかったときだけ元にもどす＝とちゅうでやめたら、また出せる（11/25の決まりのまま）。LINE・DMは相手を選んで送るものなので止めない（中身は1日1通で同じ・同じ人が挑めるのは1日1回） */
+function storyShare(blob,name,link,btn,done){const mk=v=>{if(HQ_PREV)return;const h=btn==="hsStoryB",k=h?HS_MK:FB_MK,m=k&&(h?hsSt():fbSt()).mine[k.id];if(!m)return;if(v)m.sent=1;else delete m.sent;save()};if(!blob)return toast("画像をつくっています");const b=document.getElementById(btn),again=b&&b.dataset.cp==="1";
   if(!again){const ok=copySync(link);if(b)b.dataset.cp=ok?"1":"";if(!ok)try{navigator.clipboard&&navigator.clipboard.writeText(link).then(()=>{if(b)b.dataset.cp="1"}).catch(()=>{})}catch(e){}}
   const f=new File([blob],name,{type:"image/png"});
   if(!(navigator.canShare&&navigator.canShare({files:[f]})))return toast("画像を長押しして保存し、インスタに載せてください（リンクはコピーしました）");
-  navigator.share({files:[f]}).then(()=>{if(done)done()})
-   .catch(e=>{if(e&&e.name==="AbortError")return;if(b){b.dataset.cp="1";b.innerHTML="📷 画像をインスタへ（リンクはコピー済み）"}toast("もう一度ボタンを押してください")})}
+  mk(1);navigator.share({files:[f]}).then(()=>{if(done)done()})
+   .catch(e=>{mk(0);if(e&&e.name==="AbortError")return;if(b){b.dataset.cp="1";b.innerHTML="📷 画像をインスタへ（リンクはコピー済み）"}toast("もう一度ボタンを押してください")})}
 /* 手順を短く（2026-12-30 運営「ストーリーに載せる手順が面倒くさすぎる。もっと簡潔にできんのか」・同日「オッケー」で本番へ）：
    ①リンクのスタンプがそのまま（「STNV-DANCE.COM」のまま）でも変に見えないよう、画像のど真ん中にスタンプがはまる枠を空ける → 文字を打つ手順が要らない ②LINE・DMへは、リンク付きの文をそのまま送る */
 function stSlot(x,rr,gold,GO,w){const W=640,H=156,Y=960-H/2;x.save();x.textAlign="center";x.shadowColor="rgba(0,0,0,.8)";x.shadowBlur=16;x.fillStyle=gold(790,850);x.font=`900 66px ${GO}`;x.fillText(w,540,846);const tw=x.measureText(w).width;
