@@ -58,12 +58,12 @@ const S1_DAY0 = "2026-12-27", GOAL_K = 400;  // すごろくのゴールは最�
 const dnum = (d) => Math.round(Date.parse(d) / 864e5), jd = (ms) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
 
 /* 雪すかし（2026-12-30） */
-// 挑まれた勝負のくわしい中身（2026-12-30 たけさん「何対何で勝った、負けたか、時間とかいろいろ知りたい」）。クイズ＝正解数・かかった秒／札＝倒した枚数どうし・手数・秒・挑んだ部隊・やめ方
+// 挑まれた勝負のくわしい中身（2026-12-30 たけさん「何対何で勝った、負けたか、時間とかいろいろ知りたい」）。クイズ＝正解数・かかった秒／札＝倒した枚数どうし・手数・秒・やめ方。挑んだ部隊は、編成からだれだか見当がつくので入れない
 const BD = (kind, o) => {
   const x = {}, n = (k, mx) => { const v = o[k] == null ? null : N(o[k], 0, mx); if (v != null) x[k] = Math.round(v); };
   n("sc", 36000);
   if (kind === "hs") n("n", 10);
-  else { n("ka", 3); n("kb", 3); n("tn", 400); n("q", 2); if (Array.isArray(o.ds) && o.ds.length <= 4 && o.ds.every((c) => typeof c === "string" && /^[A-Za-z0-9_]{1,16}$/.test(c))) { x.ds = o.ds; x.ss = (Array.isArray(o.ss) ? o.ss : []).slice(0, 4).map((v) => Math.min(5, Math.max(1, Math.round(+v) || 1))); } }
+  else { n("ka", 3); n("kb", 3); n("tn", 400); n("q", 2); }
   return x;
 };
 const KW_FIRST = "2026-12-29";  // 瓦版の最初の号にのせた日
@@ -477,7 +477,7 @@ export class HmqDB extends DurableObject {
     if (sn && sn.n >= 3) return { ok: 0, err: "limit" };  // 同じ相手へは1日3通まで
     if (!["hs", "fb"].includes(kind) || !to) return { ok: 0, err: "bad", status: 400 };
     const o = b.body && typeof b.body === "object" ? b.body : {}, id = S(o.id, 20);
-    const bo = { id, rid: from.uid + id, nm: from.name, k: from.kouka };  // 名前・校下・控えの番号はサーバーの記録から（名前をかたる・同じ勝負を何度も数えさせるのを防ぐ：2026-12-26）
+    const bo = { id, rid: (await sha("rid" + from.uid + id)).slice(0, 24) };  // 控えの番号はサーバーの記録から（同じ勝負を何度も数えさせるのを防ぐ：2026-12-26）。だれが挑んだかは相手に一切わたさない（2026-12-30 たけさん「挑んだ人の名前は相手に知られないように。じゃないと挑めない」）
     if (kind === "hs") { const v = N(o.s, 0, 1000); if (!id || v == null) return { ok: 0, err: "bad", status: 400 }; bo.s = Math.round(v * 10) / 10; } else { if (!id) return { ok: 0, err: "bad", status: 400 }; bo.win = o.win ? 1 : 0; }
     Object.assign(bo, BD(kind, o));
     const body = JSON.stringify(bo);
@@ -497,7 +497,7 @@ export class HmqDB extends DurableObject {
     const lim = [["g:" + fr, 1], ["ip:" + (await sha("hmq" + ip)).slice(0, 16), 5], ["gall", 30]];
     for (const [k, mx] of lim) { const r = this.one("SELECT n FROM sent WHERE fr=? AND too=? AND kind=? AND day=?", k, to, kind, d); if (r && r.n >= mx) return { ok: 0, err: "limit" }; }
     if (this.one("SELECT COUNT(*) AS n FROM inbox WHERE uid=?", to).n > 300) return { ok: 0, err: "full" };
-    const body = { id: S(o.id, 20), rid: fr + S(o.id, 20), nm: "名無しの挑戦者", k: "", g: 1 };
+    const body = { id: S(o.id, 20), rid: (await sha("rid" + fr + S(o.id, 20))).slice(0, 24), g: 1 };
     if (kind === "hs") { const v = N(o.s, 0, 1000); if (v == null) return { ok: 0, err: "bad", status: 400 }; body.s = Math.round(v * 10) / 10; } else body.win = o.win ? 1 : 0;
     Object.assign(body, BD(kind, o));
     this.sql.exec("INSERT INTO inbox(uid,kind,body,created) VALUES(?,?,?,?)", to, kind, JSON.stringify(body), Date.now());
@@ -512,6 +512,6 @@ export class HmqDB extends DurableObject {
     if (ack) this.sql.exec("DELETE FROM inbox WHERE uid=? AND id<=?", u.uid, ack);
     const rows = this.all("SELECT id,kind,body,created FROM inbox WHERE uid=? ORDER BY id LIMIT 100", u.uid);
     if (ack == null && rows.length) this.sql.exec("DELETE FROM inbox WHERE uid=? AND id<=?", u.uid, rows[rows.length - 1].id);
-    return { ok: 1, msgs: rows.map((r) => ({ id: r.id, kind: r.kind, at: r.created, body: JSON.parse(r.body) })) };
+    return { ok: 1, msgs: rows.map((r) => ({ id: r.id, kind: r.kind, at: r.created, body: ((o) => { if (r.kind === "hs" || r.kind === "fb") { delete o.nm; delete o.k; delete o.ds; delete o.ss; } return o; })(JSON.parse(r.body)) })) };
   }
 }
