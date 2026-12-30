@@ -1254,7 +1254,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-649・12/30";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-650・12/30";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -8260,7 +8260,7 @@ function ggPop(force,n){n=n||0;if(!force&&!GG_ON)return;const g=force?GG[0]:ggNe
   const show=()=>{if(sh)return;sh=1;GG_B=0;if(!im.naturalWidth)return;if(!force&&(VIEW!=="home"||busy()))return void(VIEW==="home"&&wait());if(force)$("#ipop")?.remove();fit();document.body.appendChild(ov);document.body.classList.add("ipon");addEventListener("resize",fit);if(!force){(S.gg=S.gg||{})[g.id]=1;save()}};
   const ld=new Promise(o=>{im.onload=im.onerror=o});im.src="hyakumangoku_img/kw/"+g.im;
   Promise.all([ld,css.then(()=>document.fonts&&document.fonts.load?document.fonts.load("20px KwFude",g.a+g.b+g.c()+g.go).catch(()=>{}):0)]).then(show);setTimeout(show,6000)}
-const GG_ON=false;/* 本番で出すときは true（いまはテスト版のボタンだけ） */
+const GG_ON=true;/* 2026-12-30 運営「よろしく」で本番へ。止めるときは false。号外は新しい遊び・機能が増えたときだけ */
 /* 新ゲーム追加！のお知らせ（2026-12-29 運営「新ゲーム追加！って告知したい！」）：12/30〜1/5に、1人1回だけ */
 function newGamePop(){const t=today();if(S.nwTg||!S.lock||VIEW!=="home"||t<TG_DAY||t>"2027-01-05")return;S.nwTg=1;save();const go=miniToday().k==="toshi"&&!miniDone();
   infoPop({wait:1,title:"新ゲーム追加！",body:`<div class="center"><img src="hyakumangoku_img/mg/thumb_toshi.webp" alt="" style="width:min(100%,250px);border-radius:12px;border:2px solid #d8b45a"><div style="font-size:24px;font-weight:900;color:var(--gold2);margin:16px 0 2px">利家を逃がせ</div><div>${go?"きょうのミニゲームで遊べます":"日替わりのミニゲームに出ます"}</div></div>`,...(go?{btn:"遊びに行く",onClose:()=>secOpen("mini"),back:()=>{},backT:"あとで"}:{})})}
