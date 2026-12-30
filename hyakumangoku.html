@@ -1284,7 +1284,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-660・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-661・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -2090,7 +2090,7 @@ const NOTKAGA=[["青首だいこん","daikon","#f4f0e6","#9ac46a"],["九条ね�
 
 /* ---------- 城下町：分野と建物（914施設を見すえて「何棟でも建てられるが、効き目はゆるやかに頭打ち」） ---------- */
 const CATS={
- manabi:{n:"学び",eff:"十問の全問正解",max:1.0,base:"quizAll"},
+ manabi:{n:"学び",eff:"十問の正解",max:1.0,base:"quizAll"},
  chie:{n:"知恵",eff:"十問の1問正解ごと",max:1.0,base:"quizOne"},
  bunka:{n:"文化",eff:"一問入魂",max:3.0,base:"nyukon"},/* 2026-12-09 2.0→3.0：1段あたりの効き目が小さく普請の元が取れなかった */
  sangyo:{n:"産業",eff:"ミニゲーム",max:2.0,base:"game"},/* 2026-12-09 1.0→2.0：同上 */
@@ -2101,7 +2101,7 @@ const CATS={
 };
 // rep=何棟でも建てられる（建てるほど次が高くなる）／uniq=1つだけの名所（効き目3棟分）
 const BLD=[
- {id:"shogakko",rk:0,n:"小学校",c:"manabi",cost:12,rep:1,lim:5,d:"地区の学び舎。十問を全問正解したときの上乗せが増える"},
+ {id:"shogakko",rk:0,n:"小学校",c:"manabi",cost:12,rep:1,lim:5,d:"地区の学び舎。十問で7問以上正解すると石が入り、全問正解の上乗せも増える"},
  {id:"toshokan",rk:1,n:"図書館",c:"chie",cost:22,rep:1,lim:5,d:"本は知恵の蔵。十問で1問正解するごとの石が増える"},
  {id:"kageki",rk:1,n:"文化ホール",c:"bunka",cost:10,rep:1,lim:5,d:"芸どころ金沢。一問入魂の石が増える"},
  {id:"ichiba",rk:1,n:"市場",c:"sangyo",cost:15,rep:1,lim:5,d:"台所をささえる。ミニゲームの石が増える"},
@@ -2446,7 +2446,25 @@ function umax(cat){return BLD.filter(d=>d.c===cat).reduce((s,d)=>s+(d.uniq?UW:(d
 // ★が1つ上がるごとに、いつも同じだけ増える（全部の建物を★5にすると五の段の最大・極でさらに★1つ分）
 function sgDieMax(){const b=(S.town||[]).find(x=>x&&x.id==="eki"&&!x.old);return 6+(b?Math.min(b.lv||1,KIWA):0)}
 function catBonus(cat,u){const c=CATS[cat];if(!c.max)return 0;const m=umax(cat);if(!m)return 0;if(u!=null)return Math.min(cMax(c),c.max*u/m);const u0=units(cat,1);if(!u0)return 0;return Math.min(cMax(c),c.max*u0/m*(units(cat)/u0))}/* 奉行の分もふくめて画面の「最大」で止める（2026-12-09 点検A2） */  // 奉行の上乗せは「最大」をこえて最大3割
-function harvest(){const L=[],seen={};built().forEach(b=>{const d=bdef(b.id);if(!d||!d.hv||seen[d.id])return;seen[d.id]=1;for(let k=0;k<(d.rep?Math.min(b.lv||1,bTop(d)):1);k++)L.push(d.hv*HVK*(b.old?.5:1)*(1+bgB(b))*(waza("kyoyo",2)?1.2:1))/* 2026-12-16 運営が選んだ 手際（教養60）＝毎朝の石+20%。教養の建物で毎朝石が入るのは公園だけだったので、城下町の建物の収穫（星の数ぶんの石）ぜんぶに効かせる。援軍・錦・農業・治水の足し分は入らない */});let sum=L.reduce((s,v)=>s+v,0);  // ★1つごとに同じだけ増える
+/* 建てた時の石（2026-12-31 運営「せめて2倍にしてから装填して」）：最初の5つは1段目が小さすぎて元が取れなかった。段ごとの増え方・能力・技・値段・維持費は前のまま、建てると BF の石（画面の石）が足される。
+   ・計算（1日30石の人・60日後の石高）：建てない人との差が 1.4倍→約2.1倍／今より減る人は無し
+   ・老朽化は半分・奉行の上乗せ（最大3割）は前からの効き目と同じにかける */
+const BF={shogakko:4.5,toshokan:.45,kageki:4.5,ichiba:5.5,koen:3.5},BF_Q=7;
+const bfB=id=>built().find(b=>b.id===id),bfM=b=>(b.old?.5:1)*(1+bgB(b)),bfLv=b=>Math.min(b.lv||1,KIWA);
+const bfRaw=id=>{const b=bfB(id);return b?BF[id]*bfM(b)/ECO:0};
+const f2=n=>(Math.round(n*100)/100).toLocaleString("ja-JP");
+/* 市場：「見事」（751点・出来.9）で満額、そこから下へなだらかに減る。add＝ふだんの計算に足す分／all＝市場で増えた石の合計（画面用） */
+function ichiAdd(ratio){const b=bfB("ichiba");if(!b)return {add:0,all:0};const sh=Math.min(1,Math.max(0,ratio)/.9),c=CATS.sangyo.max*bfLv(b)/umax("sangyo")*bfM(b)*DAYMAX.game,add=sh*bfRaw("ichiba")+(sh-Math.max(0,ratio))*c;return {add,all:(add+Math.max(0,ratio)*c)*ECO}}
+const ichiTx=v=>v>0?`<div class="mute">市場で +${f1(v)}石</div>`:"";
+/* 建物1つの効き目を、石の数で書く */
+function bEff(d,b){const lv=bfLv(b),m=b.old||b.bg?bfM(b):1,g=(c,w)=>CATS[c].max*lv*w/umax(c)*m,x=(BF[d.id]||0)*m;
+  return ({shogakko:()=>`十問で${BF_Q}問以上正解の日 <b>+${f2(x)}石</b><br>全問正解なら さらに <b>+${f2(ECO*DAYMAX.quizAll*g("manabi",1))}石</b>`,
+    toshokan:()=>`十問の1問正解ごとに <b>+${f2(x+ECO*DAYMAX.quizOne*g("chie",1))}石</b>`,
+    kageki:()=>`一問入魂の正解で <b>+${f1(x+ECO*DAYMAX.nyukon*g("bunka",1))}石</b>`,
+    bijutsukan:()=>`一問入魂の正解で <b>+${f1(ECO*DAYMAX.nyukon*g("bunka",UW))}石</b>`,
+    ichiba:()=>`ミニゲームで「見事」なら <b>+${f1(x+ECO*DAYMAX.game*g("sangyo",1))}石</b>`,
+    kinpaku:()=>`ミニゲームで 最大 <b>+${f1(ECO*DAYMAX.game*g("sangyo",UW))}石</b>（1000点）`}[d.id]||(()=>""))()}
+function harvest(){const L=[],seen={};built().forEach(b=>{const d=bdef(b.id);if(!d||!d.hv||seen[d.id])return;seen[d.id]=1;for(let k=0;k<(d.rep?Math.min(b.lv||1,bTop(d)):1);k++)L.push(d.hv*HVK*(b.old?.5:1)*(1+bgB(b))*(waza("kyoyo",2)?1.2:1))/* 2026-12-16 運営が選んだ 手際（教養60）＝毎朝の石+20%。教養の建物で毎朝石が入るのは公園だけだったので、城下町の建物の収穫（星の数ぶんの石）ぜんぶに効かせる。援軍・錦・農業・治水の足し分は入らない */;if(BF[d.id])L.push(BF[d.id]*bfM(b)/ECO*(waza("kyoyo",2)?1.2:1))});let sum=L.reduce((s,v)=>s+v,0);  // ★1つごとに同じだけ増える
   if(S.invites>=1)sum+=3;if(S.invites>=INV_NISHIKI)sum+=5;sum+=1.2*myLv("nogyo")+.5*myLv("chisui");return Math.round(sum*10)/10}
 function upkeep(){return Math.round(built().reduce((s,b)=>s+(b.old||!bdef(b.id)?0:bUp(b)),0)*(1-abFx("sanyo"))*(waza("sanyo",1)?.8:1)*100)/100}
 function mult(kind){let m=1;const map={nyukon:"bunka",game:"sangyo"};if(map[kind])m+=catBonus(map[kind]);m+=({quiz:.06*myLv("gakumon"),nyukon:.12*myLv("kogei"),game:.06*myLv("shogyo")}[kind]||0);m+=catBonus("meisho");if(S.invites>=10)m+=.05;if(kind==="quiz"||kind==="nyukon")m+=abFx("chiryaku");if(kind==="game")m+=abFx("kyoyo")+(waza("kyoyo",1)?.1:0);if(typeof shobuBonus==="function")m+=shobuBonus();return m}
@@ -3620,6 +3638,7 @@ function town(){abar.className="abar";hd();
     if(k==="midori"){v=`毎朝+${f1(hvPrev(harvest()))}石`}
     else if(k==="bousai"){v=`被害 −${Math.round(b*100)}%`;sub=`最大 −${Math.round(cMax(c)*100)}%`}
     else if(k==="kotsu"){v=`1〜${sgDieMax()}の目`;sub=`金沢駅の段ごとに、出る目の最大が1つ増える<br>最大 1〜12`}
+    else if({manabi:1,chie:1,bunka:1,sangyo:1}[k]){const L=built().filter(x=>{const d=bdef(x.id);return d&&d.c===k});v=L.length?"":"まだなし";sub=L.map(x=>`${bdef(x.id).n}：${bEff(bdef(x.id),x)}`).join("<br>")}
     else{v=`+${Math.round(b*100)}%`;const d=DAYMAX[c.base];sub=`${bonusTxt(c.base,b)}<br>最大 +${Math.round(cMax(c)*100)}%`}
     return `<div class="cb"><b>${c.n}</b><span>${c.eff}</span><em>${v}</em><small class="mute">${sub}</small></div>`}).join("");
   app.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${IC("jokamachi")} わたしの城下町</h2><button onclick="home()">もどる</button></div>
@@ -3644,10 +3663,10 @@ function repair(i){const b=S.town[i],c=Math.round(b.paid*REPAIR);if(S.kura<c)ret
 function buildMenu(i){
   app.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${IC("fushin")} 何を建てる？</h2><button onclick="town()">もどる</button></div>
   <div class="mute">蔵 <b style="color:var(--gold2)">${f1(S.kura)}石</b></div>
-  <div class="bcards">${BLD.slice().sort((a,b)=>(a.rk||0)-(b.rk||0)).map(d=>{const full=false,done=owned(d.id)>0,c=nextCost(d);let per,gain;if(d.c==="midori"){per=d.hv*HVK;gain=`毎朝 +${f1(hvPrev(per))}石`}
+  <div class="bcards">${BLD.slice().sort((a,b)=>(a.rk||0)-(b.rk||0)).map(d=>{const full=false,done=owned(d.id)>0,c=nextCost(d);let per,gain;if(d.c==="midori"){per=d.hv*HVK+(BF[d.id]||0)/ECO;gain=`毎朝 +${f1(hvPrev(per))}石`}
     else if(d.c==="bousai"){per=0;const db=catBonus(d.c,units(d.c)+(d.uniq?UW:(d.w||1)))-catBonus(d.c);gain=`災いの被害 −${Math.round(db*100)}%`}
     else if(d.c==="kotsu"){per=0;gain=`すごろくのサイコロが 1〜7の目になる`}
-    else{const db=catBonus(d.c,units(d.c)+(d.uniq?UW:(d.w||1)))-catBonus(d.c);per=db*DAYMAX[CATS[d.c].base];gain=bonusAdd(CATS[d.c].base,db)}
+    else{const db=catBonus(d.c,units(d.c)+(d.uniq?UW:(d.w||1)))-catBonus(d.c);per=db*DAYMAX[CATS[d.c].base];gain=bEff(d,built().find(b=>b.id===d.id)||{lv:1})||bonusAdd(CATS[d.c].base,db)}
     
     return `<div class="bcard ${done?"done":""} ${d.uniq?"rare":""}"><div class="bph">${pic(d.id)}<span class="chip">${CATS[d.c].n}</span>${d.uniq&&CATS[d.c].n!=="名所"?'<span class="chip r">名所</span>':""}</div>
     <div class="bbody"><b>${d.n}</b>${d.rep?`<small class="mute"> 普請で極まで</small>`:""}<div class="mute">${d.d}</div><div class="eff">${gain}</div><div class="mute" style="font-size:11px">維持費 毎朝${f1(c*UPKEEP*(d.uk||1)/BLD_MUL*(1-abFx("sanyo")))}石${d.c==="bousai"?"・守りの建物":""}</div>
@@ -3730,9 +3749,9 @@ function qAns(j,left){if(!Q.open)return;Q.open=0;{const dt=Math.min(600000,qEl(Q
   Q.ox+=ok?"🟡":"⚫";msQuiz(ok);{const h=ok&&kzHelper(Q.order[Q.i]);if(h){Q.hb=Math.round(((Q.hb||0)+h.v)*10)/10;Q.hn=(Q.hn||[]).concat(KZM[h.id].n)}}if(!ok){S.miss=S.miss||{};S.miss[Q.order[Q.i]]=today()}if(ok){Q.n++;const g=ABG[q.g];if(g)Q.ab[g]=(Q.ab[g]||0)+.18}
   qSave();SE(ok?"ok":"ng");abar.className="abar on";abar.innerHTML=`<div class="res">${ok?IC("maru")+" 正解！ +"+hsP(hsPts(true,Q.tl[Q.i])):IC("batsu")+(left===2?" 時間切れ（不正解）":left?" 画面を離れたので不正解":" 不正解")} <span class="mute">正解「${q.o[q.a]}」</span></div><div class="mute" style="margin-bottom:2px">${q.e}</div>${srcLine(q)}<button class="pri" style="margin-top:6px" onclick="qNext()">${Q.i<9?"次の問題へ":"結果を見る"}</button>`}
 function qNext(){if(!Q||Q.open||(Q.a||0)<=Q.i)return;/* 2回押しで問題を飛ばす・石を2回入れない */Q.i++;if(Q.i<10)return qShow();
-  const got=addKoku(Q.n*PT.quiz*(1+catBonus("chie"))+(Q.n===10?Q.n*PT.quiz*(PT.quizAll-1)*(1+catBonus("manabi")):0),Q.n===10?"今日の十問 全問正解で1.5倍！":"今日の十問","quiz");const hb=Q.hb?addKoku(Q.hb,"助っ人の札"):0;(S.days[Q.d0||today()]||(S.days[Q.d0||today()]={})).quiz={ox:Q.ox,n:Q.n,koku:Math.round((got+hb)*10)/10,tm:Q.tm||0,tl:(Q.tl||[]).slice(),q:Q.order.slice()};delete S.qrun;const ups=Object.entries(Q.ab).map(([g,n])=>abUp(g,Math.round(n*100)/100)).filter(Boolean);
+  const got=addKoku(Q.n*(PT.quiz*(1+catBonus("chie"))+bfRaw("toshokan"))+(Q.n===10?Q.n*PT.quiz*(PT.quizAll-1)*(1+catBonus("manabi")):0),Q.n===10?"今日の十問 全問正解で1.5倍！":"今日の十問","quiz"),sg=Q.n>=BF_Q&&bfRaw("shogakko")?addKoku(bfRaw("shogakko"),"",0,1):0;const hb=Q.hb?addKoku(Q.hb,"助っ人の札"):0;(S.days[Q.d0||today()]||(S.days[Q.d0||today()]={})).quiz={ox:Q.ox,n:Q.n,koku:Math.round((got+sg+hb)*10)/10,tm:Q.tm||0,tl:(Q.tl||[]).slice(),q:Q.order.slice()};delete S.qrun;const ups=Object.entries(Q.ab).map(([g,n])=>abUp(g,Math.round(n*100)/100)).filter(Boolean);
   S.streak=(S.last&&dBetween(S.last,today())===1)?S.streak+1:1;S.last=today();save();
-  abar.className="abar";app.innerHTML=`<div class="card center"><div class="mute">今日の十問</div><div class="big">${Q.n}/10</div><div class="ox">${OX(Q.ox)}</div><div style="font-weight:800">点数 ${hsP(hsSum([...Q.ox].map(c=>c==="🟡"?"1":"0").join(""),Q.tl))}</div><div class="mute" style="font-size:12px">はやく答えるほど高得点。勝負はこの点で決まります</div><div style="margin:8px 0;font-weight:800">+${f1(got+hb)}石</div>${hb?`<div class="mute">助っ人（${[...new Set(Q.hn)].join("・")}）+${f1(hb)}石</div>`:""}<div class="mute">連続 ${S.streak}日</div>${ups.map(abTxt).join("")}
+  abar.className="abar";app.innerHTML=`<div class="card center"><div class="mute">今日の十問</div><div class="big">${Q.n}/10</div><div class="ox">${OX(Q.ox)}</div><div style="font-weight:800">点数 ${hsP(hsSum([...Q.ox].map(c=>c==="🟡"?"1":"0").join(""),Q.tl))}</div><div class="mute" style="font-size:12px">はやく答えるほど高得点。勝負はこの点で決まります</div><div style="margin:8px 0;font-weight:800">+${f1(got+sg+hb)}石</div>${sg?`<div class="mute">小学校で +${f1(sg)}石</div>`:""}${hb?`<div class="mute">助っ人（${[...new Set(Q.hn)].join("・")}）+${f1(hb)}石</div>`:""}<div class="mute">連続 ${S.streak}日</div>${ups.map(abTxt).join("")}
   ${hsQuizBtns()}<button class="gold" style="margin-top:10px;width:100%" onclick="share()">${IC("kawaraban")} 結果を画像にして共有</button><div id="shareBox"></div><button style="margin-top:8px;width:100%" onclick="home()">ホームへ</button></div>`}
 
 /* ---------- 一問入魂 ---------- */
@@ -3744,7 +3763,7 @@ function nyukon(){const r0=dayRec();if(r0.ny)return home();const q=nyQ();NYC={q,
   app.innerHTML=`<div class="card qCard nyCard noCopy" oncopy="return false" oncontextmenu="return false"><h2>${IC("mato")} 一問入魂</h2><div class="mute">1回きり。よく考えて。</div><div class="mute" style="font-size:11px;text-wrap:balance">${LEAVE_MSG}。</div>${kzHelpChip(kzHelper(QB.indexOf(q)))}<div class="q">${q.q}</div>${ord.map(j=>`<button class="opt" data-j="${j}" onclick="nyAns(${j})">${q.o[j]}</button>`).join("")}${waza("chiryaku",0)?`<button class="gold" id="mnk" style="width:100%;margin-top:8px" onclick="minuki()">${IC("gunbai")} 技「見抜き」：まちがいを1つ消す</button>`:""}</div>`;if(re)return nyAns(-1,1);qtArm(()=>NYO,()=>nyAns(-1,2),()=>nyAns(-1,1))}
 function minuki(){const q=NYC?NYC.q:nyQ(),bs=[...document.querySelectorAll(".opt")].filter(b=>+b.dataset.j!==q.a&&!b.disabled);if(!bs.length)return;const b=bs[Math.floor(Math.random()*bs.length)];b.disabled=true;b.style.opacity=.3;b.style.textDecoration="line-through";$("#mnk").remove();toast("見抜いた！")}
 function nyAns(j,left){if(!NYO)return;NYO=0;const q=NYC?NYC.q:nyQ(),nd=NYC?NYC.d:today(),ok=j===q.a;document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const k=+b.dataset.j;if(k===q.a)b.classList.add("ok");else if(k===j)b.classList.add("ng")});
-  if(!ok){S.miss=S.miss||{};S.miss[QB.indexOf(q)]=nd}const hp=ok&&kzHelper(QB.indexOf(q)),got=ok?addKoku(PT.nyukon,"一問入魂","nyukon")+(hp?addKoku(hp.v,"助っ人 "+KZM[hp.id].n):0):0;(S.days[nd]||(S.days[nd]={})).ny={ok,koku:got};save();const up=ok?abUp(ABG[q.g],.5):null;
+  if(!ok){S.miss=S.miss||{};S.miss[QB.indexOf(q)]=nd}const hp=ok&&kzHelper(QB.indexOf(q)),got=ok?addKoku(PT.nyukon,"一問入魂","nyukon")+(bfRaw("kageki")?addKoku(bfRaw("kageki"),"",0,1):0)+(hp?addKoku(hp.v,"助っ人 "+KZM[hp.id].n):0):0;(S.days[nd]||(S.days[nd]={})).ny={ok,koku:got};save();const up=ok?abUp(ABG[q.g],.5):null;
   SE(ok?"ok":"ng");abar.className="abar on";abar.innerHTML=`<div class="res">${ok?IC("iwai")+" 正解！ +"+f1(got)+"石":IC("batsu")+(left===2?" 時間切れ（不正解）":left?" 画面を離れたので不正解":" 不正解")} <span class="mute">正解「${q.o[q.a]}」</span></div><div class="mute" style="margin-bottom:2px">${q.e}</div>${srcLine(q)}${abTxt(up)}<button class="pri" style="margin-top:6px" onclick="home()">ホームへ</button>`}
 
 /* ---------- はぐれ問題 ---------- */
@@ -3819,9 +3838,9 @@ function swipe(el){const st=$("#stage")||el;st.style.touchAction="none";let sx=n
 function kagaQuit(){if(!K||K.done||K._gate)return;const k=K;infoPop({title:"確認",body:`<p class="center">やめますか？<br>この回は使ったことになり、石は0です。</p>`,btn:"やめる",onClose:()=>{if(K!==k||k.done||k._gate)return;k.done=true;k.timer&&k.timer();abar.className="abar";
   if(TEST_RUN)return tstEnd(0,0);if(k.shobu){MG={t:0,timers:[]};return shobuEnd(0,0)}secOpen("mini")},back:()=>{},backT:"つづける"})}
 function kagaFinish(){if(K.done||K._gate)return;K._gate=1;K.timer&&K.timer();endGate("終了！",kagaFinish0)}
-function kagaFinish0(){if(K.done)return;K.done=true;K.timer&&K.timer();if(TEST_RUN){abar.className="abar";window.__raw=K.pts;return tstEnd(sbR(Math.round(sbN("kaga",K.pts))),sbN("kaga",K.pts))}if(K.shobu){MG={t:0,timers:[]};return shobuEnd(0,sbN("kaga",K.pts))}const got=addKoku(Math.min(PT.kagaMax,Math.max(0,Math.round(PT.kagaMax*sbR(Math.round(sbN("kaga",K.pts)))*10)/10)),"加賀野菜","game");dayRec().kaga=got;dayRec().mini=got;save();msDay("mini");const up=abUp("sanyo",GR(sbR(Math.round(sbN("kaga",K.pts)))));
+function kagaFinish0(){if(K.done)return;K.done=true;K.timer&&K.timer();if(TEST_RUN){abar.className="abar";window.__raw=K.pts;return tstEnd(sbR(Math.round(sbN("kaga",K.pts))),sbN("kaga",K.pts))}if(K.shobu){MG={t:0,timers:[]};return shobuEnd(0,sbN("kaga",K.pts))}const kic=ichiAdd(sbR(Math.round(sbN("kaga",K.pts)))),got=addKoku(Math.min(PT.kagaMax,Math.max(0,Math.round(PT.kagaMax*sbR(Math.round(sbN("kaga",K.pts)))*10)/10)),"加賀野菜","game")+(kic.add?addKoku(kic.add,"",0,1):0);dayRec().kaga=got;dayRec().mini=got;save();msDay("mini");const up=abUp("sanyo",GR(sbR(Math.round(sbN("kaga",K.pts)))));
   abar.className="abar";const word=PRAISE.find(x=>sbR(Math.round(sbN("kaga",K.pts)))>=x[0]);hd();
-  app.innerHTML=`<div class="card center"><h2>${IC("minigame")} 加賀野菜 仕分け</h2><div class="sbPts">${fmt(Math.round(sbN("kaga",K.pts)))}<small>点</small></div>${rkOf("kaga",null,Math.round(sbN("kaga",K.pts)))}<div class="master big2"><b>加賀野菜の農家</b><br>「${word?word[2][Math.floor(Math.random()*word[2].length)]:"また挑め"}」</div><div style="font-size:22px;font-weight:900;color:var(--gold2);margin:8px 0">+${f1(got)}石</div><div class="mute">正解 ${K.ok} ・ ミス ${K.ng}</div>${abTxt(up)}<button class="pri" style="margin-top:10px" onclick="secOpen('mini')">ミニゲームへもどる</button></div>`}
+  app.innerHTML=`<div class="card center"><h2>${IC("minigame")} 加賀野菜 仕分け</h2><div class="sbPts">${fmt(Math.round(sbN("kaga",K.pts)))}<small>点</small></div>${rkOf("kaga",null,Math.round(sbN("kaga",K.pts)))}<div class="master big2"><b>加賀野菜の農家</b><br>「${word?word[2][Math.floor(Math.random()*word[2].length)]:"また挑め"}」</div><div style="font-size:22px;font-weight:900;color:var(--gold2);margin:8px 0">+${f1(got)}石</div>${ichiTx(kic.all)}<div class="mute">正解 ${K.ok} ・ ミス ${K.ng}</div>${abTxt(up)}<button class="pri" style="margin-top:10px" onclick="secOpen('mini')">ミニゲームへもどる</button></div>`}
 
 /* ---------- 共有画像（人物の絵入り） ---------- */
 function svgImg(svg){return new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)})}
@@ -4190,8 +4209,8 @@ function miniDone(){const r=dayRec();return !FUSHIN_TEST&&r.mini!=null}
 let MINI_CUR=null;
 function miniGo(k){TEST_RUN=null;const m=(FUSHIN_TEST&&k&&MINI.find(x=>x.k===k))||miniToday();MINI_CUR=m;if(miniDone())return;if(m.k==="jibu")return jibu();if(m.k==="kaga")return kaga();
   MG={i:-1,id:m.k,gk:m.k,lv:1,home:true,score:0,t:0,timers:[]};  /* ミニゲームはずっといちばんやさしい段（身分で難しくしない。2026-11-18 運営） */mgPre()}
-function miniEnd(ratio){const M0=MG;if(!M0||M0._mfin)return;M0._mfin=1;  /* 同じゲームの終わりは1回だけ（二重に石を入れない） */const m=MINI_CUR||miniToday(),gk=MG.gk;const got=addKoku(Math.round(ratio*DAYMAX.game*10)/10,m.n,"game");const r=dayRec();r.mini=got;save();msDay("mini");const up=abUp(m.ab||ABB[gk],GR(ratio));const word=PRAISE.find(x=>ratio>=x[0]),rk=window.__pts!=null?rkOf(gk,M0,window.__pts):"";MG=null;hd();
-  app.innerHTML=`<div class="card center"><h2>${IC("minigame")} ${m.n}</h2>${window.__pts!=null?`<div class="sbPts">${fmt(window.__pts)}<small>点</small></div>`+rk:""}<div class="master big2"><b>${m.who||(MASTER[gk]||{}).who||""}</b><br>「${word?word[2][Math.floor(Math.random()*word[2].length)]:"また挑め"}」</div><div style="font-size:22px;font-weight:900;color:var(--gold2);margin:8px 0">+${f1(got)}石</div>${abTxt(up)}<button class="pri" style="margin-top:10px" onclick="secOpen('mini')">ミニゲームへもどる</button></div>`}
+function miniEnd(ratio){const M0=MG;if(!M0||M0._mfin)return;M0._mfin=1;  /* 同じゲームの終わりは1回だけ（二重に石を入れない） */const m=MINI_CUR||miniToday(),gk=MG.gk;const ic=ichiAdd(ratio),got=addKoku(Math.round(ratio*DAYMAX.game*10)/10,m.n,"game")+(ic.add?addKoku(ic.add,"",0,1):0);const r=dayRec();r.mini=got;save();msDay("mini");const up=abUp(m.ab||ABB[gk],GR(ratio));const word=PRAISE.find(x=>ratio>=x[0]),rk=window.__pts!=null?rkOf(gk,M0,window.__pts):"";MG=null;hd();
+  app.innerHTML=`<div class="card center"><h2>${IC("minigame")} ${m.n}</h2>${window.__pts!=null?`<div class="sbPts">${fmt(window.__pts)}<small>点</small></div>`+rk:""}<div class="master big2"><b>${m.who||(MASTER[gk]||{}).who||""}</b><br>「${word?word[2][Math.floor(Math.random()*word[2].length)]:"また挑め"}」</div><div style="font-size:22px;font-weight:900;color:var(--gold2);margin:8px 0">+${f1(got)}石</div>${ichiTx(ic.all)}${abTxt(up)}<button class="pri" style="margin-top:10px" onclick="secOpen('mini')">ミニゲームへもどる</button></div>`}
 /* 終わりの合図（2026-12-01 運営）：ゲームが終わったら「終了！」を1秒だけ大きく出し、その間はタップを受けつけない。
    連打のいきおいで、結果画面の押したくないボタンを押さないようにする */
 function endGate(txt,fn){const o=document.createElement("div");o.className="endGate";o.innerHTML=`<b>${txt}</b>`;
@@ -4207,7 +4226,7 @@ function mgEnd0(ratio){const M0=MG;if(!M0||M0._fin)return;M0._fin=1;  /* 同じ�
   ${up?`<div class="lvup${b.lv>=KIWA?" kiwa":""}">${IC("iwai")} ${d.n}は${b.lv>=KIWA?"ついに極まった":"一段と立派になった"}！<br>${stars(b.lv,1)}<br><b>${DAN[b.lv]}</b> に上がった！</div><div class="mute">${fxLine(d,b)}</div>`:""}
   ${abTxt(abu)}<button class="pri" style="margin-top:10px" onclick="lotTap(${MG.i})">${d.n}へもどる</button><button class="backb" onclick="navBack()">${YA("l")} もどる</button></div>`;MG=null}
 function fxLine(d,bb){const L=fxLine0(d,bb);if(d.hv&&bb&&d.c!=="midori"){const b=bb,lv=d.rep?Math.min(b.lv||1,bTop(d)):1;return `この建物の毎朝の収穫 <b>+${f1(hvPrev(d.hv*HVK*lv*(b.old?.5:1)*(1+bgB(b))))}石</b><br>`+L}return L}
-function fxLine0(d,bb){if(d.hv&&bb){const b=bb;const lv=d.rep?Math.min(b.lv||1,bTop(d)):1,own=hvPrev(d.hv*HVK*lv*(b.old?.5:1)*(1+bgB(b)));const head=`この建物の毎朝の収穫 <b>+${f1(own)}石</b>`;if(d.c==="midori")return head+`<br><small class="mute">城下町ぜんぶで 毎朝 +${f1(hvPrev(harvest()))}石</small>`}if(d.c==="midori")return `毎朝の収穫 いま +${f1(hvPrev(harvest()))}石`;if(d.c==="bousai")return `災いの被害（城下町ぜんぶ） いま −${Math.round(catBonus("bousai")*100)}%`;if(d.c==="kotsu")return `すごろくのサイコロ いま 1〜${sgDieMax()}の目`;const b=catBonus(d.c);return `${CATS[d.c].n}の効き目（城下町ぜんぶ）→ ${bonusTxt(CATS[d.c].base,b)}`}
+function fxLine0(d,bb){if(d.hv&&bb){const b=bb;const lv=d.rep?Math.min(b.lv||1,bTop(d)):1,own=hvPrev((d.hv*HVK*lv+(BF[d.id]||0)/ECO)*(b.old?.5:1)*(1+bgB(b))*(waza("kyoyo",2)?1.2:1));const head=`この建物の毎朝の収穫 <b>+${f1(own)}石</b>`;if(d.c==="midori")return head+`<br><small class="mute">城下町ぜんぶで 毎朝 +${f1(hvPrev(harvest()))}石</small>`}if(d.c==="midori")return `毎朝の収穫 いま +${f1(hvPrev(harvest()))}石`;if(d.c==="bousai")return `災いの被害（城下町ぜんぶ） いま −${Math.round(catBonus("bousai")*100)}%`;if(d.c==="kotsu")return `すごろくのサイコロ いま 1〜${sgDieMax()}の目`;if(bb){const t=bEff(d,bb);if(t)return t}const b=catBonus(d.c);return `${CATS[d.c].n}の効き目（城下町ぜんぶ）→ ${bonusTxt(CATS[d.c].base,b)}`}
 
 /* --- 図書館：年表ならべ（史実のできごとを古い順に） --- */
 /* 年表ならべの札：80件（いまの14件＋MUSE第62回の調査66件。年が説で分かれるものは入れていない。2026-11-19） [年, 札の名前, ひとこと, 出典] */
