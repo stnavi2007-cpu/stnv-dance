@@ -1284,7 +1284,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-657・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-658・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -2417,7 +2417,7 @@ const TITLES=[[0,"小者"],[100,"足軽"],[375,"御歩"],[1100,"与力"],[2350,"
 const RANK_ART=[0,0,1,1,2,2,3,3,4,4];  // 位ごとの装束の絵（いまは5種類を2段ずつ）
 const RA=()=>RANK_ART[Math.min(RANK_ART.length-1,RL())];
 // 位の特典：毎朝の俸禄（石）。空き地は LOTS_RK で位ごとに決まる
-const PERK=[{st:0},{st:1},{st:1},{st:2},{st:2},{st:3},{st:4},{st:5},{st:6},{st:8}];  // 通算の手柄（シーズンをまたいで引き継ぐ）
+const PERK=[0,1,2,3,5,7,10,14,18,25].map(n=>({st:n/ECO}));/* 毎朝の給料（受け取る石のまま書く。中で ECO がかかるので割っておく）。2026-12-31 運営「位によって毎朝もらえる給料（石）が増えて行くのが自然では？」「給料修正してくれ」：前は 0・0.5・0.5・1・1・1.5・2・2.5・3・4石 */  // 通算の手柄（シーズンをまたいで引き継ぐ）
 const rankLv=k=>TITLES.filter(t=>k>=t[0]).length-1;
 if(S.rlv!=null&&!S.rlv10){S.rlv10=1;S.rlv=null}  // 位を10段にしたので、いまの手柄で付け直す（空き地は減らさない）
 const RL=()=>S.rlv??0;
@@ -3535,9 +3535,9 @@ function naisei(){abar.className="abar";hd();const T=nTotals(S.kouka);
     <div class="mute">${nx?`${isMuni()?"投資":"校下の投資"} ${fmt(t)} / ${fmt(nx)}石 → Lv${lv+1}`:`最高レベル（${fmt(t)}石）`} ・ あなた ${fmt(S.inv[n.id]||0)}石</div>
     ${nx?`<div class="row" style="margin-top:8px">${[5,10,50,100].concat(FUSHIN_TEST?[1000]:[]).map(v=>`<button class="ib" ${S.kura<v?"disabled":""} onclick="invest('${n.id}',${v})">+${v}</button>`).join("")}</div>`:""}</div>`}).join("")}
   <div class="card"><h2>${IC("kourou")} ${kName()}の功労者番付 ${DEMO_T()}</h2>${kouroList()}</div><button class="backb" onclick="navBack()">${YA("l")} もどる</button>`}
-const BONUS_WHEN={quizAll:"「今日の十問」の全問正解の上乗せ",quizOne:"「今日の十問」で1問正解したとき",quiz:"「今日の十問」を全問正解したとき",nyukon:"「一問入魂」で正解したとき",game:"ミニゲームを満点でクリアしたとき"};
-function bonusTxt(base,b){const d=ECN(DAYMAX[base]),p=Math.round(b*100);if(base==="game")return `ミニゲームの石 <b>+${p}%</b>（1回 最高${d}石 → <b>${f1(d*(1+b))}石</b>）`;/* 2026-12-31 運営「満点でクリアした時ってどういう意味？」：満点でなくても増えるので、割合で書く */if(BONUS_WHEN[base])return `${BONUS_WHEN[base]}の石：ふだん${d}石 → いま<b>${f1(d*(1+b))}石</b>（+${p}%）`;return base==="invite"?`援軍が来たときの石 +${p}%`:`ぜんぶのコーナーでもらえる石 +${p}%`}
-function bonusAdd(base,db){const d=ECN(DAYMAX[base]);if(base==="game")return `ミニゲームの石が さらに +${Math.round(db*1000)/10}%`;return BONUS_WHEN[base]?`${BONUS_WHEN[base]}の石が さらに +${f1(d*db)}石`:base==="invite"?`援軍が来たときの石が さらに +${Math.round(db*1000)/10}%`:`ぜんぶの石が さらに +${Math.round(db*1000)/10}%`}
+const BONUS_WHEN={quizAll:"「今日の十問」の全問正解の上乗せ",quizOne:"「今日の十問」で1問正解したとき",quiz:"「今日の十問」を全問正解したとき",nyukon:"「一問入魂」で正解したとき",game:"ミニゲームで1000点以上とったとき"/* 2026-12-31 運営「ミニゲームに満点という概念がないだろ」：石がいちばん多くなるのは1000点から */};
+function bonusTxt(base,b){const d=ECN(DAYMAX[base]),p=Math.round(b*100);if(BONUS_WHEN[base])return `${BONUS_WHEN[base]}の石：ふだん${d}石 → いま<b>${f1(d*(1+b))}石</b>（+${p}%）`;return base==="invite"?`援軍が来たときの石 +${p}%`:`ぜんぶのコーナーでもらえる石 +${p}%`}
+function bonusAdd(base,db){const d=ECN(DAYMAX[base]);return BONUS_WHEN[base]?`${BONUS_WHEN[base]}の石が さらに +${f1(d*db)}石`:base==="invite"?`援軍が来たときの石が さらに +${Math.round(db*1000)/10}%`:`ぜんぶの石が さらに +${Math.round(db*1000)/10}%`}
 function nFx(id,lv){if(!lv)return "効果なし";return {chisui:`大火・大雪・大雨の被害 −${15*lv}%・毎朝の収穫 +${Math.round(.5*lv*ECO*100)/100}石`,nogyo:`毎朝の収穫 +${f1(1.2*lv*ECO)}石`,shogyo:bonusTxt("game",.06*lv),kogyo:`建物・普請が ${5*lv}%引き`,kogei:bonusTxt("nyukon",.12*lv),gakumon:bonusTxt("quiz",.06*lv)}[id]}
 function invest(id,v){v=Math.floor(v);if(v<=0||S.kura<v)return;const before=myLv(id);S.kura-=v;S.inv[id]=(S.inv[id]||0)+v;S.kouken+=v;save();
   const after=myLv(id);toast(after>before?`${IC("iwai")} ${NAISEI.find(n=>n.id===id).n}が Lv${after} に上がった！`:`${NAISEI.find(n=>n.id===id).n}に ${fmt(v)}石 投資`);/* 押しても画面の位置を動かさない（2026-11-29 運営「ズレるな」） */const y=window.scrollY;naisei();const back=()=>window.scrollTo(0,y);back();requestAnimationFrame(back);setTimeout(back,260);setTimeout(back,720)}
