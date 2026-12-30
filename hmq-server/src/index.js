@@ -490,7 +490,7 @@ export class HmqDB extends DurableObject {
     return { ok: 1 };
   }
 
-  // まだ参加していない人の挑戦（2026-12-25 たけさん「直せ」）：名前は必ず「名無しの挑戦者」。番付の勝ち数には入らない（ゲームの側）。
+  // まだ参加していない人の挑戦（2026-12-25 たけさん「直せ」）：名前は必ず「名無しの挑戦者」。番付の勝ち数にも数える（12/30〜・ゲームの側）。
   // かせぎ防止：同じ人から同じ相手へは1日1通・同じ回線からは1日5通・1人が受け取るのは種類ごとに1日30通まで
   async guest(b, ip) {
     const fr = S(b.fromUid, 40), to = this.who(b.to), kind = S(b.kind, 4), o = b.body && typeof b.body === "object" ? b.body : {}, d = jday();
