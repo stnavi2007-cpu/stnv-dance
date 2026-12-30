@@ -1167,6 +1167,24 @@ html,body{touch-action:manipulation}/* 2回タップで画面が拡大されて�
 .kwP .go{cursor:pointer}
 .kwP .fg .frt{-webkit-text-stroke:0}
 .kwX{position:absolute;right:-6px;top:-8px;width:46px;height:46px;border-radius:50%;border:2.5px solid #ecd9b0;background:#211914;color:#fbeed0;font-size:22px;line-height:1;padding:0;z-index:2}
+/* はじめての人の案内 */
+#ttO{position:fixed;inset:0;z-index:87;overflow:hidden;background:#1a130b url(hyakumangoku_img/title_bg.jpg) 50% 40%/cover;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 14px calc(22px + env(safe-area-inset-bottom));animation:kwBg .3s;-webkit-user-select:none;user-select:none}
+#ttO::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(14,9,4,.55),rgba(14,9,4,0) 26%,rgba(14,9,4,.1) 44%,rgba(14,9,4,.82))}
+#ttO>*{position:relative}
+.ttP{width:min(74vw,300px,36vh);width:min(74vw,300px,36dvh);aspect-ratio:1;border-radius:50%;background:url(hyakumangoku_img/kz/kz_toshiie.webp?v=1) 52% 0/178% auto;box-shadow:0 0 0 4px #f0cf74,0 0 0 9px #4a2d14,0 16px 34px rgba(0,0,0,.7);margin-bottom:-26px;flex:none;animation:ttIn .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes ttIn{from{transform:translateY(24px) scale(.92);opacity:0}}
+.ttC{width:100%;max-width:440px;box-sizing:border-box;border:2px solid #3b2a18;outline:1.5px solid #3b2a18;outline-offset:-7px;border-radius:6px;background:linear-gradient(#f7ebcb,#ead6a6);color:#2a1a0e;text-align:center;padding:26px 16px 18px;font-family:KwFude,"Hiragino Mincho ProN","Noto Serif CJK JP",serif;box-shadow:0 14px 30px rgba(0,0,0,.6);animation:ttIn .4s .08s both}
+.ttC .b{font-size:min(31px,7.9vw);line-height:1.45;-webkit-text-stroke:.5px currentColor}.ttC .s{font-size:min(19px,4.9vw);line-height:1.6;margin-top:4px;color:#5a3a1e}.ttC .k{font-size:44px;line-height:1.35;color:#a82a1c;-webkit-text-stroke:.8px currentColor}
+.ttC button.go{display:block;width:100%;margin:16px 0 0;padding:13px 8px;border:0;border-radius:6px;background:#a82a1c;color:#fff6df;font:inherit;font-size:25px;line-height:1.3;box-shadow:0 5px 0 #6d160d;animation:ttGl 1.5s ease-in-out infinite}
+@keyframes ttGl{50%{box-shadow:0 5px 0 #6d160d,0 0 0 5px rgba(255,214,110,.75),0 0 24px 6px rgba(255,200,80,.7)}}
+.ttB{display:flex;align-items:center;justify-content:center;gap:7px;margin:0 auto 8px}#ttO .ttB{position:absolute;top:calc(30px + env(safe-area-inset-top));left:0;right:0}
+.ttB i{font-style:normal;width:38px;height:38px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;font:400 19px/1 KwFude,"Hiragino Mincho ProN","Noto Serif CJK JP",serif;border:2px dashed #d9bd7a;color:#e9d6a4;background:rgba(20,12,5,.55)}.ttB i.on{border:2px solid #f3d58c;background:#a82a1c;color:#fff3d6;transform:rotate(-7deg)}.ttB i.nw{animation:ttSt .5s .25s both cubic-bezier(.2,.9,.3,1.3)}
+@keyframes ttSt{from{transform:scale(2.4) rotate(14deg);opacity:0}}
+.ttSk{position:absolute!important;right:12px;top:calc(78px + env(safe-area-inset-top));width:auto;min-height:0;margin:0;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,240,205,.55);background:rgba(20,12,5,.6);color:#fbeed0;font-size:14px;box-shadow:none}
+.ttL{display:flex;align-items:center;gap:10px;margin:2px 0 6px}.ttL i{flex:none;width:54px;height:54px;border-radius:50%;background:url(hyakumangoku_img/kz/kz_toshiie.webp?v=1) 52% 0/178% auto;box-shadow:0 0 0 2px #f0cf74}.ttL b{flex:1;font-size:17px;line-height:1.5}
+#ysB button.ttH{animation:ttH 1s ease-in-out infinite}@keyframes ttH{0%,100%{box-shadow:0 0 0 3px #ffe27a,0 0 10px 2px rgba(255,214,90,.6)}50%{box-shadow:0 0 0 6px #ffe27a,0 0 26px 9px rgba(255,214,90,.95)}}
+.ttK{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0 2px}.ttK~.avbig{display:none}.ttP.sm{width:min(60vw,240px,26vh);width:min(60vw,240px,26dvh)}.ttC .ttK{font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+body.ttF .kb~.backb,body.ttF .kbAuto{display:none!important}body.ttF .kbCmd{grid-template-columns:1fr 1fr}body.ttF .kbCmd .pri:not([disabled]){animation:ttGl2 1s ease-in-out infinite}@keyframes ttGl2{50%{box-shadow:0 0 0 5px #ffe27a,0 0 26px 8px rgba(255,214,90,.9)}}
 /* 雪すかし（2026-12-29） */
 #ykO{position:fixed;inset:0;z-index:88;background:#7f95c2;overflow:hidden;font-family:KwFude,"Hiragino Mincho ProN","Noto Serif CJK JP",serif;color:#fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;animation:kwBg .3s}
 #ykO b,#ykO span{font-weight:400}
@@ -1250,7 +1268,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-652・12/30";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-653・12/30";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -2160,7 +2178,9 @@ const PHOTO={shiro:"hyakumangoku_img/shiro.webp",kenroku:"hyakumangoku_img/kenro
 const pic=id=>PHOTO[id]?`<img class="paint" src="${PHOTO[id]}" alt="" onerror="this.outerHTML=ART['${id}']">`:ART[id];
 
 /* ---------- 状態 ---------- */
-const KEY=HQ_PREV?"hmg_prev_s1":"hmg_s1";/* 2026-12-26 公開：第1季の保存。前の試作の記録（hmg_v5）は読まない */
+const TTQ=HQ_PREV&&/[?&]tt=1/.test(location.search);/* はじめての人の案内（2026-12-30 運営「いったん作れ。テスト版に装填」）：いまはテスト版の ?tt=1 だけ。記録は別の箱に入れて、まっさらから試せる */
+if(TTQ){const o=history.replaceState.bind(history);history.replaceState=(a,b,u)=>o(a,b,u&&!/tt=1/.test(u)?u+(u.includes("?")?"&":"?")+"tt=1":u)}
+const KEY=HQ_PREV?(TTQ?"hmg_tt_s1":"hmg_prev_s1"):"hmg_s1";/* 2026-12-26 公開：第1季の保存。前の試作の記録（hmg_v5）は読まない */
 if(!HQ_PREV)try{if(!localStorage.getItem(KEY))["hmq_rank","hmq_kzauto"].forEach(k=>localStorage.removeItem(k))}catch(e){}
 const S0={name:"",g:"m",a:"seijin",age:0,seen:{},kouka:"",zip:"",lock:"",koku:0,kura:0,lots:1,town:[null],days:{},streak:0,last:"",tick:"",invites:0,from:"",report:null,inv:{},kouken:0,mapSel:""};
 /* セーブの読みこみ：壊れていたら控えに逃がして、はじめから起動できるようにする（2026-11-22 MUSE第90回） */
@@ -2445,7 +2465,7 @@ async function toiaSend(){const t=($("#toT")||{}).value||"",w=($("#toW")||{}).va
 var REG=REG||{step:1};
 function register(){abar.className="abar";
   if(REG.step===1){
-    app.innerHTML=`<div class="card"><h2>${IC("katana")} 参戦する（${REG.fin?"2/2":"1/2"}）</h2>
+    app.innerHTML=`${ttOn()?ttBar(5):""}<div class="card">${ttOn()?`<h2>札の持ち主</h2>${ttCards()}`:`<h2>${IC("katana")} 参戦する（${REG.fin?"2/2":"1/2"}）</h2>`}
     <div class="avbig" id="avPrev">${avatar(S.g,S.a,0)}</div>
     <label class="mute">なまえ（ゲーム内で公開されます）</label><input id="nm" maxlength="10" value="${escH(S.name||"")}">
     <div class="mute" style="margin-top:10px">せいべつ</div>
@@ -2459,7 +2479,7 @@ function register(){abar.className="abar";
     $("#age").addEventListener("input",e=>{const a=parseInt(e.target.value.replace(/\D/g,""))||0;const prev=ageArt(S.age||30);S.age=a;S.ageGo=0;document.querySelectorAll(".ageGs button").forEach(b=>b.classList.remove("on"));$("#ageInfo").innerHTML=ageInfo(a);if(a&&ageArt(a)!==prev){S.a=ageArt(a);$("#avPrev").innerHTML=avatar(S.g,S.a,0)}});return}
   if(REG.step===2){
     const inv=invK();
-    app.innerHTML=`<div class="card"><h2>${IC("jinchi")} 陣地をきめる（${REG.fin?"1/2":"2/2"}）</h2>
+    app.innerHTML=`${ttOn()?ttBar(5):""}<div class="card"><h2>${IC("jinchi")} 陣地をきめる${ttOn()?"":`（${REG.fin?"1/2":"2/2"}）`}</h2>
     <div class="regHow"><b>郵便番号で、校下（小学校区）が決まります。</b><div class="regHow2">わからない人は、下のボタンから場所を選べます。</div><div class="regKg">校下（こうか）＝小学校区。石（こく）＝昔のお米の量。${infoBtn("校下と石",`<p>校下（こうか）＝小学校の通学区域のこと。金沢では町内会のまとまりでもあります。</p><p>石（こく）＝昔のお米の量。大名の大きさは石で表し、加賀藩は「百万石」でした。石を集めて、校下で百万石をめざそう。</p>`)}</div></div>
     <label class="mute" for="zip">郵便番号（ハイフンなし7桁）</label><div class="regZip"><input id="zip" inputmode="numeric" maxlength="7" value="${REG.zip||""}"><button class="gold" onclick="zipGo()">決める</button></div>
     ${inv?`<div class="notice" style="margin-top:8px">${IC("engun")} ${inv}校下の${invFrom()||"仲間"}さんから援軍のお願いがきています</div>`:""}
@@ -2521,7 +2541,7 @@ function muniPick(z,city){REG.mode="muni";
   $("#pick").innerHTML=`<div class="okbox"><div style="flex:1"><div class="mute">${z?`〒${z.slice(0,3)}-${z.slice(3)}　`:""}石川県${city}</div><b>${city}として参戦します</b></div></div>
   <div class="notice" style="margin:8px 0">石川県内（金沢市外）の方は、市町村ごとのチームで、金沢の校下と同じ番付で競います。</div>${lockNote("市町村")}
   <button class="pri" onclick="doMuni('${city}')">${city}で参戦する</button>`}
-function doMuni(city){S.muni=city;S.kouka="";S.zip=REG.zip;if(S.kzTrial){delete S.kz;delete S.kzTrial}S.lock=SEASON_ID;S.tick=today();save();invRec();if(REG.fin&&(!S.name||!S.age)){REG.step=1;return register()}home()}
+function doMuni(city){S.muni=city;S.kouka="";S.zip=REG.zip;if(S.kzTrial){if(!TTQ)delete S.kz;delete S.kzTrial}S.lock=SEASON_ID;S.tick=today();save();invRec();if(REG.fin&&(!S.name||!S.age)){REG.step=1;return register()}home()}
 /* 県外 → いま人数の少ない校下へ配属（同じ郵便番号なら同じ結果・選びなおしはできない） */
 function kenK(z){const d=kzOnly(),mn=Math.min(...d.map(x=>x.m)),L=d.filter(x=>x.m===mn).map(x=>x.k).sort();return L[hash(z+SEASON_ID)%L.length]}
 function kenPick(z,pref){REG.mode="ken";const k=kenK(z||("pref:"+pref)),I=kInfo(k);
@@ -2529,7 +2549,7 @@ function kenPick(z,pref){REG.mode="ken";const k=kenK(z||("pref:"+pref)),I=kInfo(
   <div class="notice" style="margin:8px 0">県外の方は、金沢の校下のうち、いま参加している人が少ない校下に配属されます。${k}校下の一員として、陣取りに加わります。</div>
   ${typeof KZK!=="undefined"&&KZK[k]?`<button style="width:100%;margin-bottom:8px" onclick="kqPop('${k}')">${IC("kouka")} ${k}校下はこんなところ</button>`:""}${lockNote()}
   <button class="pri" onclick="doReg('${k}',false)">${k}校下で参戦する</button>`}
-function doReg(k,resident){S.muni="";S.kouka=k;S.zip=resident?REG.zip:"";if(S.kzTrial){delete S.kz;delete S.kzTrial}S.lock=SEASON_ID;S.tick=today();save();if(REG.fin&&(!S.name||!S.age)){REG.step=1;invRec();return register()}
+function doReg(k,resident){S.muni="";S.kouka=k;S.zip=resident?REG.zip:"";if(S.kzTrial){if(!TTQ)delete S.kz;delete S.kzTrial}S.lock=SEASON_ID;S.tick=today();save();if(REG.fin&&(!S.name||!S.age)){REG.step=1;invRec();return register()}
   // 招待URLから来た人の石は0。呼んだ人は、来た人がどの校下に参戦しても、その人が合計3日遊んだら+100石（2026-12-06 運営「3日続けたら+100石に」。本番はサーバーで：新規登録のときに invBy を記録→遊んだ日をサーバーに送る→3日目で呼んだ人に inviteArrived。すでに参加している人・同じ人の2回目は数えない）
   invRec();
   home()}
@@ -2553,7 +2573,7 @@ function trial(){abar.className="abar";const q=ST1[0],ord=shuffle([0,1,2,3]);TR=
 function trialAns(j){if(!TR||TR.end)return;TR.end=1;const q=TR.q,ok=j===q.a;document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const k=+b.dataset.j;if(k===q.a)b.classList.add("ok");else if(k===j)b.classList.add("ng")});
   S.trialDay=today();S.start=S.start||today();S.trialOk=ok?1:0;S.st=S.st||{};S.st[0]=ok?1:2;S.stLast=today();save();SE(ok?"ok":"ng");
   abar.className="abar on";abar.innerHTML=`<div class="res">${ok?IC("maru")+" 正解！":IC("batsu")+" 不正解"} <span class="mute">正解「${q.o[q.a]}」</span></div><div class="mute" style="margin-bottom:2px">${q.e}</div><button class="pri" style="margin-top:6px" onclick="stRead(0,1)">${IC("makimono")} 第1話の物語を読む</button>`}
-function trialPay(){if(S.trialOk&&!S.trialPaid){S.trialPaid=1;addKoku(PT.quiz,"きょうの一問");save()}}
+function trialPay(){if(S.trialOk&&!S.trialPaid){S.trialPaid=1;addKoku(PT.quiz,ttOn()?"":"きょうの一問");save()}}
 
 /* ---------- ホームを「アイコンの一覧」にする ---------- */
 var HUB_SEC="",HUB_KEEP=0;
@@ -3191,7 +3211,7 @@ function nhPrize(){const r=dayRec();if(r.nhPrize){toast("きょうの御褒美�
  r.nhPrize=1;const g="+"+f1(addKoku(15,"きょうの御褒美",0,1))+"石"/* 倍率をかけず15石ちょうど *//* 2026-12-09 運営：50→15石 */;save();hd();try{SE("win")}catch(e){}
  infoPop({title:"きょうの御褒美",body:`<div class="nhPzBig"></div><p style="text-align:center;font-size:22px;font-weight:900;color:#ffd76a">${g}</p><p class="mute" style="text-align:center">6つ全部 遊びました。またあした！</p>`});homeNew()}
 
-function home(){admPend();{const p=document.getElementById("nhP"+NH_TAB);if(p)NH_POS[NH_TAB]=p.scrollTop}/* 描き直しても、見ていた高さのまま（2026-12-27 運営「画面トップに移動させるな」） */srvTick();setTimeout(watchBtn,0);if(typeof ktSrv==="function")setTimeout(ktSrv,0);if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQuit==="function"&&document.getElementById("sohoW"))sohoQuit(true);if(typeof hsBonusGive==="function")setTimeout(hsBonusGive,400);if(typeof fbPendPop==="function")setTimeout(fbPendPop,900);if(typeof ykHome==="function"&&ykOn()&&!HQ_PREV){clearTimeout(ykHome.t);ykHome.t=setTimeout(ykHome,1500)}if(typeof ggPop==="function"&&!HQ_PREV){clearTimeout(ggPop.t);ggPop.t=setTimeout(ggPop,2300)}if(typeof kwPop==="function"&&kwOn())setTimeout(kwPop,700);else{if(typeof shobuResPop==="function")setTimeout(shobuResPop,700);if(typeof newGamePop==="function")setTimeout(newGamePop,1100);}abar.className="abar";seasonCheck();if(S.lock&&S.name&&seasonOver())return seasonResult();if(VIEW!=="home"&&!HUB_KEEP){HUB_SEC="";HUB_GRP=HUB_RET||""}HUB_RET="";HUB_KEEP=0;if(!S.lock)return (!S.name&&!S.trialDay&&!S.hsBonus)?trial():register();/* 10問クイズ・札バトルから来た人は、もう遊んでいるので試しの一問は出さない（2026-12-25） */if(REG.fin||!S.name||!S.age){REG.fin=1;REG.step=1;return register()}trialPay();bgTick();msDay("login");
+function home(){if(ttOn())return ttGo();admPend();{const p=document.getElementById("nhP"+NH_TAB);if(p)NH_POS[NH_TAB]=p.scrollTop}/* 描き直しても、見ていた高さのまま（2026-12-27 運営「画面トップに移動させるな」） */srvTick();setTimeout(watchBtn,0);if(typeof ktSrv==="function")setTimeout(ktSrv,0);if(typeof TEST_RUN!=="undefined")TEST_RUN=null;if(typeof sohoQuit==="function"&&document.getElementById("sohoW"))sohoQuit(true);if(typeof hsBonusGive==="function")setTimeout(hsBonusGive,400);if(typeof fbPendPop==="function")setTimeout(fbPendPop,900);if(typeof ykHome==="function"&&ykOn()&&!HQ_PREV){clearTimeout(ykHome.t);ykHome.t=setTimeout(ykHome,1500)}if(typeof ggPop==="function"&&!HQ_PREV){clearTimeout(ggPop.t);ggPop.t=setTimeout(ggPop,2300)}if(typeof kwPop==="function"&&kwOn())setTimeout(kwPop,700);else{if(typeof shobuResPop==="function")setTimeout(shobuResPop,700);if(typeof newGamePop==="function")setTimeout(newGamePop,1100);}abar.className="abar";seasonCheck();if(S.lock&&S.name&&seasonOver())return seasonResult();if(VIEW!=="home"&&!HUB_KEEP){HUB_SEC="";HUB_GRP=HUB_RET||""}HUB_RET="";HUB_KEEP=0;if(!S.lock)return (!S.name&&!S.trialDay&&!S.hsBonus)?trial():register();/* 10問クイズ・札バトルから来た人は、もう遊んでいるので試しの一問は出さない（2026-12-25） */if(REG.fin||!S.name||!S.age){REG.fin=1;REG.step=1;return register()}trialPay();bgTick();msDay("login");
   dailyTick();kayoiStamp();
   const r=dayRec(),rk=ranking(),myI=rk.findIndex(x=>x.k===kF()),my=rk[myI],t=totals();rkSnap(rk);const rem=Math.max(0,GOAL-t.koku),fin=rem>0&&rem<=FIN_REM;
   const nk=nyQ();
@@ -3804,7 +3824,7 @@ function screen(name,fn){return fn}
 
 
 
-function adminPanel(){return `<div class="card testp"><h2>テスト版（本番の記録とは別）</h2><button class="pri" style="width:100%;margin:6px 0" onclick="kwPop(1)">瓦版を見る（何回でも）</button><button class="pri" style="width:100%;margin:0 0 6px" onclick="ggPop(1)">号外を見る（何回でも）</button><button class="pri" style="width:100%;margin:0 0 6px" onclick="ykTest('new')">雪すかし（最初から・何回でも）</button><button onclick="ykTest('get')">雪すかし（あんやとが届く）</button><div class="mute" style="margin-top:6px">ストーリー・LINEに出す</div><div class="tstG"><button onclick="stTest(1)">10問クイズ</button><button onclick="stTest(0)">札バトル</button></div><div class="mute" style="margin-top:6px">番付（見本）</div><div class="tstG"><button onclick="bzPop('koku')">みんなの番付</button></div><div class="mute" style="margin-top:6px">挑まれた記録（見本）・負けた画面</div><div class="tstG"><button onclick="btlLog(1)">10問クイズ</button><button onclick="btlLog(0)">札バトル</button><button onclick="fbLoseTest()">札バトルで負けた画面</button></div><div class="mute" style="margin-top:6px">雪すかしの天気</div><div class="tstG">${[["晴れの昼","hare",0,0],["晴れの夜","hare",1,0],["くもりの昼","kumori",0,0],["雨の昼","ame",0,0],["みぞれの夜","mizore",1,0],["雪の昼","yuki",0,0],["雪の夜","yuki",1,0],["大雪の昼","yuki",0,1],["大雪の夜","yuki",1,1],["雷の夜","kaminari",1,0]].map(x=>`<button onclick="YK_WT={k:'${x[1]}',n:${x[2]},h:${x[3]},t:${x[1]==="hare"?4.8:1.2},s:${x[3]?24:6}};ykTest('none')">${x[0]}</button>`).join("")}</div><div class="mute">いまの日付：${today()}（${S.dayShift?`${S.dayShift>0?"+":""}${S.dayShift}日ずらしています`:"本日"}）</div><div class="mute">勝負の記録：${Object.keys(S.days||{}).filter(d=>S.days[d].shobu).sort().slice(-5).map(d=>`${d.slice(5)} ${S.days[d].shobu.tmp?"とちゅう":fmt(S.days[d].shobu.pts)+"点"}`).join("・")||"なし"}</div><div class="row" style="margin-top:6px">
+function adminPanel(){return `<div class="card testp"><h2>テスト版（本番の記録とは別）</h2>${TTQ?`<button class="gold" style="width:100%;margin:6px 0" onclick="ttQuit()">いつものテスト版にもどる</button>`:""}<div class="mute" style="margin-top:6px">チュートリアル（最初から・何回でも）</div><div class="tstG"><button class="pri" onclick="ttTry()">ふつうに来た人</button><button class="pri" onclick="ttTry('f')">札バトルから来た人</button><button class="pri" onclick="ttTry('h')">10問クイズから来た人</button></div><button class="pri" style="width:100%;margin:6px 0" onclick="kwPop(1)">瓦版を見る（何回でも）</button><button class="pri" style="width:100%;margin:0 0 6px" onclick="ggPop(1)">号外を見る（何回でも）</button><button class="pri" style="width:100%;margin:0 0 6px" onclick="ykTest('new')">雪すかし（最初から・何回でも）</button><button onclick="ykTest('get')">雪すかし（あんやとが届く）</button><div class="mute" style="margin-top:6px">ストーリー・LINEに出す</div><div class="tstG"><button onclick="stTest(1)">10問クイズ</button><button onclick="stTest(0)">札バトル</button></div><div class="mute" style="margin-top:6px">番付（見本）</div><div class="tstG"><button onclick="bzPop('koku')">みんなの番付</button></div><div class="mute" style="margin-top:6px">挑まれた記録（見本）・負けた画面</div><div class="tstG"><button onclick="btlLog(1)">10問クイズ</button><button onclick="btlLog(0)">札バトル</button><button onclick="fbLoseTest()">札バトルで負けた画面</button></div><div class="mute" style="margin-top:6px">雪すかしの天気</div><div class="tstG">${[["晴れの昼","hare",0,0],["晴れの夜","hare",1,0],["くもりの昼","kumori",0,0],["雨の昼","ame",0,0],["みぞれの夜","mizore",1,0],["雪の昼","yuki",0,0],["雪の夜","yuki",1,0],["大雪の昼","yuki",0,1],["大雪の夜","yuki",1,1],["雷の夜","kaminari",1,0]].map(x=>`<button onclick="YK_WT={k:'${x[1]}',n:${x[2]},h:${x[3]},t:${x[1]==="hare"?4.8:1.2},s:${x[3]?24:6}};ykTest('none')">${x[0]}</button>`).join("")}</div><div class="mute">いまの日付：${today()}（${S.dayShift?`${S.dayShift>0?"+":""}${S.dayShift}日ずらしています`:"本日"}）</div><div class="mute">勝負の記録：${Object.keys(S.days||{}).filter(d=>S.days[d].shobu).sort().slice(-5).map(d=>`${d.slice(5)} ${S.days[d].shobu.tmp?"とちゅう":fmt(S.days[d].shobu.pts)+"点"}`).join("・")||"なし"}</div><div class="row" style="margin-top:6px">
  <button onclick="S.kura+=100000;S.koku+=100000;S.total=(S.total||0)+100000;dayRec().k0=(dayRec().k0||0)+100000;save();home();toast('+10万石')">石高 +10万</button>
  <button onclick="S.dayShift=(S.dayShift||0)-1;save();home()">1日もどす</button>
  <button onclick="dayRec().fushin=0;save();toast('普請の回数をもどした')">普請の回数をもどす</button>
@@ -6172,7 +6192,7 @@ function kzRevTap(i,id){const f=$("#kzF"+i);if(!f)return;if(!f.classList.contain
 function kzPow(id){const s=kzStats(id,kzStar(id),kzSt().own[id]?.gold);return s.hp+s.atk*4+s.spd*3+(KZM[id].sk?20+KZM[id].tr*15:0)}
 function kzReveal(out){const ov=document.createElement("div");ov.className="kzRev";ov.id="kzRev";
   ov.innerHTML=`<div class="kzRevIn"><div class="kzRevT">札まわし</div><div class="kzRevG n${out.length}">${out.map((x,i)=>`<div class="kzFlip r${KZM[x.id].r}" data-r="${KZM[x.id].r}" id="kzF${i}" onclick="kzRevTap(${i},'${x.id}')"><div class="kzBack"><span>偉</span></div><div class="kzFace">${kzCard(x.id,{size:out.length>1?"mid":"big",star:x.star,gold:x.gold})}${x.isNew?`<i class="kzNew">NEW</i>`:x.up?`<i class="kzNew up">★UP</i>`:`<i class="kzNew dup">+${KZ_DUPW}勝</i>`}</div></div>`).join("")}</div>
-   <button class="pri big" style="margin-top:10px;visibility:hidden" id="kzEnd" onclick="kzRevClose()">${FB_TRY&&(FB_TRY.live===1||(S.kzTrial&&!S.lock))?"つぎへ":"とじる"}</button><span id="kzAll" hidden></span></div>`;
+   <button class="pri big" style="margin-top:10px;visibility:hidden" id="kzEnd" onclick="kzRevClose()">${FB_TRY&&(FB_TRY.live===1||(S.kzTrial&&!S.lock))||(ttOn()&&S.tt===3)?"つぎへ":"とじる"}</button><span id="kzAll" hidden></span></div>`;
   document.body.appendChild(ov);document.body.classList.add("ipon");setTimeout(kzFlipAll,250)}
 function kzFlip(i){const f=$("#kzF"+i);if(!f||f.classList.contains("open"))return;f.classList.add("open");const r=f.dataset.r;SE(r==="UR"||r==="SSR"?"rare":r==="SR"?"sr":"flip");if(r==="SSR"||r==="UR")kzSpark(r==="UR");
   if(![...document.querySelectorAll(".kzFlip")].some(x=>!x.classList.contains("open"))){setTimeout(()=>{const e=$("#kzEnd");if(e)e.style.visibility="visible"},500)}}
@@ -6180,7 +6200,7 @@ function kzSpark(big){const box=$("#kzRev");if(!box)return;const w=document.crea
   for(let i=0;i<n;i++){const p=document.createElement("i"),a=Math.random()*Math.PI*2,d=(big?45:30)+Math.random()*(big?55:35);p.style.setProperty("--x",Math.cos(a)*d+"vmin");p.style.setProperty("--y",Math.sin(a)*d+"vmin");p.style.animationDelay=Math.random()*.25+"s";p.style.background=big?["#fff","#ffd76a","#ffe9a8","#ffb0e0"][i%4]:["#ffb0e0","#fff","#e0a0ff"][i%3];w.appendChild(p)}
   if(big){const fl=document.createElement("b");fl.className="kzFlash";w.appendChild(fl);const t=document.createElement("div");t.className="kzURT";t.textContent="UR";w.appendChild(t)}box.appendChild(w);setTimeout(()=>w.remove(),1800)}
 function kzFlipAll(){document.querySelectorAll(".kzFlip").forEach((f,i)=>setTimeout(()=>kzFlip(i),i*70))}
-function kzRevClose(){if([...document.querySelectorAll(".kzFlip")].some(x=>!x.classList.contains("open")))return kzFlipAll();$("#kzRev")?.remove();document.body.classList.remove("ipon");if(S.kzTrial&&!S.lock&&typeof fbTrialDeck==="function")return fbTrialDeck();if(FB_TRY&&FB_TRY.live===1){FB_TRY.live=2;return fbTrialDeck()}kzGacha()}
+function kzRevClose(){if([...document.querySelectorAll(".kzFlip")].some(x=>!x.classList.contains("open")))return kzFlipAll();$("#kzRev")?.remove();document.body.classList.remove("ipon");if(ttOn()&&S.tt===3)return ttStep(4);if(S.kzTrial&&!S.lock&&typeof fbTrialDeck==="function")return fbTrialDeck();if(FB_TRY&&FB_TRY.live===1){FB_TRY.live=2;return fbTrialDeck()}kzGacha()}
 /* ---------- 図鑑 ---------- */
 let KZF="all",KZSO="std";
 // 並べ替え：標準／体力／攻撃／速（★・金を含めた今の強さで、多い順）
@@ -6280,9 +6300,9 @@ function kzDojo(){abar.className="abar";const z=kzSt();
 /* ---------- バトル画面 ---------- */
 let KB=null;
 // 戦いのはじめ：自分は 先鋒→中堅→大将 の順（編成の順）／相手は誰から出すかわからない（毎回ちがう）
-function kzFight(i,first){const T=i==="t",F=i==="f";if(F&&!FB)return home();if(!F&&(T?tjLeft()<=0:kzTryLeft()<=0)){toast(T?"辻試合はきょう3回戦いました。またあした":"道場はきょう挑みました。またあした");return T?tjOpen():kzDojo()}if(!F){const r=dayRec();if(T)r.tjn=(r.tjn||0)+1;else r.kzt=(r.kzt||0)+1;save()}const z=kzSt(),s=T?tjOpp():F?FB.s:KZ_DOJO[i];
+function kzFight(i,first){const T=i==="t",F=i==="f"||i==="tt";if(F&&!FB)return home();if(!F&&(T?tjLeft()<=0:kzTryLeft()<=0)){toast(T?"辻試合はきょう3回戦いました。またあした":"道場はきょう挑みました。またあした");return T?tjOpen():kzDojo()}if(!F){const r=dayRec();if(T)r.tjn=(r.tjn||0)+1;else r.kzt=(r.kzt||0)+1;save()}const z=kzSt(),s=T?tjOpp():F?FB.s:KZ_DOJO[i];
   const myD=first&&z.deck.includes(first)?[first,...z.deck.filter(x=>x!==first)]:z.deck,cpD=shuffle([...s.d]);
-  KB=kzNewB({d:myD,x:z.x,star:id=>kzStar(id),gold:id=>!!z.own[id].gold,fd:fdMine(),ab:abSnap()},{d:cpD,x:s.x,star:id=>s.st?(s.st[id]||1):s.s,gold:id=>s.gd?!!s.gd[id]:!!s.g,fd:s.fd||"",ab:s.ab||null});KB.human=true;try{KB.auto=localStorage.getItem(AUXK("hmq_kzauto"))==="1"}catch(e){}KB.stage=i;if(T||F)KB.opp=s;KB.log=[];KB.busy=false;
+  KB=kzNewB({d:myD,x:z.x,star:id=>kzStar(id),gold:id=>!!z.own[id].gold,fd:fdMine(),ab:abSnap()},{d:cpD,x:s.x,star:id=>s.st?(s.st[id]||1):s.s,gold:id=>s.gd?!!s.gd[id]:!!s.g,fd:s.fd||"",ab:s.ab||null});KB.human=true;try{KB.auto=localStorage.getItem(AUXK("hmq_kzauto"))==="1"}catch(e){}KB.stage=i;if(T||F)KB.opp=s;if(i==="tt"){KB.auto=false;KB.s[1].f.forEach(f=>{f.hp=f.max=Math.max(1,Math.round(f.max*.3));f.atk*=.3})}KB.log=[];KB.busy=false;
   KB.s.forEach(S=>{S.f.forEach(f=>{f.dh=f.hp;const im=new Image();im.src=kzArt(f.c)});if(S.x){const im=new Image();im.src=kzArt(KZM[S.x])}});
   kzLog(`${s.n}との勝負！ 速さ ${KB.s[0].spd} 対 ${KB.s[1].spd}、${KB.first===0?"こちらが先手":"相手が先手"}`);if(KB.s[0].fd)kzLog(`戦場：${MSM[KB.s[0].fd].n}（${fdTxt(KB.s[0].fd)}）`);if(KB.s[1].fd)kzLog(`相手の戦場：${MSM[KB.s[1].fd].n}（${fdTxt(KB.s[1].fd)}）`);kzStart(KB);
   kzBattle();const go=()=>{const e=$(".kb"),h=$("header");if(e)window.scrollTo(0,e.getBoundingClientRect().top+window.scrollY-(h?h.offsetHeight:0)-6)};go();setTimeout(go,80);
@@ -6348,7 +6368,7 @@ function kzAutoGo(){const b=KB;if(!b)return;b.autoT=0;if(!b.auto||b.busy||b.turn
   if(kzCanSk(a))return kzDo("sk");const[k,x]=kzAI(b,0);kzDo(k==="sk"?"atk":k,x)}
 function kzAdvTxt(a,d){const m=kzMod(a.c.el,d.c.el);return m>1?"相性有利":m<1?"相性不利":"ふつう"}
 function kzEnd(win){const b=KB;if(!b||b._gate)return;b._gate=1;endGate("勝負あり！",()=>{if(KB===b)kzEnd0(win)})}
-function kzEnd0(win){const b=KB;if(!b||b._done)return;b._done=1;if(typeof msBattle==="function"&&!(b.stage==="f"&&!S.lock))msBattle(!!win);const z=kzSt(),T=b.stage==="t",s=T||b.stage==="f"?b.opp:KZ_DOJO[b.stage],me=b.s[0];let rew=[];if(T){delete dayRec().tjo;dayRec().tjLv=0}
+function kzEnd0(win){const b=KB;if(!b||b._done)return;b._done=1;if(b.stage==="tt")return ttWin(!!win);if(typeof msBattle==="function"&&!(b.stage==="f"&&!S.lock))msBattle(!!win);const z=kzSt(),T=b.stage==="t",s=T||b.stage==="f"?b.opp:KZ_DOJO[b.stage],me=b.s[0];let rew=[];if(T){delete dayRec().tjo;dayRec().tjLv=0}
   /* 札バトルの果たし状：石は対戦の石（1日30石まで） */
   if(b.stage==="f"){if(win&&S.lock)[...me.f.map(f=>f.id),...(me.x?[me.x]:[])].forEach(id=>{const o=z.own[id];if(o)o.w=(o.w||0)+1});save();SE(win?"win":"lose");return fbFinish(!!win)}  /* 果たし状も★の勝ち数・連勝に数える（2026-11-25 運営「自由にして」）。お試しの札は数えない */
   if(win){if(!T&&b.stage===z.clear){z.clear++;z.tix+=s.tix;rew.push(`初勝利！ 札券${s.tix}枚`)}
@@ -7234,7 +7254,7 @@ function fbPendPop(){if(!S.fbPend||!S.lock||!S.name||S.fbPendPop===S.fbPend||VIE
   infoPop({wait:1,title:"札バトルの果たし状が届いています",body:`<p class="center">${hsDono(p)}からの札バトルです。</p>`,btn:"受けて立つ",onClose:()=>fbIntro(S.fbPend)})}
 /* まだ参加していない人：お試しの10連（はじめの10連と同じ中身）→出た札から編成→出陣。参加すると、お試しの札は消えて、はじめの10連をあらためてひける（2026-11-25 運営） */
 let FB_TRY=null;
-function fbTrial(code){if(S.lock)return fbIntro(code);FB_TRY={code,pick:[null,null,null,null]};delete S.kz;S.kzTrial=1;const z=kzSt();z.tstar=0;save();kzPull(10,"starter")}
+function fbTrial(code){if(S.lock)return fbIntro(code);FB_TRY={code,pick:[null,null,null,null]};delete S.kz;S.kzTrial=1;const z=kzSt();if(!TTQ)z.tstar=0;/* テスト版の「ノーチート」の片付けで、引いた札が消えないように */save();kzPull(10,"starter")}
 /* 参加しているのに札がまだ無い人（2026-12-30 運営「挑戦する人の流れはどうなってる？カード持ってないぞ」）：前は「先に札をそろえて」と偉人札のページへ送っていた → その場で「はじめの10連（無料）」をひいて、編成→出陣まで続けて進む。ひいた札は本人のもの */
 function fbLive(code){if(!S.lock)return fbTrial(code);const z=kzSt();FB_TRY={code,pick:[null,null,null,null],live:1};if(z.starter)return fbTrialDeck();kzPull(10,"starter")}
 function fbTrialDeck(){if(!FB_TRY)return home();const z=kzSt(),bz=S.lock?bgSet():new Set(),ids=Object.keys(z.own).filter(id=>KZM[id]&&!bz.has(id));const P=FB_TRY.pick;
@@ -7249,7 +7269,7 @@ function fbTrialPick(k,id){const P=FB_TRY.pick;if(k>=0){P[k]=null;return fbTrial
   let i=c.ty==="補"?3:P.slice(0,3).findIndex(v=>!v);if(i<0)i=c.ty==="戦"?2:(P[3]?2:3);P[i]=id;fbTrialDeck()}
 function fbTrialGo(){const P=FB_TRY.pick,z=kzSt();if(!P.slice(0,3).every(v=>v))return;z.deck=P.slice(0,3);z.x=P[3]||"";save();const c=FB_TRY.code;if(FB_TRY.live)FB_TRY=null;fbGo(c)}
 function fbGoHome(){history.replaceState(null,"",location.pathname);home()}
-function fbJoin(){if(S.kzTrial){delete S.kz;delete S.kzTrial}delete S.fbPend;if(!S.hsBonus)S.hsBonus=1;FB_TRY=null;save();fbGoHome()}
+function fbJoin(){if(S.kzTrial){if(!TTQ)delete S.kz;delete S.kzTrial}delete S.fbPend;if(!S.hsBonus)S.hsBonus=1;FB_TRY=null;save();fbGoHome()}
 function fbGo(code){const p=fbCheck(hsDec(code)),st=fbSt();if(!p||st.done[p.id]||st.vs[p.u]===today())return fbIntro(code);
   st.vs[p.u]=today();st.done[p.id]={d:today(),win:0,got:0,cut:1,u:p.u};st.rec.l++;/* 途中でやめても負けとして残す（2026-12-09 点検C6） */delete S.fbPend;save();FB={code,p,s:{n:hsDono(p),d:p.d,x:p.x,s:1,st:p.st,gd:p.gd,fd:p.fd,ab:p.ab||null},t0:Date.now()};kzFight("f")}
 /* 勝ち負け・ほうび・本人へ知らせる */
@@ -7674,7 +7694,7 @@ function yvDraw(now){const v=YV,m=MG,cv=$("#ysC");if(!cv||!m||!m.g||!v.L)return;
   if(v.fin){const k=Math.min(1,(now-v.fin)/650);x.save();x.globalAlpha=(1-k)*.8;const g=x.createRadialGradient(L.xe,B+L.bot*.45,4,L.xe,B+L.bot*.45,L.bot*(.5+k));g.addColorStop(0,"rgba(255,246,190,.95)");g.addColorStop(1,"rgba(255,226,120,0)");x.fillStyle=g;x.fillRect(0,0,L.W,L.H);x.restore()}
   v.sp=v.sp.filter(q=>(q.l-=dt)>0);v.sp.forEach(q=>{q.vy+=520*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;x.globalAlpha=Math.min(1,q.l*2.4);x.fillStyle=q.r>3?"#bfe9ff":"#fff";x.beginPath();x.arc(q.x,q.y,q.r,0,7);x.fill()});x.globalAlpha=1}
 function ysDraw(){const m=MG,w=$("#ysW");if(!$("#ysC"))w.innerHTML=`<canvas id="ysC"></canvas><div id="ysB"></div><b class="ysL" id="ysS">スタート</b><b class="ysL" id="ysE">城下</b>`;yvStart();ysOk(ysFlow())}
-function ysOk(f){const m=MG;if(f.ok){m.lock=1;m.ok++;m.blk+=m.L;sbAdd(m.L*40);sbOk(0,120,4,30);m.k++;$("#ysOk").textContent=m.blk;try{SE("ok")}catch(e){}mnT(()=>{m.lock=0;ysNew()},700)}}
+function ysOk(f){const m=MG;if(m.tt)return ttFlow(f);if(f.ok){m.lock=1;m.ok++;m.blk+=m.L;sbAdd(m.L*40);sbOk(0,120,4,30);m.k++;$("#ysOk").textContent=m.blk;try{SE("ok")}catch(e){}mnT(()=>{m.lock=0;ysNew()},700)}}
 function ysRot(i){const m=MG;if(!m||m.ended||m.lock)return;m.g[i].r=(m.g[i].r+1)%4;YV.an[i]={t:performance.now()};ysOk(ysFlow())}
 addEventListener("resize",()=>{try{if($("#ysC")&&MG&&MG.g&&!MG.ended){const p=YV.p,k=YV.key;if($("#ysW").clientWidth!==YV.L.W){yvStart();YV.p=p;YV.key=k}}}catch(e){}});
 
@@ -9011,6 +9031,48 @@ function opOpen(){if(window.__NOOP||document.getElementById("op-stage"))return;i
     else if(state==="ready"){state="gone";if(BG.ab){try{BG.ab.abort()}catch(e){}BG.ab=null}if(typeof bgmPlay==="function")bgmPlay("game"); // ゲームに入ったらすぐゲーム内BGMへ
       document.getElementById("op-fadeout").classList.add("on");
       setTimeout(()=>{cancelAnimationFrame(raf);stage.remove();st.remove();document.documentElement.style.overflow=""},700)}})}
+
+/* ---------- はじめての人の案内（2026-12-30 運営「まずクイズ以外の簡単なゲームからやらせる。10連まで行かせる」「いったん作れ」） ----------
+   1 用水つなぎを1面 → 2 石が入る → 3 無料の10連 → 4 その札で必ず勝てる1戦 → 5 名前と校下（札を先に渡してから聞く） → 6 おわり。
+   果たし状から来た人は対戦のあとに1から。お試しの10連で引いた札は消さずに本人の物になる（3はとばす）。勝った人は4もとばす */
+const ttOn=()=>TTQ&&!S.ttDone;
+const TT_M=["来","水","札","勝","名"];
+const ttBar=(n,nw)=>`<div class="ttB" data-noruby>${TT_M.map((c,i)=>`<i class="${i<n-(n===5?1:0)||(n>5)?"on":""}${nw===i?" nw":""}">${c}</i>`).join("")}</div>`;
+const ttCards=()=>{const z=kzSt(),L=[...z.deck,...(z.x?[z.x]:[])];return L.length?`<div class="ttK">${L.map(id=>kzCard(id,{size:"mid",star:kzStar(id),gold:!!(z.own[id]&&z.own[id].gold)})).join("")}</div>`:""};
+function ttSay(o){VIEW="tt";document.getElementById("ttO")?.remove();const d=document.createElement("div");d.id="ttO";d.innerHTML=`${ttBar(o.n,o.nw)}${o.sk?`<button class="ttSk">とばす ▶▶</button>`:""}<div class="ttP${o.h?" sm":""}"></div><div class="ttC"><div class="b">${o.b}</div>${o.k?`<div class="k">${o.k}</div>`:""}${o.s?`<div class="s">${o.s}</div>`:""}${o.h||""}<button class="go">${o.go}</button></div>`;
+  const put=()=>{if(!d._x){d._x=1;document.body.appendChild(d);if(o.nw!=null)setTimeout(()=>{try{SE("sr")}catch(e){}},300)}};
+  d.querySelector(".go").onclick=()=>{if(d._g)return;d._g=1;d.remove();o.fn()};const k=d.querySelector(".ttSk");if(k)k.onclick=()=>{if(d._g)return;d._g=1;d.remove();o.sk()};
+  ykFont(o.b.replace(/<[^>]*>/g,"")+(o.s||"").replace(/<[^>]*>/g,"")+(o.k||"")+o.go+TT_M.join("")).then(put);setTimeout(put,1800)}
+function ttStep(n){S.tt=n;save();ttGo()}
+const ttHas=()=>!!(S.kz&&S.kz.starter&&(S.kz.deck||[]).length>=3);
+function ttGo(){abar.className="abar";document.body.classList.remove("ttF");S.start=S.start||today();S.trialDay=S.trialDay||today();const n=S.tt||0,w=S.fb&&S.fb.rec||{w:0,l:0},sk=()=>ttStep(ttHas()?5:3);app.innerHTML="";
+  if(S.lock)return ttFin();
+  if(n===0)return ttSay({n:1,nw:0,b:w.w?"見事な勝ちじゃ！":w.l?"いい勝負じゃった！":"ようこそ、金沢へ",s:w.w||w.l?"もっと強くなろう":"わしは前田利家じゃ",go:"はじめる",fn:()=>ttStep(1),sk});
+  if(n===1)return ttMizu();
+  if(n===2)return ttSay({n:2,nw:1,b:"見事！ 水が届いた",k:`+${f1(S.ttG||ECN(PT.quiz))}石`,s:"遊ぶほど、石がたまる",go:"つぎへ",fn:()=>ttStep(ttHas()?(w.w?5:4):3)});
+  if(n===3){if(ttHas())return ttStep(4);return ttSay({n:2,b:"つぎは、仲間じゃ",s:"金沢の偉人の札を10枚あげよう",go:"10連をひく（無料）",fn:()=>kzPull(10,"starter")})}
+  if(n===4)return ttSay({n:3,nw:2,b:"さっそく勝負じゃ！",h:ttCards(),go:"出陣！",fn:ttFight});
+  if(n===5)return ttSay({n:4,nw:3,b:"札に、持ち主の名を",s:"名前をつけると、札があなたの物に",h:ttCards(),go:"名前をつける",fn:()=>{VIEW="reg";REG.step=1;REG.fin=0;register();window.scrollTo(0,0)}});
+  ttStep(5)}
+/* 1 用水つなぎ：いちばんやさしい3×3を1面。時間切れなし。はじめの2回と、手が止まったときは、回す板を光らせる */
+function ttMizu(){VIEW="tt";MG={i:-1,id:"ysui",gk:"ysui",lv:1,n:3,n0:3,k:0,ok:0,blk:0,tt:1,tp:0,score:0,t:0,timers:[]};const m=MG;mgPreload("ysui");
+  app.innerHTML=`${ttBar(1)}<div class="card"><div class="ttL"><i></i><b>板をタップして回し、<br>城下まで水をつなごう</b></div><span id="ysNm" hidden></span><div id="ysW"></div><button class="backb" style="margin-top:12px" onclick="ttMzEnd();ttStep(ttHas()?5:3)">とばす ▶▶</button></div>`;ysNew();window.scrollTo(0,0)}
+function ttMzEnd(){if(MG&&MG.tt){MG.ended=1;mgClear();MG=null}}
+function ttHint(){const m=MG;if(!m||!m.tt||m.lock)return;const p=m.path,dir=(a,b)=>YS_D.findIndex(d=>d[0]===b[0]-a[0]&&d[1]===b[1]-a[1]);
+  for(let i=0;i<p.length;i++){const [r,c]=p[i];if(ysCost(m.g[r*m.n+c],i?dir(p[i],p[i-1]):3,i<p.length-1?dir(p[i],p[i+1]):1)>0){const b=document.querySelector(`#ysB button[data-i="${r*m.n+c}"]`);if(b)b.classList.add("ttH");return}}}
+function ttFlow(f){const m=MG;document.querySelectorAll("#ysB .ttH").forEach(b=>b.classList.remove("ttH"));clearTimeout(m.ht);
+  if(f.ok){m.lock=1;if(!S.trialPaid){const a=S.kura;S.trialOk=1;trialPay();S.ttG=Math.round((S.kura-a)*10)/10;save()}try{SE("ok")}catch(e){}mnT(()=>{ttMzEnd();ttStep(2)},1500);return}
+  m.ht=mnT(ttHint,m.tp++<3?250:4000)}
+/* 4 腕だめし：N の札3枚・体力と攻撃は3割＝まず負けない。負けても、もう一度 */
+function ttFight(){const L=KZ.filter(c=>c.r==="N"&&c.ty!=="補"&&!kzSt().own[c.id]).sort((a,b)=>a.hp*a.atk-b.hp*b.atk).slice(0,24),d=shuffle(L).slice(0,3).map(c=>c.id);FB={s:{n:"腕だめしの相手",d,x:"",s:1},t0:Date.now()};document.body.classList.add("ttF");VIEW="tt";kzFight("tt")}
+function ttWin(win){KB=null;FB=null;document.body.classList.remove("ttF");SE(win?"win":"lose");if(!win)return ttSay({n:3,b:"おしい！",s:"もう一度じゃ",go:"もう一度",fn:ttFight});ttStep(5)}
+/* 6 おわり */
+function ttFin(){const k=isMuni()?S.muni:S.kouka+"校下";ttSay({n:6,nw:4,b:`きょうから<br><span style="display:inline-block">${k}の</span><span style="display:inline-block">一員じゃ</span>`,s:"あなたの石が、みんなの力になる<br>あしたも、札を1回 無料でひける",go:"ゲームをはじめる",fn:()=>{S.ttDone=1;S.nwTg=1;delete S.tt;delete S.ttG;dayRec().kwP=1;save();REG.fin=0;history.replaceState(null,"",location.pathname);home()}})}
+/* テスト版のボタン：まっさらな箱で、最初の画面から */
+function ttTry(w){let q="";try{const nm="けんろく",u="zzzzzzzz01";if(w==="f"){const c=n=>KZ.find(x=>x.n===n).id;q="&f="+fbEncS({u,dt:today(),d:[c("前田利長"),c("泉鏡花"),c("前田利家")],x:c("鈴木大拙"),s:[4,3,5,3],g:[1,0,1,0],fd:"",ab:abSnap(),nm,k:"米丸",w:0,pub:0})}
+    if(w==="h"){const Q=tenQ(),o="1101101101";q="&h="+hsEncS({u,d:today(),q:Q,c:hsQSum(Q),s:hsSum(o,Array(10).fill(8)),o,m:0,nm,k:"米丸",w:0,pub:0})}}catch(e){console.log("ttTry",e)}
+  window.__RST=1;try{localStorage.removeItem("hmg_tt_s1");sessionStorage.removeItem("hmq_in")}catch(e){}location.href=location.pathname+"?tt=1&r="+Date.now()+q}
+function ttQuit(){window.__RST=1;location.href=location.pathname+"?r="+Date.now()}
 
 /* 起動 */
 jjInit();navInit();if(!iabGate()){fbCutSend();const hb=hsBoot();invKeep();if(!hb)home();opOpen();}
