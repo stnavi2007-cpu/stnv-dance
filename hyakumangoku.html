@@ -1206,7 +1206,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-638・12/30";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-639・12/30";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -7203,7 +7203,7 @@ const MG_BG={haku:"bg_haku",kaga:"bg_shiwake",kotoba:"bg_kotoba",cut:"bg_cut",ys
 /* mgBgUrl("bg_cut") → 画像URL。mgBgImg(name) → 読み込み済みImage（canvas用） */
 function mgBgUrl(n){return mgI(n).src}
 function mgBgImg(n){return mgI(n)}
-function mgPreload(k){const p=MG_PRE[k],L=[];if(MG_BG[k])L.push(mgI(MG_BG[k]));if(p)MG_FILES.filter(f=>f.startsWith(p)).forEach(f=>L.push(mgI(f)));if(k==="ysui")Object.keys(YV.src).forEach(q=>L.push(new Promise(o=>{const i=new Image();i.onload=i.onerror=o;i.src="hyakumangoku_img/"+YV.src[q]+".webp";yvImg(q)})));
+function mgPreload(k){const p=MG_PRE[k],L=[];if(MG_BG[k])L.push(mgI(MG_BG[k]));if(p)MG_FILES.filter(f=>f.startsWith(p)).forEach(f=>L.push(mgI(f)));if(k==="ysui")Object.keys(YV.src).forEach(q=>{yvImg(q);L.push(YV.im[q])});
   if(k==="toshokan"&&typeof NEN!=="undefined")[...new Set(NEN.map(nenPic))].forEach(u=>{if(!/\/mg\//.test(u)){const i=new Image();i.src=u;L.push(i)}});
   if(/^(cut|kaga|vname)$/.test(k)&&typeof VEGF==="object")Object.values(VEGF).forEach(f=>{const i=new Image();i.src=IMGU(f);L.push(i)});/* 2026-12-10 前は<img>の文字列を入れていて先読みが空振りしていた */
   return Promise.all(L.map(im=>im.complete&&im.naturalWidth?(im.decode?im.decode().catch(()=>{}):0):new Promise(r=>{im.addEventListener("load",r,{once:true});im.addEventListener("error",r,{once:true})})))}
