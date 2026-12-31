@@ -329,6 +329,8 @@ body.furi .mute{line-height:1.8}/* 2026-12-25 MUSE第216回B2-1：小さい解�
 .geoS{display:block;width:100%;height:auto;cursor:crosshair}
 .ipop{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(12,9,6,.55);-webkit-backdrop-filter:blur(7px) saturate(.8);backdrop-filter:blur(7px) saturate(.8);animation:ipIn .18s ease-out}
 .ipop.out{animation:ipOut .16s ease-in forwards}
+.ipop.tutP{z-index:99995;padding:8px 14px}.tutP .ipbox{max-height:calc(100dvh - 16px);overflow:auto}.tutP .ipb{max-height:none!important;overflow:visible!important}.tutV{border-radius:12px;overflow:hidden;background:#14100a;box-shadow:0 0 0 2px #b58b3e;height:min(39vh,300px);display:flex;align-items:center;justify-content:center}.tutV img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;pointer-events:none}
+.tutC{text-align:center;font-weight:900;font-size:18px;margin:0 0 9px;color:#ffe9a8;white-space:nowrap}.tutD{margin-top:6px;font-size:13px}.tutD summary{text-align:center;color:#b9a77f;padding:4px}.tutX{width:100%;margin-top:8px;background:transparent!important;border:0!important;box-shadow:none!important;color:#d8c8a8;font-size:15px;display:flex;align-items:center;justify-content:center;gap:9px;min-height:40px;padding:6px}.tutX i{width:22px;height:22px;border-radius:6px;border:2px solid #b58b3e;background:#1c1509;display:grid;place-items:center}.tutX.on i{background:#ffd76a}.tutX.on i::after{content:"";width:6px;height:11px;border:solid #241a06;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}.tutX.on{color:#ffd76a}
 @keyframes ipIn{from{opacity:0}to{opacity:1}}@keyframes ipOut{to{opacity:0}}
 .ipbox{position:relative;width:100%;max-width:380px;max-height:82vh;display:flex;flex-direction:column;padding:16px 16px 14px;border-radius:14px;color:#f3ead6;
  background:radial-gradient(circle at 18% 12%,rgba(255,215,106,.10) 0 2px,transparent 3px) 0 0/38px 38px,radial-gradient(circle at 70% 60%,rgba(255,215,106,.07) 0 1.5px,transparent 2.5px) 0 0/27px 27px,linear-gradient(160deg,#3a2a1c 0%,#24190f 55%,#1a120b 100%);
@@ -1284,7 +1286,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-670・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-671・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -3126,7 +3128,7 @@ const NT=(()=>{
  /* 効果音（音ファイルなし・本体の tone/slide を使う。同じ音が0.1秒以内に重なったら1つ） */
  const ntSL={};function ntS(k){try{if(typeof SND!=="undefined"&&!SND)return;const t=now();if(ntSL[k]&&t-ntSL[k]<100)return;ntSL[k]=t;
    if(k==="kan"){tone(2100,0,.05,"square",.05);tone(3150,0,.04,"sine",.04)}else if(k==="don"){slide(140,60,0,.22,"sine",.35)}else if(k==="tick"){slide(320,200,0,.07,"sine",.18)}else if(k==="best"){tone(988,0,.08,"triangle",.18);tone(1319,.09,.12,"triangle",.18)}else if(k==="rec"){[0,.06,.12,.18].forEach(d=>slide(160,90,d,.08,"sine",.3));tone(2100,.3,.06,"square",.05)}}catch(e){}}
- function play(k,mode){if(!host)open();if(mode!=="day"&&!(typeof ADMIN_ON!=="undefined"&&ADMIN_ON))return menu();/* 2026-12-13 運営「1回きりやから集中するし楽しい。時間泥棒になるのも違う」→ 練習は無し（テスト用パネルがある間だけ、点検のために呼べる） */if(mode==="day"&&(rec()[GM[k].ab]||todayGame(GM[k].ab)!==k))return menu();const seed=mode==="day"?hash(today()+"nt"+k):Math.floor(Math.random()*1e9),inst=MAKE[k](rngOf(seed));
+ function play(k,mode,tk){if(!host)open();if(mode!=="day"&&!(typeof ADMIN_ON!=="undefined"&&ADMIN_ON))return menu();/* 2026-12-13 運営「1回きりやから集中するし楽しい。時間泥棒になるのも違う」→ 練習は無し（テスト用パネルがある間だけ、点検のために呼べる） */if(mode==="day"&&(rec()[GM[k].ab]||todayGame(GM[k].ab)!==k))return menu();if(!tk&&tutHas("N_"+k)&&!tutOff("N_"+k))return tutPop({k:"N_"+k,title:GM[k].n,body:tutBody("N_"+k,"",rkTbl(null)),btn:"はじめる",back:()=>{},onClose:()=>{if(host)play(k,mode,1)}});const seed=mode==="day"?hash(today()+"nt"+k):Math.floor(Math.random()*1e9),inst=MAKE[k](rngOf(seed));
   room(GM[k].ab);const o=document.createElement("div");o.className="ov";o.innerHTML=`<div>${obi(GM[k].ab)}<div class="sub">${mode==="day"?GRP[GM[k].ab][0]:"練習"}・${SEC}秒</div><h3>${GM[k].n}</h3><p>${GM[k].rule}</p>${rkTbl(null)}<div class="num" id="inum"></div></div>`;root.appendChild(o);furiIn(o);
   let n=3;const cd=()=>{if(!root)return;const e=$("#inum");if(!e)return;if(n===0){o.remove();run(k,inst,mode);ntS("don");fxAdd("いざ！","iza",320);return}e.textContent=n--;e.classList.remove("dn");void e.offsetWidth;e.classList.add("dn");ntS("kan");setTimeout(cd,550)};/* 「いざ！」は始まったあとに重ねて消すだけ（始まりは遅らせない） */setTimeout(cd,700)}
  function run(k,inst,mode){host.style.overflow="hidden";host.scrollTop=0;const best=st().best[k]||0;
@@ -4125,11 +4127,21 @@ function fushin(i){const b=S.town[i],d=bdef(b.id),m=MASTER[b.id];if(!m)return;
 function fushinGo(i){const b=S.town[i],c=fushinCost(b);if(S.kura<c||fushinLeft()<=0)return;S.kura-=c;b.fp=(b.fp||0)+c;dayRec().fushin=(dayRec().fushin||0)+1;save();hd();
   MG={i,id:b.id,lv:FS_DLV[Math.min(5,b.lv||1)],dan:b.lv||1,score:0,t:0,timers:[],paid:c};mgPre()}
 // 遊び方を先に枠で見せ、「はじめる」で開始（裏にゲーム画面をぼかして見せる）
+/* 動く遊び方（2026-12-31 運営「全てのゲームにチュートリアル。ジャミンのゲーム説明みたいに1枚でわかりやすいやつ。以後表示しないボタンも。文章では誰も読まない」）
+   本物の画面を自動で遊んで撮った見本（hyakumangoku_img/tut/鍵.webp・道具は tools/tut）を、くり返し流す。鍵＝ミニゲームの名・F_建物・N_脳トレ。文は一言だけ */
+const TUT_V="1",TUT={ysui:"板をタップして 水路をつなぐ",cut:"加賀野菜だけを なぞって斬る",kutani:"見本をおぼえて 同じにぬる",N_flick:"青は同じ向き・赤は逆へ はじく"};
+const TUT_ON=HQ_PREV,tutK=m=>m&&(m.gk||(m.id?"F_"+m.id:"")),tutHas=k=>TUT_ON&&!!TUT[k],tutOff=k=>!!(S.tutX&&S.tutX[k]);
+function tutSet(k,b){S.tutX=S.tutX||{};if(S.tutX[k])delete S.tutX[k];else S.tutX[k]=1;save();b.classList.toggle("on",!!S.tutX[k]);try{SE("tap")}catch(e){}}
+const tutBody=(k,rule,tbl)=>`<div class="tutC">${TUT[k]}</div><div class="tutV"><img src="hyakumangoku_img/tut/${k}.webp?v=${TUT_V}" alt=""></div>${tbl||""}${rule?`<details class="tutD"><summary>くわしく</summary>${rule}</details>`:""}`;
+/* 「次から表示しない」は、はじめるボタンのすぐ下 */
+function tutPop(o){infoPop(o);const ov=$("#ipop"),b=ov.querySelector(".ipok");ov.classList.add("tutP");b.insertAdjacentHTML("afterend",`<button class="tutX${tutOff(o.k)?" on":""}" onclick="tutSet('${o.k}',this)"><i></i>次から表示しない</button>`)}
 let MG_DRY=false;
 function mgPre(){const base={...MG,timers:[]};const W=window,o=[W.setInterval,W.setTimeout,W.requestAnimationFrame];let rule="",title="";
   W.setInterval=W.setTimeout=W.requestAnimationFrame=()=>0;MG_DRY=true;try{mgStart();const r=mgRuleEl();if(r)rule=r.innerHTML;title=(app.querySelector(".card h2")||{}).innerHTML||""}catch(e){}finally{MG_DRY=false;W.setInterval=o[0];W.setTimeout=o[1];W.requestAnimationFrame=o[2]}
   MG={...base,timers:[]};MG.rule=rule;MG.title=title;mgPreload(MG.gk||MG.id);  /* 遊び方を読んでいる間に絵を読みこみはじめる */
-  if(!rule){mgStart();return}rule+=rkOf(MG.gk||MG.id,MG);MG.rule=rule;
+  if(!rule){mgStart();return}const TK=tutK(MG),TH=tutHas(TK);if(TH){MG.tut=TK;rule=tutBody(TK,rule,rkOf(MG.gk||MG.id,MG))}else rule+=rkOf(MG.gk||MG.id,MG);MG.rule=rule;
+  const goT=()=>{const t=MG.title,ru=MG.rule,tk=MG.tut;MG={...base,timers:[],rule:ru,title:t,tut:tk};mgStart(mgRuleChip)};
+  if(TH){if(tutOff(TK))return goT();return tutPop({k:TK,title,body:rule,btn:"はじめる",back:mgBack,onClose:goT})}
   infoPop({title:mgHowT(title),body:rule,btn:"はじめる",back:mgBack,onClose:()=>{const t=MG.title,ru=MG.rule;MG={...base,timers:[],rule:ru,title:t};mgStart(mgRuleChip)}})}
 /* 評価の目安の点（2026-12-27 運営「何点から何点は上々とか、評価値を出した方がいい」）。遊び方と結果の画面に出す。pts があれば、とった評価を光らせる */
 const RK_T=[["まだまだ","〜250",0],["まずまず","251〜",251],["上々","501〜",501],["見事","751〜",751]];
@@ -4138,7 +4150,7 @@ function rkTbl(pts){let hit=-1;if(pts!=null){pts=Math.round(pts);RK_T.forEach((x
 const rkOf=(k,m,pts)=>rkTbl(pts);
 function mgRuleEl(){const h=app.querySelector(".card > .row");const r=h&&h.nextElementSibling;return r&&r.classList.contains("mute")?r:null}
 const mgHowT=t=>t+'　<span style="white-space:nowrap">遊び方</span>';  /* 「遊び方」の途中で折り返さない */
-function mgRuleChip(){const r=mgRuleEl();if(!r||!MG)return;const t=MG.title,ru=MG.rule;r.outerHTML=`<div style="display:flex;gap:6px;margin:6px 0"><button class="ibtn wide" style="flex:1;margin:0" onclick="infoPop({title:MG?mgHowT(MG.title):'',body:MG?MG.rule:''})">？ 遊び方</button><button class="ibtn wide mgQuitB" style="margin:0;border-color:#8a7a5a;color:#d8c8a8;background:transparent" onclick="mgQuit()">やめる</button></div>`}
+function mgRuleChip(){const r=mgRuleEl();if(!r||!MG)return;const t=MG.title,ru=MG.rule;r.outerHTML=`<div style="display:flex;gap:6px;margin:6px 0"><button class="ibtn wide" style="flex:1;margin:0" onclick="MG&&MG.tut?tutPop({k:MG.tut,title:MG.title,body:MG.rule}):infoPop({title:MG?mgHowT(MG.title):'',body:MG?MG.rule:''})">？ 遊び方</button><button class="ibtn wide mgQuitB" style="margin:0;border-color:#8a7a5a;color:#d8c8a8;background:transparent" onclick="mgQuit()">やめる</button></div>`}
 /* とちゅうでやめる（2026-12-25 運営）：その回は使ったことにし、石・腕前は0。きょうの勝負は0点で記録 */
 function mgQuit(){if(!MG||MG._fin||MG._gate||MG.ended)return;const m=MG;infoPop({title:"確認",body:`<p class="center">やめますか？<br>この回は使ったことになり、石は0です。</p>`,btn:"やめる",onClose:()=>{if(MG!==m||m._fin||m._gate||m.ended)return;m._fin=1;m.ended=1;mgClear();window.__pts=null;
   if(m.test)return tstEnd(0,0);if(m.shobu)return shobuEnd(0,0);MG=null;hd();if(m.home)return secOpen("mini");if(m.i>=0&&S.town[m.i])return lotTap(m.i);home()},back:()=>{},backT:"つづける"})}

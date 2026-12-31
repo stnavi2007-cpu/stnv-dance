@@ -1,0 +1,2 @@
+import {browser,rec} from './lib.mjs';const G=Object.assign({},...await Promise.all(process.argv[2].split(',').map(f=>import('./'+f+'.mjs').then(m=>m.default))));const only=process.argv[3]?process.argv[3].split(','):Object.keys(G);
+const b=await browser();const Q=only.slice();await Promise.all([0,1,2,3].map(async()=>{for(let k;k=Q.shift();)try{await rec(b,k,G[k])}catch(e){console.log('NG',k,e.message.slice(0,300))}}));await b.close()
