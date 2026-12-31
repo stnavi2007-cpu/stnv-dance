@@ -1284,7 +1284,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-662・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-663・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -8333,8 +8333,14 @@ async function kwPop(force,day){const r=dayRec(),old=()=>{shobuResPop();setTimeo
   Promise.all([im.decode?im.decode().catch(()=>{}):0,css.then(()=>document.fonts&&document.fonts.load?document.fonts.load("20px KwFude",txt).catch(()=>{}):0)]).then(show);setTimeout(show,2500)}
 /* 号外（2026-12-30 運営「新たな装填は号外で宣伝した方がいい。一回表示されるだけで二度と出ない」）：新しい機能を入れたら GG の先頭に1件足す。1人1回だけ・till まで。
    絵入りの紙は hyakumangoku_img/kw/gg_*.webp（tools/gogai で作る）。id は変えない（見た印に使う） */
-const GG=[{id:"hj",pv:1,from:"2026-12-31",till:"2027-01-14",im:"gg_1231.webp?v=1231a",a:"果たし状をストーリーへ！",
-  rw:()=>[`挑まれるたび <b>+${f1(ECN(HS_PT.try))}石</b>`,`返り討ちで さらに <b>+${f1(ECN(HS_PT.win))}石</b>と<b>1勝</b>`,`はじめての人が3日遊ぶと <b>+${fmt(ECN(inviteReward(1)))}石</b>`],t:"不正は AIが きびしく見張っています",
+const GG=[{id:"hj",pv:1,from:"2026-12-31",till:"2027-01-14",im:"gg_1231.webp?v=1231b",h:560,a:"果たし状をストーリーへ！",
+  /* [上からの位置, 字の大きさ, 文, 左ぞろえ] 2026-12-31 運営「絵を小さく・説明をもう少し」「はじめての人が ← リンクから入って遊んでくれた人が、じゃないとわからない」 */
+  ln:()=>[[236,15,"インスタのストーリーに載せると"],[256,15,"見た人が リンクから挑戦できます"],
+   [287,16,`① だれかが挑戦すると <b>+${f1(ECN(HS_PT.try))}石</b>`,1],
+   [313,16,`② あなたが勝つと さらに <b>+${f1(ECN(HS_PT.win))}石</b>`,1],[334,14,"勝ち数も1つ増えて 番付が上がる",2],
+   [362,16,"③ リンクから入って はじめた人が",1],[383,16,`3日遊んでくれたら 1人 <b>+${fmt(ECN(inviteReward(1)))}石</b>`,2],
+   [413,12.5,`①と②の石は 合わせて1日${ECN(BTL_CAP)}石まで`],[430,12.5,"ストーリーは クイズと札で 24時間に1回ずつ"],
+   [455,14,"<b>不正は AIが きびしく見張っています</b>"]],
   go2:[["10問クイズ",()=>hsMake()],["札バトル",()=>fbMake()]]},
  {id:"yb",from:"2026-12-30",till:"2027-01-12",im:"gg_1230.webp?v=1230b",a:"インスタのストーリーで",b:"仲間をよべます",c:()=>`3日遊んでくれたら 1人 +${fmt(ECN(inviteReward(1)))}石`,go:"仲間をよぶ",fn:()=>ybMake()}];
 const ggNext=()=>GG.find(g=>(!g.pv||HQ_PREV)&&today()>=g.from&&today()<=g.till&&!(S.gg&&S.gg[g.id]));
@@ -8343,8 +8349,8 @@ function ggPop(force,n){n=n||0;if(!force&&!GG_ON)return;const g=force?GG[0]:ggNe
   const wait=()=>{clearTimeout(ggPop.t);ggPop.t=setTimeout(()=>ggPop(0,n+1),700)},busy=()=>{const c=$("#ipop");return (c&&!c.classList.contains("out"))||HG||HGP||playing()||KW_B||document.querySelector("#ykO")||(kwOn()&&!dayRec().kwP&&n<20)};
   if(!force&&busy())return wait();GG_B=1;
   const L=(y,h,fs,c,b,st)=>`<div class="z c ${c}" style="left:27px;top:${y}px;width:304px;height:${h}px;font-size:${fs}px;${st||""}"><span>${b}</span></div>`;
-  const ov=document.createElement("div");ov.className="kwO";ov.id="ipop";ov.innerHTML=`<div class="kwS" role="dialog" aria-label="号外"><div class="kwP ggP" style="height:500px;--gg:url(hyakumangoku_img/kw/${g.im})"><div>${g.rw?L(290,28,21.5,"r",g.a)+g.rw().map((t,i)=>L(319+i*25,24,16.5,"rw",t)).join("")+L(396,22,15,"",g.t)+`<div class="z c w g2" style="left:27px;top:424px;width:304px;height:48px;font-size:20px">${g.go2.map((q,i)=>`<span class="go" data-i="${i}">${q[0]} ▶</span>`).join("")}</div>`:`${L(291,28,22,"",g.a)}${L(330,52,41,"r",g.b,"-webkit-text-stroke-width:1px")}${L(390,28,16.5,"",g.c())}${L(424,48,25,"w go",g.go+" ▶")}`}</div></div><button class="kwX" aria-label="閉じる">✕</button></div>`;
-  const fit=()=>{const z=Math.min(1.25,(innerWidth-20)/358,(innerHeight-28)/500),b=ov.querySelector(".kwS");b.style.width=358*z+"px";b.style.height=500*z+"px";ov.querySelector(".kwP").style.transform=`scale(${z})`};
+  const H=g.h||500,ov=document.createElement("div");ov.className="kwO";ov.id="ipop";ov.innerHTML=`<div class="kwS" role="dialog" aria-label="号外"><div class="kwP ggP" style="height:${H}px;--gg:url(hyakumangoku_img/kw/${g.im})"><div>${g.ln?L(204,30,22.5,"r",g.a)+g.ln().map(q=>L(q[0],22,q[1],"rw",q[2],q[3]?`justify-content:flex-start;padding-left:${q[3]===2?36:14}px`:"")).join("")+`<div class="z c w g2" style="left:27px;top:${H-76}px;width:304px;height:48px;font-size:20px">${g.go2.map((q,i)=>`<span class="go" data-i="${i}">${q[0]} ▶</span>`).join("")}</div>`:`${L(291,28,22,"",g.a)}${L(330,52,41,"r",g.b,"-webkit-text-stroke-width:1px")}${L(390,28,16.5,"",g.c())}${L(424,48,25,"w go",g.go+" ▶")}`}</div></div><button class="kwX" aria-label="閉じる">✕</button></div>`;
+  const fit=()=>{const z=Math.min(1.25,(innerWidth-20)/358,(innerHeight-28)/H),b=ov.querySelector(".kwS");b.style.width=358*z+"px";b.style.height=H*z+"px";ov.querySelector(".kwP").style.transform=`scale(${z})`};
   const close=()=>{if(ov._cl)return;ov._cl=1;removeEventListener("resize",fit);ov.classList.add("out");setTimeout(()=>ov.remove(),170);document.body.classList.remove("ipon");if(HGL&&!HG)setTimeout(maybeHagure,300)};
   ov.addEventListener("click",e=>{{const q=e.target.closest(".go");if(q){close();(g.go2?g.go2[+q.dataset.i][1]:g.fn)();return}}if(e.target===ov||e.target.closest(".kwX"))close()});
   if(!document.getElementById("kwF")){const l=document.createElement("link");l.id="kwF";l.rel="stylesheet";l.href="hyakumangoku_img/kw/f/fude.css?v=1229b";document.head.appendChild(l)}
@@ -8352,7 +8358,7 @@ function ggPop(force,n){n=n||0;if(!force&&!GG_ON)return;const g=force?GG[0]:ggNe
   /* 紙の絵が届かないときは出さず、見た印も付けない（次にホームを開いたときにもう一度） */
   const show=()=>{if(sh)return;sh=1;GG_B=0;if(!im.naturalWidth)return;if(!force&&(VIEW!=="home"||busy()))return void(VIEW==="home"&&wait());if(force)$("#ipop")?.remove();fit();document.body.appendChild(ov);document.body.classList.add("ipon");addEventListener("resize",fit);if(!force){(S.gg=S.gg||{})[g.id]=1;save()}};
   const ld=new Promise(o=>{im.onload=im.onerror=o});im.src="hyakumangoku_img/kw/"+g.im;
-  Promise.all([ld,css.then(()=>document.fonts&&document.fonts.load?document.fonts.load("20px KwFude",g.rw?g.a+g.rw().join("")+g.t+g.go2.map(q=>q[0]).join(""):g.a+g.b+g.c()+g.go).catch(()=>{}):0)]).then(show);setTimeout(show,6000)}
+  Promise.all([ld,css.then(()=>document.fonts&&document.fonts.load?document.fonts.load("20px KwFude",g.ln?g.a+g.ln().map(q=>q[2]).join("")+g.go2.map(q=>q[0]).join(""):g.a+g.b+g.c()+g.go).catch(()=>{}):0)]).then(show);setTimeout(show,6000)}
 const GG_ON=true;/* 2026-12-30 運営「よろしく」で本番へ。止めるときは false。号外は新しい遊び・機能が増えたときだけ */
 /* 新ゲーム追加！のお知らせ（2026-12-29 運営「新ゲーム追加！って告知したい！」）：12/30〜1/5に、1人1回だけ */
 function newGamePop(){const t=today();if(S.nwTg||!S.lock||VIEW!=="home"||t<TG_DAY||t>"2027-01-05")return;S.nwTg=1;save();const go=miniToday().k==="toshi"&&!miniDone();
