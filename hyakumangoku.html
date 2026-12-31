@@ -1284,7 +1284,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-664・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-665・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -7230,11 +7230,13 @@ function copySync(t){const ta=document.createElement("textarea");ta.value=t;ta.s
 /* 2026-12-31 運営「一度載せたら24時間はアップできないシステムになってない。連発を防げ」：iPhoneは、インスタへ移って載せても、もどると「とちゅうでやめた」の返事（AbortError）を返すことがあり、そのたびに24時間の印が消えていた。
    → 共有の画面を開いたあとにゲームの画面が隠れた（＝ほかのアプリへ移った）ら「載せた」とみなし、印を残す。隠れないまま閉じたときだけ、また出せる */
 let SH_HID=0,SH_P=null;document.addEventListener("visibilitychange",()=>{if(document.hidden)SH_HID=Date.now()});addEventListener("pagehide",()=>{SH_HID=Date.now()});
-function shEnd(t0,undo,done){SH_P=()=>{SH_P=null;clearTimeout(shEnd.t);if(SH_HID>=t0){if(done)done()}else undo()};clearTimeout(shEnd.t);shEnd.t=setTimeout(()=>SH_P&&SH_P(),2500)}
+/* 共有の画面を開いたら先に鍵をかけ、すぐ（5秒より短く）閉じた時だけ外す。共有の画面の中でインスタに載せると、画面が隠れないまま「中止」の返事が来ることがあるため（2026-12-31 運営「ストーリー連発 直った？ まだできそう」） */
+function shEnd(t0,undo,done){const el=Date.now()-t0;SH_P=()=>{SH_P=null;clearTimeout(shEnd.t);if(SH_HID>=t0||el>=5000){if(done)done()}else undo()};clearTimeout(shEnd.t);shEnd.t=setTimeout(()=>SH_P&&SH_P(),2500)}
 /* 画像だけを共有・保存するときも同じ決まり */
+function shMk(h,up0){return v=>{if(HQ_PREV)return;const st=h?hsSt():fbSt(),k=h?HS_MK:FB_MK,m=k&&st.mine[k.id];if(v){st.upAt=Date.now();if(m)m.sent=1}else{if(up0)st.upAt=up0;else delete st.upAt;if(m)delete m.sent}save();document.querySelectorAll("#hsImg .share").forEach(x=>x.classList.toggle("shNo",!!v))}}
 function shareImgOnly(h,blob,name,done){if(SH_P)SH_P();if(!blob)return toast("画像をつくっています");if(upLock(h))return toast(upTxt(h));const f=new File([blob],name,{type:"image/png"});
-  if(!(navigator.canShare&&navigator.canShare({files:[f]})))return toast("画像を長押しして保存してください");const t0=Date.now();navigator.share({files:[f]}).then(done).catch(e=>{if(e&&e.name==="AbortError")shEnd(t0,()=>{},done)})}
-function storyShare(blob,name,link,btn,done){if(SH_P)SH_P();const h=btn==="hsStoryB",up0=(h?hsSt():fbSt()).upAt;if(upLock(h))return toast(upTxt(h));const mk=v=>{if(HQ_PREV)return;const st=h?hsSt():fbSt(),k=h?HS_MK:FB_MK,m=k&&st.mine[k.id];if(v){st.upAt=Date.now();if(m)m.sent=1}else{if(up0)st.upAt=up0;else delete st.upAt;if(m)delete m.sent}save();document.querySelectorAll("#hsImg .share").forEach(x=>x.classList.toggle("shNo",!!v))};if(!blob)return toast("画像をつくっています");const b=document.getElementById(btn),again=b&&b.dataset.cp==="1";
+  if(!(navigator.canShare&&navigator.canShare({files:[f]})))return toast("画像を長押しして保存してください");const t0=Date.now(),mk=shMk(h,(h?hsSt():fbSt()).upAt);mk(1);navigator.share({files:[f]}).then(done).catch(e=>{if(e&&e.name==="AbortError")return shEnd(t0,()=>mk(0),done);mk(0);toast("もう一度ボタンを押してください")})}
+function storyShare(blob,name,link,btn,done){if(SH_P)SH_P();const h=btn==="hsStoryB",up0=(h?hsSt():fbSt()).upAt;if(upLock(h))return toast(upTxt(h));const mk=shMk(h,up0);if(!blob)return toast("画像をつくっています");const b=document.getElementById(btn),again=b&&b.dataset.cp==="1";
   if(!again){const ok=copySync(link);if(b)b.dataset.cp=ok?"1":"";if(!ok)try{navigator.clipboard&&navigator.clipboard.writeText(link).then(()=>{if(b)b.dataset.cp="1"}).catch(()=>{})}catch(e){}}
   const f=new File([blob],name,{type:"image/png"});
   if(!(navigator.canShare&&navigator.canShare({files:[f]})))return toast("画像を長押しして保存し、インスタに載せてください（リンクはコピーしました）");
