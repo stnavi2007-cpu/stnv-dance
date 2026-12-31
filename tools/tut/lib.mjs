@@ -10,15 +10,19 @@ export async function rec(b,key,spec){const p=await(await b.newContext({viewport
  for(let i=0;i<4;i++){await run(200,100);await p.waitForTimeout(150)}
  await p.evaluate(()=>[...document.querySelectorAll('#ipop .ipok,button')].find(b=>b.offsetParent&&/^(はじめる|始める|スタート)$/.test(b.textContent.trim()))?.click());
  for(let i=0;i<60;i++){await run(100,50);await p.waitForTimeout(40);if(i>3&&await p.evaluate(k=>k.startsWith('N_')?!!(typeof NT!=='undefined'&&NT.busy&&NT.busy()):!document.querySelector('.mgGo')&&!MG_HOLD,key).catch(()=>false))break}
- await p.waitForTimeout(300);
- const F=[];let fx=300,fy=600,vis=0,dn=0;fs.mkdirSync(`fr/${key}`,{recursive:true});for(const f of fs.readdirSync(`fr/${key}`))fs.unlinkSync(`fr/${key}/${f}`);
- const C={p,F,key,
-  async snap(ms=100,o={}){const n=String(F.length).padStart(3,'0');await p.screenshot({path:`fr/${key}/${n}.png`});F.push({n,x:fx,y:fy,v:vis,d:dn,ms,...o})},
-  async wait(ms,o={}){for(let t=0;t<ms;t+=100){await p.clock.runFor(100);await C.snap(100,o)}},
+ await p.waitForTimeout(300);await p.clock.pauseAt(new Date(await p.evaluate(()=>Date.now())+60));/* ここから時間を止め、撮るごとに少しずつ進める（止めないと本当の時間が流れ、撮る間に絵が動く） */
+ const F=[];let fx=300,fy=600,vis=0,dn=0,mk=null,tr=null;const Z=()=>C.spd;fs.mkdirSync(`fr/${key}`,{recursive:true});for(const f of fs.readdirSync(`fr/${key}`))fs.unlinkSync(`fr/${key}/${f}`);
+ const C={p,F,key,spd:1,marks:[],async skip2(ms){await p.clock.runFor(ms)},/* 進み方：1＝本物の速さ・.4＝4割のゆっくり */mark(f){mk=f},async adv(ms){let r=ms*Z();while(r>0){const q=Math.min(20,r);await p.clock.runFor(Math.max(1,Math.round(q)));r-=q}},hold(ms){F[F.length-1].ms+=ms},
+  async snap(ms=100,o={}){const n=String(F.length).padStart(3,'0');await p.screenshot({path:`fr/${key}/${n}.png`});F.push({n,x:fx,y:fy,v:vis,d:dn,ms,t:tr,m:C.marks||[],...o})},
+  async wait(ms,o={}){for(let t=0;t<ms;t+=100){await C.adv(100);await C.snap(100,o)}},
   async skip(ms){await run(ms)},
   async at(sel,i=0,ox=.5,oy=.5){return p.evaluate(([s,i,ox,oy])=>{const R=s.startsWith('NT:')?NT._root():document,e=R.querySelectorAll(s.replace('NT:',''))[i],q=e.getBoundingClientRect();return [q.left+q.width*ox,q.top+q.height*oy]},[sel,i,ox,oy])},
-  async move(q,ms=300){const [x,y]=q,x0=vis?fx:x+60,y0=vis?fy:y+90;vis=1;const n=Math.max(1,Math.round(ms/100));for(let k=1;k<=n;k++){const u=k/n,e=u<.5?2*u*u:1-(2-2*u)**2/2;fx=x0+(x-x0)*e;fy=y0+(y-y0)*e;if(dn)await p.mouse.move(fx,fy);await p.clock.runFor(100);await C.snap(100)}},
+  async move(q,ms=300){const [x,y]=q,x0=vis?fx:x+60,y0=vis?fy:y+90;vis=1;const n=Math.max(1,Math.round(ms/100));for(let k=1;k<=n;k++){const u=k/n,e=u<.5?2*u*u:1-(2-2*u)**2/2;fx=x0+(x-x0)*e;fy=y0+(y-y0)*e;if(dn)await p.mouse.move(fx,fy);await C.adv(100);await C.snap(100)}},
   async tap(q,ms=300,after=200){await C.move(q,ms);dn=1;await p.mouse.move(fx,fy);await p.mouse.down();await C.snap(80);await p.mouse.up();await p.clock.runFor(60);await p.waitForTimeout(30);await C.snap(80);dn=0;await C.wait(after)},
+  async slowTap(q,ms=700,spin=900,rest=500){await C.move(q,ms);C.hold(250);dn=1;await p.mouse.move(fx,fy);await p.mouse.down();await C.snap(200);await p.mouse.up();await p.waitForTimeout(30);dn=1;await C.wait(200);dn=0;await C.wait(spin-200);C.hold(rest)},
+  async slowDrag(pts,n=12,o={}){await C.move(pts[0],o.pre||700);C.hold(o.h??350);dn=1;await p.mouse.move(fx,fy);await p.mouse.down();await C.snap(150);const a=pts[0],b=pts[1];for(let k=1;k<=n;k++){for(let t=1;t<=2;t++){const u=(k-1+t/2)/n;fx=a[0]+(b[0]-a[0])*u;fy=a[1]+(b[1]-a[1])*u;await p.mouse.move(fx,fy);await C.adv(50)}await C.snap(100)}await p.mouse.up();dn=0;await C.adv(20);await C.snap(100);await C.wait(o.after??900)},
+  /* 画面はそのまま、指だけを動かす（終わってから本当の操作をする）。t0＝跡の始まり */
+  async ghost(a,b,n=9,o={}){await C.move(a,o.pre||700);C.hold(o.h??400);dn=1;tr=a;await C.snap(150);for(let k=1;k<=n;k++){const u=k/n;fx=a[0]+(b[0]-a[0])*u;fy=a[1]+(b[1]-a[1])*u;await C.snap(90)}C.hold(o.end??500);dn=0;tr=null},
   async drag(pts,ms=600,pre=250,after=200){await C.move(pts[0],pre);dn=1;await p.mouse.move(fx,fy);await p.mouse.down();await C.snap(80);const L=[];let tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(d);tot+=d}for(let i=1;i<pts.length;i++){const n=Math.max(1,Math.round(ms*L[i-1]/tot/100));const a=pts[i-1],b=pts[i];for(let k=1;k<=n;k++){for(let s=1;s<=3;s++){const u=(k-1+s/3)/n;fx=a[0]+(b[0]-a[0])*u;fy=a[1]+(b[1]-a[1])*u;await p.mouse.move(fx,fy);await p.clock.runFor(33)}await C.snap(100)}}await p.mouse.up();await p.clock.runFor(60);dn=0;await C.snap(80);await C.wait(after)},
   hide(){vis=0},ev(f,a){return p.evaluate(f,a)}};
  const clip=await spec.run(C);await p.waitForTimeout(50);

@@ -18,6 +18,21 @@ def enc(k):
     f0,f1=m.get('trim') or (0,len(m['F']))
     for f in m['F'][f0:f1]:
         im=Image.open(f"fr/{k}/{f['n']}.png").convert('RGB').crop((round(l*D),round(t*D),round(r*D),round(b*D))).resize((w,h),Image.LANCZOS).convert('RGBA')
+        for a in f.get('m') or []:
+            x=(a['x']-l)*D*sc;y=(a['y']-t)*D*sc;q=a['r']*D*sc;o=Image.new('RGBA',im.size,(0,0,0,0));d=ImageDraw.Draw(o);wd=max(5,round(q*.16));c=(40,170,70,255) if a['ok'] else (225,45,35,255)
+            if a['ok']:
+                d.ellipse((x-q,y-q,x+q,y+q),outline=(255,255,255,255),width=wd+6);d.ellipse((x-q+3,y-q+3,x+q-3,y+q-3),outline=c,width=wd)
+            else:
+                z=q*.8
+                for col,w2 in(((255,255,255,255),wd+8),(c,wd+1)):
+                    for s1 in(1,-1):d.line((x-z,y-z*s1,x+z,y+z*s1),fill=col,width=w2)
+            im=Image.alpha_composite(im,o)
+        if f.get('t'):
+            a=((f['t'][0]-l)*D*sc,(f['t'][1]-t)*D*sc);z=((f['x']-l)*D*sc,(f['y']-t)*D*sc);o=Image.new('RGBA',im.size,(0,0,0,0));d=ImageDraw.Draw(o)
+            for col,w2 in(((90,60,10,150),26),((255,214,70,235),17)):
+                d.line((a,z),fill=col,width=w2)
+                for q in(a,z):d.ellipse((q[0]-w2/2,q[1]-w2/2,q[0]+w2/2,q[1]+w2/2),fill=col)
+            im=Image.alpha_composite(im,o)
         if f['v']:
             x=(f['x']-l)*D*sc;y=(f['y']-t)*D*sc;u=hs/80
             if f['d']:
@@ -29,7 +44,7 @@ def enc(k):
         else:ims.append(im);du.append(f['ms'])
     du[-1]+=700
     p=OUT+k+'.webp';ims[0].save(p,save_all=True,append_images=ims[1:],duration=du,loop=0,quality=50,method=4,minimize_size=False,kmax=40)
-    n=6;ix=[round(i*(len(ims)-1)/(n-1)) for i in range(n)];s=Image.new('RGB',(330*n,round(330*h/w)))
+    n=10;ix=[round(i*(len(ims)-1)/(n-1)) for i in range(n)];s=Image.new('RGB',(330*n,round(330*h/w)))
     for i,j in enumerate(ix):s.paste(ims[j].resize((330,round(330*h/w))),(330*i,0))
     s.save(f'/home/claude/chk/tut/see_{k}.png');print(k,(w,h),len(ims),'コマ',sum(du)/1000,'秒',os.path.getsize(p)//1024,'KB')
 for k in sys.argv[1:]:enc(k)
