@@ -1286,7 +1286,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-675・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-676・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -6367,9 +6367,9 @@ async function kzBestGo(){const z=kzSt(),BG=bgSet(),own=Object.keys(z.own).filte
     C=await cut(C,Y,400,8,84,92);C=await cut(C,Y,1000,8,92,98);
     const B=C[0],cur=z.deck.length===3&&z.x&&!BG.has(z.x)&&!z.deck.some(d=>BG.has(d))?win({d:z.deck,x:z.x},Y,1000):-1;
     if(z.deck.join()+"/"+z.x!==deck0)return;/* 計算中に編成が変わったら、上書きしない */
-    if(cur>=0&&B.w-cur<=20)return toast(cur>=B.w?`今の組が最強です（1000戦で勝ち${cur}）`:`今の組のままでOK（1000戦で勝ち${cur}）`);
-    z.deck=[...B.d];z.x=B.x;save();if($("#kzBestB")){KZD={d:[...B.d],x:B.x,m:"d"};kzDeck()}toast(cur>=0?`もっと強い組に！（勝ち${cur}→${B.w}）`:`最強の組にしました（1000戦で勝ち${B.w}）`)}
-  finally{const b2=$("#kzBestB");if(b2){b2.disabled=false;b2.textContent="⚡ 最強の組み合わせ"}}}
+    if(cur>=0&&B.w-cur<=20)return toast(cur>=B.w?`今の組がほぼ最強です（1000戦で勝ち${cur}）`:`今の組のままでOK（1000戦で勝ち${cur}）`);
+    z.deck=[...B.d];z.x=B.x;save();if($("#kzBestB")){KZD={d:[...B.d],x:B.x,m:"d"};kzDeck()}toast(cur>=0?`もっと強い組に！（勝ち${cur}→${B.w}）`:`ほぼ最強の組にしました（1000戦で勝ち${B.w}）`)}
+  finally{const b2=$("#kzBestB");if(b2){b2.disabled=false;b2.textContent="⚡ ほぼ最強の組み合わせ"}}}
 /* ---------- 編成 ---------- */
 let KZD=null;
 function kzDeckInfo(d,x){const all=[...d,...(x?[x]:[])];if(d.length<3)return "";const z=kzSt(),gd=id=>!!(z.own[id]&&z.own[id].gold),Sd=kzSide(d,x,id=>kzStar(id),gd,false,fdMine(),abSnap()),spd=Sd.spd,card=all.reduce((a,id)=>a+kzStats(id,kzStar(id),gd(id)).spd,0),plus=spd-card;/* 2026-11-22 運営「速さの合計48？」：札に出ている速さの合計＋補佐・戦場の上乗せで、戦いで先手を決める数字と同じにする */
@@ -6386,7 +6386,7 @@ function kzDeck(){abar.className="abar";setTimeout(kzNwSeen,0);const z=kzSt();KZ
    <div id="kzFD">${fdSlot()}</div>
    <div id="kzDI">${kzDeckInfo(D.d,D.x)}</div>
    <button class="pri" id="kzDB" style="width:100%" ${D.d.length===3?"":"disabled"} onclick="kzSt().deck=[...KZD.d];kzSt().x=KZD.x;save();toast('編成を決めた');KZD=null;kzHomeGo()">この編成で決める</button>
-   <button id="kzBestB" style="width:100%;margin-top:6px" onclick="kzBestGo()">⚡ 最強の組み合わせ</button>
+   <button id="kzBestB" style="width:100%;margin-top:6px" onclick="kzBestGo()">⚡ ほぼ最強の組み合わせ</button>
    <div class="mute" id="kzDH" style="font-size:12px;margin-top:6px">${kzDeckHint(D)}</div>
    ${kzSoBar("kzDeck()")}<div class="kzGrid" id="kzDG" style="margin-top:8px">${own.map(id=>`<div class="kzPickW${D.d.includes(id)||D.x===id?" on":""}${BG.has(id)?" bg":""}" data-id="${id}">${kzCard(id,{tap:`kzDTap('${id}')`})}<small class="kzSuS"${D.m==="x"?"":" hidden"}>${kzSuT(KZM[id],kzStar(id))}</small><small class="kzSkS"${D.m==="d"?"":" hidden"}>${kzSkT(KZM[id])}</small><i class="kzEnB" data-noruby${kzEnHit(id,D)?"":" hidden"}>縁</i></div>`).join("")}</div></div>
    <button class="backb" onclick="KZD=null;navBack()">${YA("l")} もどる</button>`}
