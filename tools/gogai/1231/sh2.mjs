@@ -1,0 +1,2 @@
+import {createRequire} from 'module';const r=createRequire('/tmp/hs/');let pw;try{pw=r('playwright')}catch{pw=r('playwright-core')}
+const b=await pw.chromium.launch();const p=await b.newPage();for(const [n,h] of [['nb',800],['jo',900]]){await p.setViewportSize({width:300,height:h});await p.goto(`file:///tmp/gg2/${n}.html`);await p.waitForTimeout(700);await p.screenshot({path:n+'.png'})}await b.close()

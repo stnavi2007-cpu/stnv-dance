@@ -1175,7 +1175,7 @@ html,body{touch-action:manipulation}/* 2回タップで画面が拡大されて�
 .kwP{position:absolute;left:0;top:0;width:358px;height:650px;transform-origin:0 0}
 .kwP>div{position:absolute;inset:0;background:url(hyakumangoku_img/kw/kw_kami.webp?v=1229a) 0 0/100% 100% no-repeat;filter:drop-shadow(0 14px 22px rgba(0,0,0,.6));animation:kwIn .5s cubic-bezier(.2,.8,.3,1)}
 .kwP b,.kwP i,.kwP span{font-weight:400;font-style:normal}
-.ggP>div{background-image:var(--gg)}.ggP .go{cursor:pointer}.ggP .r .frt{font-size:.25em}.kwP .z{position:absolute;color:#211914;font-family:KwFude,"Hiragino Mincho ProN","Noto Serif CJK JP",serif;-webkit-text-stroke:.35px currentColor;line-height:1.05}
+.shNo{pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;opacity:.55}.ggP>div{background-image:var(--gg)}.ggP .g2{display:flex;gap:2px}.ggP .g2>span{flex:1;border-left:2px solid rgba(251,238,208,.55);display:flex;height:34px;align-items:center;justify-content:center}.ggP .g2>span:first-child{border:0}.ggP .rw b{color:#a02a1c;font-weight:900;font-size:1.22em}.ggP .go{cursor:pointer}.ggP .r .frt{font-size:.25em}.kwP .z{position:absolute;color:#211914;font-family:KwFude,"Hiragino Mincho ProN","Noto Serif CJK JP",serif;-webkit-text-stroke:.35px currentColor;line-height:1.05}
 .kwP .v{writing-mode:vertical-rl;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;word-break:break-all}
 .kwP .c{display:flex;align-items:center;justify-content:center;white-space:nowrap}
 .kwP .r{color:#a02a1c;font-weight:900}.kwP .r span{font-weight:900}
@@ -1284,7 +1284,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-661・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-662・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -7198,7 +7198,7 @@ function hsSentToday(){return upLock(1)>0}
 /* 戦歴はいつでも見られるように（2026-12-26 運営「10問クイズの戦歴はどこで見れる？」→「やれ」）。十問をといていない日も、戦歴の箱だけは出す */
 const hsAny=()=>{const s=hsSt(),n=o=>o.w+o.l+(o.d||0);return n(s.rec)+n(s.def)>0};
 function hsHomeBtn(){if(!dayRec().quiz)return btlBox(hsSt(),1);return (hsSentToday()?`<button style="width:100%;margin-top:8px" disabled>📷 ${upTxt(1)}</button><button class="gold" style="width:100%;margin-top:8px" onclick="hsMake()">LINE・DMで送る</button>`:`<button class="gold" style="width:100%;margin-top:8px;font-size:14.5px;letter-spacing:-.02em;white-space:nowrap;padding-left:4px;padding-right:4px" onclick="hsMake()">📷 10問クイズをInstagramのストーリーに出す</button>`)+btlBox(hsSt(),1)}
-const storyDone=id=>{if(HQ_PREV)return;const b=document.getElementById(id);if(b){b.disabled=true;b.className="";b.innerHTML="📷 "+upTxt(id==="hsStoryB");document.querySelectorAll(".upIm").forEach(x=>x.disabled=true)}};
+const storyDone=id=>{if(HQ_PREV)return;const b=document.getElementById(id);if(b){b.disabled=true;b.className="";b.innerHTML="📷 "+upTxt(id==="hsStoryB");document.querySelectorAll(".upIm").forEach(x=>x.disabled=true);document.querySelectorAll("#hsImg .share").forEach(x=>x.classList.add("shNo"))}};
 function hsSent(){const mi=HS_MK&&hsSt().mine[HS_MK.id];if(mi)mi.sent=1;if(!upLock(1)||!hsSt().upAt)hsSt().upAt=Date.now();save();storyDone("hsStoryB")}
 function hsQuizBtns(){return `<button class="gold" style="margin-top:10px;width:100%" onclick="hsMake()">${IC("katana")} 自分の10問クイズをつくる</button>`}
 
@@ -7227,12 +7227,19 @@ function copySync(t){const ta=document.createElement("textarea");ta.value=t;ta.s
   let ok=false;try{ta.focus();ta.select();ta.setSelectionRange(0,t.length);ok=document.execCommand("copy")}catch(e){}ta.remove();return ok}
 /* ストーリーは24時間に1回（はじめは1日1回・同じ日に24時間へ。2026-12-30 運営「果たし状は1日に何回も出せる状態。直した方がいい」）：共有の画面が開いた時点で「出しました」にする。インスタへ移ったまま「送り終わった」の返事が来ないと、灰色にならず何回でも出せていた。
    送らずに閉じたとき（AbortError）と、開けなかったときだけ元にもどす＝とちゅうでやめたら、また出せる（11/25の決まりのまま）。LINE・DMは相手を選んで送るものなので止めない（中身は1日1通で同じ・同じ人が挑めるのは1日1回） */
-function storyShare(blob,name,link,btn,done){const h=btn==="hsStoryB",up0=(h?hsSt():fbSt()).upAt;if(upLock(h))return toast(upTxt(h));const mk=v=>{if(HQ_PREV)return;const st=h?hsSt():fbSt(),k=h?HS_MK:FB_MK,m=k&&st.mine[k.id];if(v){st.upAt=Date.now();if(m)m.sent=1}else{if(up0)st.upAt=up0;else delete st.upAt;if(m)delete m.sent}save()};if(!blob)return toast("画像をつくっています");const b=document.getElementById(btn),again=b&&b.dataset.cp==="1";
+/* 2026-12-31 運営「一度載せたら24時間はアップできないシステムになってない。連発を防げ」：iPhoneは、インスタへ移って載せても、もどると「とちゅうでやめた」の返事（AbortError）を返すことがあり、そのたびに24時間の印が消えていた。
+   → 共有の画面を開いたあとにゲームの画面が隠れた（＝ほかのアプリへ移った）ら「載せた」とみなし、印を残す。隠れないまま閉じたときだけ、また出せる */
+let SH_HID=0,SH_P=null;document.addEventListener("visibilitychange",()=>{if(document.hidden)SH_HID=Date.now()});addEventListener("pagehide",()=>{SH_HID=Date.now()});
+function shEnd(t0,undo,done){SH_P=()=>{SH_P=null;clearTimeout(shEnd.t);if(SH_HID>=t0){if(done)done()}else undo()};clearTimeout(shEnd.t);shEnd.t=setTimeout(()=>SH_P&&SH_P(),2500)}
+/* 画像だけを共有・保存するときも同じ決まり */
+function shareImgOnly(h,blob,name,done){if(SH_P)SH_P();if(!blob)return toast("画像をつくっています");if(upLock(h))return toast(upTxt(h));const f=new File([blob],name,{type:"image/png"});
+  if(!(navigator.canShare&&navigator.canShare({files:[f]})))return toast("画像を長押しして保存してください");const t0=Date.now();navigator.share({files:[f]}).then(done).catch(e=>{if(e&&e.name==="AbortError")shEnd(t0,()=>{},done)})}
+function storyShare(blob,name,link,btn,done){if(SH_P)SH_P();const h=btn==="hsStoryB",up0=(h?hsSt():fbSt()).upAt;if(upLock(h))return toast(upTxt(h));const mk=v=>{if(HQ_PREV)return;const st=h?hsSt():fbSt(),k=h?HS_MK:FB_MK,m=k&&st.mine[k.id];if(v){st.upAt=Date.now();if(m)m.sent=1}else{if(up0)st.upAt=up0;else delete st.upAt;if(m)delete m.sent}save();document.querySelectorAll("#hsImg .share").forEach(x=>x.classList.toggle("shNo",!!v))};if(!blob)return toast("画像をつくっています");const b=document.getElementById(btn),again=b&&b.dataset.cp==="1";
   if(!again){const ok=copySync(link);if(b)b.dataset.cp=ok?"1":"";if(!ok)try{navigator.clipboard&&navigator.clipboard.writeText(link).then(()=>{if(b)b.dataset.cp="1"}).catch(()=>{})}catch(e){}}
   const f=new File([blob],name,{type:"image/png"});
   if(!(navigator.canShare&&navigator.canShare({files:[f]})))return toast("画像を長押しして保存し、インスタに載せてください（リンクはコピーしました）");
-  mk(1);navigator.share({files:[f]}).then(()=>{if(done)done()})
-   .catch(e=>{mk(0);if(e&&e.name==="AbortError")return;if(b){b.dataset.cp="1";b.innerHTML="📷 画像をインスタへ（リンクはコピー済み）"}toast("もう一度ボタンを押してください")})}
+  const t0=Date.now();mk(1);navigator.share({files:[f]}).then(()=>{if(done)done()})
+   .catch(e=>{if(e&&e.name==="AbortError")return shEnd(t0,()=>mk(0),done);mk(0);if(b){b.dataset.cp="1";b.innerHTML="📷 画像をインスタへ（リンクはコピー済み）"}toast("もう一度ボタンを押してください")})}
 /* 手順を短く（2026-12-30 運営「ストーリーに載せる手順が面倒くさすぎる。もっと簡潔にできんのか」・同日「オッケー」で本番へ）：
    ①リンクのスタンプがそのまま（「STNV-DANCE.COM」のまま）でも変に見えないよう、画像のど真ん中にスタンプがはまる枠を空ける → 文字を打つ手順が要らない ②LINE・DMへは、リンク付きの文をそのまま送る */
 function stSlot(x,rr,gold,GO,w){const W=640,H=156,Y=960-H/2;x.save();x.textAlign="center";x.shadowColor="rgba(0,0,0,.8)";x.shadowBlur=16;x.fillStyle=gold(790,850);x.font=`900 66px ${GO}`;x.fillText(w,540,846);const tw=x.measureText(w).width;
@@ -7291,10 +7298,9 @@ async function hsDraw(q1){const c=document.createElement("canvas");c.width=1080;
   stSlot(x,rr,gold,GO,"タップして答える");
   
   x.fillStyle="#a8987a";x.font=`500 30px ${GO}`;x.fillText("百万石クエスト　#金沢クイズ",540,Math.max(top+H+56,1800));
-  const box=$("#hsImg");try{if(box)box.innerHTML=`<img class="share" src="${c.toDataURL("image/png")}" alt="10問クイズの画像">`}catch(e){if(box)box.textContent="画像をつくれませんでした"}
+  const box=$("#hsImg");try{if(box)box.innerHTML=`<img class="share${upLock(1)?" shNo":""}" src="${c.toDataURL("image/png")}" alt="10問クイズの画像">`}catch(e){if(box)box.textContent="画像をつくれませんでした"}
   c.toBlob(b=>{HS_BLOB=b})}
-function hsShareImg(){if(!HS_BLOB)return toast("画像をつくっています");if(upLock(1))return toast(upTxt(1));const f=new File([HS_BLOB],"10mon-quiz.png",{type:"image/png"});
-  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).then(hsSent).catch(()=>{});else toast("画像を長押しして保存してください")}
+function hsShareImg(){shareImgOnly(1,HS_BLOB,"10mon-quiz.png",hsSent)}
 function hsCopy(){const t=HS_LAST+"&openExternalBrowser=1";(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("リンクをコピーしました")).catch(()=>{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("リンクをコピーしました")}catch(e){}ta.remove()})}
 
 /* ---------- 札バトルの果たし状（2026-11-25 運営「札バトルもクイズバトルと同様に」） ----------
@@ -7396,8 +7402,7 @@ function fbLink(){const st=fbSt(),k=FB_MK,mi=st.mine[k.id];
 function fbSent(){const mi=FB_MK&&fbSt().mine[FB_MK.id];if(mi)mi.sent=1;if(!upLock(0)||!fbSt().upAt)fbSt().upAt=Date.now();save();storyDone("fbStoryB")}
 /* 灰色にするのは、共有シートで送り先を選んで送ったときだけ（とちゅうでやめたら、また出せる） 2026-11-25 運営 */
 function fbStory(){storyShare(FB_BLOB,"fuda-battle.png",FB_LAST,"fbStoryB",fbSent)}
-function fbShareImg(){if(!FB_BLOB)return toast("画像をつくっています");if(upLock(0))return toast(upTxt(0));const f=new File([FB_BLOB],"fuda-battle.png",{type:"image/png"});
-  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).then(fbSent).catch(()=>{});else toast("画像を長押しして保存してください")}
+function fbShareImg(){shareImgOnly(0,FB_BLOB,"fuda-battle.png",fbSent)}
 function fbCopy(){const t=FB_LAST+"&openExternalBrowser=1";(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("リンクをコピーしました")).catch(()=>{const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("リンクをコピーしました")}catch(e){}ta.remove()})}
 // 札バトルの果たし状の画像（1080×1920）：10問クイズと同じ背景・紋章。出した人の札4枚（先鋒・中堅・大将・補佐）と「タップして戦う」
 async function fbDraw(){const c=document.createElement("canvas");c.width=1080;c.height=1920;const x=c.getContext("2d"),k=FB_MK;
@@ -7424,7 +7429,7 @@ async function fbDraw(){const c=document.createElement("canvas");c.width=1080;c.
   const BY=960-65,BW=600,BH=130;  /* リンクはまず画面のど真ん中に出る→ボタンをど真ん中に（2026-11-27） */
   stSlot(x,rr,gold,GO,"タップして戦う");
   x.fillStyle="#a8987a";x.font=`500 30px ${GO}`;x.fillText("百万石クエスト　#金沢偉人札",540,Y+CH+90);
-  const box=$("#hsImg");try{if(box)box.innerHTML=`<img class="share" src="${c.toDataURL("image/png")}" alt="札バトルの果たし状の画像">`}catch(e){if(box)box.textContent="画像をつくれませんでした"}
+  const box=$("#hsImg");try{if(box)box.innerHTML=`<img class="share${upLock(0)?" shNo":""}" src="${c.toDataURL("image/png")}" alt="札バトルの果たし状の画像">`}catch(e){if(box)box.textContent="画像をつくれませんでした"}
   c.toBlob(b=>{FB_BLOB=b})}
 /* ===================== ホームのミニゲーム（普請とは別の独立ゲーム） ===================== */
 // 金沢ことば：[ことば, 意味, 同じ回に出さないグループ]　意味は短く言いかえたもの
@@ -8328,23 +8333,26 @@ async function kwPop(force,day){const r=dayRec(),old=()=>{shobuResPop();setTimeo
   Promise.all([im.decode?im.decode().catch(()=>{}):0,css.then(()=>document.fonts&&document.fonts.load?document.fonts.load("20px KwFude",txt).catch(()=>{}):0)]).then(show);setTimeout(show,2500)}
 /* 号外（2026-12-30 運営「新たな装填は号外で宣伝した方がいい。一回表示されるだけで二度と出ない」）：新しい機能を入れたら GG の先頭に1件足す。1人1回だけ・till まで。
    絵入りの紙は hyakumangoku_img/kw/gg_*.webp（tools/gogai で作る）。id は変えない（見た印に使う） */
-const GG=[{id:"yb",from:"2026-12-30",till:"2027-01-12",im:"gg_1230.webp?v=1230b",a:"インスタのストーリーで",b:"仲間をよべます",c:()=>`3日遊んでくれたら 1人 +${fmt(ECN(inviteReward(1)))}石`,go:"仲間をよぶ",fn:()=>ybMake()}];
-const ggNext=()=>GG.find(g=>today()>=g.from&&today()<=g.till&&!(S.gg&&S.gg[g.id]));
+const GG=[{id:"hj",pv:1,from:"2026-12-31",till:"2027-01-14",im:"gg_1231.webp?v=1231a",a:"果たし状をストーリーへ！",
+  rw:()=>[`挑まれるたび <b>+${f1(ECN(HS_PT.try))}石</b>`,`返り討ちで さらに <b>+${f1(ECN(HS_PT.win))}石</b>と<b>1勝</b>`,`はじめての人が3日遊ぶと <b>+${fmt(ECN(inviteReward(1)))}石</b>`],t:"不正は AIが きびしく見張っています",
+  go2:[["10問クイズ",()=>hsMake()],["札バトル",()=>fbMake()]]},
+ {id:"yb",from:"2026-12-30",till:"2027-01-12",im:"gg_1230.webp?v=1230b",a:"インスタのストーリーで",b:"仲間をよべます",c:()=>`3日遊んでくれたら 1人 +${fmt(ECN(inviteReward(1)))}石`,go:"仲間をよぶ",fn:()=>ybMake()}];
+const ggNext=()=>GG.find(g=>(!g.pv||HQ_PREV)&&today()>=g.from&&today()<=g.till&&!(S.gg&&S.gg[g.id]));
 let GG_B=0;
 function ggPop(force,n){n=n||0;if(!force&&!GG_ON)return;const g=force?GG[0]:ggNext(),r=dayRec(),cur=$("#ipop");if(!g||GG_B||!S.lock||(!force&&(VIEW!=="home"||S.start===today()||n>150)))return;
   const wait=()=>{clearTimeout(ggPop.t);ggPop.t=setTimeout(()=>ggPop(0,n+1),700)},busy=()=>{const c=$("#ipop");return (c&&!c.classList.contains("out"))||HG||HGP||playing()||KW_B||document.querySelector("#ykO")||(kwOn()&&!dayRec().kwP&&n<20)};
   if(!force&&busy())return wait();GG_B=1;
   const L=(y,h,fs,c,b,st)=>`<div class="z c ${c}" style="left:27px;top:${y}px;width:304px;height:${h}px;font-size:${fs}px;${st||""}"><span>${b}</span></div>`;
-  const ov=document.createElement("div");ov.className="kwO";ov.id="ipop";ov.innerHTML=`<div class="kwS" role="dialog" aria-label="号外"><div class="kwP ggP" style="height:500px;--gg:url(hyakumangoku_img/kw/${g.im})"><div>${L(291,28,22,"",g.a)}${L(330,52,41,"r",g.b,"-webkit-text-stroke-width:1px")}${L(390,28,16.5,"",g.c())}${L(424,48,25,"w go",g.go+" ▶")}</div></div><button class="kwX" aria-label="閉じる">✕</button></div>`;
+  const ov=document.createElement("div");ov.className="kwO";ov.id="ipop";ov.innerHTML=`<div class="kwS" role="dialog" aria-label="号外"><div class="kwP ggP" style="height:500px;--gg:url(hyakumangoku_img/kw/${g.im})"><div>${g.rw?L(290,28,21.5,"r",g.a)+g.rw().map((t,i)=>L(319+i*25,24,16.5,"rw",t)).join("")+L(396,22,15,"",g.t)+`<div class="z c w g2" style="left:27px;top:424px;width:304px;height:48px;font-size:20px">${g.go2.map((q,i)=>`<span class="go" data-i="${i}">${q[0]} ▶</span>`).join("")}</div>`:`${L(291,28,22,"",g.a)}${L(330,52,41,"r",g.b,"-webkit-text-stroke-width:1px")}${L(390,28,16.5,"",g.c())}${L(424,48,25,"w go",g.go+" ▶")}`}</div></div><button class="kwX" aria-label="閉じる">✕</button></div>`;
   const fit=()=>{const z=Math.min(1.25,(innerWidth-20)/358,(innerHeight-28)/500),b=ov.querySelector(".kwS");b.style.width=358*z+"px";b.style.height=500*z+"px";ov.querySelector(".kwP").style.transform=`scale(${z})`};
   const close=()=>{if(ov._cl)return;ov._cl=1;removeEventListener("resize",fit);ov.classList.add("out");setTimeout(()=>ov.remove(),170);document.body.classList.remove("ipon");if(HGL&&!HG)setTimeout(maybeHagure,300)};
-  ov.addEventListener("click",e=>{if(e.target.closest(".go")){close();g.fn();return}if(e.target===ov||e.target.closest(".kwX"))close()});
+  ov.addEventListener("click",e=>{{const q=e.target.closest(".go");if(q){close();(g.go2?g.go2[+q.dataset.i][1]:g.fn)();return}}if(e.target===ov||e.target.closest(".kwX"))close()});
   if(!document.getElementById("kwF")){const l=document.createElement("link");l.id="kwF";l.rel="stylesheet";l.href="hyakumangoku_img/kw/f/fude.css?v=1229b";document.head.appendChild(l)}
   const im=new Image();let sh=0;const lk=document.getElementById("kwF"),css=lk.sheet?Promise.resolve():new Promise(o=>{lk.addEventListener("load",o);lk.addEventListener("error",o)});
   /* 紙の絵が届かないときは出さず、見た印も付けない（次にホームを開いたときにもう一度） */
   const show=()=>{if(sh)return;sh=1;GG_B=0;if(!im.naturalWidth)return;if(!force&&(VIEW!=="home"||busy()))return void(VIEW==="home"&&wait());if(force)$("#ipop")?.remove();fit();document.body.appendChild(ov);document.body.classList.add("ipon");addEventListener("resize",fit);if(!force){(S.gg=S.gg||{})[g.id]=1;save()}};
   const ld=new Promise(o=>{im.onload=im.onerror=o});im.src="hyakumangoku_img/kw/"+g.im;
-  Promise.all([ld,css.then(()=>document.fonts&&document.fonts.load?document.fonts.load("20px KwFude",g.a+g.b+g.c()+g.go).catch(()=>{}):0)]).then(show);setTimeout(show,6000)}
+  Promise.all([ld,css.then(()=>document.fonts&&document.fonts.load?document.fonts.load("20px KwFude",g.rw?g.a+g.rw().join("")+g.t+g.go2.map(q=>q[0]).join(""):g.a+g.b+g.c()+g.go).catch(()=>{}):0)]).then(show);setTimeout(show,6000)}
 const GG_ON=true;/* 2026-12-30 運営「よろしく」で本番へ。止めるときは false。号外は新しい遊び・機能が増えたときだけ */
 /* 新ゲーム追加！のお知らせ（2026-12-29 運営「新ゲーム追加！って告知したい！」）：12/30〜1/5に、1人1回だけ */
 function newGamePop(){const t=today();if(S.nwTg||!S.lock||VIEW!=="home"||t<TG_DAY||t>"2027-01-05")return;S.nwTg=1;save();const go=miniToday().k==="toshi"&&!miniDone();
