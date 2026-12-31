@@ -1284,7 +1284,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-669・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-670・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -3692,7 +3692,7 @@ let Q,Q_WAIT=0;
 /* インチキ防止（2026-11-19 運営）：問題が出ている間に画面を離れたら（アプリ切替・別の欄へ移る）その問題は不正解。
    途中でとじても、続きから（とじたときの問題は不正解）。問題の文字は長押しでコピーできない */
 /* 押してすぐ始まらないよう「始める／戻る」をはさむ（2026-11-29 運営）。とちゅうの続きは、そのまま再開 */
-function goAsk(title,body,go){let ok=0;infoPop({title,body,btn:"始める",back:()=>{},backT:"もどる",onClose:()=>{if(ok)go()}});const b=document.querySelector("#ipop .ipok");if(b)b.addEventListener("click",()=>{ok=1;OPT_LOCK=performance.now()+700},{capture:true})}
+function goAsk(title,body,go){let ok=0;infoPop({title,body,btn:"始める",back:()=>{},backT:"もどる",onClose:()=>{if(!ok)return;$("#ipop")?.remove();/* 窓が消えきる前（0.16秒）に問題を出していて、「始める」の窓のうしろに問題が透けて見えていた（2026-12-31 運営）→ 先に窓を消す */go()}});const b=document.querySelector("#ipop .ipok");if(b)b.addEventListener("click",()=>{ok=1;OPT_LOCK=performance.now()+700},{capture:true})}
 function quizAsk(){if(!qClockOk(quizAsk))return;const sv=S.qrun;if(sv&&sv.d===today()&&!dayRec().quiz)return quiz();goAsk("十問クイズ",`<p class="center">10問に答えます。<br>準備ができたら<br>「始める」を押してください。</p><p class="center mute" style="font-size:13px;margin-top:8px">${IC("chui")} ${LEAVE_MSG}。</p>${typeof hsAny==="function"&&hsAny()?btlBox(hsSt(),1):""}`,()=>quiz())}
 function nyAsk(){if(!qClockOk(nyAsk))return;if(dayRec().nyOpen)return nyukon();goAsk("一問入魂",`<p class="center">1問だけの真剣勝負です。<br>準備ができたら<br>「始める」を押してください。</p><p class="center mute" style="font-size:13px;margin-top:8px">${IC("chui")} ${LEAVE_MSG}。</p>`,()=>nyukon())}
 function quiz(w){const sv=S.qrun;if(sv&&sv.d===today()&&!dayRec().quiz){Q=sv;if(Q.open){qShow(1);return qAns(-1,1)}if((Q.a||0)>Q.i)return qNext();return qShow()}
