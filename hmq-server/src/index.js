@@ -163,6 +163,18 @@ export class HmqDB extends DurableObject {
             toi: this.all("SELECT at,name,kouka,w,t,ver,seen,CASE WHEN m='' THEN 0 ELSE 1 END AS mail FROM toi WHERE at>? ORDER BY id DESC LIMIT 30", Date.now() - 3 * 864e5).map(({ at, ...x }) => ({ ...x, jst: new Date(at + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " ") })),  // お便り（返信先のメールそのものは出さない）
             list: w.list.map(({ name, kouka, day, gain, lim, koku, lv, goal }) => ({ name, kouka, day, gain, lim, koku, lv, goal })), held: w.held.map(({ name, kouka, koku }) => ({ name, kouka, koku })) };
         }
+        case "watchall": {  // たけさんの一覧表用（2027-01-01「全員の石の動き、位、校下、誰から誘われて…をhtml化しろ」）：読むだけ。合言葉は watchrep と同じ。番号（uid）・年齢・性別は出さない
+          if (!this.env.WATCH_H || (await sha("hmqw:" + S(b && b.t, 80))) !== this.env.WATCH_H) return { ok: 0, err: "auth", status: 401 };
+          const nm = new Map(this.all("SELECT uid,name FROM users").map((r) => [r.uid, r.name]));
+          const from = jday(-13), gd = new Map(), dc = new Map();
+          for (const r of this.all("SELECT uid,day,gain FROM kday WHERE day>=? AND day<>'all'", from)) { if (!gd.has(r.uid)) gd.set(r.uid, {}); gd.get(r.uid)[r.day] = r.gain; }
+          for (const r of this.all("SELECT uid,COUNT(*) AS n,MAX(day) AS ld FROM days GROUP BY uid")) dc.set(r.uid, r);
+          const ymd = (t) => (t ? new Date(t + 9 * 3600e3).toISOString().slice(0, 16).replace("T", " ") : "");
+          const users = this.all("SELECT u.uid,u.name,u.kouka,u.yr,u.inv_by,u.created,IFNULL(u.hold,0) AS hold,s.koku,s.quiz,s.battle,s.inv,s.updated,(SELECT uid FROM credited c WHERE c.uid=u.uid) AS cr FROM users u LEFT JOIN stats s ON s.uid=u.uid AND s.season='S1' ORDER BY IFNULL(s.koku,0) DESC")
+            .map((r) => { let nai = {}; try { nai = JSON.parse(r.inv || "{}") || {}; } catch (e) {} const d = dc.get(r.uid) || {};
+              return { name: r.name, kouka: r.kouka, yr: r.yr || 0, by: r.inv_by ? nm.get(r.inv_by) || "（不明）" : "", cr: r.cr ? 1 : 0, hold: r.hold, reg: ymd(r.created), koku: r.koku || 0, quiz: r.quiz || 0, battle: r.battle || 0, nai, upd: ymd(r.updated), days: d.n || 0, last: d.ld || "", gain: gd.get(r.uid) || {} }; });
+          return { ok: 1, jst: JST().toISOString().slice(0, 16).replace("T", " "), from, users };
+        }
         case "toi": return await this.toi(b, ip);
         case "toilist": {  // お便りを読む（たけさんのスマホだけ）
           const u = await this.auth(b); if (!this.isAdm(u)) return { ok: 0, err: "auth", status: 401 };
