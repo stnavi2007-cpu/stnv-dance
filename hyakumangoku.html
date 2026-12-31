@@ -1286,7 +1286,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-672・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-673・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -3111,7 +3111,7 @@ const NT=(()=>{
  let furiMO=null;const furiWatch=()=>{if(furiMO||!app||typeof MutationObserver==="undefined")return;furiMO=new MutationObserver(ms=>{if(!FURI)return;furiMO.disconnect();try{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)furiIn(n);else if(n.nodeType===3&&n.parentNode)furiIn(n.parentNode)}))}finally{furiMO.observe(app,{childList:true,subtree:true})}});furiMO.observe(app,{childList:true,subtree:true})};
  function menu(){G=null;host.style.overflow="auto";app.className="wrap";room(Object.keys(GRP).find(g=>!rec()[g])||"keisan");const r=rec(),nx=Object.keys(GRP).find(g=>!r[g]);
   app.innerHTML=`<button class="bk2" onclick="NT.close()">◀ もどる</button><h1>脳トレ</h1><div class="sub">能力がのびるのは脳トレだけ。1日4本・各30秒・1回きり</div>
-  ${Object.keys(GRP).map(g=>{const k=todayGame(g),d=r[g],a=abDef(GRP[g][1]);return `<div class="card rmc">${obi(g,`${GRP[g][0]} → ${a.n}（いま ${abv(a.id)}）`)}<div class="nr"><div><b>${GM[k].n}</b>${d&&d.run?`<small>とちゅうで閉じたので、きょうの分は のびません</small>`:d?`<small>${fmt(d.pt)}点　${a.n} <i style="color:#ffd76a;font-style:normal;font-weight:900">+${ad(d.gain)}</i></small>`:""}</div>${d?`<span class="hn" data-noruby>済</span>`:`<button class="go" onclick="NT.play('${k}','day')">あそぶ ▶</button>`}</div></div>`}).join("")}
+  ${Object.keys(GRP).map(g=>{const k=todayGame(g),d=r[g],a=abDef(GRP[g][1]);return `<div class="card rmc">${obi(g,`${GRP[g][0]} → ${a.n}（いま ${abv(a.id)}）`)}<div class="nr"><div><b>${GM[k].n}</b>${d&&d.run?`<small>とちゅうで閉じたので、きょうの分は のびません</small>`:d?`<small>${fmt(d.pt)}点　${a.n} <i style="color:#ffd76a;font-style:normal;font-weight:900">+${ad(d.gain)}</i></small>`:""}</div>${d?`<span class="hn" data-noruby>済</span>`:`${tutHas("N_"+k)?`<button class="go" style="margin-left:auto;min-width:0;padding-left:14px;padding-right:14px;background:#4a3a22;color:#ffe9b0" aria-label="遊び方" onclick="NT.how('${k}')">？</button>`:""}<button class="go" onclick="NT.play('${k}','day')">あそぶ ▶</button>`}</div></div>`}).join("")}
   ${nx?`<button class="big" onclick="NT.play('${todayGame(nx)}','day')">つぎ：${GM[todayGame(nx)].n} ▶</button>`:`<div class="card" style="text-align:center"><b>きょうの4本、おつかれさまでした</b></div>`}`;furi()}
  const ROOM={keisan:["<span class='fg'>金箔<span class='frt'>きんぱく</span></span>の<span class='fg'>間<span class='frt'>ま</span></span>","kin"],handan:["<span class='fg'>藍<span class='frt'>あい</span></span>の<span class='fg'>間<span class='frt'>ま</span></span>","ai"],kioku:["<span class='fg'>苔庭<span class='frt'>こけにわ</span></span>の<span class='fg'>間<span class='frt'>ま</span></span>","koke"],kansatsu:["<span class='fg'>九谷<span class='frt'>くたに</span></span>の<span class='fg'>間<span class='frt'>ま</span></span>","kutani"]};/* 間＝ま（へやの意味）。読みを決めて書く *//* 2026-12-15 MUSE第204回「加賀の からくり修行」：4つのグループ＝4つの間 */
  /* 間の景色を敷く（見た目だけ） */
@@ -3128,6 +3128,8 @@ const NT=(()=>{
  /* 効果音（音ファイルなし・本体の tone/slide を使う。同じ音が0.1秒以内に重なったら1つ） */
  const ntSL={};function ntS(k){try{if(typeof SND!=="undefined"&&!SND)return;const t=now();if(ntSL[k]&&t-ntSL[k]<100)return;ntSL[k]=t;
    if(k==="kan"){tone(2100,0,.05,"square",.05);tone(3150,0,.04,"sine",.04)}else if(k==="don"){slide(140,60,0,.22,"sine",.35)}else if(k==="tick"){slide(320,200,0,.07,"sine",.18)}else if(k==="best"){tone(988,0,.08,"triangle",.18);tone(1319,.09,.12,"triangle",.18)}else if(k==="rec"){[0,.06,.12,.18].forEach(d=>slide(160,90,d,.08,"sine",.3));tone(2100,.3,.06,"square",.05)}}catch(e){}}
+ /* 動く遊び方だけを見る（「次から表示しない」にした後も見られるように） */
+ const how=k=>tutPop({k:"N_"+k,title:GM[k].n,body:tutBody("N_"+k,"",rkTbl(null))});
  function play(k,mode,tk){if(!host)open();if(mode!=="day"&&!(typeof ADMIN_ON!=="undefined"&&ADMIN_ON))return menu();/* 2026-12-13 運営「1回きりやから集中するし楽しい。時間泥棒になるのも違う」→ 練習は無し（テスト用パネルがある間だけ、点検のために呼べる） */if(mode==="day"&&(rec()[GM[k].ab]||todayGame(GM[k].ab)!==k))return menu();if(!tk&&tutHas("N_"+k)&&!tutOff("N_"+k))return tutPop({k:"N_"+k,title:GM[k].n,body:tutBody("N_"+k,"",rkTbl(null)),btn:"はじめる",back:()=>{},onClose:()=>{if(host)play(k,mode,1)}});const seed=mode==="day"?hash(today()+"nt"+k):Math.floor(Math.random()*1e9),inst=MAKE[k](rngOf(seed));
   room(GM[k].ab);const o=document.createElement("div");o.className="ov";o.innerHTML=`<div>${obi(GM[k].ab)}<div class="sub">${mode==="day"?GRP[GM[k].ab][0]:"練習"}・${SEC}秒</div><h3>${GM[k].n}</h3><p>${GM[k].rule}</p>${rkTbl(null)}<div class="num" id="inum"></div></div>`;root.appendChild(o);furiIn(o);
   let n=3;const cd=()=>{if(!root)return;const e=$("#inum");if(!e)return;if(n===0){o.remove();run(k,inst,mode);ntS("don");fxAdd("いざ！","iza",320);return}e.textContent=n--;e.classList.remove("dn");void e.offsetWidth;e.classList.add("dn");ntS("kan");setTimeout(cd,550)};/* 「いざ！」は始まったあとに重ねて消すだけ（始まりは遅らせない） */setTimeout(cd,700)}
@@ -3158,7 +3160,7 @@ const NT=(()=>{
    ${g.mode==="day"&&nx?`<button class="big" onclick="NT.play('${todayGame(nx)}','day')">つぎ：${GM[todayGame(nx)].n} ▶</button>`:""}<button class="sec" onclick="NT.menu()">脳トレの一覧へ</button>`;furi();{const c=$("#abc");if(c){const fin=c.dataset.v,tv=parseFloat(fin)||0,dg=(fin.split(".")[1]||"").length,t0=now();const st2=()=>{if(!c.isConnected)return;const p=Math.min(1,(now()-t0)/600);c.textContent=p<1?(tv*p).toFixed(dg):fin;if(p<1)requestAnimationFrame(st2)};st2()}}if(nb){ntS("rec");const C=["#ffd23c","#ef4444","#3b82f6","#22c55e","#a855f7","#fff3c4"];for(let i=0;i<12;i++)fxAdd("","cf",1300,`left:${5+Math.random()*90}%;background:${C[i%6]};--dx:${(Math.random()-.5)*120}px;--r:${(Math.random()-.5)*720}deg;animation-delay:${Math.random()*.15}s`)}},800)}
  document.addEventListener("visibilitychange",()=>{if(document.hidden&&G&&!G.end)finish()});
  const adm=()=>{try{return !!ADMIN_ON}catch(e){return false}};/* 自動テスト用の入口は、テスト用パネルがある間だけ（公開で ADMIN_ON を消すと閉じる）2026-12-14 MUSE第202回A1 */
- return {open,close,menu,play,doneN,list:()=>GL.map(x=>[x[0],x[1],GRP[x[2]][0]]),busy:()=>!!(G&&!G.end),_g:()=>adm()?G:null,_root:()=>adm()?root:null};
+ return {open,close,menu,play,how,doneN,list:()=>GL.map(x=>[x[0],x[1],GRP[x[2]][0]]),busy:()=>!!(G&&!G.end),_g:()=>adm()?G:null,_root:()=>adm()?root:null};
 })();
 
 function nhDaily(){const r=dayRec(),st=stToday();return [
@@ -3826,7 +3828,9 @@ function jibuFinish0(){if(J.done)return;J.done=true;J.timer&&J.timer();let good=
 let K;
 const deck=()=>shuffle([...KAGA.map(v=>({v,ok:true})),...NOTKAGA.map(v=>({v,ok:false}))]);
 const KAGA_RULE="出てきた野菜が<b>加賀野菜15品目</b>なら<b>右</b>へ、ちがえば<b>左</b>へスワイプ（ボタンでもOK）。45秒で何枚さばける？";
-function kaga(){K=null;mgPreload("kaga");abar.className="abar";app.innerHTML=`<div class="card"><div class="gimg"><img src="hyakumangoku_img/thumb_yasai.webp" alt="加賀野菜"></div><h2>${IC("kaga")} 加賀野菜 仕分け</h2><div class="mute">${KAGA_RULE}</div>${rkOf("kaga")}<button class="pri" style="margin-top:12px" onclick="kagaStart()">スタート</button><button style="width:100%;margin-top:8px" onclick="navBack()">もどる</button></div>`}
+function kaga(){K=null;mgPreload("kaga");abar.className="abar";app.innerHTML=`<div class="card"><div class="gimg"><img src="hyakumangoku_img/thumb_yasai.webp" alt="加賀野菜"></div><h2>${IC("kaga")} 加賀野菜 仕分け</h2><div class="mute">${KAGA_RULE}</div>${rkOf("kaga")}<button class="pri" style="margin-top:12px" onclick="kagaStart()">スタート</button><button style="width:100%;margin-top:8px" onclick="navBack()">もどる</button></div>`;if(tutHas("kaga")&&!tutOff("kaga"))kagaTut(navBack,()=>kagaStart())}
+/* 動く遊び方（仕分けは自分の開始画面を持つので、ここから出す） */
+function kagaTut(back,go){tutPop({k:"kaga",title:"加賀野菜 仕分け",body:tutBody("kaga",KAGA_RULE,rkOf("kaga")),btn:go?"はじめる":"",back,onClose:go})}
 /* 「よーい…始め！」を入れてから始める（2026-11-29） */
 function kagaStart(sb){if(K&&K.loading)return;K={loading:1};const b=document.querySelector('button[onclick^="kagaStart"]');if(b){b.disabled=true;b.textContent="絵を読みこみ中…"}
   /* 野菜の絵がぜんぶ読みこまれてから「よーい…始め！」（2026-12-10 運営「画像が読み込まれてなくて何も表示されないのに問題が出る」）。20秒待っても読めない絵は、絵の代わりの図で出す */
@@ -3835,7 +3839,7 @@ function kagaStart0(sb){const T=45;  /* 勝負（順位）では全員45秒（20
   app.innerHTML=`<div class="card gx3" data-gx2="washiP"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${IC("kaga")} 加賀野菜 仕分け</h2><span class="tmW"><div class="timer" id="tm">${T}</div><span class="tmU">秒</span></span></div>
   <div class="stage" id="stage" style="z-index:0">${mgBgL("bg_shiwake",1)}<div class="lane l" style="color:#fff">← ちがう</div><div class="lane r" style="color:#fff">加賀野菜 →</div><div class="flash" id="flash"></div><div class="veg" id="veg"></div></div>
   <div class="row"><button class="kB l" data-fast onclick="kagaJudge(false)">← ちがう</button><button class="kB r" data-fast onclick="kagaJudge(true)">加賀野菜 →</button></div>
-  <div class="mute center" style="margin-top:6px">正解 <b id="kok">0</b> ・ ミス <b id="kng">0</b></div><div style="display:flex;gap:6px;margin:8px 0 0"><button class="ibtn wide" style="flex:1;margin:0" onclick="infoPop({title:mgHowT('加賀野菜 仕分け'),body:KAGA_RULE})">？ 遊び方</button><button class="ibtn wide" style="margin:0;border-color:#8a7a5a;color:#d8c8a8;background:transparent" onclick="kagaQuit()">やめる</button></div></div>`;
+  <div class="mute center" style="margin-top:6px">正解 <b id="kok">0</b> ・ ミス <b id="kng">0</b></div><div style="display:flex;gap:6px;margin:8px 0 0"><button class="ibtn wide" style="flex:1;margin:0" onclick="tutHas('kaga')?kagaTut():infoPop({title:mgHowT('加賀野菜 仕分け'),body:KAGA_RULE})">？ 遊び方</button><button class="ibtn wide" style="margin:0;border-color:#8a7a5a;color:#d8c8a8;background:transparent" onclick="kagaQuit()">やめる</button></div></div>`;
   GX.set2($("#app .gx3"));kagaNext();swipe($("#veg"));mgAfterGo(()=>{if(K&&!K.done)K.t0=sbNow()});
   if(!FUSHIN_TEST&&!TEST_RUN){const r=dayRec();if(sb){if(!r.shobu){r.shobu={k:"kaga",pts:0,tmp:1};save()}}else if(r.mini==null){r.mini=0;save()}}
   {const k=K;K.timer=wallTimer(T,left=>{if(K!==k||k.done)return k.timer();k.t=left;const tm=$("#tm");if(!tm)return k.timer();tm.textContent=left;if(left<=10)tm.classList.add("hot")},()=>{if(K===k)kagaFinish()})}}
@@ -4129,8 +4133,8 @@ function fushinGo(i){const b=S.town[i],c=fushinCost(b);if(S.kura<c||fushinLeft()
 // 遊び方を先に枠で見せ、「はじめる」で開始（裏にゲーム画面をぼかして見せる）
 /* 動く遊び方（2026-12-31 運営「全てのゲームにチュートリアル。ジャミンのゲーム説明みたいに1枚でわかりやすいやつ。以後表示しないボタンも。文章では誰も読まない」）
    本物の画面を自動で遊んで撮った見本（hyakumangoku_img/tut/鍵.webp・道具は tools/tut）を、くり返し流す。鍵＝ミニゲームの名・F_建物・N_脳トレ。文は一言だけ */
-const TUT_V="2",TUT={ysui:"板をタップして 水路をつなぐ",cut:"加賀野菜だけを なぞって斬る",kutani:"見本をおぼえて 同じにぬる",N_flick:"青は同じ向き・赤は逆へ はじく"};
-const TUT_ON=HQ_PREV,tutK=m=>m&&(m.gk||(m.id?"F_"+m.id:"")),tutHas=k=>TUT_ON&&!!TUT[k],tutOff=k=>!!(S.tutX&&S.tutX[k]);
+const TUT_V="4",TUT={ysui:"板をタップして 水路をつなぐ",cut:"加賀野菜だけを なぞって斬る",kutani:"見本をおぼえて 同じにぬる",kouka:"お題の校下を 地図でタップ",kaga:"加賀野菜は右へ・ちがえば左へ",yuki:"2枚をタップで 入れかえる",haku:"輪が重なった しゅんかんに打つ",kotoba:"同じ意味の言葉を 線でつなぐ",hashigo:"丸を動かして はしごをまっすぐに",kokuin:"上と同じ刻印を さがしてタップ",oden:"注文をおぼえて 順番にタップ",yuzen:"かくれた言葉を なぞってさがす",vname:"絵の野菜の名前を えらぶ",hayashi:"見本と同じリズムで たたく",toshi:"駒をずらして 利家を門の外へ",F_shogakko:"2つ足して 黄色の数にする",F_toshokan:"できごとを 古い順にならべる",F_ichiba:"おつりを ぴったり渡す",F_koen:"場所をおぼえて 同じ札をめくる",F_shobo:"線を引いて 水を火までとどける",F_chaya:"茶器をおぼえて 同じ順にタップ",F_yosui:"一筆書きで 全部のマスに水を通す",F_kageki:"跳ぶ・伏せる・手裏剣で進む",F_bijutsukan:"札をそろえて 目標まで攻める",F_kinpaku:"数字をヒントに 砂金をよけて掘る",F_kenroku:"左右の皿を つりあわせる",F_eki:"やじるしで動いて お客を乗せる",F_shiro:"石材を回して 穴をうめる",N_flick:"青は同じ向き・赤は逆へ はじく",N_sisoku:"？に入る 記号をえらぶ",N_yontaku:"計算して 答えをえらぶ",N_panel:"札を足して 上の数にする",N_drag:"なぞって足して 上の数にする",N_numplus:"小さい順にタップ・さいごに合計",N_touchnum:"青は小さい順・赤は大きい順",N_hilo:"前の数より大きい↑・小さい↓",N_doubt:"文字と色が ちがう札をタップ",N_colorsw:"タップで色をかえて 輪を通す",N_shinkei:"場所をおぼえて 同じ2枚をめくる",N_block:"光った順に タップ",N_blockr:"光ったのと 逆の順にタップ",N_touchcolor:"色の順をおぼえて 同じ順にタップ",N_ninja:"穴をおぼえて よけてなぞる",N_pair:"同じ文字の2枚を タップ",N_bird:"いちばん多い色を えらぶ",N_quickeye:"左上の光る文字と 同じ札をタップ",N_rain:"水は受けて・雷はよける",N_missing:"穴にはまる かけらをえらぶ",N_hexa:"いちばん大きい かたまりをタップ"};
+const TUT_ON=HQ_PREV,tutK=m=>m&&(m.gk&&TUT[m.gk]?m.gk:m.gk||m.id?"F_"+(m.gk||m.id):""),tutHas=k=>TUT_ON&&!!TUT[k],tutOff=k=>!!(S.tutX&&S.tutX[k]);
 function tutSet(k,b){S.tutX=S.tutX||{};if(S.tutX[k])delete S.tutX[k];else S.tutX[k]=1;save();b.classList.toggle("on",!!S.tutX[k]);try{SE("tap")}catch(e){}}
 const tutBody=(k,rule,tbl)=>`<div class="tutC">${TUT[k]}</div><div class="tutV"><img src="hyakumangoku_img/tut/${k}.webp?v=${TUT_V}" alt=""></div>${tbl||""}${rule?`<details class="tutD"><summary>くわしく</summary>${rule}</details>`:""}`;
 /* 「次から表示しない」は、はじめるボタンのすぐ下 */
@@ -8196,7 +8200,7 @@ function shobuGo(){const r=dayRec();if(r.shobu)return shobuView();const g=shobuT
   app.innerHTML=`<div class="card center"><h2>${IC("gunbai")} きょうの勝負</h2><div style="font-size:20px;font-weight:900;margin:6px 0">${g.n}</div><div class="mute">挑めるのは<b>1日1回だけ</b>。はじめると、とちゅうでやめても1回に数えます。</div>
   <button class="pri" style="margin-top:12px" onclick="shobuStart()">挑戦する</button><button class="backb" onclick="navBack()">${YA("l")} もどる</button></div>`}
 function shobuStart(){const r=dayRec();if(r.shobu)return shobuView();const g=shobuToday();
-  if(g.k==="kaga"){MINI_CUR=MINI.find(m=>m.k==="kaga");return kagaStart(true)}
+  if(g.k==="kaga"){MINI_CUR=MINI.find(m=>m.k==="kaga");if(tutHas("kaga")&&!tutOff("kaga"))return kagaTut(()=>{},()=>kagaStart(true));return kagaStart(true)}
   if(g.home)MINI_CUR=MINI.find(m=>m.k===g.k)||MINI_CUR;MG={i:-1,id:g.k,gk:g.k,lv:1,home:!!g.home,shobu:1,score:0,t:0,timers:[]};mgPre()}
 function shobuEnd(raw,P){const g=shobuToday();const pts=Math.max(0,Math.round((P!=null?P:raw*1000)*10)/10);mgClear();MG=null;const r=dayRec();if(!r.shobu||r.shobu.tmp){r.shobu={k:g.k,pts};save();srvLate()}msDay("shobu");shobuView(true)}
 const sbResHtml=x=>x?`<div class="sbRes"><b>きのうの勝負</b>（${(SHOBU_G().find(z=>z.k===x.k)||{}).n||""}） ${f1(x.pts)}点・${x.pos}位${x.title?`<span class="sbT">${x.title}</span>`:""}${x.b?`<div>きょう1日 十問・入魂・ミニゲームなどの石 <b>+${Math.round(x.b*100)}%</b>${x.tix?"・札券 +1枚":""}</div>`:""}</div>`:"";

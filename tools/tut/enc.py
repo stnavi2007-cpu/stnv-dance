@@ -13,8 +13,8 @@ def hand():
     return im
 H0=hand()
 def enc(k):
-    m=json.load(open(f'fr/{k}/meta.json'));l,t,r,b=m['box'];pd=m['pad'];l=max(0,l-pd);t=max(0,t-pd);r=min(402,r+pd);b=min(760,b+pd)
-    sc=min(W/((r-l)*D),MAXH/((b-t)*D));w=round((r-l)*D*sc);h=round((b-t)*D*sc);hs=round(80*D*sc*.95);H=H0.resize((hs,hs),Image.LANCZOS);ims=[];du=[]
+    m=json.load(open(f'fr/{k}/meta.json'));l,t,r,b=m['box'];pd=m['pad'];l=max(0,l-pd);t=max(0,t-pd);r=min(402,r+pd);b=min(760,b+max(pd,22))
+    sc=min(m.get('mw',W)/((r-l)*D),MAXH/((b-t)*D));w=round((r-l)*D*sc);h=round((b-t)*D*sc);hs=round(80*D*sc*.95);H=H0.resize((hs,hs),Image.LANCZOS);ims=[];du=[]
     f0,f1=m.get('trim') or (0,len(m['F']))
     for f in m['F'][f0:f1]:
         im=Image.open(f"fr/{k}/{f['n']}.png").convert('RGB').crop((round(l*D),round(t*D),round(r*D),round(b*D))).resize((w,h),Image.LANCZOS).convert('RGBA')
@@ -28,10 +28,10 @@ def enc(k):
                     for s1 in(1,-1):d.line((x-z,y-z*s1,x+z,y+z*s1),fill=col,width=w2)
             im=Image.alpha_composite(im,o)
         if f.get('t'):
-            a=((f['t'][0]-l)*D*sc,(f['t'][1]-t)*D*sc);z=((f['x']-l)*D*sc,(f['y']-t)*D*sc);o=Image.new('RGBA',im.size,(0,0,0,0));d=ImageDraw.Draw(o)
-            for col,w2 in(((90,60,10,150),26),((255,214,70,235),17)):
-                d.line((a,z),fill=col,width=w2)
-                for q in(a,z):d.ellipse((q[0]-w2/2,q[1]-w2/2,q[0]+w2/2,q[1]+w2/2),fill=col)
+            P=[((x-l)*D*sc,(y-t)*D*sc) for x,y in f['t']+[[f['x'],f['y']]]];o=Image.new('RGBA',im.size,(0,0,0,0));d=ImageDraw.Draw(o)
+            for col,w2 in(((90,60,10,150),24),((255,214,70,215),15)):
+                d.line(P,fill=col,width=w2)
+                for q in P:d.ellipse((q[0]-w2/2,q[1]-w2/2,q[0]+w2/2,q[1]+w2/2),fill=col)
             im=Image.alpha_composite(im,o)
         if f['v']:
             x=(f['x']-l)*D*sc;y=(f['y']-t)*D*sc;u=hs/80
@@ -43,8 +43,10 @@ def enc(k):
         if ims and im.tobytes()==ims[-1].tobytes():du[-1]+=f['ms']
         else:ims.append(im);du.append(f['ms'])
     du[-1]+=700
-    p=OUT+k+'.webp';ims[0].save(p,save_all=True,append_images=ims[1:],duration=du,loop=0,quality=50,method=4,minimize_size=False,kmax=40)
+    p=OUT+k+'.webp';ims[0].save(p,save_all=True,append_images=ims[1:],duration=du,loop=0,quality=m.get('q',50),method=4,minimize_size=False,kmax=40)
     n=10;ix=[round(i*(len(ims)-1)/(n-1)) for i in range(n)];s=Image.new('RGB',(330*n,round(330*h/w)))
     for i,j in enumerate(ix):s.paste(ims[j].resize((330,round(330*h/w))),(330*i,0))
     s.save(f'/home/claude/chk/tut/see_{k}.png');print(k,(w,h),len(ims),'コマ',sum(du)/1000,'秒',os.path.getsize(p)//1024,'KB')
-for k in sys.argv[1:]:enc(k)
+for k in sys.argv[1:]:
+    try:enc(k)
+    except Exception as e:print('NG',k,e)
