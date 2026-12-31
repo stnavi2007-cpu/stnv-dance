@@ -1286,7 +1286,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-673・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-674・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -4134,7 +4134,7 @@ function fushinGo(i){const b=S.town[i],c=fushinCost(b);if(S.kura<c||fushinLeft()
 /* 動く遊び方（2026-12-31 運営「全てのゲームにチュートリアル。ジャミンのゲーム説明みたいに1枚でわかりやすいやつ。以後表示しないボタンも。文章では誰も読まない」）
    本物の画面を自動で遊んで撮った見本（hyakumangoku_img/tut/鍵.webp・道具は tools/tut）を、くり返し流す。鍵＝ミニゲームの名・F_建物・N_脳トレ。文は一言だけ */
 const TUT_V="4",TUT={ysui:"板をタップして 水路をつなぐ",cut:"加賀野菜だけを なぞって斬る",kutani:"見本をおぼえて 同じにぬる",kouka:"お題の校下を 地図でタップ",kaga:"加賀野菜は右へ・ちがえば左へ",yuki:"2枚をタップで 入れかえる",haku:"輪が重なった しゅんかんに打つ",kotoba:"同じ意味の言葉を 線でつなぐ",hashigo:"丸を動かして はしごをまっすぐに",kokuin:"上と同じ刻印を さがしてタップ",oden:"注文をおぼえて 順番にタップ",yuzen:"かくれた言葉を なぞってさがす",vname:"絵の野菜の名前を えらぶ",hayashi:"見本と同じリズムで たたく",toshi:"駒をずらして 利家を門の外へ",F_shogakko:"2つ足して 黄色の数にする",F_toshokan:"できごとを 古い順にならべる",F_ichiba:"おつりを ぴったり渡す",F_koen:"場所をおぼえて 同じ札をめくる",F_shobo:"線を引いて 水を火までとどける",F_chaya:"茶器をおぼえて 同じ順にタップ",F_yosui:"一筆書きで 全部のマスに水を通す",F_kageki:"跳ぶ・伏せる・手裏剣で進む",F_bijutsukan:"札をそろえて 目標まで攻める",F_kinpaku:"数字をヒントに 砂金をよけて掘る",F_kenroku:"左右の皿を つりあわせる",F_eki:"やじるしで動いて お客を乗せる",F_shiro:"石材を回して 穴をうめる",N_flick:"青は同じ向き・赤は逆へ はじく",N_sisoku:"？に入る 記号をえらぶ",N_yontaku:"計算して 答えをえらぶ",N_panel:"札を足して 上の数にする",N_drag:"なぞって足して 上の数にする",N_numplus:"小さい順にタップ・さいごに合計",N_touchnum:"青は小さい順・赤は大きい順",N_hilo:"前の数より大きい↑・小さい↓",N_doubt:"文字と色が ちがう札をタップ",N_colorsw:"タップで色をかえて 輪を通す",N_shinkei:"場所をおぼえて 同じ2枚をめくる",N_block:"光った順に タップ",N_blockr:"光ったのと 逆の順にタップ",N_touchcolor:"色の順をおぼえて 同じ順にタップ",N_ninja:"穴をおぼえて よけてなぞる",N_pair:"同じ文字の2枚を タップ",N_bird:"いちばん多い色を えらぶ",N_quickeye:"左上の光る文字と 同じ札をタップ",N_rain:"水は受けて・雷はよける",N_missing:"穴にはまる かけらをえらぶ",N_hexa:"いちばん大きい かたまりをタップ"};
-const TUT_ON=HQ_PREV,tutK=m=>m&&(m.gk&&TUT[m.gk]?m.gk:m.gk||m.id?"F_"+(m.gk||m.id):""),tutHas=k=>TUT_ON&&!!TUT[k],tutOff=k=>!!(S.tutX&&S.tutX[k]);
+const TUT_ON=true,tutK=m=>m&&(m.gk&&TUT[m.gk]?m.gk:m.gk||m.id?"F_"+(m.gk||m.id):""),tutHas=k=>TUT_ON&&!!TUT[k],tutOff=k=>!!(S.tutX&&S.tutX[k]);
 function tutSet(k,b){S.tutX=S.tutX||{};if(S.tutX[k])delete S.tutX[k];else S.tutX[k]=1;save();b.classList.toggle("on",!!S.tutX[k]);try{SE("tap")}catch(e){}}
 const tutBody=(k,rule,tbl)=>`<div class="tutC">${TUT[k]}</div><div class="tutV"><img src="hyakumangoku_img/tut/${k}.webp?v=${TUT_V}" alt=""></div>${tbl||""}${rule?`<details class="tutD"><summary>くわしく</summary>${rule}</details>`:""}`;
 /* 「次から表示しない」は、はじめるボタンのすぐ下 */
