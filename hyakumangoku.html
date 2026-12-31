@@ -1284,7 +1284,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-667・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-668・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -2644,7 +2644,7 @@ const HUBI=[
  {s:"shobu",ic:"gunbai",n:"きょうの勝負",z:"L",dot:r=>!r.shobu,go:()=>"shobuGo()"},
  {s:"ms",ic:"zukan",n:"名所札",z:"M",sub:()=>{const g=msSt().got;return `${MS_RULE.filter(r=>g[r[2]]).length}/${MS_RULE.length}`}},  /* 名所札の画面と同じ「この季の札」の数 */
  {s:"kz",ic:"kzfuda",n:"偉人札",z:"L",dot:()=>{const z=kzSt();return !z.starter||z.free!==today()}},
- {s:"kawara",ic:"kawaraban",n:"かわら版",dot:r=>!r.kawara},
+ {s:"kawara",ic:"kawaraban",n:"かわら版",dot:()=>kwNew()},
  {s:"meguri",ic:"meguri",n:"めぐりあわせ",dot:r=>r.irr&&!r.irr.done},
  {s:"town",ic:"jokamachi",n:"城下町",z:"L",go:()=>"town()"},
  {s:"sg",ic:"saikoro",n:"すごろく",rk:2,dot:()=>typeof sgLeft==="function"&&sgLeft()>0&&!FUSHIN_TEST,go:()=>"sgOpen()"},
@@ -2683,7 +2683,7 @@ function hubBuild(){const r=dayRec(),secs={};app.querySelectorAll("[data-sec]").
   g.innerHTML=nhStrip(`<button class="hubBar hubAll" onclick="secOpen('all')"><span>${IC("ineho")} ${GOAL-t.koku>0&&GOAL-t.koku<=FIN_REM?`決着週間 のこり<b>${fmt(GOAL-t.koku)}石</b>`:`みんなで百万石 <b>${(Math.min(100,t.koku/GOAL*100)).toFixed(1)}%</b>`}</span><span>${kF()} <b>${myI+1}位</b>${rkMv(kF(),myI)}</span>${hrAllP(t.koku/GOAL)}</button>
   ${ktHubBar()}
   ${S.lock&&kyouList().length?`<button class="hubBar" onclick="secOpen('kyou')"><span>${IC("makimono")} きょうは何の日</span><span class="mute">${kyouList().map(x=>KZM[x.id].n).join("・")}</span></button>`:""}
-  ${S.lock?`<button class="hubBar" onclick="secOpen('kawara')"><span>${IC("kawaraban")} 金沢かわら版</span><span class="mute">${dayRec().kawara?"読みました":"<b style=\"color:var(--gold2)\">まだ読んでいません</b>・+"+ECN(2)+"石"}</span></button>`:""}
+  ${S.lock?`<button class="hubBar" onclick="secOpen('kawara')"><span>${IC("kawaraban")} 金沢かわら版</span><span class="mute">${!kwNew()?kwRdT():"<b style=\"color:var(--gold2)\">まだ読んでいません</b>・+"+ECN(2)+"石"}</span></button>`:""}
   ${hubBody(secs,r)}`);
   const prof=app.querySelector(".card.prof");if(prof)prof.after(g);else app.prepend(g);
   }
@@ -3227,7 +3227,7 @@ function homeNew(){
   <div class="nhH"><span>よむ・しらべる</span></div>
   <div class="nhG2">
    ${ky?nhCard({n:"きょうは何の日",s:ky.n,img:kzArt(ky).replace("hyakumangoku_img/","").split("?")[0],pos:"center 20%",js:"secOpen('kyou')"}):""}
-   ${nhCard({n:"金沢かわら版",s:r.kawara?"読みました":"まだ読んでいません・+"+ECN(2)+"石",img:"ic_kawaraban",fit:"contain",dot:!r.kawara,js:"secOpen('kawara')"})}
+   ${nhCard({n:"金沢かわら版",s:!kwNew()?kwRdT():"まだ読んでいません・+"+ECN(2)+"石",img:"ic_kawaraban",fit:"contain",dot:kwNew(),js:"secOpen('kawara')"})}
    ${nhCard({n:"校下紹介",s:r.kqd?`<span class="nh1">きょうは${kqDailyK()}校下・見た</span>`:`<span class="nh1">きょうは${kqDailyK()}校下・+${ECN(1)}石</span>`,img:"ic_kouka_ichiran",fit:"contain",dot:!r.kqd,js:"kqToday()"})}
    ${nhCard({n:"めぐりあわせ",s:"きょうの出来事",img:"meguri_kitamae.webp",fit:"contain",dot:r.irr&&!r.irr.done,js:"secOpen('meguri')"})}
    ${nhCard({n:"できごと",img:"ic_nenpyo",fit:"contain",js:"secOpen('story')"})}
@@ -3520,12 +3520,17 @@ function kayoiStamp(){if(!S.lock)return;const k=S.kayoi||(S.kayoi={n:0,last:"",g
   if(k.n===0)k.chain=1;else if(!(k.last&&dBetween(k.last,today())===1))k.chain=0;
   k.last=today();k.n++;let tix=0;if(k.n>=KAYOI_N){tix=k.chain?6:3;k.n=0;k.got++;kzSt().tix+=tix}save();if(tix)setTimeout(()=>toast(`通い帳が7日たまった！ 札券を${tix}枚もらいました`),400)}
 /* かわら版は金沢の最新情報3つを見せるだけ（2026-11-22 運営：クイズは消す） */
-function kawaraCard(){const r=dayRec(),k=S.kayoi||{n:0},read=!!r.kawara;
+/* 石が入るのは「記事が新しくなったら1回」（2026-12-31 運営「情報が新しくなったら読んで石がプラスされてくれ。日付が変わってから読むと、きのうの瓦版を読んで石が入る」）。
+   版の日付＝kyou.json の date（「12月31日（木）朝の更新」）。day は夜中の点検で中身が同じまま先に進むので使わない。S.kwEd＝最後に読んだ版 */
+const kwEdR=()=>S.kwEd||Object.keys(S.days||{}).filter(d=>(S.days[d]||{}).kawara).sort().pop()||"";
+function kwNew(){kwNewsStale()&&kwNewsFetch();return !!(KWN&&KWN.ed&&KWN.ed>kwEdR())}
+const kwRdT=()=>KWN&&KWN.ed?"読みました":"読みこんでいます";
+function kawaraCard(){const k=S.kayoi||{n:0},nw=kwNew();
   const stamps=Array.from({length:KAYOI_N},(_,i)=>`<i class="${i<k.n?"on":""}">${i<k.n?"印":i+1}</i>`).join("");
-  return `<div class="card kawara"><div class="kwT">${IC("makimono")} 金沢かわら版 <small>${today().slice(5).replace("-","月")}日</small></div>
-   ${read?kwNewsBox():`<button class="gold" style="width:100%;margin-top:8px" onclick="kawaraRead()">かわら版を読む（+${ECN(2)}石）</button>`}
+  return `<div class="card kawara" id="kwCard"><div class="kwT">${IC("makimono")} 金沢かわら版 <small>${KWN&&KWN.ed?(+KWN.ed.slice(5,7))+"月"+(+KWN.ed.slice(8))+"日 朝":""}</small></div>
+   ${!nw?kwNewsBox():`<button class="gold" style="width:100%;margin-top:8px" onclick="kawaraRead()">かわら版を読む（+${ECN(2)}石）</button>`}
    <div class="kwK"><span>通い帳</span><div class="kwS">${stamps}</div><small>7日ひらくと札券3枚・7日つづけてなら6枚${k.n&&k.chain?"（いま連続中）":""}</small></div><a class="kwL" href="https://kanazawa-marutto.jp/" target="_blank" rel="noopener">金沢情報サイト「金沢まるっと」</a></div>`}
-function kawaraRead(){const r=dayRec();if(r.kawara)return;r.kawara=1;const g=gain(2,"かわら版");save();if(typeof msCount==="function")msDay("kawara");toast("かわら版を読んだ "+g);home()}
+function kawaraRead(){if(!kwNew())return home();const e=KWN.ed;S.kwEd=e;dayRec().kawara=1;const g=gain(2,"かわら版");save();if(typeof msCount==="function")msDay("kawara",e);toast("かわら版を読んだ "+g);home()}
 /* できごと帳：出会ったできごとは、何事もない日でも見返せる（年・名前・きょうだけの効き目）——2026-12-01 運営「みれた方が良くないか？」 */
 function storyBook(){const n=Object.keys(S.seen).length;return `<details class="mute" style="margin-top:6px"><summary>できごと帳 ${n} / ${STORY.length}（出会ったできごとを見返す）</summary>${STORY.map(x=>S.seen[x.id]?`<div style="margin-top:6px"><b>${x.y} ${x.t}</b><br><small>その日の効き目：${x.e.replace(/^きょうの/,"")}</small></div>`:`<div style="margin-top:6px">？？？</div>`).join("")}</details>`}
 function storyCard(){const st=storyToday();if(!st)return `<div class="card emaki calm"><div class="emt">${IC("meguri_none")} きょうは何事もなき日</div><div class="mute" style="margin-top:4px">きょうは歴史のできごとが起きない日です。</div>${storyBook()}</div>`;
@@ -6814,7 +6819,7 @@ function msSt(){S.ms=S.ms||{got:{},run:{},q:0,b:0};S.ms.got=S.ms.got||{};S.ms.ru
 function msVal(k){const m=msSt();if(k==="story")return typeof stDone==="function"?ST1.filter((_,i)=>stDone(i)).length:0;if(k==="quiz")return m.q||0;if(k==="battle")return m.b||0;if(k==="qtot")return m.qt||0;if(k==="kentei")return (m.cnt&&m.cnt[k]&&m.cnt[k].n)||0;
   const r=m.run[k];if(!r)return 0;return (r.d===today()||dBetween(r.d,today())===1)?r.n:0}
 /* 毎日つづけるもの：その日に1回だけ数える。1日でも空いたら1からやり直し */
-function msDay(k){if(!S.lock)return;const m=msSt(),r=m.run[k]||(m.run[k]={d:"",n:0});if(r.d===today())return;r.n=(r.d&&dBetween(r.d,today())===1)?r.n+1:1;r.d=today();save();msCheck()}
+function msDay(k,d=today()){if(!S.lock)return;const m=msSt(),r=m.run[k]||(m.run[k]={d:"",n:0});if(r.d===d)return;r.n=(r.d&&dBetween(r.d,d)===1)?r.n+1:1;r.d=d;save();msCheck()}
 function msQuiz(ok){const m=msSt();m.q=ok?(m.q||0)+1:0;if(ok)m.qt=(m.qt||0)+1;save();if(ok)msCheck()}
 /* 通算で数えるもの（1日に1回だけ・空いてもやり直しなし） */
 function msCount(k){if(!S.lock)return;const m=msSt();m.cnt=m.cnt||{};const c=m.cnt[k]||(m.cnt[k]={d:"",n:0});if(c.d===today())return;c.d=today();c.n++;save();msCheck()}
@@ -8566,17 +8571,21 @@ function kqBoast(k){const v=(typeof KZK!=="undefined")&&KZK[k];if(!v)return "";
   const m=(v.s||"").match(/<b>[^<]*?([^\s<>]{4,40})<\/b>/);if(m)return ` ${k}校下の見どころ：${m[1].replace(/^[^一-龯ぁ-んァ-ヶ「]+/,"")}。`;
   const t=[...new Set((v.m||[]).map(x=>(Array.isArray(x)?x[0]:x)||"").map(x=>x.replace(/[0-9０-９〜~]+丁目$/,"")).filter(Boolean))];const t2=t.filter(x=>!t.some(u=>u!==x&&u.startsWith(x))).slice(0,3);return t2.length?` ${k}校下は${t2.join("・")}などのまち。`:""}
 
-/* ===== かわら版「金沢の今」：金沢まるっとトップの「きょうの金沢」と同じニュースを、1日1回取りにいく（2026-11-25 ネタ合わせ）。取れないときは「最近のニュース」の上から3本 ===== */
+/* ===== かわら版「金沢の今」：金沢まるっとトップの「きょうの金沢」と同じニュースを取りにいく（2026-11-25 ネタ合わせ）。取れないときは「最近のニュース」の上から3本 ===== */
 const KW_KYOU_URL="https://kanazawa-marutto.jp/kyou.json",KW_NEWS_URL="https://kanazawa-marutto.jp/c/news2.html",KW_NEWS_LINK="https://kanazawa-marutto.jp/#kyouKZ",KW_NEWS_N=3;
 let KWN=null;try{KWN=JSON.parse(localStorage.getItem("hmg_news2")||"null")}catch(e){}
-function kwNewsBox(){if(!KWN||KWN.day!==today())kwNewsFetch();const L=(KWN&&KWN.items)||[];
+/* きょうの版がまだなら5分ごと、もう来ていれば3時間ごとに見にいく（前は1日1回だけで、夜中に開くと、朝の新しい記事がその日は出なかった） */
+let kwTry=0;const kwNewsStale=()=>Date.now()-kwTry>6e4&&(!KWN||!KWN.ed||Date.now()-(KWN.at||0)>(KWN.ed<today()?3e5:108e5));
+function kwEdOf(j){const m=String(j.date||"").replace(/<rt>.*?<\/rt>|<[^>]+>/g,"").match(/(\d{1,2})月(\d{1,2})日/),d=String(j.day||today());if(!m)return d;const y=+d.slice(0,4)-(+m[1]===12&&d.slice(5,7)==="01"?1:0);return `${y}-${m[1].padStart(2,"0")}-${m[2].padStart(2,"0")}`}
+function kwShow(o){const n0=!!(KWN&&KWN.ed&&KWN.ed>kwEdR()),e0=KWN&&KWN.ed;KWN=o;try{localStorage.setItem("hmg_news2",JSON.stringify(KWN))}catch(e){}kwNewsBusy=false;const c=document.getElementById("kwCard");if(c){if(!c.querySelector("details[open]")||e0!==KWN.ed)c.outerHTML=kawaraCard()}else if((n0!==kwNew()||!e0)&&!afBusy())hubBuildSafe()}
+function kwNewsBox(){if(kwNewsStale())kwNewsFetch();const L=(KWN&&KWN.items)||[];
   return `<div id="kwNews" class="kwNews noruby">${L.length?`<div class="kwNT">${IC("kawaraban")} 金沢の今 <small>金沢まるっと「金沢ニュース」より</small></div>${L.map(x=>`<details class="kwNI"><summary>${x.tg?`<small class="kwTg">${x.tg}</small>`:x.em} ${x.t}</summary><div class="mute">${x.b}</div></details>`).join("")}<a class="kwL" href="${KW_NEWS_LINK}" target="_blank" rel="noopener">ニュースをもっと読む（金沢まるっと）</a>`:`<div class="mute">ニュースを読みこんでいます…</div><a class="kwL" href="${KW_NEWS_LINK}" target="_blank" rel="noopener">金沢まるっとの「金沢ニュース」をひらく</a>`}</div>`}
 let kwNewsBusy=false;
-async function kwNewsFetch(){if(kwNewsBusy||!/^https?:/.test(location.protocol))return;kwNewsBusy=true;
+async function kwNewsFetch(){if(kwNewsBusy||!/^https?:/.test(location.protocol))return;kwNewsBusy=true;kwTry=Date.now();
   try{const j=await (await fetch(KW_KYOU_URL,{cache:"no-cache"})).json();
     const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/&lt;(\/?)(ruby|rt)&gt;/g,"<$1$2>").replace(/ち<ruby>主<rt>おも<\/rt><\/ruby>/g,"ち<ruby>主<rt>ぬし</rt></ruby>")/* 2026-12-29 巡回第222回A3：まるっと側の「持ち主＝もちおも」をここで直して出す */;
     const items=(j.items||[]).map(x=>({em:"",tg:(x.tags||[]).map(esc).join("・"),t:esc(x.t),b:esc(x.b)})).filter(x=>x.t);
-    if(items.length){KWN={day:today(),src:"きょうの金沢",items};try{localStorage.setItem("hmg_news2",JSON.stringify(KWN))}catch(e){}const el=document.getElementById("kwNews");if(el)el.outerHTML=kwNewsBox();kwNewsBusy=false;return}}catch(e){}
+    if(items.length){kwShow({ed:kwEdOf(j),at:Date.now(),src:"きょうの金沢",items});return}}catch(e){}
   try{const t=await (await fetch(KW_NEWS_URL,{cache:"no-cache"})).text();const d=new DOMParser().parseFromString(t,"text/html");
     d.querySelectorAll("rp").forEach(x=>x.remove());const p=d.querySelector(".rn-panel");if(!p)throw 0;
     const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -8588,7 +8597,7 @@ async function kwNewsFetch(){if(kwNewsBusy||!/^https?:/.test(location.protocol))
       const plain=nm.textContent.replace(/<[^>]*>/g,"");let t=safe(nm);if(em&&t.startsWith(esc(em)))t=t.slice(esc(em).length);
       const bd=u.querySelector(".rn-use-body");let b="";if(bd){const tx=bd.textContent.replace(/\s+/g," ").trim();const c=tx.indexOf("。");b=safe(bd,c>0&&c<160?c+1:120)}
       return {em:esc(em),t,b}}).filter(x=>x&&x.t);
-    if(items.length){KWN={day:today(),src:"最近のニュース",items};try{localStorage.setItem("hmg_news2",JSON.stringify(KWN))}catch(e){}const el=document.getElementById("kwNews");if(el)el.outerHTML=kwNewsBox()}}
+    if(items.length&&!(KWN&&KWN.ed))kwShow({ed:"",at:Date.now(),src:"最近のニュース",items})/* 版の日付が分からないので石は出さない */}
   catch(e){}finally{kwNewsBusy=false}}
 /* ===== 総力戦（試作）：札合戦・荒山合戦（太閤立志伝IVの合戦の札を手本にした形） =====
    2026-11-29 運営指示：太閤立志伝IVの合戦の札を手本にする:
