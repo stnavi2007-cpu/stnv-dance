@@ -1284,7 +1284,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-663・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-664・12/31";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -8333,7 +8333,7 @@ async function kwPop(force,day){const r=dayRec(),old=()=>{shobuResPop();setTimeo
   Promise.all([im.decode?im.decode().catch(()=>{}):0,css.then(()=>document.fonts&&document.fonts.load?document.fonts.load("20px KwFude",txt).catch(()=>{}):0)]).then(show);setTimeout(show,2500)}
 /* 号外（2026-12-30 運営「新たな装填は号外で宣伝した方がいい。一回表示されるだけで二度と出ない」）：新しい機能を入れたら GG の先頭に1件足す。1人1回だけ・till まで。
    絵入りの紙は hyakumangoku_img/kw/gg_*.webp（tools/gogai で作る）。id は変えない（見た印に使う） */
-const GG=[{id:"hj",pv:1,from:"2026-12-31",till:"2027-01-14",im:"gg_1231.webp?v=1231b",h:560,a:"果たし状をストーリーへ！",
+const GG=[{id:"hj",from:"2026-12-31",till:"2027-01-14",im:"gg_1231.webp?v=1231b",h:560,a:"果たし状をストーリーへ！",
   /* [上からの位置, 字の大きさ, 文, 左ぞろえ] 2026-12-31 運営「絵を小さく・説明をもう少し」「はじめての人が ← リンクから入って遊んでくれた人が、じゃないとわからない」 */
   ln:()=>[[236,15,"インスタのストーリーに載せると"],[256,15,"見た人が リンクから挑戦できます"],
    [287,16,`① だれかが挑戦すると <b>+${f1(ECN(HS_PT.try))}石</b>`,1],
