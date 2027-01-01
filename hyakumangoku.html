@@ -1290,7 +1290,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-688・1/1";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-689・1/1";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -7238,7 +7238,7 @@ function hsBoot(){if(Q_.get("f")&&typeof fbBoot==="function")return fbBoot();con
 /* 受け取った果たし状（相手の点数は、戦い終わるまで見せない） */
 function hsIntro(code){abar.className="abar";const p=hsCheck(hsDec(code));if(!p)return home();const st=hsSt();if(!S.lock&&!S.hsBonus){S.hsBonus=1;save()}
   if(st.done[p.id])return hsResult(code);
-  const mine=myUid().startsWith(p.u),run=S.hsRun&&S.hsRun.id===p.id,again=!run&&st.vs[p.u]===today();
+  const mine=myUid().startsWith(p.u),run=(S.hsRun&&S.hsRun.id===p.id)||!!(S.hsPk||{})[p.id],again=!run&&st.vs[p.u]===today();
   const btn=mine?`<div class="notice">自分の10問クイズです。</div><button class="pri" style="width:100%;margin-top:10px" onclick="hsGoHome()">ホームへ</button>`
     :again?`<div class="notice">この人とは、きょうはもう勝負しました。また明日挑戦してください。</div><button class="pri" style="width:100%;margin-top:10px" onclick="hsGoHome()">ホームへ</button>`
     :`<button class="gold hsGo" onclick="hsStart('${code}')">${run?"つづきから答える":"1問目へ"}</button>`;
@@ -7247,7 +7247,9 @@ function hsIntro(code){abar.className="abar";const p=hsCheck(hsDec(code));if(!p)
 function hsGoHome(){history.replaceState(null,"",location.pathname+(invK()?"?k="+encodeURIComponent(invK())+"&from="+encodeURIComponent(Q_.get("from")||""):""));home()}
 
 /* 挑戦（ゲームを始めていない人も） */
-function hsStart(code){if(!qClockOk(()=>hsStart(code)))return;const p=hsCheck(hsDec(code));if(!p)return home();const sv=S.hsRun;
+/* 途中でやめたクイズは、別の人のクイズを始めても消さずに取っておく（S.hsPk）。前は上書きで消えて、次の日に同じ10問をはじめからやり直せた（2027-01-01 運営「挑める回数もそのストーリーに対して一回まで」） */
+function hsPark(id){const k=S.hsPk=S.hsPk||{},c=S.hsRun;if(c&&c.id===id)return c;const t=k[id];if(!t)return null;if(c)k[c.id]=c;delete k[id];S.hsRun=t;save();return t}
+function hsStart(code){if(!qClockOk(()=>hsStart(code)))return;const p=hsCheck(hsDec(code));if(!p)return home();if(hsSt().done[p.id])return hsResult(code);const sv=hsPark(p.id);if(!sv&&S.hsRun){(S.hsPk=S.hsPk||{})[S.hsRun.id]=S.hsRun;delete S.hsRun}
   if(sv&&sv.id===p.id){HS={code,p,...sv};if(HS.open){hsShow(1);return hsAns(-1,1)}if(HS.ans.length>HS.i)return hsNext();return hsShow()}
   hsSt().vs[p.u]=today();HS={code,p,id:p.id,i:0,ans:[],tl:[],open:0};hsSave();hsShow()}
 /* ルールを1枚（タップですぐ次へ）（2026-11-21 運営） */
