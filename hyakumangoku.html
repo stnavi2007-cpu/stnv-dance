@@ -1286,7 +1286,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-680・1/1";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-681・1/1";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -2026,8 +2026,8 @@ const kInfo=k=>KDATA.find(x=>x.n===k)||{};
    2026-11-25 運営「応援の陣とか分けるな・全部入れたれ」→ 市町村も校下と同じ番付・陣取りに入る */
 /* 決めた数のままの石（技・図鑑などの倍率をかけない）：百万石検定・名所札・援軍・果たし状 */
 function fixedAdd(n,label){if(n>0)n=Math.round(n*ECO*10)/10;const rem0=S.lock?GOAL-totals().koku:0;setTimeout(()=>finMeter(rem0,rem0-n),0);S.koku+=n;S.total=(S.total||0)+n;S.kura+=n;{const r=dayRec();r.inc=Math.round(((r.inc||0)+n)*10)/10}checkRank();save();hd();toast(`+${n}石 ${label}`);return n}
-/* 県外の人は「その県の代表」か「金沢の校下を選択する」（2026-12-30 運営「県外の方は県外のままでよくないか」「ふるさとと決めつけるな！金沢の校下を選択する でいい」）。いまはテスト版だけ */
-const KEN_ON=HQ_PREV,isKen=()=>isMuni()&&PREF47.includes(S.muni),tmW=()=>isKen()?"チーム":isMuni()?"市町":"校下";
+/* 県外の人は「その県の代表」か「金沢の校下を選択する」（2026-12-30 運営「県外の方は県外のままでよくないか」「ふるさとと決めつけるな！金沢の校下を選択する でいい」）。2027-01-01 から本番も */
+const KEN_ON=true,isKen=()=>isMuni()&&PREF47.includes(S.muni),tmW=()=>isKen()?"チーム":isMuni()?"市町":"校下";
 const isMuni=()=>!!(S.lock&&S.muni);
 const kF=()=>isMuni()?S.muni:S.kouka;
 const kName=()=>isMuni()?S.muni:S.kouka+"校下";
@@ -2206,7 +2206,7 @@ const PHOTO={shiro:"hyakumangoku_img/shiro.webp",kenroku:"hyakumangoku_img/kenro
 const pic=id=>PHOTO[id]?`<img class="paint" src="${PHOTO[id]}" alt="" onerror="this.outerHTML=ART['${id}']">`:ART[id];
 
 /* ---------- 状態 ---------- */
-const TTQ=HQ_PREV&&/[?&]tt=1/.test(location.search);/* はじめての人の案内（2026-12-30 運営「いったん作れ。テスト版に装填」）：いまはテスト版の ?tt=1 だけ。記録は別の箱に入れて、まっさらから試せる */
+const TTQ=HQ_PREV&&/[?&]tt=1/.test(location.search);/* はじめての人の案内（2026-12-30 運営「いったん作れ。テスト版に装填」）：本番は 2027-01-01 から ttOn で出す。TTQ はテスト版の ?tt=1＝記録は別の箱に入れて、まっさらから試せる */
 if(TTQ){const o=history.replaceState.bind(history);history.replaceState=(a,b,u)=>o(a,b,u&&!/tt=1/.test(u)?u+(u.includes("?")?"&":"?")+"tt=1":u)}
 const KEY=HQ_PREV?(TTQ?"hmg_tt_s1":"hmg_prev_s1"):"hmg_s1";/* 2026-12-26 公開：第1季の保存。前の試作の記録（hmg_v5）は読まない */
 if(!HQ_PREV)try{if(!localStorage.getItem(KEY))["hmq_rank","hmq_kzauto"].forEach(k=>localStorage.removeItem(k))}catch(e){}
@@ -2399,7 +2399,7 @@ function demo(){if(srvOn())return srvDemo();
   const elapsed=Math.min(SEASON_DAYS,Math.max(1,dBetween(SEASON_START,today())+1));
   const list=KOUKA.map(k=>{const h=hash(k+SEASON_ID);const m=[0,0,0,0,1,1,1,2][h%8];return {k,m,koku:Math.round(m*AVG_DAY*ACTIVE*elapsed*(.6+(h%80)/100))}});
   (typeof IK_CITY!=="undefined"?IK_CITY:[]).filter(c=>c!=="金沢市").forEach(c=>{const h=hash(c+SEASON_ID+"mu");const m=[0,0,0,1,1,2][h%6];list.push({k:c,mu:1,m,koku:Math.round(m*AVG_DAY*ACTIVE*elapsed*(.6+(h%80)/100))})});
-  if(KEN_ON)["富山県","東京都",...(isKen()?[S.muni]:[])].forEach((c,i,a)=>{if(a.indexOf(c)===i){const m=i<2?i+1:0;list.push({k:c,mu:1,m,koku:Math.round(m*AVG_DAY*ACTIVE*elapsed*.8)})}});/* 見本 */
+  if(HQ_PREV)["富山県","東京都",...(isKen()?[S.muni]:[])].forEach((c,i,a)=>{if(a.indexOf(c)===i){const m=i<2?i+1:0;list.push({k:c,mu:1,m,koku:Math.round(m*AVG_DAY*ACTIVE*elapsed*.8)})}});/* 見本 */
   const me=list.find(x=>x.k===kF());if(me&&S.lock){me.m+=1;me.koku+=S.koku}
   return list;
 }
@@ -2631,7 +2631,7 @@ function muniPick(z,city){REG.mode="muni";
   $("#pick").innerHTML=`<div class="okbox"><div style="flex:1"><div class="mute">${z?`〒${z.slice(0,3)}-${z.slice(3)}　`:""}石川県${city}</div><b>${city}として参戦します</b></div></div>
   <div class="notice" style="margin:8px 0">石川県内（金沢市外）の方は、市町村ごとのチームで、金沢の校下と同じ番付で競います。</div>${lockNote("市町村")}
   <button class="pri" onclick="doMuni('${city}')">${city}で参戦する</button>`}
-function doMuni(city){S.muni=city;S.kouka="";S.zip=REG.zip;if(S.kzTrial){if(!TTQ)delete S.kz;delete S.kzTrial}S.lock=SEASON_ID;S.tick=today();save();invRec();if(REG.fin&&(!S.name||!S.age)){REG.step=1;return register()}home()}
+function doMuni(city){S.muni=city;S.kouka="";S.zip=REG.zip;if(S.kzTrial){if(!ttOn())delete S.kz;delete S.kzTrial}S.lock=SEASON_ID;S.tick=today();save();invRec();if(REG.fin&&(!S.name||!S.age)){REG.step=1;return register()}home()}
 /* 県外 → いま人数の少ない校下へ配属（同じ郵便番号なら同じ結果・選びなおしはできない） */
 function kenK(z){const d=kzOnly(),mn=Math.min(...d.map(x=>x.m)),L=d.filter(x=>x.m===mn).map(x=>x.k).sort();return L[hash(z+SEASON_ID)%L.length]}
 /* 郵便番号→都道府県（日本郵便の郵便番号データ 2026-12。境目の番号と県の番号だけを詰めたもの） */
@@ -2652,7 +2652,7 @@ function lkNews(n){n=n||0;if(HQ_PREV||S.lkN||!S.lock||S.trialDay||RL()>=2||today
   clearTimeout(lkNews.t);const c=$("#ipop"),op=document.getElementById("op-stage");if(VIEW!=="home"||op||(c&&!c.classList.contains("out"))||HG||HGP||playing()||KW_B||GG_B||document.querySelector("#ykO")){if(n<400)lkNews.t=setTimeout(()=>lkNews(n+1),700);return}
   S.lkN=1;save();const l=t=>`<p class="center" style="margin:0 0 10px">${t}</p>`,nx=Math.max(0,TITLES[2][0]-(S.total||0));
   infoPop({title:"お詫びとお知らせ",body:`${l("不具合により「内政」と「すごろく」が<br>本来より早く開いておりました")}${l(`<b style="color:var(--gold2);font-size:17px">「御歩」になると 再び開きます</b><br>あと ${f1(nx)}石です`)}${RL()<1?l("「温井討伐」と「奉行」は<br>「足軽」になると開きます"):""}${l(`${S.kouken>0?`内政に入れた ${f1(S.kouken)}石は<br>出世にも加算いたしました<br>`:""}${S.sg?"すごろくは 続きからお楽しみいただけます":""}`)}${l("ご迷惑をおかけし<br>誠に申し訳ございません")}`})}
-function doReg(k,resident){S.muni="";S.kouka=k;S.zip=resident?REG.zip:"";if(S.kzTrial){if(!TTQ)delete S.kz;delete S.kzTrial}S.lock=SEASON_ID;S.tick=today();save();if(REG.fin&&(!S.name||!S.age)){REG.step=1;invRec();return register()}
+function doReg(k,resident){S.muni="";S.kouka=k;S.zip=resident?REG.zip:"";if(S.kzTrial){if(!ttOn())delete S.kz;delete S.kzTrial}S.lock=SEASON_ID;S.tick=today();save();if(REG.fin&&(!S.name||!S.age)){REG.step=1;invRec();return register()}
   // 招待URLから来た人の石は0。呼んだ人は、来た人がどの校下に参戦しても、その人が合計3日遊んだら+100石（2026-12-06 運営「3日続けたら+100石に」。本番はサーバーで：新規登録のときに invBy を記録→遊んだ日をサーバーに送る→3日目で呼んだ人に inviteArrived。すでに参加している人・同じ人の2回目は数えない）
   invRec();
   home()}
@@ -7442,7 +7442,7 @@ function fbTrialPick(k,id){const P=FB_TRY.pick;if(k>=0){P[k]=null;return fbTrial
   let i=c.ty==="補"?3:P.slice(0,3).findIndex(v=>!v);if(i<0)i=c.ty==="戦"?2:(P[3]?2:3);P[i]=id;fbTrialDeck()}
 function fbTrialGo(){const P=FB_TRY.pick,z=kzSt();if(!P.slice(0,3).every(v=>v))return;z.deck=P.slice(0,3);z.x=P[3]||"";save();const c=FB_TRY.code;if(FB_TRY.live)FB_TRY=null;fbGo(c)}
 function fbGoHome(){history.replaceState(null,"",location.pathname);home()}
-function fbJoin(){if(S.kzTrial){if(!TTQ)delete S.kz;delete S.kzTrial}delete S.fbPend;if(!S.hsBonus)S.hsBonus=1;FB_TRY=null;save();fbGoHome()}
+function fbJoin(){if(S.kzTrial){if(!ttOn())delete S.kz;delete S.kzTrial}delete S.fbPend;if(!S.hsBonus)S.hsBonus=1;FB_TRY=null;save();fbGoHome()}
 function fbGo(code){const p=fbCheck(hsDec(code)),st=fbSt();if(!p||st.done[p.id]||st.vs[p.u]===today())return fbIntro(code);
   st.vs[p.u]=today();st.done[p.id]={d:today(),win:0,got:0,cut:1,u:p.u};st.rec.l++;/* 途中でやめても負けとして残す（2026-12-09 点検C6） */delete S.fbPend;save();FB={code,p,s:{n:hsDono(p),d:p.d,x:p.x,s:1,st:p.st,gd:p.gd,fd:p.fd,ab:p.ab||null},t0:Date.now()};kzFight("f")}
 /* 勝ち負け・ほうび・本人へ知らせる */
@@ -9220,7 +9220,8 @@ function opOpen(){if(window.__NOOP||document.getElementById("op-stage"))return;i
 /* ---------- はじめての人の案内（2026-12-30 運営「まずクイズ以外の簡単なゲームからやらせる。10連まで行かせる」「いったん作れ」） ----------
    1 用水つなぎを1面 → 2 石が入る → 3 無料の10連 → 4 その札で必ず勝てる1戦 → 5 名前と校下（札を先に渡してから聞く） → 6 おわり。
    果たし状から来た人は対戦のあとに1から。お試しの10連で引いた札は消さずに本人の物になる（3はとばす）。勝った人は4もとばす */
-const ttOn=()=>TTQ&&!S.ttDone;
+/* 2027-01-01 本番へ（運営「とりあえず装填しろよ早く」）：まだ参加していない人だけ。前から参加している人（S.ttが無い）と、前の季から続ける人には出さない */
+const ttOn=()=>!S.ttDone&&(TTQ||(!HQ_PREV&&(S.lock?S.tt!=null:!(S.past||[]).length)));
 const TT_M=["来","水","札","勝","名"];
 const ttBar=(n,nw)=>`<div class="ttB" data-noruby>${TT_M.map((c,i)=>`<i class="${i<n-(n===5?1:0)||(n>5)?"on":""}${nw===i?" nw":""}">${c}</i>`).join("")}</div>`;
 const ttCards=()=>{const z=kzSt(),L=[...z.deck,...(z.x?[z.x]:[])];return L.length?`<div class="ttK">${L.map(id=>kzCard(id,{size:"mid",star:kzStar(id),gold:!!(z.own[id]&&z.own[id].gold)})).join("")}</div>`:""};
