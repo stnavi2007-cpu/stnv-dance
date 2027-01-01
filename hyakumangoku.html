@@ -1140,7 +1140,7 @@ html,body{touch-action:manipulation}/* 2回タップで画面が拡大されて�
 .nhSbU{display:flex;align-items:center;justify-content:space-between;width:100%;background:linear-gradient(90deg,rgba(150,36,24,.94),rgba(96,20,14,.9));min-height:0}.nhSbU b{font-size:18px}.nhSbU small{font-size:12px;color:#ffe9c4}
 .nhKtN b,.nhKtD b{color:#ffd76a}
 /* いま出ている果たし状 */
-#htB{float:right;margin:0 0 8px 8px;padding:7px 12px;width:auto;border-radius:12px;border:1.5px solid #e9c260;background:linear-gradient(#b3312a,#7c1712);color:#fff;font:900 14px/1.3 inherit;font-family:inherit;box-shadow:0 2px 10px rgba(0,0,0,.6);cursor:pointer;white-space:nowrap}#htB b{color:#ffe08a;font-size:17px;margin:0 1px 0 3px}#htB[hidden]{display:none}.nhTop .nhKt{clear:both}@media (max-height:620px){#htB{padding:3px 10px;font-size:12px;margin-bottom:5px}#htB b{font-size:14px}.nhJin:has(.nhKt):has(#htB:not([hidden])) .nhRow3 .nhN{zoom:.62}.nhJin:has(.nhKt):has(#htB:not([hidden])) #nhRoad{gap:8px}}
+#htB{float:right;margin:0 0 8px 8px;padding:7px 12px;width:auto;border-radius:12px;border:1.5px solid #e9c260;background:linear-gradient(#b3312a,#7c1712);color:#fff;font:900 14px/1.3 inherit;font-family:inherit;box-shadow:0 2px 10px rgba(0,0,0,.6);cursor:pointer;white-space:nowrap}#htB b{color:#ffe08a;font-size:17px;margin:0 1px 0 3px}.nhTop .nhKt{clear:both}@media (max-height:620px){#htB{padding:3px 10px;font-size:12px;margin-bottom:5px}#htB b{font-size:14px}.nhJin:has(.nhKt):has(#htB) .nhRow3 .nhN{zoom:.62}.nhJin:has(.nhKt):has(#htB) #nhRoad{gap:8px}}
 .htR{display:flex;align-items:center;gap:10px;border:1px solid rgba(233,194,96,.35);border-radius:12px;padding:10px;margin-bottom:8px;text-align:left}.htR svg{width:34px;height:34px;flex:none}.htR>div{flex:1;min-width:0}.htR b{font-size:16px;word-break:break-all}.htR em{display:block;font-style:normal;font-size:13px;color:var(--gold2)}.htR button{flex:none;width:auto;margin:0;padding:10px 16px;font-size:15px}.htR.dn>svg,.htR.dn>div{opacity:.5}.htR.dn button{font-size:13px;padding:10px 10px}
 .htF{display:flex;gap:6px;margin:8px 0 10px}.htF button{flex:1;margin:0;padding:9px 2px;font-size:14px;white-space:nowrap}.htF button.on{background:var(--gold2);color:#222}
 .nhRoomOv{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px;animation:mi .25s}
@@ -1290,7 +1290,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-686・1/1";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-687・1/1";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -7552,17 +7552,26 @@ function htSample(){const U=n=>KZ.find(c=>c.n===n).id,d=today(),n=Date.now(),T=[
 /* 出したとき：サーバーへ（テスト版は自分の端末だけ） */
 function htPut(k,link){if(!HT_ON||!S.lock||!link)return;const c=(link.split(/[?&][hf]=/)[1]||"").split("&")[0];if(!c)return;
   if(HQ_PREV){S.htT=(S.htT||[]).filter(x=>x.k!==k).concat([{u:myUid().slice(0,10),n:S.name,o:kF(),k,c,at:Date.now()}]);save();HT_T=0;return}
-  srvCall("hata",{...srvAuth(),do:"put",kind:k,c}).then(r=>{if(r&&r.ok)HT_T=0})}
-function htBtn(){if(!HT_ON||!S.lock)return "";setTimeout(htLoad,0);const L=htList(),n=L.filter(x=>!x.z).length;return `<button id="htB" ${L.length?"":"hidden"} onclick="htOpen()">${htBt(n)}</button>`}
+  srvCall("hata",{...srvAuth(),do:"put",kind:k,c}).then(r=>{if(r&&r.ok){HT_T=0;const st=k==="hs"?hsSt():fbSt(),id=Object.keys(st.mine).find(i=>st.mine[i].d===today());if(id){(S.htP=S.htP||{})[k]=id;save()}}})}
+function htBtn(){if(!HT_ON||!S.lock)return "";setTimeout(htLoad,0);setTimeout(htBack,1500);const L=htList(),n=L.filter(x=>!x.z).length;return `<button id="htB" onclick="htOpen()">${htBt(n)}</button>`}
 const htBt=n=>`果たし状${n?`<b>${n}</b>通`:""}`;
-function htDraw(){const b=document.getElementById("htB");if(b){const L=htList();b.hidden=!L.length;const h=htBt(L.filter(x=>!x.z).length);if(b._h!==h){b._h=h;b.innerHTML=h}}if(document.getElementById("htV"))htView()}
+function htDraw(){const b=document.getElementById("htB");if(b){const L=htList();const h=htBt(L.filter(x=>!x.z).length);if(b._h!==h){b._h=h;b.innerHTML=h}}if(document.getElementById("htV"))htView()}
 function htOpen(){VIEW="ht";HT_FROM=0;abar.className="abar";hd();htView();window.scrollTo(0,0);htLoad(1)}
 const htAgo=t=>{const m=Math.max(0,Math.floor((Date.now()-t)/6e4));return m<1?"たった今":m<60?m+"分前":Math.floor(m/60)+"時間前"};
 function htView(){const L=htList().filter(x=>HT_F==="all"||x.k===HT_F);
   app.innerHTML=`<div class="card" id="htV"><div class="hsT center" style="font-size:clamp(18px,5.6vw,24px);white-space:nowrap">${IC("katana")} いま出ている果たし状</div>
   <div class="htF">${[["all","すべて"],["fb","札バトル"],["hs","10問クイズ"]].map(([k,t])=>`<button class="${HT_F===k?"on":""}" onclick="HT_F='${k}';htView()">${t}</button>`).join("")}</div>
-  ${L.map(x=>`<div class="htR${x.z?" dn":""}">${flagSvg(x.o||"？",color(x.o||""))}<div><b data-noruby>${escH(x.n)}</b> <small class="mute">${escH(tN({k:x.o,mu:!KOUKA.includes(x.o)}))}</small><em><span style="white-space:nowrap">${x.k==="fb"?"札バトル":"10問クイズ"}</span><span class="mute" data-noruby style="white-space:nowrap">・${htAgo(x.at)}</span></em></div>${x.z===2?'<small class="mute">自分</small>':`<button class="${x.z?"":"gold"}" onclick="htGo('${x.k}','${x.c}')">${x.z?"挑戦ずみ":"挑戦"}</button>`}</div>`).join("")||`<p class="center mute">いまは ありません</p>`}
+  ${L.map(x=>`<div class="htR${x.z?" dn":""}">${flagSvg(x.o||"？",color(x.o||""))}<div><b data-noruby>${escH(x.n)}</b> <small class="mute">${escH(tN({k:x.o,mu:!KOUKA.includes(x.o)}))}</small><em><span style="white-space:nowrap">${x.k==="fb"?"札バトル":"10問クイズ"}</span><span class="mute" data-noruby style="white-space:nowrap">・${htAgo(x.at)}</span></em></div>${x.z===2?'<small class="mute">自分</small>':`<button class="${x.z?"":"gold"}" onclick="htGo('${x.k}','${x.c}')">${x.z?"挑戦ずみ":"挑戦"}</button>`}</div>`).join("")||`<p class="center mute" style="margin:18px 0">いまは ありません</p>`}${L.some(x=>x.z===2)?"":`<button class="gold" style="width:100%;margin-bottom:10px" onclick="htMake()">自分の果たし状を出す</button>`}
   <div class="mute center" style="font-size:12px">挑んだ人の名前は、相手に出ません</div>${HQ_PREV?`<button style="width:100%;margin-top:10px" onclick="htReset()">（テスト版）見本をもう一度ためす</button>`:""}</div><button class="backb" onclick="NH_TAB=2;home()">${YA("l")} もどる</button>`}
+function htMake(){HT_F==="hs"?hsMake():HT_F==="fb"?fbMake():infoPop({title:"どちらを出しますか？",body:`<button class="gold" style="width:100%;margin:6px 0" onclick="$('#ipop').remove();document.body.classList.remove('ipon');fbMake()">札バトル</button><button class="gold" style="width:100%;margin:6px 0" onclick="$('#ipop').remove();document.body.classList.remove('ipon');hsMake()">10問クイズ</button>`})}
+/* 一覧ができる前にストーリーへ出した分（24時間以内）も、出した人が開いたときに1回だけのせる（2027-01-01 運営「一覧出てないけど。」） */
+let HT_BF=0;
+async function htBack(){if(HT_BF||HQ_PREV||!srvOn()||!S.lock||S.srvReg!==S.name+"|"+kF())return;HT_BF=1;
+  for(const k of ["hs","fb"]){const st=k==="hs"?hsSt():fbSt(),t=st.upAt||0;if(!(t>Date.now()-HT_H&&t<=Date.now()))continue;const d=new Date(t+9*3600e3).toISOString().slice(0,10),id=Object.keys(st.mine).find(i=>st.mine[i].d===d&&st.mine[i].sent);if(!id||(S.htP||{})[k]===id)continue;const m=st.mine[id];let c="";
+    try{if(k==="fb"){const q=m.mk;if(!q)continue;c=fbEncS({u:myUid(),dt:m.d,d:q.d,x:q.x,s:q.s,g:q.g,fd:q.fd,ab:q.ab||abSnap(),nm:S.name||"",k:kF(),w:st.st||0,pub:0})}
+      else{const z=((S.days||{})[d]||{}).quiz;if(!z||!z.ox||m.s==null)continue;const q=z.q&&z.q.length===10?z.q:d===today()?tenQ():null;if(!q)continue;c=hsEncS({u:myUid(),d:m.d,q,c:hsQSum(q),s:m.s,o:[...z.ox].map(x=>x==="🟡"?"1":"0").join(""),m:m.m,nm:S.name||"",k:kF(),w:st.st||0,pub:0})}}catch(e){continue}
+    const r=await srvCall("hata",{...srvAuth(),do:"put",kind:k,c,at:t});if(r&&r.ok){(S.htP=S.htP||{})[k]=id;save();HT_T=0}}
+  if(!HT_T)htLoad(1)}
 function htGo(k,c){HT_FROM=1;VIEW="hsx";k==="fb"?fbIntro(c):hsIntro(c);window.scrollTo(0,0)}
 function htReset(){for(const st of [fbSt(),hsSt()]){Object.keys(st.vs).filter(u=>/^zz(aa|bb|cc|dd)0/.test(u)).forEach(u=>delete st.vs[u]);Object.keys(st.done).filter(i=>/^f?zz(aa|bb|cc|dd)/.test(i)).forEach(i=>delete st.done[i])}if(S.hsRun&&/^zz(aa|bb|cc|dd)/.test(S.hsRun.id))delete S.hsRun;save();htView();toast("もう一度 挑戦できます")}
 /* 結果の画面から、つぎの果たし状へ */

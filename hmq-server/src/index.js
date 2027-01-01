@@ -518,7 +518,7 @@ export class HmqDB extends DurableObject {
       if (!(kind === "hs" ? /^H[\w~.\-]{20,250}$/ : kind === "fb" ? /^[FG][\w~.\-]{20,250}$/ : /^$a/).test(c)) return { ok: 0, err: "bad", status: 400 };
       this.sql.exec("DELETE FROM hata WHERE at<?", now - H);
       const o = this.one("SELECT day,at FROM hata WHERE uid=? AND kind=?", u.uid, kind);
-      this.sql.exec("INSERT INTO hata(uid,kind,day,c,at) VALUES(?,?,?,?,?) ON CONFLICT(uid,kind) DO UPDATE SET day=excluded.day,c=excluded.c,at=excluded.at", u.uid, kind, d, c, o && o.day === d ? o.at : now);
+      this.sql.exec("INSERT INTO hata(uid,kind,day,c,at) VALUES(?,?,?,?,?) ON CONFLICT(uid,kind) DO UPDATE SET day=excluded.day,c=excluded.c,at=excluded.at", u.uid, kind, d, c, o && o.day === d ? o.at : Math.round(Math.min(now, Math.max(now - H, N(b.at, 0, 1e15) ?? now))));  // b.at＝一覧ができる前にストーリーへ出した時刻
       return { ok: 1 };
     }
     return { ok: 1, list: this.all("SELECT h.uid,h.kind,h.c,h.at,u.name,u.kouka FROM hata h JOIN users u ON u.uid=h.uid WHERE h.at>? AND IFNULL(u.hold,0)=0 ORDER BY h.at DESC LIMIT 100", now - H).map((x) => ({ u: x.uid.slice(0, 10), n: x.name, o: x.kouka, k: x.kind, c: x.c, at: x.at })) };
