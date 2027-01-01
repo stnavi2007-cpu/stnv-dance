@@ -1290,7 +1290,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-689・1/1";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-690・1/1";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -3670,7 +3670,7 @@ function naisei(){abar.className="abar";hd();const T=nTotals(S.kouka);
     <div class="mute">${n.d}</div><div class="nowfx">いま：${nFx(n.id,lv)}</div><div class="mute" style="font-size:12px">${lv<5?`次のLv${lv+1}${lv===4?"（極）":""}で：${nFx(n.id,lv+1).replace("→ いま","→ ")}`:"最高レベル"}</div></div></div>
     <div class="prog" style="height:10px;margin-top:8px"><i style="width:${pr}%"></i></div>
     <div class="mute">${nx?`${isMuni()?"投資":"校下の投資"} ${fmt(t)} / ${fmt(nx)}石 → Lv${lv+1}`:`最高レベル（${fmt(t)}石）`} ・ あなた ${fmt(S.inv[n.id]||0)}石</div>
-    ${nx?`<div class="row" style="margin-top:8px">${[5,10,50,100].concat(FUSHIN_TEST?[1000]:[]).map(v=>`<button class="ib" ${S.kura<v?"disabled":""} onclick="invest('${n.id}',${v})">+${v}</button>`).join("")}</div>`:""}</div>`}).join("")}
+    ${nx?`<div class="row" style="margin-top:8px">${[5,10,50,100].concat(FUSHIN_TEST?[1000]:[]).map(v=>`<button class="ib" ${S.kura<v?"disabled":""} onclick="investAsk('${n.id}',${v})">+${v}</button>`).join("")}</div>`:""}</div>`}).join("")}
   <div class="card"><h2>${IC("kourou")} ${kName()}の功労者番付 ${DEMO_T()}</h2>${kouroList()}</div><button class="backb" onclick="navBack()">${YA("l")} もどる</button>`}
 const BONUS_WHEN={quizAll:"「今日の十問」の全問正解の上乗せ",quizOne:"「今日の十問」で1問正解したとき",quiz:"「今日の十問」を全問正解したとき",nyukon:"「一問入魂」で正解したとき",game:"いちばん多いときのミニゲーム"};
 function bonusTxt(base,b){const d=ECN(DAYMAX[base]),p=Math.round(b*100);if(BONUS_WHEN[base])return `${BONUS_WHEN[base]}の石：ふだん${d}石 → いま<b>${f1(d*(1+b))}石</b>（+${p}%）`;return base==="invite"?`援軍が来たときの石 +${p}%`:`ぜんぶのコーナーでもらえる石 +${p}%`}
@@ -3680,6 +3680,8 @@ function nBack(){const v=Math.round(((S.kouken||0)-(S.invT||0))*10)/10;if(!(v>0)
 /* 出世：入れた石の分だけ、次の位に近づく */
 function nRk(){const nx=TITLES[RL()+1];return `<div style="margin-top:6px;color:var(--gold2);font-weight:800">入れた分だけ 出世が早くなる</div>${nx?`<div>「${nx[1]}」まで ${(S.total||0)>=nx[0]?"石は足りています":`あと ${f1(nx[0]-(S.total||0))}石`}</div>`:""}`}
 function nFx(id,lv){if(!lv)return "効果なし";return {chisui:`大火・大雪・大雨の被害 −${15*lv}%・毎朝の収穫 +${Math.round(NC.chisui*lv*ECO*100)/100}石`,nogyo:`毎朝の収穫 +${f1(NC.nogyo*lv*ECO)}石`,shogyo:bonusTxt("game",NC.shogyo*lv),kogyo:`建物・普請が ${Math.round(NC.kogyo*100*lv)}%引き`,kogei:bonusTxt("nyukon",NC.kogei*lv),gakumon:bonusTxt("quiz",NC.gakumon*lv)}[id]}
+/* 投資は、押す→確認→「投資する」で実行（2027-01-01 運営「押し間違いのないように」）。確認の窓が出た直後の続け押しでは実行しない */
+function investAsk(id,v){v=Math.floor(v);if(v<=0||S.kura<v||$("#ipop"))return;const t=Date.now();gConfirm(`<p class="center" style="font-size:19px;font-weight:800">${NAISEI.find(n=>n.id===id).n}に <b style="color:var(--gold2)">${fmt(v)}石</b> 投資しますか？</p><p class="center">蔵：${f1(S.kura)}石 → <b>${f1(S.kura-v)}石</b></p><p class="center mute">投資した石は もどせません</p>`,"投資する",()=>{if(Date.now()-t<450)return toast("もう一度押してください");invest(id,v)})}
 function invest(id,v){v=Math.floor(v);if(v<=0||S.kura<v)return;const before=myLv(id),rl0=RL();S.kura-=v;S.inv[id]=(S.inv[id]||0)+v;S.kouken+=v;S.total=(S.total||0)+v;S.invT=(S.invT||0)+v;checkRank();save();
   const after=myLv(id);toast(RL()>rl0?`${IC("iwai")} 昇進！「${title()}」になりました`:after>before?`${IC("iwai")} ${NAISEI.find(n=>n.id===id).n}が Lv${after} に上がった！`:`${NAISEI.find(n=>n.id===id).n}に ${fmt(v)}石 投資`);/* 押しても画面の位置を動かさない（2026-11-29 運営「ズレるな」） */const y=window.scrollY;naisei();const back=()=>window.scrollTo(0,y);back();requestAnimationFrame(back);setTimeout(back,260);setTimeout(back,720)}
 function kouroList(){let L;if(srvOn()){L=((srvRankOk()&&SRV_RANK.kourou)||[]).map(x=>({n:x.name,v:Math.round(x.v)}))}else{const m=(demo().find(x=>x.k===S.kouka)||{m:1}).m;L=Array.from({length:Math.max(0,m-1)},(_,i)=>({n:["じーま","まつ","ひでお","はるな","こうた","さち"][i%6],v:(hash(S.kouka+i)%6000)+200}))}L.push({n:S.name,v:S.kouken,me:1});L.sort((a,b)=>b.v-a.v);
