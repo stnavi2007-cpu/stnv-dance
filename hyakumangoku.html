@@ -1286,7 +1286,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-677・1/1";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-678・1/1";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -2340,9 +2340,33 @@ async function toiOpen(){const r=await srvCall("toilist",srvAuth(),12000);if(!r|
   /* 画面に出してから「読んだ」と伝える（届く前に切れても、新しい印が残る） */if(r.list.length)srvCall("toilist",{...srvAuth(),upto:r.list[0].id},12000).then(q=>{if(q&&q.ok&&SRV_W){SRV_W.toi=q.toi||0;SRV_W.toiAll=r.all||r.list.length;watchBtn()}})}
 async function watchOpen(q){const r=q||await srvCall("watch",srvAuth(),12000);if(!r||!r.ok)return toast("読みこめませんでした");SRV_W={...SRV_W,red:r.red,n:r.n};watchBtn();
   const nm=x=>`<b data-noruby style="font-size:16px">${escH(x.name)}</b> <small class="mute">${escH(x.kouka)}</small>`,bt=(x,d,t,c)=>`<button class="${c||""}" style="flex:1;margin:0" onclick="watchSet('${escH(x.uid)}','${x.day||""}',${+x.gain||0},'${d}')">${t}</button>`,bx='style="border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:10px;margin-bottom:8px;text-align:left"';
-  infoPop({title:"見張り",body:`<div data-noruby style="max-height:60vh;overflow-y:auto">${r.list.length?r.list.map(x=>`<div ${bx}><div>${x.lv===2?"🔴 ありえない":"🟡 多い"}　${nm(x)}</div><div style="margin:4px 0 8px"><b style="color:var(--gold2);font-size:18px">+${f1(x.gain)}石</b> <small class="mute">${x.day==="all"?"始めてからの合計":x.day===today()?"きょう":+x.day.slice(5,7)+"/"+ +x.day.slice(8)}・上限 約${fmt(x.lim)}石${x.goal?"・ゴールなら可":""}</small></div><div style="display:flex;gap:8px">${bt(x,"hold","番付から外す","pri")}${bt(x,"ok","問題なし")}</div></div>`).join(""):`<p class="center">あやしい人は いません</p>`}<button style="width:100%;margin:4px 0" onclick="toiOpen()">お便りを見る</button>
+  infoPop({title:"見張り",body:`<div data-noruby style="max-height:60vh;overflow-y:auto">${r.list.length?r.list.map(x=>`<div ${bx}><div>${x.lv===2?"🔴 ありえない":"🟡 多い"}　${nm(x)}</div><div style="margin:4px 0 8px"><b style="color:var(--gold2);font-size:18px">+${f1(x.gain)}石</b> <small class="mute">${x.day==="all"?"始めてからの合計":x.day===today()?"きょう":+x.day.slice(5,7)+"/"+ +x.day.slice(8)}・上限 約${fmt(x.lim)}石${x.goal?"・ゴールなら可":""}</small></div><div style="display:flex;gap:8px">${bt(x,"hold","番付から外す","pri")}${bt(x,"ok","問題なし")}</div></div>`).join(""):`<p class="center">あやしい人は いません</p>`}<div style="display:flex;gap:8px;margin:4px 0"><button style="flex:1;margin:0" onclick="toiOpen()">お便りを見る</button><button style="flex:1;margin:0" onclick="rosterOpen()">参加者一覧</button></div>
     ${r.top.length?`<h3 style="margin:12px 0 4px">きょうの増え方</h3>${r.top.map(x=>`<div class="ouR"><span>${nm(x)}</span><b>+${f1(x.gain)}</b></div>`).join("")}`:""}
     ${r.held.length?`<h3 style="margin:12px 0 4px">外している人</h3>${r.held.map(x=>`<div ${bx}><div style="margin-bottom:8px">${nm(x)}　${f1(x.koku||0)}石</div><div style="display:flex">${bt(x,"back","番付にもどす")}</div></div>`).join("")}`:""}</div>`})}
+/* 参加者一覧（運営のスマホだけ・2027-01-01 運営「全員の石の動き、位、校下、誰から誘われて…を出せ」「更新ボタン装填しろ」）：押すたびにサーバーから最新を読む。読むだけ */
+let RST={s:"koku",f:"all"};
+async function rosterOpen(){const r=await srvCall("watchall",srvAuth(),15000);if(!r||!r.ok)return toast("読みこめませんでした");RST.r=r;rosterDraw()}
+function rosterDraw(){const r=RST.r,U=r.users,KR=["足軽","組頭","侍大将","家老","大名"],act=U.filter(u=>u.koku>0),md=d=>+d.slice(5,7)+"/"+ +d.slice(8,10);
+  const gd=[...new Set(U.flatMap(u=>Object.keys(u.gain||{})))].sort().slice(-5),nInv={};U.forEach(u=>{if(u.by)(nInv[u.by]=nInv[u.by]||[]).push(u.name)});
+  const area=k=>KOUKA.includes(k)?k+"校下・金沢市":IK_CITY.includes(k)?k+"・石川県":PREF47.includes(k)?k+"（県外）":k||"—";
+  const rk=new Map();{let pv=null,ps=0;U.slice().sort((a,b)=>b.koku-a.koku).forEach((u,i)=>{if(u.koku!==pv){ps=i+1;pv=u.koku}rk.set(u,u.koku>0?ps:0)})}
+  const key={koku:u=>u.koku,days:u=>u.days,inv:u=>(nInv[u.name]||[]).length,last:u=>u.upd||""}[RST.s];
+  let L=U.filter(u=>RST.f==="all"||(RST.f==="act"&&u.koku>0)||(RST.f==="zero"&&!(u.koku>0))||(RST.f==="by"&&u.by));
+  L=L.slice().sort((a,b)=>{const x=key(a),y=key(b);return x<y?1:x>y?-1:b.koku-a.koku});
+  const bx='style="border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:10px;margin-bottom:8px;text-align:left;font-size:13px;line-height:1.55"';
+  const ch=(k,v,t)=>`<button style="flex:none;width:auto;min-width:0;margin:0;padding:6px 10px;font-size:13px;${RST[k]===v?"background:var(--gold2);color:#222":""}" onclick="RST.${k}='${v}';rosterDraw()">${t}</button>`;
+  infoPop({title:"参加者一覧",body:`<div data-noruby style="text-align:left">
+   <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><small class="mute" style="flex:1 1 0;min-width:0;line-height:1.4">${escH(r.jst.slice(5).replace("-","/"))} 時点<br>登録${U.length}人・石あり${act.length}人・誘われ${U.filter(u=>u.by).length}人</small><button class="pri" style="flex:none;width:auto;min-width:0;margin:0;padding:8px 18px;font-size:14px" onclick="rosterOpen()">🔄 更新</button></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${ch("s","koku","石")}${ch("s","days","遊んだ日数")}${ch("s","inv","誘った人数")}${ch("s","last","最後の記録")}</div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${ch("f","all","全員")}${ch("f","act","石あり")}${ch("f","zero","0石")}${ch("f","by","誘われて来た人")}</div>
+   <div style="max-height:50vh;overflow-y:auto">${L.map(u=>{const iv=nInv[u.name]||[];return `<div ${bx}>
+    <div style="display:flex;gap:8px;align-items:baseline"><b style="font-size:16px;flex:1;word-break:break-all">${escH(u.name)}</b><b style="color:var(--gold2);font-size:17px;white-space:nowrap">${f1(u.koku)}石</b></div>
+    <div class="mute">${escH(area(u.kouka))}・${rk.get(u)?rk.get(u)+"位":"順位なし"}・${KR[u.yr||0]||"—"}${u.hold?"・🚫番付から外している":""}</div>
+    <div>誘った人：${u.by?escH(u.by)+(u.cr?"（援軍成立）":""):"なし"}${iv.length?`／誘って来た人：${iv.length}人`:""}</div>
+    <div>遊んだ日数：${u.days}日（最後 ${u.last?md(u.last):"—"}）・最後の記録：${escH(u.upd?u.upd.slice(5).replace("-","/"):"—")}</div>
+    <div>クイズ${u.quiz}勝・札バトル${u.battle}勝</div>
+    ${gd.length?`<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">${gd.map(d=>`<span style="border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:0 6px;font-size:12px">${md(d)} ${u.gain&&u.gain[d]>0?"+"+f1(u.gain[d]):"0"}</span>`).join("")}</div>`:""}
+    ${iv.length?`<div class="mute" style="margin-top:4px;font-size:12px">誘って来た人：${iv.map(escH).join("・")}</div>`:""}</div>`}).join("")||`<p class="center">当てはまる人はいません</p>`}</div></div>`})}
 async function watchSet(to,day,gain,d){const go=async()=>{const r=await srvCall("watchset",{...srvAuth(),to,day,gain,do:d},12000);if(!r||!r.ok)return toast("できませんでした");toast(d==="hold"?"番付から外しました":d==="back"?"番付にもどしました":"問題なしにしました");watchOpen(r)};if(d==="hold")gConfirm("この人を番付から外しますか？<br>（あとで もどせます）","外す",go);else go()}
 /* 届いていない点の送り直し（2026-12-26）：きょうの勝負（きのうの分まで）と温井討伐。電波が切れていた・登録の前だったときの分 */
 async function srvLate(){for(const d of [today(),shobuYday()]){const x=((S.days||{})[d]||{}).shobu;if(x&&!x.tmp&&!x.sent){const r=await srvCall("shobu",{...srvAuth(),day:d,pts:x.pts});if(r&&(r.ok||r.err==="bad")){x.sent=1;save()}}}

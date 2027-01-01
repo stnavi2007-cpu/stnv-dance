@@ -165,7 +165,8 @@ export class HmqDB extends DurableObject {
             list: w.list.map(({ name, kouka, day, gain, lim, koku, lv, goal }) => ({ name, kouka, day, gain, lim, koku, lv, goal })), held: w.held.map(({ name, kouka, koku }) => ({ name, kouka, koku })) };
         }
         case "watchall": {  // たけさんの一覧表用（2027-01-01「全員の石の動き、位、校下、誰から誘われて…をhtml化しろ」）：読むだけ。合言葉は watchrep と同じ。番号（uid）・年齢・性別は出さない
-          if (!this.env.WATCH_H || (await sha("hmqw:" + S(b && b.t, 80))) !== this.env.WATCH_H) return { ok: 0, err: "auth", status: 401 };
+          const okT = this.env.WATCH_H && b && b.t && (await sha("hmqw:" + S(b.t, 80))) === this.env.WATCH_H;  // Claude の報告用の合言葉
+          if (!okT && !this.isAdm(await this.auth(b))) return { ok: 0, err: "auth", status: 401 };  // または たけさんのスマホ（見張りの画面の「参加者一覧」・2027-01-01「更新ボタン装填しろ」）
           const nm = new Map(this.all("SELECT uid,name FROM users").map((r) => [r.uid, r.name]));
           const from = jday(-13), gd = new Map(), dc = new Map();
           for (const r of this.all("SELECT uid,day,gain FROM kday WHERE day>=? AND day<>'all'", from)) { if (!gd.has(r.uid)) gd.set(r.uid, {}); gd.get(r.uid)[r.day] = r.gain; }
