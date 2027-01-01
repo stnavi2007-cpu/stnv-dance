@@ -1301,7 +1301,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-699・1/2";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-700・1/2";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -2123,9 +2123,9 @@ const BLD=[
  {id:"kageki",rk:1,n:"文化ホール",c:"bunka",cost:10,rep:1,lim:5,d:"芸どころ金沢。一問入魂の石が増える"},
  {id:"ichiba",rk:1,n:"市場",c:"sangyo",cost:15,rep:1,lim:5,d:"台所をささえる。ミニゲームの石が増える"},
  {id:"koen",rk:1,n:"公園",c:"midori",cost:15,rep:1,lim:5,hv:2,d:"毎朝、蔵に石が入る"},
- {id:"shobo",rk:1,n:"消防署",c:"bousai",cost:15,rep:1,lim:5,d:"加賀鳶の心意気。大火・大雪の被害をへらし、災いありのときは ぼや・盗人も防ぐ"},
+ {id:"shobo",rk:1,n:"消防署",c:"bousai",cost:15,rep:1,lim:5,d:"加賀鳶の心意気。大火・大雪の被害をへらし、災いありのときは ぼや・盗人も防ぐ。毎朝、蔵に石も入る"},
  {id:"bijutsukan",rk:5,n:"金沢21世紀美術館",c:"bunka",cost:100,uniq:1,rep:1,lim:5,d:"2004年開館の円い美術館。一問入魂の石が増える"},
- {id:"eki",rk:4,n:"金沢駅",c:"kotsu",cost:100,uniq:1,rep:1,lim:5,d:"旅の玄関口。すごろくのサイコロで大きな目が出る（段ごとに最大の目が1つ増える）"},
+ {id:"eki",rk:4,n:"金沢駅",c:"kotsu",cost:100,uniq:1,rep:1,lim:5,d:"旅の玄関口。すごろくのサイコロで大きな目が出る（段ごとに最大の目が1つ増える）。1回ふるごとに石も入る"},
  {id:"kinpaku",rk:2,n:"金箔工房",c:"sangyo",cost:75,uniq:1,rep:1,lim:5,d:"金箔の町の誇り。ミニゲームの石が増える"},
  {id:"yosui",rk:3,n:"辰巳用水",c:"midori",cost:100,uniq:1,rep:1,lim:5,hv:8,d:"1632年の用水。毎朝の収穫が大きい"},
  {id:"chaya",uk:.25,rk:6,n:"ひがし茶屋街",c:"meisho",cost:125,uniq:1,rep:1,lim:5,d:"格子戸の町並み。十問・入魂・ミニゲームなどの石が増える"},
@@ -2143,7 +2143,7 @@ const INV_ITEMS=[
 ];
 const DAYMAX={quizAll:7.5,quizOne:1.5,quiz:22.5,nyukon:8,game:11,invite:15,all:22.5+8+11};  // 建物の説明に出す「ふだんの石」：十問は全問正解で22.5（1問1.5石×10＋1.5倍の上乗せ7.5）・入魂8・ミニゲーム11。はぐれツチノコは札券なので入れない（2026-11-20 実際の石に合わせて直した）。上限ではない
 const HVK=.555;  // 収穫：★1つあたり hv×0.555石（全部★5で前と同じくらいの最大）
-const UPKEEP=.01*ECO/* 2026-12-25 収穫が半分になるので維持費も半分 */, REPAIR=.30, DECAY=.85, GROW=1.3, UW=3;
+const UPKEEP=.09*ECO/* 2027-01-02 前の9倍（運営「維持費は上げないと。毎日やらないと維持費が高くて、っていう状況にしたい」）。小学校 一0.5→極3.3石・兼六園 一6.8→極41.9石。6つとも極で、遊ばない日は給料こみで減る */ /* 2026-12-25 収穫が半分になるので維持費も半分 */, REPAIR=.30, DECAY=.85, GROW=1.3, UW=3;
 const LOTS_RK=[1,3,5,7,9,10,11,12,13,14];  // 位ごとの空き地の数（石では買えない）
 /* 援軍の品（番所・物見櫓・本陣）は、位の空き地とは別の土地に建つ。もらった時に空き地があると、そこを使ったまま昇進するまで増えていなかった（2026-12-31 運営「援軍の番所が入ったら埋まった。番所はべつに増えるんじゃなかったか？」）→ もらった時と、開いた時にもそろえる */
 const invB=()=>(S.town||[]).filter(b=>b&&b.inv).length;
@@ -2489,6 +2489,7 @@ const cMax=c=>c.kmax||c.max*1.2;
 const disc=()=>(1-NC.kogyo*myLv("kogyo"))*((storyToday()||{fx:{}}).fx.cost||1);
 const BLD_MUL=5;  // 建物の値段（もとの5倍。維持費はもとの値段で計算）
 const UPLV=[0,1,1.8,2.8,3.9,5,6.2]; // 段が上がるほど維持費が上がる（一の段×1 … 五の段×5・極×6.2）
+/* 2027-01-02 運営「維持費は増えてええねん。それ以上に段を上げた恩恵しっかりあればええ。ゲームを毎日やらないと維持費が高くて、っていう状況にしたい」→ 維持費は前の9倍（UPKEEP）。段を上げた恩恵は、どの建物・どの段でも維持費の増え方より大きくする（BU） */
 /* uk：維持費の割合。茶屋街・金沢城は維持費が効き目を上回り赤字だったので4分の1に（2026-12-28 運営決定） */
 const bUp=b=>b.paid*UPKEEP*((bdef(b.id)||{}).uk||1)*(UPLV[Math.min(6,b.lv||1)]||1)/(b.um||1);
 const nextCost=d=>Math.round(d.cost*BLD_MUL*disc()*(waza("sanyo",0)?.9:1)*10)/10;
@@ -2503,25 +2504,33 @@ function catBonus(cat,u){const c=CATS[cat];if(!c.max)return 0;const m=umax(cat);
 const BF={shogakko:4.5,toshokan:.45,kageki:4.5,ichiba:5.5,koen:3.5,
 /* 金箔工房から上（2026-12-31 運営「金箔工房からの設定も整えてくれや。まだ1000点がどうのこうの」）：値段が5〜10倍なのに、1段目が最初の5つより弱かった（工房375石で+1.7・市場75石で+6.1など）。同じ考えで、建てると足す
    計算（60日後の石高・建てない人との差）：1日20石の人1.73→約1.8倍・30石2.08→約2.2倍・50石1.88→約2.0倍。減る人は無し */
- kinpaku:5.5,yosui:4.5,bijutsukan:7,kenroku:8},MF={chaya:.2,shiro:.3}/* 名所の%に足す分 */,BF_Q=7;
+ kinpaku:5.5,yosui:4.5,bijutsukan:7,kenroku:8,shobo:1},MF={chaya:.65/3,shiro:.5-.1/3}/* 名所の%に足す分 */,BF_Q=7;
+/* 段が1つ上がるごとに足す石（2027-01-02 運営「恩恵薄すぎるねん」）。もとの増え方と合わせて、画面では1段ごとに
+   小学校+1.5（7問以上）・図書館 1問+0.25・文化ホール/市場/公園+2・金箔工房+6・用水/美術館+7・兼六園+9・消防署 毎朝+1・茶屋街+10%・金沢城+15%。金沢駅はすごろくを1回ふるごとに段×2石（EKI_K） */
+const BU={shogakko:1.5,toshokan:.1,kageki:1.4,ichiba:1.45,koen:1.445,kinpaku:4.35,yosui:7-4*HVK,bijutsukan:5.2,kenroku:9-1.5*HVK,shobo:1},MU={chaya:.1-.1/3,shiro:.15-.1/3},EKI_K=2;
+/* 金沢駅：すごろくを1回ふるごとにもらえる石（画面の石） */
+const ekiK=b=>{b=b||(S.town||[]).find(x=>x&&x.id==="eki");return b?Math.round(EKI_K*bfLv(b)*bfM(b)*10)/10:0};
+const bfN=(id,lv)=>BF[id]?BF[id]+(BU[id]||0)*(lv-1):0,mfN=(id,lv)=>MF[id]?MF[id]+(MU[id]||0)*(lv-1):0;
 const bfB=id=>built().find(b=>b.id===id),bfM=b=>(b.old?.5:1)*(1+bgB(b)),bfLv=b=>Math.min(b.lv||1,KIWA);
-const bfRaw=id=>{const b=bfB(id);return b?BF[id]*bfM(b)/ECO:0};
+const bfRaw=id=>{const b=bfB(id);return b?bfN(id,bfLv(b))*bfM(b)/ECO:0};
 const f2=n=>(Math.round(n*100)/100).toLocaleString("ja-JP");
 /* 名所の効き目（茶屋街・金沢城の足し分をふくむ） */
-const meiB=()=>catBonus("meisho")+Object.keys(MF).reduce((t,id)=>{const b=bfB(id);return t+(b?MF[id]*bfM(b):0)},0),meiMax=()=>cMax(CATS.meisho)+Object.values(MF).reduce((a,b)=>a+b,0);
+const meiB=()=>catBonus("meisho")+Object.keys(MF).reduce((t,id)=>{const b=bfB(id);return t+(b?mfN(id,bfLv(b))*bfM(b):0)},0),meiMax=()=>cMax(CATS.meisho)+Object.keys(MF).reduce((a,id)=>a+mfN(id,KIWA),0);
 /* 市場・金箔工房：「見事」（751点・出来.9）で満額、そこから下へなだらかに減る。add＝ふだんの計算に足す分／all＝2つの建物で増えた石の合計（画面用）／n＝建物の名 */
 function ichiAdd(ratio){const r=Math.max(0,ratio),sh=Math.min(1,r/.9),o={add:0,all:0,n:""};for(const [id,w] of [["ichiba",1],["kinpaku",UW]]){const b=bfB(id);if(!b)continue;const c=CATS.sangyo.max*bfLv(b)*w/umax("sangyo")*bfM(b)*DAYMAX.game;o.add+=sh*bfRaw(id)+(sh-r)*c;o.all+=sh*(bfRaw(id)+c)*ECO;o.n+=(o.n?"・":"")+bdef(id).n}return o}
 const ichiTx=o=>o.all>0?`<div class="mute">${o.n}で +${f1(o.all)}石</div>`:"";
 /* 建物1つの効き目を、石の数で書く */
-function bEff(d,b){const lv=bfLv(b),m=b.old||b.bg?bfM(b):1,g=(c,w)=>CATS[c].max*lv*w/umax(c)*m,x=(BF[d.id]||0)*m;
+function bEff(d,b){const lv=bfLv(b),m=b.old||b.bg?bfM(b):1,g=(c,w)=>CATS[c].max*lv*w/umax(c)*m,x=bfN(d.id,lv)*m;
   return ({shogakko:()=>`十問で${BF_Q}問以上正解の日 <b>+${f2(x)}石</b><br>全問正解なら さらに <b>+${f2(ECO*DAYMAX.quizAll*g("manabi",1))}石</b>`,
     toshokan:()=>`十問の1問正解ごとに <b>+${f2(x+ECO*DAYMAX.quizOne*g("chie",1))}石</b>`,
     kageki:()=>`一問入魂の正解で <b>+${f1(x+ECO*DAYMAX.nyukon*g("bunka",1))}石</b>`,
     bijutsukan:()=>`一問入魂の正解で <b>+${f1(x+ECO*DAYMAX.nyukon*g("bunka",UW))}石</b>`,
     ichiba:()=>`ミニゲームで「見事」なら <b>+${f1(x+ECO*DAYMAX.game*g("sangyo",1))}石</b>`,
     kinpaku:()=>`ミニゲームで「見事」なら <b>+${f1(x+ECO*DAYMAX.game*g("sangyo",UW))}石</b>`,
-    ...Object.fromEntries(["chaya","kenroku","shiro"].map(id=>[id,()=>`十問・入魂・ミニゲームなどの石 <b>+${Math.round(((MF[id]||0)*m+g("meisho",UW))*100)}%</b>`]))}[d.id]||(()=>""))()}
-function harvest(){const L=[],seen={};built().forEach(b=>{const d=bdef(b.id);if(!d||!d.hv||seen[d.id])return;seen[d.id]=1;for(let k=0;k<(d.rep?Math.min(b.lv||1,bTop(d)):1);k++)L.push(d.hv*HVK*(b.old?.5:1)*(1+bgB(b))*(waza("kyoyo",2)?1.2:1))/* 2026-12-16 運営が選んだ 手際（教養60）＝毎朝の石+20%。教養の建物で毎朝石が入るのは公園だけだったので、城下町の建物の収穫（星の数ぶんの石）ぜんぶに効かせる。援軍・錦・農業・治水の足し分は入らない */;if(BF[d.id])L.push(BF[d.id]*bfM(b)/ECO*(waza("kyoyo",2)?1.2:1))});let sum=L.reduce((s,v)=>s+v,0);  // ★1つごとに同じだけ増える
+    ...Object.fromEntries(["chaya","kenroku","shiro"].map(id=>[id,()=>`十問・入魂・ミニゲームなどの石 <b>+${Math.round((mfN(id,lv)*m+g("meisho",UW))*100)}%</b>`]))}[d.id]||(()=>""))()}
+/* 収穫のほかに毎朝の石が入る建物（2027-01-02）：消防署 */
+const BM_AM={shobo:1};
+function harvest(){const L=[],seen={};built().forEach(b=>{const d=bdef(b.id);if(!d||!(d.hv||BM_AM[d.id])||seen[d.id])return;seen[d.id]=1;for(let k=0;k<(!d.hv?0:d.rep?Math.min(b.lv||1,bTop(d)):1);k++)L.push(d.hv*HVK*(b.old?.5:1)*(1+bgB(b))*(waza("kyoyo",2)?1.2:1))/* 2026-12-16 運営が選んだ 手際（教養60）＝毎朝の石+20%。教養の建物で毎朝石が入るのは公園だけだったので、城下町の建物の収穫（星の数ぶんの石）ぜんぶに効かせる。援軍・錦・農業・治水の足し分は入らない */;if(BF[d.id])L.push(bfN(d.id,bfLv(b))*bfM(b)/ECO*(waza("kyoyo",2)?1.2:1))});let sum=L.reduce((s,v)=>s+v,0);  // ★1つごとに同じだけ増える
   if(S.invites>=1)sum+=3;if(S.invites>=INV_NISHIKI)sum+=5;sum+=NC.nogyo*myLv("nogyo")+NC.chisui*myLv("chisui");return Math.round(sum*10)/10}
 function upkeep(){return Math.round(built().reduce((s,b)=>s+(b.old||!bdef(b.id)?0:bUp(b)),0)*(1-abFx("sanyo"))*(waza("sanyo",1)?.8:1)*100)/100}
 function mult(kind){let m=1;const map={nyukon:"bunka",game:"sangyo"};if(map[kind])m+=catBonus(map[kind]);m+=({quiz:NC.gakumon*myLv("gakumon"),nyukon:NC.kogei*myLv("kogei"),game:NC.shogyo*myLv("shogyo")}[kind]||0);m+=meiB();if(S.invites>=10)m+=.05;if(kind==="quiz"||kind==="nyukon")m+=abFx("chiryaku");if(kind==="game")m+=abFx("kyoyo")+(waza("kyoyo",1)?.1:0);if(typeof shobuBonus==="function")m+=shobuBonus();return m}
@@ -3796,10 +3805,10 @@ function repair(i){const b=S.town[i],c=Math.round(b.paid*REPAIR);if(S.kura<c)ret
 function buildMenu(i){
   app.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${IC("fushin")} 何を建てる？</h2><button onclick="town()">もどる</button></div>
   <div class="mute">蔵 <b style="color:var(--gold2)">${f1(S.kura)}石</b></div>
-  <div class="bcards">${BLD.slice().sort((a,b)=>(a.rk||0)-(b.rk||0)).map(d=>{const full=false,done=owned(d.id)>0,c=nextCost(d);let per,gain;if(d.c==="midori"){per=d.hv*HVK+(BF[d.id]||0)/ECO;gain=`毎朝 +${f1(hvPrev(per))}石`}
-    else if(d.c==="bousai"){per=0;const db=catBonus(d.c,units(d.c)+(d.uniq?UW:(d.w||1)))-catBonus(d.c);gain=`災いの被害 −${Math.round(db*100)}%`}
-    else if(d.c==="kotsu"){per=0;gain=`すごろくのサイコロが 1〜7の目になる`}
-    else{const db=catBonus(d.c,units(d.c)+(d.uniq?UW:(d.w||1)))-catBonus(d.c);per=db*DAYMAX[CATS[d.c].base];gain=bEff(d,built().find(b=>b.id===d.id)||{lv:1})||bonusAdd(CATS[d.c].base,db);if(d.hv)gain=`毎朝 +${f1(hvPrev(d.hv*HVK+(BF[d.id]||0)/ECO))}石<br>`+gain}
+  <div class="bcards">${BLD.slice().sort((a,b)=>(a.rk||0)-(b.rk||0)).map(d=>{const full=false,done=owned(d.id)>0,c=nextCost(d);let per,gain;if(d.c==="midori"){per=d.hv*HVK+bfN(d.id,1)/ECO;gain=`毎朝 +${f1(hvPrev(per))}石`}
+    else if(d.c==="bousai"){per=0;const db=catBonus(d.c,units(d.c)+(d.uniq?UW:(d.w||1)))-catBonus(d.c);gain=`災いの被害 −${Math.round(db*100)}%<br>毎朝 +${f1(hvPrev(bfN(d.id,1)/ECO))}石`}
+    else if(d.c==="kotsu"){per=0;gain=`すごろくのサイコロが 1〜7の目になる<br>1回ふるごとに +${EKI_K}石`}
+    else{const db=catBonus(d.c,units(d.c)+(d.uniq?UW:(d.w||1)))-catBonus(d.c);per=db*DAYMAX[CATS[d.c].base];gain=bEff(d,built().find(b=>b.id===d.id)||{lv:1})||bonusAdd(CATS[d.c].base,db);if(d.hv)gain=`毎朝 +${f1(hvPrev(d.hv*HVK+bfN(d.id,1)/ECO))}石<br>`+gain}
     
     return `<div class="bcard ${done?"done":""} ${d.uniq?"rare":""}"><div class="bph">${pic(d.id)}<span class="chip">${CATS[d.c].n}</span>${d.uniq&&CATS[d.c].n!=="名所"?'<span class="chip r">名所</span>':""}</div>
     <div class="bbody"><b>${d.n}</b>${d.rep?`<small class="mute"> 普請で極まで</small>`:""}<div class="mute">${d.d}</div><div class="eff">${gain}</div><div class="mute" style="font-size:11px">維持費 毎朝${f1(c*UPKEEP*(d.uk||1)/BLD_MUL*(1-abFx("sanyo")))}石${d.c==="bousai"?"・守りの建物":""}</div>
@@ -4227,7 +4236,8 @@ function stepGain(b){const d=bdef(b.id),lv=b.lv||1;if(!d||lv>=bTop(d))return 0;
   const base=CATS[d.c].base,day=ECO*(base==="invite"?inviteReward(S.invites+1)*.1:DAYMAX[base]*(TYPDAY[base]||.6));
   const h=d.hv?(()=>{const a=hvPrev(harvest());b.lv=lv+1;const z=hvPrev(harvest());b.lv=lv;return z-a})():0;return Math.max(0,(z-a)*day)+Math.max(0,h)}
 /* 普請画面の「次の段で」：駅はサイコロの目、消防署は被害を減らす割合（固定の石/日で書かない）2026-12-25 */
-function stepTxt(b){const d=bdef(b.id),lv=b.lv||1;if(!d||lv>=bTop(d))return "";if(d.c==="kotsu")return `サイコロ 1〜${6+Math.min(lv+1,KIWA)}の目`;if(d.c==="bousai"){b.lv=lv+1;const z=catBonus("bousai");b.lv=lv;return `災いの被害 −${Math.round(z*100)}%`}return `ふつうの日に +${f1(stepGain(b))}石/日`}
+function stepTxt(b){const d=bdef(b.id),lv=b.lv||1;if(!d||lv>=bTop(d))return "";const n={...b,lv:lv+1},am=()=>`毎朝 <b>+${f1(hvPrev(((d.hv||0)*HVK*n.lv+bfN(d.id,n.lv)/ECO)*(b.old?.5:1)*(1+bgB(b))*(waza("kyoyo",2)?1.2:1)))}石</b>`;
+  if(d.c==="midori")return am();if(d.c==="kotsu")return `サイコロ 1〜${6+Math.min(lv+1,KIWA)}の目・1回ふるごとに <b>+${f1(ekiK(n))}石</b>`;if(d.c==="bousai"){b.lv=lv+1;const z=catBonus("bousai");b.lv=lv;return `災いの被害 −${Math.round(z*100)}%・${am()}`}return (d.hv?am()+"・":"")+bEff(d,n).replace(/<br>/g,"・")}
 // 普請代（2026-12-09 運営：高すぎて元が取れない→3分の1・最低4石）：小学校は★1→2が約3.3→4石・★4→5が10石、金沢城（兼六園）は★4→5が約33石。もとは小学校10石・30石、城100石（2026-11-18）。そのあいだは建物の値段に合わせてなだらかに。
 // 建物の土台＝10石×(値段/小学校の値段)^0.476（値段が12.5倍で3.33倍）、段の倍率＝1・1.4・2.04・3・4.2（4.2＝五の段→極。2026-11-30）。割引をしても最低4石（2026-12-09 運営：3分の1に。もとは最低10石・2026-11-18）
 const FS_LVM=[0,1,1.4,2.04,3,4.2];
@@ -4370,8 +4380,8 @@ function mgEnd0(ratio){const M0=MG;if(!M0||M0._fin)return;M0._fin=1;  /* 同じ�
   app.innerHTML=`<div class="card center"><div class="bimg">${pic(MG.id)}</div>${window.__pts!=null?`<div class="sbPts">${fmt(window.__pts)}<small>点</small></div>`+rkOf(MG.gk||MG.id,MG,window.__pts):""}<div class="master big2"><b>${MASTER[MG.gk||MG.id].who}</b><br>「${word}」</div><div style="margin-top:6px;font-size:16px">出来 <b>${p[1]}</b>${!up&&(b.lv||1)<bTop(d)?`　次の段 <span style="color:var(--gold2);letter-spacing:0">${"■".repeat(Math.min(9,Math.floor((b.exp||0)/EXP_NEED*10)))}${"□".repeat(10-Math.min(9,Math.floor((b.exp||0)/EXP_NEED*10)))}</span>`:""}</div>
   ${up?`<div class="lvup${b.lv>=KIWA?" kiwa":""}">${IC("iwai")} ${d.n}は${b.lv>=KIWA?"ついに極まった":"一段と立派になった"}！<br>${stars(b.lv,1)}<br><b>${DAN[b.lv]}</b> に上がった！</div><div class="mute">${fxLine(d,b)}</div>`:""}
   ${abTxt(abu)}<button class="pri" style="margin-top:10px" onclick="lotTap(${MG.i})">${d.n}へもどる</button><button class="backb" onclick="navBack()">${YA("l")} もどる</button></div>`;MG=null}
-function fxLine(d,bb){const L=fxLine0(d,bb);if(d.hv&&bb&&d.c!=="midori"){const b=bb,lv=d.rep?Math.min(b.lv||1,bTop(d)):1;return `この建物の毎朝の収穫 <b>+${f1(hvPrev((d.hv*HVK*lv+(BF[d.id]||0)/ECO)*(b.old?.5:1)*(1+bgB(b))*(waza("kyoyo",2)?1.2:1)))}石</b><br>`+L}return L}
-function fxLine0(d,bb){if(d.hv&&bb){const b=bb;const lv=d.rep?Math.min(b.lv||1,bTop(d)):1,own=hvPrev((d.hv*HVK*lv+(BF[d.id]||0)/ECO)*(b.old?.5:1)*(1+bgB(b))*(waza("kyoyo",2)?1.2:1));const head=`この建物の毎朝の収穫 <b>+${f1(own)}石</b>`;if(d.c==="midori")return head+`<br><small class="mute">城下町ぜんぶで 毎朝 +${f1(hvPrev(harvest()))}石</small>`}if(d.c==="midori")return `毎朝の収穫 いま +${f1(hvPrev(harvest()))}石`;if(d.c==="bousai")return `災いの被害（城下町ぜんぶ） いま −${Math.round(catBonus("bousai")*100)}%`;if(d.c==="kotsu")return `すごろくのサイコロ いま 1〜${sgDieMax()}の目`;if(bb){const t=bEff(d,bb);if(t)return t}const b=catBonus(d.c);return `${CATS[d.c].n}の効き目（城下町ぜんぶ）→ ${bonusTxt(CATS[d.c].base,b)}`}
+function fxLine(d,bb){const L=fxLine0(d,bb);if((d.hv||BM_AM[d.id])&&bb&&d.c!=="midori"){const b=bb,lv=d.rep?Math.min(b.lv||1,bTop(d)):1;return `この建物の毎朝の収穫 <b>+${f1(hvPrev(((d.hv||0)*HVK*lv+bfN(d.id,Math.min(lv,KIWA))/ECO)*(b.old?.5:1)*(1+bgB(b))*(waza("kyoyo",2)?1.2:1)))}石</b><br>`+L}return L}
+function fxLine0(d,bb){if(d.hv&&bb){const b=bb;const lv=d.rep?Math.min(b.lv||1,bTop(d)):1,own=hvPrev(((d.hv||0)*HVK*lv+bfN(d.id,Math.min(lv,KIWA))/ECO)*(b.old?.5:1)*(1+bgB(b))*(waza("kyoyo",2)?1.2:1));const head=`この建物の毎朝の収穫 <b>+${f1(own)}石</b>`;if(d.c==="midori")return head+`<br><small class="mute">城下町ぜんぶで 毎朝 +${f1(hvPrev(harvest()))}石</small>`}if(d.c==="midori")return `毎朝の収穫 いま +${f1(hvPrev(harvest()))}石`;if(d.c==="bousai")return `災いの被害（城下町ぜんぶ） いま −${Math.round(catBonus("bousai")*100)}%`;if(d.c==="kotsu")return `すごろくのサイコロ いま 1〜${sgDieMax()}の目${bb?`<br>1回ふるごとに <b>+${f1(ekiK(bb))}石</b>`:""}`;if(bb){const t=bEff(d,bb);if(t)return t}const b=catBonus(d.c);return `${CATS[d.c].n}の効き目（城下町ぜんぶ）→ ${bonusTxt(CATS[d.c].base,b)}`}
 
 /* --- 図書館：年表ならべ（史実のできごとを古い順に） --- */
 /* 年表ならべの札：80件（いまの14件＋MUSE第62回の調査66件。年が説で分かれるものは入れていない。2026-11-19） [年, 札の名前, ひとこと, 出典] */
@@ -6115,13 +6125,13 @@ function sgPeek(i){const R=S.sg;if(!R)return;const s=sgSq(i,R.route);infoPop({ti
 function sgScroll(){kmFocus(true)}
 /* 2026-12-03 MUSE第133回：サイコロの面は絵（象牙風・1〜11）。12以上だけ数字で出す */
 function sgFace(n){/* 2026-12-16 運営「サイコロ12は数字なんだね？」→ 12も十二の絵の目に */if(n>=1&&n<=12)return `<div class="dieF dieImg"><img src="hyakumangoku_img/sg/sg_die_${n}.webp" alt="${n}" draggable="false"></div>`;if(n>9)return `<div class="dieF dieN"><b>${n}</b></div>`;const P={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9],7:[1,3,4,5,6,7,9],8:[1,2,3,4,6,7,8,9],9:[1,2,3,4,5,6,7,8,9]};return `<div class="dieF${n===1?" one":""}">${[1,2,3,4,5,6,7,8,9].map(k=>`<i class="${P[n].includes(k)?"on":""}"></i>`).join("")}</div>`}
-function sgRoll(){const R=S.sg;if(!R||SGB||sgLeft()<=0)return;const dr=dayRec();dr.sgr=(dr.sgr||0)+1;save();
+function sgRoll(re){const R=S.sg;if(!R||SGB||sgLeft()<=0)return;const dr=dayRec();dr.sgr=(dr.sgr||0)+1;save();if(S.lock&&re!==1){/* 振り直しでは二重にもらえない */const k=ekiK();if(k)addKoku(k/ECO,"金沢駅",0,1)}
   if(R.rest){R.rest=0;save();$("#sgMsg").textContent=sgLeft()>0?"休みが明けた。もう一度ふろう":"休みが明けた。あしたまた進もう";if(sgLeft()<=0){$("#sgRoll").disabled=true;$("#sgRoll").textContent="きょうはここまで"}return}
   SGB=true;$("#sgRoll").disabled=true;$("#sgRe").style.display="none";let k=0;const d=$("#sgDie");d.classList.add("roll");
   const DM=sgDieMax(),iv=setInterval(()=>{d.innerHTML=sgFace(1+Math.floor(Math.random()*DM));if(++k>=9){clearInterval(iv);d.classList.remove("roll");const n=1+Math.floor(Math.random()*DM);R.last=n;d.innerHTML=sgFace(n);save();
     if(R.rr>0){SGB=false;$("#sgMsg").innerHTML=`<b>${n}</b> が出た。このまま進む？`;$("#sgRoll").disabled=false;$("#sgRoll").textContent=`${n}マス進む`;$("#sgRoll").onclick=()=>{$("#sgRoll").onclick=sgRoll;$("#sgRoll").textContent="サイコロをふる";sgGo(n)};$("#sgRe").style.display="";$("#sgRe").textContent=`振り直す（${R.rr}）`}
     else sgGo(n)}},70)}
-function sgReroll(){const R=S.sg;if(!R||R.rr<=0)return;R.rr--;save();$("#sgRoll").onclick=sgRoll;$("#sgRoll").textContent="サイコロをふる";const dr=dayRec();dr.sgr=Math.max(0,(dr.sgr||0)-1);SGB=false;sgRoll()}
+function sgReroll(){const R=S.sg;if(!R||R.rr<=0)return;R.rr--;save();$("#sgRoll").onclick=sgRoll;$("#sgRoll").textContent="サイコロをふる";const dr=dayRec();dr.sgr=Math.max(0,(dr.sgr||0)-1);SGB=false;sgRoll(1)}
 function sgGo(n){const R=S.sg;SGB=true;$("#sgRoll").disabled=true;$("#sgRe").style.display="none";$("#sgMsg").innerHTML=`<b>${n}</b> マス進む`;
   const step=left=>{if(left<=0||R.pos>=SG_LEN-1){SGB=false;return sgLand()}
     R.pos++;save();kmUpd();
