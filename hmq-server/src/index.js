@@ -116,6 +116,7 @@ export class HmqDB extends DurableObject {
       }
     } catch (e) { console.log("kwfill", String(e)); }
     this.sql.exec("CREATE TABLE IF NOT EXISTS toi(id INTEGER PRIMARY KEY AUTOINCREMENT, at INT, day TEXT, ih TEXT, name TEXT, kouka TEXT, kurai TEXT, w TEXT, t TEXT, m TEXT, ua TEXT, ver TEXT, seen INT)");  // お便り
+    this.sql.exec("CREATE TABLE IF NOT EXISTS hata(uid TEXT, kind TEXT, day TEXT, c TEXT, at INT, PRIMARY KEY(uid,kind))");  // いま出ている果たし状（24時間）
     this.sql.exec("CREATE INDEX IF NOT EXISTS users_nk ON users(nk)");
     for (const r of this.sql.exec("SELECT uid,name FROM users WHERE nk IS NULL").toArray()) this.sql.exec("UPDATE users SET nk=? WHERE uid=?", NK(r.name), r.uid);
   }
@@ -155,6 +156,7 @@ export class HmqDB extends DurableObject {
         case "kw": return this.kw(q);
         case "wx": { const v = await this.wx(); return { ok: v ? 1 : 0, wx: v, h: this.ykHeavy(jday()) ? 1 : 0 }; }  // 金沢の天気（確認用）
         case "yk": return await this.yk(b);
+        case "hata": return await this.hata(b);
         case "watch": { const u = await this.auth(b); if (!this.isAdm(u)) return { ok: 0, err: "auth", status: 401 }; return this.watch(); }
         case "watchset": return await this.watchset(b);
         case "watchrep": {  // Claude の定時の報告用（2026-12-29 たけさん「お前が俺に報告して俺が最終判断をする」）：読むだけ。番号（uid）は出さない
@@ -503,6 +505,23 @@ export class HmqDB extends DurableObject {
     if (u) { const w = this.ykNews(u.uid); if (w.got.length || w.thx.length) out.yk = { g: w.got.length, t: w.thx }; }  // 雪すかしの知らせ
     if (this.isAdm(u)) { const w = this.watch(); out.watch = { red: w.red, n: w.n, toi: this.one("SELECT COUNT(*) AS n FROM toi WHERE seen=0").n, toiAll: this.one("SELECT COUNT(*) AS n FROM toi").n }; }  // 見張りの数（たけさんのスマホにだけ）
     return out;
+  }
+
+  // いま出ている果たし状の一覧（2027-01-01 たけさん「ストーリーに載せてるのを見れてすぐ挑戦できるシステムに」「果し状の一覧も装填」）
+  // put＝ストーリーに出した時、そのリンクの中身を1人1種類1通だけ24時間あずかる（同じ日に出し直しても、時刻は最初のまま＝上に来続けない）／list＝一覧。出すのは出した人の名前と所属だけ。だれが挑んだかは、ここでは持たない・出さない
+  // u はリンクに入っている番号と同じ先頭10文字（画面の側で、リンクの中身と出した人が同じか確かめるため）
+  async hata(b) {
+    const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 };
+    const now = Date.now(), H = 864e5;
+    if (b.do === "put") {
+      const kind = S(b.kind, 4), c = S(b.c, 300), d = jday();
+      if (!(kind === "hs" ? /^H[\w~.\-]{20,250}$/ : kind === "fb" ? /^[FG][\w~.\-]{20,250}$/ : /^$a/).test(c)) return { ok: 0, err: "bad", status: 400 };
+      this.sql.exec("DELETE FROM hata WHERE at<?", now - H);
+      const o = this.one("SELECT day,at FROM hata WHERE uid=? AND kind=?", u.uid, kind);
+      this.sql.exec("INSERT INTO hata(uid,kind,day,c,at) VALUES(?,?,?,?,?) ON CONFLICT(uid,kind) DO UPDATE SET day=excluded.day,c=excluded.c,at=excluded.at", u.uid, kind, d, c, o && o.day === d ? o.at : now);
+      return { ok: 1 };
+    }
+    return { ok: 1, list: this.all("SELECT h.uid,h.kind,h.c,h.at,u.name,u.kouka FROM hata h JOIN users u ON u.uid=h.uid WHERE h.at>? AND IFNULL(u.hold,0)=0 ORDER BY h.at DESC LIMIT 100", now - H).map((x) => ({ u: x.uid.slice(0, 10), n: x.name, o: x.kouka, k: x.kind, c: x.c, at: x.at })) };
   }
 
   // 果たし状・札バトルの結果を、出した本人へ届ける（届け先 uid は果たし状のリンクに入っている）
