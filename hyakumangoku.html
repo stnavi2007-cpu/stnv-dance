@@ -1301,7 +1301,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-698・1/1";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-699・1/2";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -6668,56 +6668,33 @@ function kzEnd0(win){const b=KB;if(!b||b._done)return;b._done=1;if(b.stage==="tt
   {const bk=[...document.querySelectorAll("#app .backb")].find(x=>x.textContent.includes("降参"));if(bk){bk.removeAttribute("onclick");bk.innerHTML=`${YA("l")} ${T?"辻試合":"道場"}へもどる`;bk.onclick=()=>{const ip=$("#ipop");if(ip)ip.remove();document.body.classList.remove("ipon");KB=null;T?tjOpen():kzDojo()}}}
   SE(win?"win":"lose");infoPop({title:win?"勝利！":"敗北…",btn:T?"辻試合へもどる":"道場へもどる",onClose:()=>{KB=null;T?tjOpen():kzDojo()},body:`<div class="kbEnd ${win?"win":"lose"}">${win?`${s.n}に勝った！`:`${s.n}に敗れた…`}</div>${rew.length?`<div class="ipsec"><b>ほうび</b>${rew.join("・")}</div>`:""}${!win?`<div class="mute">相性の良い札や縁のある組み合わせで編成したり、勝って★を上げよう。</div>`:""}`})}
 
-/* ---------- 辻試合：毎日ふらっと現れる相手（1日3回）。こちらが7割ほど勝てる強さで作る ---------- */
-const TJ_DAY=3,TJ_WIN=.7;
-/* 2026-11-25 運営「最強になっても🔴に3割はおかしい・強くなった感がない」：
-   ねらう勝率は、こちらの札の強さで上がる。w＝いちばん弱いとき、top＝いちばん強い（UR★5・金箔）とき。
-   🟢8割→99%、🟡5割→95%、🔴3割→9割。強さは tjPow（4枚の体×攻×速の大きさ。0＝N札★1・1＝最強の組★5金箔） */
-const TJ_LV=[{k:"e",m:"🟢",w:.8,top:.99,koku:1},{k:"m",m:"🟡",w:.5,top:.95,koku:3},{k:"h",m:"🔴",w:.3,top:.9,koku:6}];
+/* ---------- 辻試合：毎日ふらっと現れる相手（1日3回） ----------
+   2027-01-02 運営「星の数がランダムはダメ。🟢は星1、🟡は2、🟥は3。強さは🟢の強さでええ。星の数だけかわれ。今よりもうちょい敵弱くしろ」
+   ・どの色も、★1の時にこちらが TJ_W ほど勝てる札の組をえらぶ（札の強さのもとは同じ）。ちがうのは★の数だけ。金の札・戦場は使わない
+   ・TJ_W は、こちらの札の強さ（tjPow 0〜1）で TJ_W→TJ_WT に上がる。前の🟢は 80%（強い時99%） */
+const TJ_DAY=3,TJ_W=.93,TJ_WT=.99;
+const TJ_LV=[{k:"e",m:"🟢",s:1,koku:1},{k:"m",m:"🟡",s:2,koku:3},{k:"h",m:"🔴",s:3,koku:6}];
 function tjPow(){const z=kzSt(),L=(id,st,g)=>{const t=kzStats(id,st,g);return Math.log(t.hp*t.atk*t.spd)},S=(ids,st,g)=>ids.reduce((a,id)=>a+(typeof st==="function"?L(id,st(id),g(id)):L(id,st,g)),0);
   const N=KZ.filter(c=>c.r==="N"),pw=c=>L(c.id,1,0),wf=N.filter(c=>c.ty!=="補").sort((a,b)=>pw(a)-pw(b)).slice(0,3),ws=N.filter(c=>c.ty!=="戦").sort((a,b)=>pw(a)-pw(b))[0];
   const mn=S([...wf.map(c=>c.id),ws.id],1,0),mx=S(TJ_TOP[0],5,1),me=S([...z.deck,z.x].filter(id=>KZM[id]),id=>Math.max(1,kzStar(id)),id=>!!(z.own[id]&&z.own[id].gold));
   return Math.max(0,Math.min(1,((me-mn)/(mx-mn)-.15)/.85))}
-const tjW=lv=>lv.w+(lv.top-lv.w)*tjPow();
 const tjLeft=()=>FUSHIN_TEST?99:Math.max(0,TJ_DAY-(dayRec().tjn||0));
 const TJ_NAMES=["旅の剣客","諸国修行の一行","城下の腕自慢","流れの浪人衆","町道場の師範代","遠国からの客人","寺町の論客","浅野川の若衆","犀川の荒武者","北前船の船乗り衆"];
-/* 2026-11-21 運営「🟢しか出ん」：札が育つと、いちばん強いURの組でも相手が弱すぎて、どの相手も楽勝（🟢）になっていた。
-   →URの段では「強い札の組」と金の札も候補に入れ、ねらいの勝ちやすさ（🟢8割・🟡5割・🔴3割）にいちばん近い相手を選ぶ。 */
-/* 辻試合の相手をつくる（2026-11-25 作り直し）：こちらの勝率が W に近い相手を選ぶ
-   ①はしご：レア帯5段（N中心〜UR中心）×★1〜5、いちばん弱いN札の組・いちばん強いURの組（★5・金・戦場）も入れて、だいたいの勝率を測る
-   ②目標に近い段のまわりで組を増やして測る ③目標に近い8組を240回ずつ測り直して、いちばん近い組にする
-   ※相手の札の数字はこちらと同じ計算（隠れた上乗せはしない）。いちばん強い相手でも勝ちすぎるときは、その相手のまま（育てた分だけ勝てる） */
-/* 2026-11-27 MUSE第104回「🟢弱すぎ」：🟢は、相手4枚の強さの合計が、こちらの編成の55%未満の組を選ばない。
-   強さ＝札ごとの（体×攻×速）の3乗根（＝能力の大きさ）の合計。下限を満たす組がなければ、いちばん下限に近い組 */
-const TJ_FLOOR=.55;
-const kzSize=(id,st,g)=>{const t=kzStats(id,st,g);return Math.cbrt(t.hp*t.atk*t.spd)};
-function tjMake(W,floor){W=W||TJ_WIN;const z=kzSt(),me={d:z.deck,x:z.x,star:id=>kzStar(id),gold:id=>!!(z.own[id]&&z.own[id].gold),fd:fdMine(),ab:abSnap(),skq:.7};
-  const myS=[...z.deck,...(z.x?[z.x]:[])].reduce((a,id)=>a+kzSize(id,kzStar(id),me.gold(id)),0),cS=c=>[...c.d,c.x].reduce((a,id)=>a+kzSize(id,c.s,!!c.g),0),ok=c=>!floor||cS(c)>=floor*myS;
-  const RK=["N","R","SR","SSR","UR"],tier=L=>KZ.filter(c=>Math.abs(RK.indexOf(c.r)-L)<=(L===4?0:1)&&(L>0||c.r!=="SR"));
-  const rate=(d,x,st,g,fd,N)=>{let w=0;for(let k=0;k<N;k++){if(kzSim(me,{d,x,star:()=>st,gold:()=>!!g,fd:fd||""}).win===0)w++}return w/N};
-  const pw=c=>{const t=kzStats(c.id,1,false);return t.hp*t.atk*t.spd};
-  const C=[],seen=new Set();
-  const add=(d,x,st,g,fd,N)=>{const k=d.join()+x+st+(g?1:0)+(fd||"");if(seen.has(k))return;seen.add(k);C.push({d,x,s:st,g:g?1:0,fd:fd||"",r:rate(d,x,st,g,fd,N),L:-1})};
-  const team=P=>{const f=P.filter(c=>c.ty!=="補"),sp=P.filter(c=>c.ty!=="戦");if(f.length<3||!sp.length)return null;const d=shuffle(f).slice(0,3).map(c=>c.id);const x=(shuffle(sp).find(c=>!d.includes(c.id))||sp[0]).id;return {d,x}};
-  // ① はしご
-  const rung=[];for(let L=0;L<5;L++)for(let k=0;k<3;k++){const t=team(tier(L));if(t){t.L=L;rung.push(t)}}
-  {const N=KZ.filter(c=>c.r==="N"),wf=N.filter(c=>c.ty!=="補").sort((a,b)=>pw(a)-pw(b)).slice(0,3),ws=N.filter(c=>c.ty!=="戦").sort((a,b)=>pw(a)-pw(b))[0];rung.push({d:wf.map(c=>c.id),x:ws.id,L:-1})}
-  for(const t of rung)for(let st=1;st<=5;st++){add(t.d,t.x,st,0,"",40);C[C.length-1].L=t.L}
-  /* いちばん強い相手：測り直しで上位だった組（2026-11-25・12通りの順番×補佐を総当たり）を★4〜5・金・戦場ありなしで */
-  for(const t of TJ_TOP)for(const st of [4,5])for(const g of [0,1])for(const fd of ["",TJ_FD]){add(t.slice(0,3),t[3],st,g,fd,40);C[C.length-1].L=4}
-  // ②③ 目標に近い段のまわりで組を増やして、近い8組を240回ずつ測り直す（まだ遠ければ、もう2回までくり返す）
-  let best=null,bb=9;const done=new Set();
-  const P=()=>{const v=C.filter(ok);return v.length?v:C.slice().sort((a,b)=>cS(b)-cS(a)).slice(0,6)};
-  for(let round=0;round<3&&bb>.07;round++){
-    const near=P().sort((a,b)=>Math.abs(a.r-W)-Math.abs(b.r-W)).slice(0,4);
-    for(const c of near){const L=c.L<0?0:c.L;for(let k=0;k<4+round*2;k++){const t=team(tier(L));if(!t)continue;for(const st of [c.s-1,c.s,c.s+1])if(st>=1&&st<=5)add(t.d,t.x,st,c.g,c.fd,60)}}
-    const pool=P();if(best&&!pool.includes(best)){best=null;bb=9}for(const c of pool.sort((a,b)=>Math.abs(a.r-W)-Math.abs(b.r-W)).filter(c=>!done.has(c)).slice(0,8)){done.add(c);c.r=rate(c.d,c.x,c.s,c.g,c.fd,240);const dd=Math.abs(c.r-W);if(dd<bb){bb=dd;best=c}}}
-  if(!best){const pl=P();best=pl.find(c=>done.has(c))||pl[0]}
-  best={d:best.d,x:best.x,s:best.s,r:best.r,g:best.g,fd:best.fd,pr:+(cS(best)/myS).toFixed(2)};best.n=TJ_NAMES[Math.floor(Math.random()*TJ_NAMES.length)];return best}
+/* 辻試合の相手をつくる：★1の時のこちらの勝率が W に近い組をえらび、★だけを st にする
+   ①レア帯（Nだけ・N中心〜UR中心）ごとに組を作って、だいたいの勝率を測る ②Wに近い帯で組を増やす ③近い10組を240回ずつ測り直し、ねらいから4%以内の組から1つ（なければいちばん近い組）
+   ※相手の札の数字はこちらと同じ計算（隠れた上乗せも弱めもしない） */
+function tjMake(st){const W=TJ_W+(TJ_WT-TJ_W)*tjPow(),z=kzSt(),me={d:z.deck,x:z.x,star:id=>kzStar(id),gold:id=>!!(z.own[id]&&z.own[id].gold),fd:fdMine(),ab:abSnap(),skq:.7};
+  const RK=["N","R","SR","SSR","UR"],tier=L=>KZ.filter(c=>L<0?c.r==="N":Math.abs(RK.indexOf(c.r)-L)<=(L===4?0:1)&&(L>0||c.r!=="SR"));
+  /* 本番の戦いは相手の並びが毎回ばらばらなので、6とおりの並び全部で測る（前は1つの並びだけで測っていて、🟢でも勝率33%の相手が出ていた） */
+  const rate=(t,N)=>{let w=0;for(let k=0;k<N;k++)if(kzSim(me,{d:KZ_O6[k%6].map(i=>t.d[i]),x:t.x,star:()=>1,gold:()=>false,fd:""}).win===0)w++;return w/N},df=c=>Math.abs(c.r-W);
+  const C=[],add=(L,N)=>{const P=tier(L),d=shuffle(P.filter(c=>c.ty!=="補")).slice(0,3).map(c=>c.id),x=shuffle(P.filter(c=>c.ty!=="戦"&&!d.includes(c.id)))[0];if(d.length<3||!x)return;const t={d,x:x.id,L};t.r=rate(t,N);C.push(t)};
+  for(let L=-1;L<5;L++)for(let k=0;k<5;k++)add(L,40);
+  C.slice().sort((a,b)=>df(a)-df(b)).slice(0,5).forEach(c=>{for(let k=0;k<5;k++)add(c.L,60)});
+  const T=C.sort((a,b)=>df(a)-df(b)).slice(0,10);T.forEach(c=>c.r=rate(c,240));T.sort((a,b)=>df(a)-df(b));const G=T.filter(c=>df(c)<=.04),b=G.length?G[Math.floor(Math.random()*G.length)]:T[0];
+  return {d:b.d,x:b.x,s:st,r:b.r,g:0,fd:"",v:2,n:TJ_NAMES[Math.floor(Math.random()*TJ_NAMES.length)]}}
 const TJ_TOP=[["toshitsune","toshinaga","toshiie","saisei"],["toshitsune","toshinaga","tsunanori","saisei"],["toshinaga","toshitsune","toshiie","saisei"],["toshitsune","tsunanori","toshinaga","saisei"],["toshitsune","toshiie","toshinaga","saisei"]];
-const TJ_FD="m03";// 強い相手が置く戦場（兼六園＝UR）
 /* 2026-11-22 運営「ほかの相手をさがすで緑、黄、赤ってかわるんちゃうんかい」：はじめは🟢。「ほかの相手をさがす」を押すたびに🟢→🟡→🔴→🟢…と変わる。勝負のあとは🟢にもどる */
-function tjOpp(){const r=dayRec();if(!r.tjo){const lv=TJ_LV[(r.tjLv||0)%3];r.tjo=tjMake(tjW(lv),lv.k==="e"?TJ_FLOOR:0);r.tjo.lv=lv.k;save()}return r.tjo}
+function tjOpp(){const r=dayRec();if(!r.tjo||r.tjo.v!==2){const lv=TJ_LV[(r.tjLv||0)%3];r.tjo=tjMake(lv.s);r.tjo.lv=lv.k;save()}return r.tjo}
 function tjGoldSu(){const z=kzSt();return z.x&&KZM[z.x]?((kzSuL(KZM[z.x],kzStar(z.x)).find(e=>e.k==="gold")||{}).v||0):0}
 function tjNext(){const r=dayRec();r.tjLv=((r.tjLv||0)+1)%3;delete r.tjo;save();tjOpen()}
 function tjOpen(){abar.className="abar";const z=kzSt();
