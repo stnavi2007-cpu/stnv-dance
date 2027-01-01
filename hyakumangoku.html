@@ -1290,7 +1290,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-690・1/1";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-691・1/1";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -7149,9 +7149,13 @@ function ktHubBar(){if(!S.lock)return "";ktPay();const r=dayRec().kentei,ph=ktPh
    ・ほうび（ゲームに参加している人）：挑戦 2石・勝ち さらに3石。同じ相手に挑めるのは1日1回（別の人には何回でも）。
    ・結果は果たし状を出した本人にも届く（サーバーで届ける。届いたら hsReceive）→ 返り討ちで連勝が伸びる。 */
 const HS_PT={try:2,win:3};
-/* 対戦（10問クイズ・のちに札バトル）で1日に入る石は合わせて30石まで。挑戦は何回でもできて、勝敗は数える（2026-11-25 運営） */
+/* 対戦で1日に入る石：10問クイズ15石・札バトル15石まで、合わせて30石（2027-01-01 運営「どちらも15石がマックス」。前は2つ合わせて15石）。挑んだ分・挑まれた分を合わせて数える。挑戦は何回でもできて、勝敗は数える
+   BTL_CAP は半分（ECO）にする前の数なので、30＝画面の15石 */
 const BTL_CAP=30;
-function btlAdd(n,label){if(!S.lock)return 0;const r=dayRec(),v=Math.max(0,Math.min(n,BTL_CAP-(r.btl||0)));if(v<=0)return 0;r.btl=(r.btl||0)+v;return fixedAdd(v,label)}
+/* きょう使った分を、クイズ（bq）と札（bf）に分けて持つ。前の版で合わせて数えていた日は、きょうの札の記録から分ける */
+function btlSplit(r){if(r.bq!=null)return r;const t=today(),f=S.fb||{},a=Object.values(f.done||{}).reduce((x,e)=>x+(e.d===t?e.got||0:0),0)+(f.log||[]).reduce((x,e)=>x+(e.g>0&&e.at&&new Date(e.at+9*36e5).toISOString().slice(0,10)===t?e.g:0),0);
+  r.bf=Math.min(r.btl||0,BTL_CAP,Math.round(a/ECO));r.bq=Math.min(BTL_CAP,(r.btl||0)-r.bf);return r}
+function btlAdd(n,label,k){if(!S.lock)return 0;const r=btlSplit(dayRec()),v=Math.max(0,Math.min(n,BTL_CAP-r[k]));if(v<=0)return 0;r[k]+=v;r.btl=(r.btl||0)+v;return fixedAdd(v,label)}
 /* 10問クイズ・札バトルから参加した人への蔵の石＋100石は廃止（2026-12-30 運営「今参加すると+100石は なしで！」）。S.hsBonus は「対戦から来た人」の印としてだけ使う */
 const HS_IG="https://www.instagram.com/hyakumangoku_quest/";  /* 百万石クエストのインスタのURL：アカウントを作ってから入れる（入れると挑戦後の画面にボタンが出る） */
 const HS_GAME="https://www.stnv-dance.com/hyakumangoku.html";
@@ -7272,7 +7276,7 @@ function hsNext(){if(!HS||HS.open||HS.ans.length<=HS.i)return;/* 2回押しで�
 const hsCmp=(a,b)=>a>b?1:a<b?-1:0;
 function hsFinish(code,me){const p=hsCheck(hsDec(code)),st=hsSt();if(!p)return home();
   const r=hsCmp(me.s,p.s);st.rec[r>0?"w":r<0?"l":"d"]++;
-  const got=btlAdd(HS_PT.try+(r>0?HS_PT.win:0),r>0?"10問クイズに勝利":"10問クイズに挑戦");
+  const got=btlAdd(HS_PT.try+(r>0?HS_PT.win:0),r>0?"10問クイズに勝利":"10問クイズに挑戦","bq");
   st.done[p.id]={d:today(),s:me.s,o:me.o,ans:me.ans,r,got};save();if(r>0)bzSoon();
   hsNotify({id:p.id,to:p.u,s:me.s,rid:myUid()+p.id,n:[...me.o].filter(c=>c==="1").length,sc:Math.round((me.tl||[]).reduce((a,x)=>a+(x||0),0)/1000)});
   hsResult(code)}
@@ -7283,7 +7287,7 @@ function hsNotify(m){S.hsOut=(S.hsOut||[]).concat([{...m,d:today(),w:1}]).slice(
 function rcvAgain(st,m){if(!m.g&&st.seen[m.rid]>1){if(st.seen[m.rid]===3)st.gw=Math.max(0,(st.gw||0)-1);st.seen[m.rid]=1;save()}return null}
 function hsReceive(m){const st=hsSt(),mine=st.mine[m.id];if(!mine)return null;if(st.seen[m.rid])return rcvAgain(st,m);st.seen[m.rid]=m.g?(mine.s>m.s?3:2):1;if(m.g&&mine.s>m.s)st.gw=(st.gw||0)+1;
   const c=hsCmp(mine.s,m.s),kk=c>0?"w":c<0?"l":"d";st.def[kk]++;mine.def=mine.def||{w:0,l:0,d:0};mine.def[kk]++;if(c>0){st.st++;st.best=Math.max(st.best,st.st)}else if(c<0)st.st=0;btlLogAdd(st,{at:m.at||Date.now(),c,a:mine.s,b:m.s,na:((S.days||{})[mine.d]||{}).quiz?.n,nb:m.n,sc:m.sc});
-  /* 挑戦された側も稼げる：挑戦されたら2石、返り討ちでさらに3石（2026-11-25 運営） */const got=btlAdd(HS_PT.try+(c>0?HS_PT.win:0),c>0?"10問クイズで返り討ち":"10問クイズに挑戦された");btlLogG(st,got);
+  /* 挑戦された側も稼げる：挑戦されたら2石、返り討ちでさらに3石（2026-11-25 運営） */const got=btlAdd(HS_PT.try+(c>0?HS_PT.win:0),c>0?"10問クイズで返り討ち":"10問クイズに挑戦された","bq");btlLogG(st,got);
   if(RCV){RCV.push({lab:"10問クイズ "+hsP(m.s),c,got});return c}
   infoPop({wait:1,rcv:1,title:`${IC("katana")} 10問クイズに挑戦あり`,body:`<div class="hsVs"><div><small>自分</small><b>${hsP(mine.s)}</b></div><div class="hsVsM">対</div><div><small>挑戦者</small><b>${hsP(m.s)}</b></div></div><div class="hsT" style="font-size:24px">${c>0?"返り討ち！":c<0?"負けました":"引き分け"}</div><div class="center">${st.st>0?`<b class="hsW">${st.st}連勝中！</b>`:""}${got?`<div style="font-weight:800;color:var(--gold2)">+${got}石</div>`:""}<div class="mute">受けた挑戦 ${st.def.w}勝 ${st.def.l}敗 ${st.def.d}分</div></div>`,back:()=>btlLog(1),backT:"挑まれた記録",backN:1});return c}
 
@@ -7317,7 +7321,7 @@ function btlLogG(st,g){if(st.log&&st.log[0])st.log[0].g=g;st.gT=Math.round(((st.
 const BL_T=t=>{const d=new Date(t+9*3600e3);return `${d.getUTCMonth()+1}/${d.getUTCDate()}（${"日月火水木金土"[d.getUTCDay()]}）${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2,"0")}`},BL_S=s=>s>=60?`${Math.floor(s/60)}分${s%60}秒`:`${s}秒`;
 function btlSample(h){const n=Date.now();return h?[{at:n-18e5,c:1,g:2.5,a:864.4,b:612.2,na:9,nb:7,sc:74},{at:n-92e5,c:-1,g:1,a:864.4,b:915.8,na:9,nb:10,sc:58},{at:n-9e7,c:0,g:1,a:701.6,b:701.6,na:8,nb:8,sc:96}]:[{at:n-12e5,c:1,g:2.5,a:3,b:1,tn:14,sc:52},{at:n-8e6,c:-1,g:1,a:2,b:3,tn:22,sc:88},{at:n-3e7,c:1,g:2.5,a:1,b:0,tn:5,sc:20,q:1},{at:n-9e7,c:1,g:0,q:2}]}
 function btlLog(h){const st=h?hsSt():fbSt(),smp=!(st.log||[]).length&&HQ_PREV,L=smp?btlSample(h):st.log||[],gT=smp?L.reduce((a,e)=>a+(e.g||0),0):st.gT||0;st.logN=0;save();document.querySelectorAll(".blNew").forEach(e=>e.remove());
-  infoPop({title:h?"10問クイズ 挑まれた記録":"札バトル 挑まれた記録",body:L.length?`<div class="blG"><small>挑まれてもらった石</small><b>+${f1(gT)}石</b></div><div class="blL">${L.map(e=>`<div class="blR ${e.c>0?"w":e.c<0?"l":"d"}"><div class="blH"><b>${e.c>0?"返り討ち":e.c<0?"負け":"引き分け"}</b><span>${BL_T(e.at)}</span></div>${e.g!=null?`<div class="blK">${e.g>0?`+${f1(e.g)}石`:`+0石（1日${ECN(BTL_CAP)}石まで）`}</div>`:""}
+  infoPop({title:h?"10問クイズ 挑まれた記録":"札バトル 挑まれた記録",body:L.length?`<div class="blG"><small>挑まれてもらった石</small><b>+${f1(gT)}石</b></div><div class="blL">${L.map(e=>`<div class="blR ${e.c>0?"w":e.c<0?"l":"d"}"><div class="blH"><b>${e.c>0?"返り討ち":e.c<0?"負け":"引き分け"}</b><span>${BL_T(e.at)}</span></div>${e.g!=null?`<div class="blK">${e.g>0?`+${f1(e.g)}石`:`+0石（${h?"クイズ":"札バトル"}は1日${ECN(BTL_CAP)}石まで）`}</div>`:""}
    ${e.a!=null&&e.b!=null?`<div class="blS${h?" q":""}">${h?hsP(e.a):e.a}<i>対</i>${h?hsP(e.b):e.b}</div>`:""}
    <div class="blM">${[h&&e.na!=null&&e.nb!=null?`正解 ${e.na}問 対 ${e.nb}問`:"",e.tn?`${e.tn}手`:"",e.sc?BL_S(e.sc):"",e.q===1?"相手が降参":e.q===2?"相手が途中でやめた":""].filter(Boolean).join("・")}</div></div>`).join("")}</div>`:`<p class="center">まだ挑まれていません</p>`})}
 /* みんなの番付（2026-12-30 運営「最後に1位を発表というのもダメだ。インチキしてるのかもと疑われる。番付は見れた方がいい」「勝ち星の数だけ表示して 負けは出さないのは？」「石高のランキングもな。見られるようにどこかに装填しろ」）：
@@ -7361,7 +7365,7 @@ function hsMake(){const r=dayRec().quiz,st=hsSt();if(!r)return quiz();HS_BLOB=nu
   if(!id){id=myUid().slice(0,6)+d.replace(/-/g,"").slice(2);st.mine[id]={d,s:hsSum(o,r.tl),m:Math.floor(Math.random()*HS_MSG.length)}}srvTick();
   const mi=st.mine[id];HS_MK={id,q,o};hsLink();
   abar.className="abar";app.innerHTML=`<div class="card center"><div class="hsT">${IC("katana")} 10問クイズ</div><div class="mute" style="margin-bottom:6px"><span data-noruby>${escH(S.name||"")}</span>殿からの10問クイズ（今日の十問と同じ10問）</div><div style="font-weight:800;margin-bottom:6px">自分の点数 ${hsP(mi.s)}（${[...o].filter(x=>x==="1").length}問正解）</div><div id="hsImg" class="mute">画像をつくっています…</div>
-  <div class="hsWhy"><b>Instagramのストーリーに出すと</b><ul><li>挑戦されるたびに<b>＋${ECN(HS_PT.try)}石</b>、返り討ちにすると<b>さらに＋${ECN(HS_PT.win)}石</b>（1日${ECN(BTL_CAP)}石まで）</li><li>返り討ちが続くと、連勝がのびる</li><li>10問クイズの勝ち数で決まる「クイズ番付」。季の1位には名所札「色絵雉香炉」（UR）</li></ul></div>
+  <div class="hsWhy"><b>Instagramのストーリーに出すと</b><ul><li>挑戦されるたびに<b>＋${ECN(HS_PT.try)}石</b>、返り討ちにすると<b>さらに＋${ECN(HS_PT.win)}石</b>（10問クイズで1日${ECN(BTL_CAP)}石まで）</li><li>返り討ちが続くと、連勝がのびる</li><li>10問クイズの勝ち数で決まる「クイズ番付」。季の1位には名所札「色絵雉香炉」（UR）</li></ul></div>
   ${upLock(1)?`<button style="width:100%;margin-top:10px;font-size:18px" id="hsStoryB" disabled>📷 ${upTxt(1)}</button>`:`<button class="gold" style="width:100%;margin-top:10px;font-size:18px" id="hsStoryB" onclick="hsStory()">📷 Instagramのストーリーに出す</button>`}${HT_ON?`<div class="mute" style="font-size:12px;margin-top:4px">ゲームの「果たし状」一覧にも24時間のります</div>`:""}
   ${stSendB(1)}
   ${stStepsN("タップして答える")}
@@ -7460,7 +7464,7 @@ function hsCopy(){const t=HS_LAST+"&openExternalBrowser=1";(navigator.clipboard?
 /* ---------- 札バトルの果たし状（2026-11-25 運営「札バトルもクイズバトルと同様に」） ----------
    ・いまの編成（戦う札3枚＋補佐、★・金箔・戦場ごと）をリンクにして、ストーリーで出す。1日1通（同じ日に出し直すと、そのときの編成になる）
    ・受け取った人は、自分の編成で戦う（道場・辻試合と同じ戦い）。同じ相手とは1日1回、同じ果たし状は1回だけ
-   ・石は10問クイズと合わせて1日30石まで（挑戦 2石・勝ち さらに3石）。勝敗はいくらでも数える
+   ・石は札バトルだけで1日15石まで（BTL_CAP。10問クイズの15石とは別）。勝敗はいくらでも数える
    ・結果は出した本人にも届く（サーバーで届ける。届いたら fbReceive）→ 返り討ちで連勝がのびる */
 let FB=null,FB_MK=null,FB_LAST="",FB_BLOB=null;
 const FB_MSG=["気軽にチャレンジしてね！","札バトル、トライしてね！","いっしょに札バトルしよう！","ぜひチャレンジしてね！","待ってるね！"];
@@ -7516,7 +7520,7 @@ function fbGo(code){const p=fbCheck(hsDec(code)),st=fbSt();if(!p||st.done[p.id]|
 /* 挑まれた人の記録に載せる中身：ka＝挑んだ側が倒した枚数・kb＝倒された枚数・tn＝手数・sc＝秒・q1＝降参（挑んだ部隊は送らない：編成からだれだか見当がつく・2026-12-30 運営「挑んだ方の名前は誰にもわからない！」） */
 function fbDet(b,F){try{if(!b)return {};const ko=i=>b.s[i].f.filter(f=>f.hp<=0).length,ka=ko(1),kb=ko(0);return {ka,kb,tn:b.n||0,sc:F.t0?Math.min(36000,Math.round((Date.now()-F.t0)/1000)):null,q:ka<3&&kb<3?1:0}}catch(e){return {}}}
 function fbFinish(win){const b=KB,F=FB;KB=null;if(!F)return home();const p=F.p,st=fbSt();if(win){st.rec.w++;st.rec.l=Math.max(0,st.rec.l-1)}
-  const got=btlAdd(HS_PT.try+(win?HS_PT.win:0),win?"札バトルの果たし状に勝利":"札バトルの果たし状に挑戦");
+  const got=btlAdd(HS_PT.try+(win?HS_PT.win:0),win?"札バトルの果たし状に勝利":"札バトルの果たし状に挑戦","bf");
   st.done[p.id]={d:today(),win:win?1:0,got};save();if(win)bzSoon();
   fbNotify({id:p.id,to:p.u,win:win?1:0,rid:myUid()+p.id,...fbDet(b,F)});
   const ip=$("#ipop");if(ip)ip.remove();document.body.classList.remove("ipon");fbResult(F.code);FB=null}
@@ -7530,7 +7534,7 @@ function fbStars(bk){if(!S.lock||!S.kz)return;const z=kzSt(),ups=new Set();let n
 /* 本人が受け取ったとき（サーバーから届いた結果）。win＝挑戦した人が勝った */
 function fbReceive(m){const st=fbSt(),mine=st.mine[m.id];if(!mine)return null;if(st.seen[m.rid])return rcvAgain(st,m);st.seen[m.rid]=m.g?(m.win?2:3):1;if(m.g&&!m.win)st.gw=(st.gw||0)+1;const c=m.win?-1:1;
   st.def[c>0?"w":"l"]++;mine.def=mine.def||{w:0,l:0,d:0};mine.def[c>0?"w":"l"]++;if(c>0){fbStars();st.st++;st.best=Math.max(st.best,st.st)}else st.st=0;btlLogAdd(st,{at:m.at||Date.now(),c,a:m.kb,b:m.ka,tn:m.tn,sc:m.sc,q:m.q});
-  const got=btlAdd(HS_PT.try+(c>0?HS_PT.win:0),c>0?"札バトルで返り討ち":"札バトルの果たし状に挑戦された");btlLogG(st,got);const sc2=m.ka!=null&&m.kb!=null?`${m.kb} 対 ${m.ka}`:"";if(RCV){RCV.push({lab:"札バトル"+(sc2?" "+sc2:""),c,got});return c}
+  const got=btlAdd(HS_PT.try+(c>0?HS_PT.win:0),c>0?"札バトルで返り討ち":"札バトルの果たし状に挑戦された","bf");btlLogG(st,got);const sc2=m.ka!=null&&m.kb!=null?`${m.kb} 対 ${m.ka}`:"";if(RCV){RCV.push({lab:"札バトル"+(sc2?" "+sc2:""),c,got});return c}
   infoPop({wait:1,rcv:1,title:`${IC("katana")} 札バトルに挑戦あり`,body:`<div class="hsT" style="font-size:24px">${c>0?"返り討ち！":"負けました"}</div>${sc2?`<div class="blS">${sc2}</div>`:""}<div class="center">${st.st>0?`<b class="hsW">${st.st}連勝中！</b>`:""}${got?`<div style="font-weight:800;color:var(--gold2)">+${got}石</div>`:""}<div class="mute">受けた挑戦 ${st.def.w}勝 ${st.def.l}敗</div></div>`,back:()=>btlLog(0),backT:"挑まれた記録",backN:1});return c}
 function fbLoseTest(){const u=n=>KZ.find(c=>c.n===n).id,c=fbEncS({u:"zzzzzzzz01",dt:today(),d:[u("前田利長"),u("泉鏡花"),u("前田利家")],x:u("鈴木大拙"),s:[4,3,5,3],g:[1,0,1,0],fd:"",ab:abSnap(),nm:"けんろく",k:"米丸",w:0,pub:0}),p=fbCheck(hsDec(c));fbSt().done[p.id]={d:today(),win:0,got:1};fbResult(c);window.scrollTo(0,0)}
 function fbResult(code){abar.className="abar";const p=fbCheck(hsDec(code)),m=p&&fbSt().done[p.id];if(!m)return home();
@@ -7591,7 +7595,7 @@ function fbMake(){const z=kzSt(),st=fbSt();if(!z.starter||z.deck.length<3){toast
   /* 1日1通：その日はじめて出したときの編成で固定（出し直しで別の編成の果たし状が出回らないように） */
   const mi=st.mine[id];if(!mi.mk){const ids=[...z.deck,...(z.x?[z.x]:[])];mi.mk={d:z.deck.slice(),x:z.x||"",s:ids.map(i=>Math.max(1,kzStar(i))),g:ids.map(i=>z.own[i]&&z.own[i].gold?1:0),fd:fdMine(),ab:abSnap(),m:Math.floor(Math.random()*FB_MSG.length)}}FB_MK={id,...mi.mk};fbLink();
   abar.className="abar";app.innerHTML=`<div class="card center"><div class="hsT">${IC("katana")} 札バトル</div><div class="mute" style="margin-bottom:6px"><span data-noruby>${escH(S.name||"")}</span>殿からの札バトル</div><div id="hsImg" class="mute">画像をつくっています…</div>
-  <div class="hsWhy"><b>Instagramのストーリーに出すと</b><ul><li>挑戦されるたびに<b>＋${ECN(HS_PT.try)}石</b>、返り討ちにすると<b>さらに＋${ECN(HS_PT.win)}石</b>（10問クイズと合わせて1日${ECN(BTL_CAP)}石まで）</li><li>返り討ちが続くと、連勝がのびる</li><li>札バトルの勝ち数で決まる「札バトル番付」。季の1位には名所札「剣 銘吉光」（UR）</li></ul></div>
+  <div class="hsWhy"><b>Instagramのストーリーに出すと</b><ul><li>挑戦されるたびに<b>＋${ECN(HS_PT.try)}石</b>、返り討ちにすると<b>さらに＋${ECN(HS_PT.win)}石</b>（札バトルで1日${ECN(BTL_CAP)}石まで）</li><li>返り討ちが続くと、連勝がのびる</li><li>札バトルの勝ち数で決まる「札バトル番付」。季の1位には名所札「剣 銘吉光」（UR）</li></ul></div>
   ${upLock(0)?`<button style="width:100%;margin-top:10px;font-size:18px" id="fbStoryB" disabled>📷 ${upTxt(0)}</button>`:`<button class="gold" style="width:100%;margin-top:10px;font-size:18px" id="fbStoryB" onclick="fbStory()">📷 Instagramのストーリーに出す</button>`}${HT_ON?`<div class="mute" style="font-size:12px;margin-top:4px">ゲームの「果たし状」一覧にも24時間のります</div>`:""}
   ${stSendB(0)}
   ${stStepsN("タップして戦う")}
@@ -8541,7 +8545,7 @@ const GG=[{id:"hj",from:"2026-12-31",till:"2027-01-14",im:"gg_1231.webp?v=1231b"
    [287,16,`① だれかが挑戦すると <b>+${f1(ECN(HS_PT.try))}石</b>`,1],
    [313,16,`② あなたが勝つと さらに <b>+${f1(ECN(HS_PT.win))}石</b>`,1],[334,14,"勝ち数も1つ増えて 番付が上がる",2],
    [362,16,"③ リンクから入って はじめた人が",1],[383,16,`3日遊んでくれたら 1人 <b>+${fmt(ECN(inviteReward(1)))}石</b>`,2],
-   [413,12.5,`①と②の石は 合わせて1日${ECN(BTL_CAP)}石まで`],[430,12.5,"同じ人が挑めるのは クイズと札で 1日1回ずつ"],
+   [413,12.5,`①と②の石は 1日 クイズ${ECN(BTL_CAP)}石・札${ECN(BTL_CAP)}石まで`],[430,12.5,"同じ人が挑めるのは クイズと札で 1日1回ずつ"],
    [455,14,"<b>不正は AIが きびしく見張っています</b>"]],
   go2:[["10問クイズ",()=>hsMake()],["札バトル",()=>fbMake()]]},
  {id:"yb",from:"2026-12-30",till:"2027-01-12",im:"gg_1230.webp?v=1230b",a:"インスタのストーリーで",b:"仲間をよべます",c:()=>`3日遊んでくれたら 1人 +${fmt(ECN(inviteReward(1)))}石`,go:"仲間をよぶ",fn:()=>ybMake()}];
