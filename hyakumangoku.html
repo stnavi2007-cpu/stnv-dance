@@ -1090,7 +1090,7 @@ img.hrPic{display:block;object-fit:cover;object-position:50% 50%}
 .nhTabs img{display:block;width:30px;height:30px;object-fit:contain;margin:0 auto 1px;transition:all .2s}
 .nhTabs button.on{flex:1.45;color:#ffd76a;font-weight:900;background:linear-gradient(180deg,#4a3414,#1c1309);border:1px solid #b58b3e;border-bottom:0;border-radius:14px 14px 0 0;margin-top:-14px;padding-top:12px}
 .nhTabs button.on img{width:40px;height:40px}
-.nhTabs .nhDot{top:4px;right:calc(50% - 26px)}
+.nhTabs .nhDot{top:4px;right:calc(50% - 26px)}#nh .nhBox{position:relative}.kzMenu button .kzDt{top:-7px;left:-7px;right:auto;width:16px;height:16px;padding:0;border-radius:50%;background:#e8432f;border:2px solid #fff3d6;box-shadow:0 0 8px #e8432f}.nhN .nhDot{top:-8px;right:-8px;width:18px;height:18px}/* まだの遊びに赤丸（2027-01-01 運営「毎日のタスクの未達成のところは赤丸つけてあげて」） */
 .nhAdm .card{margin:0}
 .nhPzBig{width:150px;height:150px;margin:6px auto;background:url(hyakumangoku_img/home/rbox_o.webp) center/contain no-repeat;filter:drop-shadow(0 0 16px #ffd76a)}.nhPz>span{background-image:url(hyakumangoku_img/home/rbox_c.webp)!important}.nhPz.got>span{background-image:url(hyakumangoku_img/home/rbox_o.webp)!important;filter:drop-shadow(0 0 6px rgba(255,215,106,.5))}.nhKoma{position:absolute;height:108px;width:auto;transform:translate(-50%,-62%);pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.7));animation:nhKm 1.4s ease-in-out infinite;z-index:3}.nhKoma.end{animation:nhKm .7s ease-in-out infinite}@keyframes nhKm{50%{transform:translate(-50%,-68%)}}
 
@@ -1139,6 +1139,10 @@ html,body{touch-action:manipulation}/* 2回タップで画面が拡大されて�
 .nhGl{display:block;margin-bottom:6px}.nhKtN,.nhKtD{border:1px solid #ffd76a;font-family:inherit;text-align:left;cursor:pointer}
 .nhSbU{display:flex;align-items:center;justify-content:space-between;width:100%;background:linear-gradient(90deg,rgba(150,36,24,.94),rgba(96,20,14,.9));min-height:0}.nhSbU b{font-size:18px}.nhSbU small{font-size:12px;color:#ffe9c4}
 .nhKtN b,.nhKtD b{color:#ffd76a}
+/* いま出ている果たし状 */
+#htB{float:right;margin:0 0 8px 8px;padding:7px 12px;width:auto;border-radius:12px;border:1.5px solid #e9c260;background:linear-gradient(#b3312a,#7c1712);color:#fff;font:900 14px/1.3 inherit;font-family:inherit;box-shadow:0 2px 10px rgba(0,0,0,.6);cursor:pointer;white-space:nowrap}#htB b{color:#ffe08a;font-size:17px;margin:0 1px 0 3px}#htB[hidden]{display:none}.nhTop .nhKt{clear:both}
+.htR{display:flex;align-items:center;gap:10px;border:1px solid rgba(233,194,96,.35);border-radius:12px;padding:10px;margin-bottom:8px;text-align:left}.htR svg{width:34px;height:34px;flex:none}.htR>div{flex:1;min-width:0}.htR b{font-size:16px;word-break:break-all}.htR em{display:block;font-style:normal;font-size:13px;color:var(--gold2)}.htR button{flex:none;width:auto;margin:0;padding:10px 16px;font-size:15px}.htR.dn>svg,.htR.dn>div{opacity:.5}.htR.dn button{font-size:13px;padding:10px 10px}
+.htF{display:flex;gap:6px;margin:8px 0 10px}.htF button{flex:1;margin:0;padding:9px 2px;font-size:14px;white-space:nowrap}.htF button.on{background:var(--gold2);color:#222}
 .nhRoomOv{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px;animation:mi .25s}
 .nhRoomBox{width:100%;max-width:420px;background:#1b130a;border-radius:18px;overflow:hidden;box-shadow:0 0 0 2px #c9a45a,0 0 0 6px #2a1d0d,0 0 0 7px #8a6a32,0 10px 30px #000}
 .nhRoomPic{position:relative;aspect-ratio:1/1.05;overflow:hidden}
@@ -1286,7 +1290,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-683・1/1";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-684・1/1";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -3209,6 +3213,12 @@ function nhDaily(){const r=dayRec(),st=stToday();return [
  {k:"nt",n:"脳トレ",img:"ic_noryoku",done:NT.doneN()>=4,js:"NT.open()"}]}
 /* カードの絵は、そのページを開いた時に読む（ほかのページは2.5秒後）2026-12-25 */
 function nhBg(i){const go=p=>{if(p)p.querySelectorAll(".nhCi[data-bg]").forEach(e=>{e.style.backgroundImage=`url(${e.dataset.bg})`;e.removeAttribute("data-bg")})};go(document.getElementById("nhP"+i));clearTimeout(nhBg.t);nhBg.t=setTimeout(()=>go(document),2500)}
+/* まだの「きょうの分」（2027-01-01 運営「未達成のところは赤丸」「瓦版もだし、道場もや」）：札＝無料の札まわし・道場・辻試合・荒山合戦／出陣＝6つ（と御褒美）／校下＝百万石瓦版／学び＝すごろく・復習の間・かわら版・校下紹介・めぐりあわせ。挑めない時（札が足りない・鍵・期間外）は付けない */
+const dtFree=()=>{const z=kzSt();return !z.starter||z.free!==today()},dtCan=()=>{const z=kzSt();return !!z.starter&&(z.deck||[]).length>=3};
+const dtDojo=()=>!FUSHIN_TEST&&dtCan()&&kzTryLeft()>0,dtTuji=()=>!FUSHIN_TEST&&dtCan()&&tjLeft()>0,dtAra=()=>opn(1)&&!!tkAct3().ok,dtKw=()=>kwOn()&&!dayRec().kwP,dtSg=()=>opn(2)&&sgLeft()>0,dtFuku=()=>fukuDay()&&!dayRec().fuku&&fukuList().length>0,dtMg=()=>{const r=dayRec();return !!(r.irr&&!r.irr.done)};
+const dtTabs=()=>[dtFree()||dtDojo()||dtTuji()||dtAra(),false,nhDaily().some(x=>!x.done)||!dayRec().nhPrize,dtKw(),dtSg()||dtFuku()||kwNew()||!dayRec().kqd||dtMg()];
+/* 窓で読んだあとなど、ホームを描き直さなくても赤丸を消す */
+function nhDots(){const T=document.getElementById("nhTabs");if(!T)return;const D=dtTabs(),set=(e,on)=>{if(!e)return;const i=e.querySelector(":scope>.nhDot");if(on&&!i)e.insertAdjacentHTML("beforeend",'<i class="nhDot"></i>');else if(!on&&i)i.remove()};[...T.children].forEach((b,i)=>set(b,D[i]));set(document.querySelector("#nh .kwE"),dtKw())}
 function nhCard(o){/* 絵を大きく見せるカード */
  return `<button ${o.off?"disabled":""} class="nhC${o.off?" off":""}${o.w?" w":""}${o.lock?" lk":""}" onclick="${o.lock?`toast('${o.lock}')`:`nhGo(&quot;${o.js}&quot;)`}"><span class="nhCi" data-bg="${NHI(o.img)}" style="${o.pos?`background-position:${o.pos}`:""}${o.fit?`;background-size:${o.fit}`:""}"></span>${o.dot?'<i class="nhDot"></i>':""}<span class="nhCt"><b>${o.n}</b>${o.s?`<small>${o.s}</small>`:""}</span></button>`}
 /* 校下の中の個人の順位（2026-12-06 運営「個人のその校下での順位ってどこで見れる？」→ もろもろ入れて）。
@@ -3225,15 +3235,15 @@ function homeNew(){
  const sp=[],ktDay=typeof ktIsDay==="function"&&ktIsDay(),ktNx=typeof ktNext==="function"?ktNext():null,ktLeft=ktNx?dBetween(today(),ktNx.toISOString().slice(0,10)):null;
  if(bosaiToday()&&!isMuni()&&!r.bosai)sp.push(["防災の日","bosai()"]);if(fukuDay()&&!r.fuku&&fukuList().length)sp.push(["復習の間（土日）","fuku()"]);
  const kz=kzSt(),kzN=Object.keys(kz.own||{}).filter(id=>!kzTou(id)).length,kzFree=!kz.starter||kz.free!==today();
- const kyou=kyouList(),ky=kyou[0]&&KZM[kyou[0].id];
+ const TD=dtTabs();const kyou=kyouList(),ky=kyou[0]&&KZM[kyou[0].id];
  const rowK=(x,i,mine)=>x?`<div class="nhRk${mine?" me":""}"><span>${tieI(rk,i,"koku")+1}</span><b>${tN(x)}</b><em>${fmt(x.koku)}石</em></div>`:"";
  const lock=n=>!opn(n)?`${TITLES[n][1]}になると開きます`:"";
  app.innerHTML=`<div id="nh"><div class="nhPager" id="nhPager">
  <section class="nhPg" id="nhP0"><div class="nhIn">
   <div class="nhH"><span>偉人札</span></div>
-  ${nhCard({n:"偉人札",s:`札まわし・編成・道場・辻試合 ／ 集めた札 ${kzN}/369`,img:"kz/kz_toshiie.webp",pos:"center 22%",w:1,dot:kzFree,js:"secOpen('kz')"})}
+  ${nhCard({n:"偉人札",s:`札まわし・編成・道場・辻試合 ／ 集めた札 ${kzN}/369`,img:"kz/kz_toshiie.webp",pos:"center 22%",w:1,dot:dtFree()||dtDojo()||dtTuji(),js:"secOpen('kz')"})}
   <div class="nhG2">
-   ${nhCard({n:tkArSt().kill?"修羅の荒山（2周目）":"総力戦 荒山合戦",s:tkAct3().t.replace(/^きょう1回挑める（(\d+)月(\d+)日まで）$/,'<span class="nh1">きょう1回挑める・$1/$2まで</span>').replace("から（","から<br>（"),img:"kz/kz_nukui.webp",pos:"center 20%",js:"TK_FROM='home';tkGo('own')",lock:lock(1)})}
+   ${nhCard({n:tkArSt().kill?"修羅の荒山（2周目）":"総力戦 荒山合戦",s:tkAct3().t.replace(/^きょう1回挑める（(\d+)月(\d+)日まで）$/,'<span class="nh1">きょう1回挑める・$1/$2まで</span>').replace("から（","から<br>（"),img:"kz/kz_nukui.webp",pos:"center 20%",dot:dtAra(),js:"TK_FROM='home';tkGo('own')",lock:lock(1)})}
    ${nhCard({n:"名所札",s:"勝負の連勝でもらえる",img:"ms/ms_m01.webp",pos:"center 40%",js:"secOpen('ms')"})}
   </div>
  </div></section>
@@ -3246,7 +3256,7 @@ function homeNew(){
   </div>
  </div></section>
  <section class="nhPg nhJin" id="nhP2"><div class="nhBg"></div>
-  <div class="nhTop">${sbUp()}${(()=>{if(typeof ktPhase!=="function")return "";ktPay();const ph=ktPhase(),kr=dayRec().kentei,run=S.ktRun&&S.ktRun.d===today();const T=KT_H*60;
+  <div class="nhTop">${sbUp()}${htBtn()}${(()=>{if(typeof ktPhase!=="function")return "";ktPay();const ph=ktPhase(),kr=dayRec().kentei,run=S.ktRun&&S.ktRun.d===today();const T=KT_H*60;
     if(ph!=="none"&&!kr&&(run||ph==="before"||ph==="open"))return `<button class="nhKt" onclick="nhGo(&quot;ktAsk()&quot;)"><span class="nhKtI"></span><span class="nhKtT"><em>${run?"受けている途中":ph==="open"?"いま受付中（"+ktHM(T+KT_OPEN)+"まで）":"今夜 "+ktHM(T)+" いっせいスタート"}</em><b>百万石検定</b></span><span class="nhKtB">${run?"つづき ▶":ph==="open"?"受ける ▶":ktHM(T)+"から"}</span></button>${ph==="before"&&ktPast()[0]?`<button class="nhGl nhKtD" style="margin-top:6px" onclick="nhGo(&quot;ktResult(0,'${ktPast()[0]}')&quot;)"><small>${ktDJ(ktPast()[0])}の結果を見る ▶</small></button>`:""}`;
     if(ph!=="none"&&kr)return `<button class="nhGl nhKtD" onclick="nhGo(&quot;ktResult()&quot;)"><b>百万石検定</b><small>${kr.pend?"結果は"+ktHM(T+KT_PUB)+"に発表":"結果："+(kr.pt||0).toLocaleString()+"点・+"+kr.koku+"石"}</small></button>`;
     const kp=ktPast()[0];if(ph!=="none"&&!kp)return `<div class="nhGl nhKtD"><b>百万石検定</b><small>きょうの受付は終わりました</small></div>`;
@@ -3262,7 +3272,7 @@ function homeNew(){
    ${upG?`<small>${tieI(rk,tie0-1,"koku")+1}位 ${tN(upG)}まで あと <b class="gd">${fmt(upG.koku-my.koku)}石</b></small><div class="nhBar"><i style="width:${Math.max(4,Math.min(100,my.koku/upG.koku*100))}%"></i></div>`:(up?`<small>${my.koku>0?"同じ石で並んでいます":"まだ石がありません"}</small>`:dn?`<small>2番手の${tN(dn)}と <b class="gd">${fmt(my.koku-dn.koku)}石</b> の差</small>`:"")}
    <div class="nhRks"><small class="nhMore">番付をぜんぶ見る ▶</small>${rowK(up,myI-1)}${rowK(my,myI,1)}${rowK(dn,myI+1)}</div><small>${fmt(my.m)}人が参加${srvOn()?"":"（デモ）"}</small>${SRV_NG_T()}</button>
   ${bzBox()}
-  ${kwBk()?`<button class="nhBox kwE" onclick="kwPop(1)"><b class="big">百万石瓦版</b><small>見返す</small></button>`:""}
+  ${kwBk()?`<button class="nhBox kwE" onclick="kwPop(1)"><b class="big">百万石瓦版</b><small>見返す</small>${dtKw()?'<i class="nhDot"></i>':""}</button>`:""}
   ${ykOn()?`<button class="nhBox ykE" onclick="ykOpen()"><b class="big">雪すかし</b><small>${SRV_YK&&SRV_YK.g?`<b class="gd">だれかが来てくれた</b>`:SRV_YK&&SRV_YK.t&&SRV_YK.t.length?`<b class="gd">「あんやと」が届いた</b>`:"仲間の家へ"}</small></button>`:""}
   ${(()=>{const L=kgMates(),i=L.findIndex(x=>x.me),me=L[i],up=L[i-1];return `<button class="nhBox" onclick="kgPop()"><small>わが${tmW()}の中で</small><div class="nhRow"><b class="big">${tieI(L,i,"p")+1}位</b><span class="nhBz">${L.length}人中</span></div>${up?`<small>${i}位まで あと <b class="gd">${fmt(up.p-me.p)}石</b></small><div class="nhBar"><i style="width:${Math.max(4,Math.min(100,me.p/Math.max(1,up.p)*100))}%"></i></div>`:`<small><b class="gd">わが${tmW()}の一番手</b>${L.length<2?"（仲間がふえると順位が動きます）":""}</small>`}<div class="nhRks"><small class="nhMore">上位10人を見る ▶</small></div><small>このシーズンの石で比べます${srvOn()?"":"（デモ）"}</small></button>`})()}
   ${nhCard({n:"援軍をよぶ",s:"LINEで誘う・3日遊んだら +"+fmt(ECN(inviteReward(1)))+"石",img:"ic_engun",fit:"contain",w:1,js:"secOpen('inv')"})}
@@ -3270,7 +3280,7 @@ function homeNew(){
  <section class="nhPg" id="nhP4"><div class="nhIn">
   <div class="nhH"><span>あそぶ</span></div>
   ${nhCard({n:"すごろく",s:`金沢マラソンのコース・${typeof sgLeftTxt==="function"?sgLeftTxt():""}`,img:"sg_komap.webp",pos:"center 40%",w:1,dot:opn(2)&&sgLeft()>0,js:"sgOpen()",lock:lock(2)})}
-  ${nhCard({n:"復習の間",s:fukuDay()?(r.fuku?"きょうは済み":fukuList().length?"きょう開いています":"復習する問題なし"):"土・日だけ開きます",img:"ic_oboe",fit:"contain",w:1,js:fukuDay()?(r.fuku?"toast('きょうは済み')":"fuku()"):"",off:!fukuDay()})}
+  ${nhCard({n:"復習の間",s:fukuDay()?(r.fuku?"きょうは済み":fukuList().length?"きょう開いています":"復習する問題なし"):"土・日だけ開きます",img:"ic_oboe",fit:"contain",w:1,dot:dtFuku(),js:fukuDay()?(r.fuku?"toast('きょうは済み')":"fuku()"):"",off:!fukuDay()})}
   <div class="nhH"><span>よむ・しらべる</span></div>
   <div class="nhG2">
    ${ky?nhCard({n:"きょうは何の日",s:ky.n,img:kzArt(ky).replace("hyakumangoku_img/","").split("?")[0],pos:"center 20%",js:"secOpen('kyou')"}):""}
@@ -3286,7 +3296,7 @@ function homeNew(){
  </div></section>
  </div>
  <div class="nhProf" onclick="nhRoom()"><div class="nhAv">${avatar(S.g,S.a,RA(),undefined,S.invites>=INV_NISHIKI)}</div><div class="nhSide"><div class="koku nhKura"><span id="nhKN">${S.kura>=1000?fmt(S.kura):f1(S.kura)}石</span><small>蔵の石</small></div><div class="nhTg"><button class="${FURI?"on":""}" onclick="event.stopPropagation();furiToggle();this.classList.toggle('on',FURI)" data-noruby>ふりがな</button><button class="${SND?"on":""}" onclick="event.stopPropagation();sndToggle();this.classList.toggle('on',SND);this.textContent=SND?'音 ON':'音 OFF'" data-noruby>${SND?"音 ON":"音 OFF"}</button></div></div><div class="nhWho"><img class="nhMon" src="${NHI("mark_t")}" alt="百万石クエストの家紋"><b>${TITLES[lv][1]}</b>${nx?`<small>${rkNext(lv,nx,t)}</small><div class="nhBar s"><i style="width:${Math.min(100,(t-TITLES[lv][0])/(nx[0]-TITLES[lv][0])*100)}%"></i></div>`:"<small>最高位</small>"}</div></div>
- <nav class="nhTabs" id="nhTabs">${[["札","kzfuda"],["町","jokamachi"],["出陣","katana"],["校下","kouka"],["学び","makimono"]].map((x,i)=>`<button data-i="${i}"><img src="${NHI("ic_"+x[1])}" alt="">${x[0]}${i===2&&(rec||(all&&!got))?'<i class="nhDot"></i>':""}</button>`).join("")}</nav></div>`;
+ <nav class="nhTabs" id="nhTabs">${[["札","kzfuda"],["町","jokamachi"],["出陣","katana"],["校下","kouka"],["学び","makimono"]].map((x,i)=>`<button data-i="${i}"><img src="${NHI("ic_"+x[1])}" alt="">${x[0]}${TD[i]?'<i class="nhDot"></i>':""}</button>`).join("")}</nav></div>`;
  VIEW="home";const pg=$("#nhPager");const mark=i=>{if(!$("#nhTabs"))return;NH_TAB=i;nhBg(i);[...$("#nhTabs").children].forEach((b,k)=>b.classList.toggle("on",k===i))};
  $("#nhTabs").onclick=e=>{const b=e.target.closest("button");if(b){nhMove(pg,+b.dataset.i,1);mark(+b.dataset.i)}};
  nhSwipe(pg,mark);
@@ -3300,7 +3310,7 @@ function homeNew(){
 function nhRoad(D,rec,all,got){const R=$("#nhRoad");if(!R)return;const F=$(".nhFix");if(F)R.style.bottom=(F.offsetHeight+24)+"px";const T=$(".nhTop");if(T)R.style.top=(T.offsetTop+T.offsetHeight+6)+"px";
  /* 2026-12-16 運営「ガタガタすんねん。画面が」：前は札を作り直して高さを測り、1枚ずつ置き直していた（開くたびに3回）。絵やふりがなが読みこまれる途中で高さが変わり、そのたびに位置がずれて揺れていた
     → 並べ方は画面の仕組み（CSSの2段）にまかせ、中身が同じなら作り直さない。上の段＝左から 5・4・3、下の段＝0・1・2（前と同じ順） */
- const card=i=>{const x=D[i];return x?`<button class="nhN${x.done?" dn":""}" onclick="nhGo(&quot;${x.js}&quot;)"><span style="background-image:url(${NHI(x.img)})"></span><b>${x.n}</b>${x.done?'<i class="nhHan" data-noruby>済</i>':""}</button>`:""};
+ const card=i=>{const x=D[i];return x?`<button class="nhN${x.done?" dn":""}" onclick="nhGo(&quot;${x.js}&quot;)"><span style="background-image:url(${NHI(x.img)})"></span><b>${x.n}</b>${x.done?'<i class="nhHan" data-noruby>済</i>':'<i class="nhDot"></i>'}</button>`:""};
  const h=`<div class="nhRow3">${[5,4,3].map(card).join("")}</div><div class="nhRow3">${[0,1,2].map(card).join("")}</div>`;
  if(R._h!==h){R._h=h;R.innerHTML=h}}/* 2026-12-07 運営「キャラがフワフワしてるの要らん。自由に順番選べるのに、なんでおるの？」→ 道の駒は外した（nhKomaは すごろく用に残す） */
 /* 道を歩く自分の駒（2026-12-06 MUSE第178回）：つぎにやる所の横に立つ。ぜんぶ済んだら御褒美の横。いまは若衆だけ絵がある（ほかの年代は絵が届いたら出る） */
@@ -6332,7 +6342,7 @@ function kzHomeCard(){const z=kzSt();kzTestBar();const n=Object.keys(z.own).filt
   return `<div class="card kzHome" id="kzH"><h2 class="row" style="align-items:center;gap:6px">${IC("kzfuda")} 金沢偉人札 ${infoBtn("金沢偉人札とは",kzHelp())}</h2>
    <div class="mute">金沢検定に出てくる偉人たちの札を集めて、戦う札3枚＋補佐1枚で戦うカードバトル。</div>
    ${kzTestBar()}<div class="kzBar"><span>札 <b>${n}</b>/${KZ.length}種</span><span>札券 <b>${z.tix}</b>枚</span><span>道場 <b>${z.clear}</b>/${KZ_DOJO.length}</span></div>
-   ${!z.starter?`<button class="pri" style="width:100%;margin-top:8px" onclick="kzGacha()">はじめの10連（無料）をまわす</button>`:`<div class="kzMenu"><button class="kzL" onclick="kzDojo()">${IC("dojo","50px")}<b>道場</b></button><button class="kzL" onclick="tjOpen()">${IC("katana","50px")}<b>辻試合</b>${tjLeft()>0&&!FUSHIN_TEST?"<i>"+tjLeft()+"回</i>":""}</button><button onclick="kzGacha()">${IC("fudamawashi","36px")}<b>札まわし</b>${z.free!==today()?"<i>無料</i>":""}</button><button onclick="kzDeck()">${IC("hensei","36px")}<b>編成</b></button><button onclick="kzZukan()">${IC("zukan","36px")}<b>手持ち・図鑑</b></button></div>${typeof fbHomeBtn==="function"?fbHomeBtn():""}${typeof tkHomeBtn==="function"?tkHomeBtn():""}`}</div>`}
+   ${!z.starter?`<button class="pri" style="width:100%;margin-top:8px" onclick="kzGacha()">はじめの10連（無料）をまわす</button>`:`<div class="kzMenu"><button class="kzL" onclick="kzDojo()">${IC("dojo","50px")}<b>道場</b>${dtDojo()?`<i>${kzTryLeft()}回</i><i class="kzDt"></i>`:""}</button><button class="kzL" onclick="tjOpen()">${IC("katana","50px")}<b>辻試合</b>${tjLeft()>0&&!FUSHIN_TEST?"<i>"+tjLeft()+"回</i>":""}${dtTuji()?'<i class="kzDt"></i>':""}</button><button onclick="kzGacha()">${IC("fudamawashi","36px")}<b>札まわし</b>${z.free!==today()?'<i>無料</i><i class="kzDt"></i>':""}</button><button onclick="kzDeck()">${IC("hensei","36px")}<b>編成</b></button><button onclick="kzZukan()">${IC("zukan","36px")}<b>手持ち・図鑑</b></button></div>${typeof fbHomeBtn==="function"?fbHomeBtn():""}${typeof tkHomeBtn==="function"?tkHomeBtn():""}`}</div>`}
 function kzTixHelp(){return `<p><b>札券</b>は、札まわしを1回まわせる券です。</p><ul><li>道場で、相手に<b>初めて勝つ</b>と1〜5枚</li><li>時代すごろくで<b>ゴール</b>すると20枚</li><li>通い帳が7日たまると3枚（7日連続なら6枚）</li></ul><p>札券がなくても、毎日1回は無料。蔵の石でもまわせる（1回30石・10連270石）。</p>`}
 function kzSkHelp(){return `<div class="kzSkL">${Object.keys(KZ_SK).map(k=>`<div><b style="color:${KZ_SK[k].c}">${k}</b> 並：${KZ_SK[k].d(KZ_SK[k].v[0])}／上：${KZ_SK[k].d(KZ_SK[k].v[1])}／極：${KZ_SK[k].d(KZ_SK[k].v[2])}</div>`).join("")}</div>`}
 function kzHelp(){return `<p><b>戦う札3枚＋補佐1枚</b>でCPUと戦い、相手の3枚を全部倒せば勝ち。札は編成の順に<b>先鋒→中堅→大将</b>で出る（交代なし）。</p>
@@ -7286,7 +7296,7 @@ function hsResult(code){abar.className="abar";const p=hsCheck(hsDec(code)),m=p&&
     ${HS_IG?`<a class="hsLk2" href="${HS_IG}" target="_blank" rel="noopener">📷 百万石クエストのインスタを見る</a>`:""}</div>
     <div class="card"><h2>答えと解説</h2>${list}</div>`;return}
   app.innerHTML=`<div class="card center"><div class="hsT">${IC("katana")} ${lab}</div>${vs}
-  ${m.got?`<div style="font-weight:800;color:var(--gold2)">+${m.got}石</div>`:""}
+  ${m.got?`<div style="font-weight:800;color:var(--gold2)">+${m.got}石</div>`:""}${htMore()}
   ${dayRec().quiz?`<button class="pri" style="width:100%;margin-top:10px" onclick="hsMake()">自分も10問クイズをつくる</button>`:`<button class="pri" style="width:100%;margin-top:10px" onclick="hsGoQuiz()">今日の十問をといて、自分の10問クイズをつくる</button>`}
   ${HS_IG?`<div class="hsLinks"><a class="hsLk" href="${HS_IG}" target="_blank" rel="noopener">📷 百万石クエストのインスタ</a></div>`:""}</div><div class="card"><h2>答えと解説</h2>${list}</div><button class="backb" onclick="hsGoHome()">${YA("l")} ホームへもどる</button>`}
 /* 参加する：登録が終わったら、ふつうのホームへ（2026-11-25 運営） */
@@ -7337,7 +7347,7 @@ function hsSentToday(){return upLock(1)>0}
 const hsAny=()=>{const s=hsSt(),n=o=>o.w+o.l+(o.d||0);return n(s.rec)+n(s.def)>0};
 function hsHomeBtn(){if(!dayRec().quiz)return btlBox(hsSt(),1);return (hsSentToday()?`<button style="width:100%;margin-top:8px" disabled>📷 ${upTxt(1)}</button><button class="gold" style="width:100%;margin-top:8px" onclick="hsMake()">LINE・DMで送る</button>`:`<button class="gold" style="width:100%;margin-top:8px;font-size:14.5px;letter-spacing:-.02em;white-space:nowrap;padding-left:4px;padding-right:4px" onclick="hsMake()">📷 10問クイズをInstagramのストーリーに出す</button>`)+btlBox(hsSt(),1)}
 const storyDone=id=>{if(!UP_ON||HQ_PREV)return;const b=document.getElementById(id);if(b){b.disabled=true;b.className="";b.innerHTML="📷 "+upTxt(id==="hsStoryB");document.querySelectorAll(".upIm").forEach(x=>x.disabled=true);document.querySelectorAll("#hsImg .share").forEach(x=>x.classList.add("shNo"))}};
-function hsSent(){const mi=HS_MK&&hsSt().mine[HS_MK.id];if(mi)mi.sent=1;if(!upLock(1)||!hsSt().upAt)hsSt().upAt=Date.now();save();storyDone("hsStoryB")}
+function hsSent(){htPut("hs",HS_LAST);const mi=HS_MK&&hsSt().mine[HS_MK.id];if(mi)mi.sent=1;if(!upLock(1)||!hsSt().upAt)hsSt().upAt=Date.now();save();storyDone("hsStoryB")}
 function hsQuizBtns(){return `<button class="gold" style="margin-top:10px;width:100%" onclick="hsMake()">${IC("katana")} 自分の10問クイズをつくる</button>`}
 
 /* 果たし状をつくる（その日の十問から。1日1通） */
@@ -7348,7 +7358,7 @@ function hsMake(){const r=dayRec().quiz,st=hsSt();if(!r)return quiz();HS_BLOB=nu
   const mi=st.mine[id];HS_MK={id,q,o};hsLink();
   abar.className="abar";app.innerHTML=`<div class="card center"><div class="hsT">${IC("katana")} 10問クイズ</div><div class="mute" style="margin-bottom:6px"><span data-noruby>${escH(S.name||"")}</span>殿からの10問クイズ（今日の十問と同じ10問）</div><div style="font-weight:800;margin-bottom:6px">自分の点数 ${hsP(mi.s)}（${[...o].filter(x=>x==="1").length}問正解）</div><div id="hsImg" class="mute">画像をつくっています…</div>
   <div class="hsWhy"><b>Instagramのストーリーに出すと</b><ul><li>挑戦されるたびに<b>＋${ECN(HS_PT.try)}石</b>、返り討ちにすると<b>さらに＋${ECN(HS_PT.win)}石</b>（1日${ECN(BTL_CAP)}石まで）</li><li>返り討ちが続くと、連勝がのびる</li><li>10問クイズの勝ち数で決まる「クイズ番付」。季の1位には名所札「色絵雉香炉」（UR）</li></ul></div>
-  ${upLock(1)?`<button style="width:100%;margin-top:10px;font-size:18px" id="hsStoryB" disabled>📷 ${upTxt(1)}</button>`:`<button class="gold" style="width:100%;margin-top:10px;font-size:18px" id="hsStoryB" onclick="hsStory()">📷 Instagramのストーリーに出す</button>`}
+  ${upLock(1)?`<button style="width:100%;margin-top:10px;font-size:18px" id="hsStoryB" disabled>📷 ${upTxt(1)}</button>`:`<button class="gold" style="width:100%;margin-top:10px;font-size:18px" id="hsStoryB" onclick="hsStory()">📷 Instagramのストーリーに出す</button>`}${HT_ON?`<div class="mute" style="font-size:12px;margin-top:4px">ゲームの「果たし状」一覧にも24時間のります</div>`:""}
   ${stSendB(1)}
   ${stStepsN("タップして答える")}
   <div class="hsSub"><button class="upIm" ${upLock(1)?"disabled":""} onclick="hsShareImg()">画像だけ保存</button><button onclick="hsCopy()">リンクだけコピー</button></div>
@@ -7520,8 +7530,43 @@ function fbResult(code){abar.className="abar";const p=fbCheck(hsDec(code)),m=p&&
   const lsL=!m.win?[...p.d,...(p.x?[p.x]:[])]:null,lsH=lsL?`<div class="lsN">${hsDono(p)}の部隊</div><div class="lsG">${lsL.map((id,i)=>`<div>${kzCard(id,{size:"mid",star:p.st[id]||1,gold:!!p.gd[id]})}<span>${i<3?KZ_POS[i]:"補佐"}</span></div>`).join("")}</div>${S.lock?`<button class="gold hsGo" style="width:100%;margin-bottom:12px" onclick="history.replaceState(null,'',location.pathname);secOpen('kz')">偉人札へ</button>`:`<button class="gold hsJoinB" style="margin-bottom:12px" onclick="fbJoin()">百万石クエストに参加する</button>`}`:"";
   app.innerHTML=`<div class="card center"><div class="hsT">${IC("katana")} ${m.win?"勝ち！":"負け"}</div>${lsH||`<div class="mute">${hsDono(p)}との札バトル</div>`}
   ${m.got?`<div style="font-weight:800;color:var(--gold2)">+${m.got}石</div>`:""}<div class="mute">挑んだ勝負 ${fbSt().rec.w}勝 ${fbSt().rec.l}敗</div>
-  ${S.lock?`<button class="pri" style="width:100%;margin-top:10px" onclick="fbMake()">自分も札バトルの果たし状を出す</button>`:`<button class="gold hsJoinB" onclick="fbJoin()">百万石クエストに参加する</button><div class="mute" style="font-size:13px;margin-top:4px">参加に必要なのは、名前・郵便番号・年齢だけです</div><div class="notice" style="margin-top:8px;font-size:13px;text-align:left">ふだん別のブラウザ（Chromeなど）で遊んでいる人は、参加せずに、そのブラウザでリンクを開いてください</div>
+  ${S.lock?`${htMore()}<button class="pri" style="width:100%;margin-top:10px" onclick="fbMake()">自分も札バトルの果たし状を出す</button>`:`<button class="gold hsJoinB" onclick="fbJoin()">百万石クエストに参加する</button><div class="mute" style="font-size:13px;margin-top:4px">参加に必要なのは、名前・郵便番号・年齢だけです</div><div class="notice" style="margin-top:8px;font-size:13px;text-align:left">ふだん別のブラウザ（Chromeなど）で遊んでいる人は、参加せずに、そのブラウザでリンクを開いてください</div>
   <div class="hsCan"><b>百万石クエストでできること</b><ul class="hsNext"><li>郵便番号で自分の校下のチームに入り、金沢の61校下で石高をきそう</li><li>毎日の十問・一問入魂・ミニゲームで石をためる</li><li>城下町をつくる・偉人札を集めて札バトル・名所札を集める</li><li>自分も10問クイズを出して、友だちと勝負</li></ul></div>`}</div>${S.lock?`<button class="backb" onclick="fbGoHome()">${YA("l")} ホームへもどる</button>`:""}`}
+
+/* ---------- いま出ている果たし状（2027-01-01 運営「ストーリーに載せてるのを見れてすぐ挑戦できるシステムに」）----------
+   ストーリーに出した果たし状を、ゲームの中の一覧にも24時間だけのせる。押すとそのまま挑戦。出すのは出した人の名前と所属だけ。挑んだ人の名前・数はどこにも出さない。
+   リンクの中身・1日1回・石の上限は今までと同じ（hsIntro / fbIntro にそのまま渡す）。いまはテスト版だけ（見本の4人＋自分が出した分） */
+const HT_ON=HQ_PREV,HT_H=864e5;let HT=null,HT_T=0,HT_F="all",HT_FROM=0;
+const htDec=x=>{const p=x.k==="fb"?fbCheck(hsDec(x.c)):hsCheck(hsDec(x.c));return p&&p.u===x.u?p:null};
+const htMine=x=>myUid().startsWith(x.u);
+const htDone=(x,p)=>{const st=x.k==="fb"?fbSt():hsSt();return !!st.done[p.id]||(st.vs[p.u]===today()&&!(x.k==="hs"&&S.hsRun&&S.hsRun.id===p.id))};
+/* 並び：まだのもの（新しい順）→ 挑戦ずみ → 自分の。読めないもの・24時間すぎたものは出さない */
+function htList(){const n=Date.now();return (HT||[]).map(x=>({...x,p:n-x.at<HT_H?htDec(x):null})).filter(x=>x.p).map(x=>({...x,z:htMine(x)?2:htDone(x,x.p)?1:0})).sort((a,b)=>a.z-b.z||b.at-a.at)}
+async function htLoad(f){if(!HT_ON||!S.lock)return;if(!f&&Date.now()-HT_T<60000)return htDraw();
+  if(HQ_PREV){HT=htSample().concat(S.htT||[]);HT_T=Date.now();return htDraw()}
+  const r=await srvCall("hata",{...srvAuth(),do:"list"});if(r&&r.ok&&Array.isArray(r.list)){HT=r.list;HT_T=Date.now()}htDraw()}
+/* テスト版の見本：札バトル2通・10問クイズ2通 */
+function htSample(){const U=n=>KZ.find(c=>c.n===n).id,d=today(),n=Date.now(),T=[["zzaa000001","けんろく","米丸","fb",12],["zzbb000002","さいがわ","大徳","hs",65],["zzcc000003","たてやま","富山県","fb",300],["zzdd000004","あさの","鞍月","hs",1200]];
+  return T.map(([u,nm,k,t,m],i)=>{let c;if(t==="fb")c=fbEncS({u,dt:d,d:i?[U("高峰譲吉"),U("三宅雪嶺"),U("桐生悠々")]:[U("前田利長"),U("泉鏡花"),U("前田利家")],x:U("鈴木大拙"),s:i?[1,1,2,1]:[4,3,5,3],g:i?[0,0,0,0]:[1,0,1,0],fd:"",ab:{chiryaku:5,sanyo:5,kyoyo:5,tosotsu:5},nm,k,w:0,pub:0});
+    else{const q=dailyPick("ht_"+u,10),o=i===1?"1101101101":"1111011111";c=hsEncS({u,d,q,c:hsQSum(q),s:hsSum(o,Array(10).fill(6000)),o,m:0,nm,k,w:0,pub:0})}return {u,n:nm,o:k,k:t,c,at:n-m*6e4}})}
+/* 出したとき：サーバーへ（テスト版は自分の端末だけ） */
+function htPut(k,link){if(!HT_ON||!S.lock||!link)return;const c=(link.split(/[?&][hf]=/)[1]||"").split("&")[0];if(!c)return;
+  if(HQ_PREV){S.htT=(S.htT||[]).filter(x=>x.k!==k).concat([{u:myUid().slice(0,10),n:S.name,o:kF(),k,c,at:Date.now()}]);save();HT_T=0;return}
+  srvCall("hata",{...srvAuth(),do:"put",kind:k,c}).then(r=>{if(r&&r.ok)HT_T=0})}
+function htBtn(){if(!HT_ON||!S.lock)return "";setTimeout(htLoad,0);const L=htList(),n=L.filter(x=>!x.z).length;return `<button id="htB" ${L.length?"":"hidden"} onclick="htOpen()">${htBt(n)}</button>`}
+const htBt=n=>`果たし状${n?`<b>${n}</b>通`:""}`;
+function htDraw(){const b=document.getElementById("htB");if(b){const L=htList();b.hidden=!L.length;const h=htBt(L.filter(x=>!x.z).length);if(b._h!==h){b._h=h;b.innerHTML=h}}if(document.getElementById("htV"))htView()}
+function htOpen(){VIEW="ht";HT_FROM=0;abar.className="abar";hd();htView();window.scrollTo(0,0);htLoad(1)}
+const htAgo=t=>{const m=Math.max(0,Math.floor((Date.now()-t)/6e4));return m<1?"たった今":m<60?m+"分前":Math.floor(m/60)+"時間前"};
+function htView(){const L=htList().filter(x=>HT_F==="all"||x.k===HT_F);
+  app.innerHTML=`<div class="card" id="htV"><div class="hsT center" style="font-size:clamp(18px,5.6vw,24px);white-space:nowrap">${IC("katana")} いま出ている果たし状</div>
+  <div class="htF">${[["all","すべて"],["fb","札バトル"],["hs","10問クイズ"]].map(([k,t])=>`<button class="${HT_F===k?"on":""}" onclick="HT_F='${k}';htView()">${t}</button>`).join("")}</div>
+  ${L.map(x=>`<div class="htR${x.z?" dn":""}">${flagSvg(x.o||"？",color(x.o||""))}<div><b data-noruby>${escH(x.n)}</b> <small class="mute">${escH(tN({k:x.o,mu:!KOUKA.includes(x.o)}))}</small><em><span style="white-space:nowrap">${x.k==="fb"?"札バトル":"10問クイズ"}</span><span class="mute" data-noruby style="white-space:nowrap">・${htAgo(x.at)}</span></em></div>${x.z===2?'<small class="mute">自分</small>':`<button class="${x.z?"":"gold"}" onclick="htGo('${x.k}','${x.c}')">${x.z?"挑戦ずみ":"挑戦"}</button>`}</div>`).join("")||`<p class="center mute">いまは ありません</p>`}
+  <div class="mute center" style="font-size:12px">挑んだ人の名前は、相手に出ません</div>${HQ_PREV?`<button style="width:100%;margin-top:10px" onclick="htReset()">（テスト版）見本をもう一度ためす</button>`:""}</div><button class="backb" onclick="NH_TAB=2;home()">${YA("l")} もどる</button>`}
+function htGo(k,c){HT_FROM=1;VIEW="hsx";k==="fb"?fbIntro(c):hsIntro(c);window.scrollTo(0,0)}
+function htReset(){for(const st of [fbSt(),hsSt()]){Object.keys(st.vs).filter(u=>/^zz(aa|bb|cc|dd)0/.test(u)).forEach(u=>delete st.vs[u]);Object.keys(st.done).filter(i=>/^f?zz(aa|bb|cc|dd)/.test(i)).forEach(i=>delete st.done[i])}if(S.hsRun&&/^zz(aa|bb|cc|dd)/.test(S.hsRun.id))delete S.hsRun;save();htView();toast("もう一度 挑戦できます")}
+/* 結果の画面から、つぎの果たし状へ */
+const htMore=()=>HT_ON&&HT_FROM&&S.lock&&htList().length?`<button class="gold" style="width:100%;margin-top:10px" onclick="htOpen()">ほかの果たし状を見る</button>`:"";
 
 /* 果たし状をつくる（1日1通。いまの編成で） */
 function fbMake(){const z=kzSt(),st=fbSt();if(!z.starter||z.deck.length<3){toast("先に編成で3枚えらんでください");return kzDeck()}FB_BLOB=null;history.replaceState(null,"",location.pathname);
@@ -7530,7 +7575,7 @@ function fbMake(){const z=kzSt(),st=fbSt();if(!z.starter||z.deck.length<3){toast
   const mi=st.mine[id];if(!mi.mk){const ids=[...z.deck,...(z.x?[z.x]:[])];mi.mk={d:z.deck.slice(),x:z.x||"",s:ids.map(i=>Math.max(1,kzStar(i))),g:ids.map(i=>z.own[i]&&z.own[i].gold?1:0),fd:fdMine(),ab:abSnap(),m:Math.floor(Math.random()*FB_MSG.length)}}FB_MK={id,...mi.mk};fbLink();
   abar.className="abar";app.innerHTML=`<div class="card center"><div class="hsT">${IC("katana")} 札バトル</div><div class="mute" style="margin-bottom:6px"><span data-noruby>${escH(S.name||"")}</span>殿からの札バトル</div><div id="hsImg" class="mute">画像をつくっています…</div>
   <div class="hsWhy"><b>Instagramのストーリーに出すと</b><ul><li>挑戦されるたびに<b>＋${ECN(HS_PT.try)}石</b>、返り討ちにすると<b>さらに＋${ECN(HS_PT.win)}石</b>（10問クイズと合わせて1日${ECN(BTL_CAP)}石まで）</li><li>返り討ちが続くと、連勝がのびる</li><li>札バトルの勝ち数で決まる「札バトル番付」。季の1位には名所札「剣 銘吉光」（UR）</li></ul></div>
-  ${upLock(0)?`<button style="width:100%;margin-top:10px;font-size:18px" id="fbStoryB" disabled>📷 ${upTxt(0)}</button>`:`<button class="gold" style="width:100%;margin-top:10px;font-size:18px" id="fbStoryB" onclick="fbStory()">📷 Instagramのストーリーに出す</button>`}
+  ${upLock(0)?`<button style="width:100%;margin-top:10px;font-size:18px" id="fbStoryB" disabled>📷 ${upTxt(0)}</button>`:`<button class="gold" style="width:100%;margin-top:10px;font-size:18px" id="fbStoryB" onclick="fbStory()">📷 Instagramのストーリーに出す</button>`}${HT_ON?`<div class="mute" style="font-size:12px;margin-top:4px">ゲームの「果たし状」一覧にも24時間のります</div>`:""}
   ${stSendB(0)}
   ${stStepsN("タップして戦う")}
   <div class="hsSub"><button class="upIm" ${upLock(0)?"disabled":""} onclick="fbShareImg()">画像だけ保存</button><button onclick="fbCopy()">リンクだけコピー</button></div>
@@ -7539,7 +7584,7 @@ function fbMake(){const z=kzSt(),st=fbSt();if(!z.starter||z.deck.length<3){toast
 function fbLink(){const st=fbSt(),k=FB_MK,mi=st.mine[k.id];
   const code=fbEncS({u:myUid(),dt:mi.d,d:k.d,x:k.x,s:k.s,g:k.g,fd:k.fd,ab:k.ab||abSnap(),nm:S.name||"",k:kF(),w:st.st||0,pub:0});save();
   FB_LAST=HS_SHORT+"?f="+code}
-function fbSent(){const mi=FB_MK&&fbSt().mine[FB_MK.id];if(mi)mi.sent=1;if(!upLock(0)||!fbSt().upAt)fbSt().upAt=Date.now();save();storyDone("fbStoryB")}
+function fbSent(){htPut("fb",FB_LAST);const mi=FB_MK&&fbSt().mine[FB_MK.id];if(mi)mi.sent=1;if(!upLock(0)||!fbSt().upAt)fbSt().upAt=Date.now();save();storyDone("fbStoryB")}
 /* 灰色にするのは、共有シートで送り先を選んで送ったときだけ（とちゅうでやめたら、また出せる） 2026-11-25 運営 */
 function fbStory(){storyShare(FB_BLOB,"fuda-battle.png",FB_LAST,"fbStoryB",fbSent)}
 function fbShareImg(){shareImgOnly(0,FB_BLOB,"fuda-battle.png",fbSent)}
@@ -8449,9 +8494,9 @@ const kwNv=(D,y)=>{const a=D.filter(x=>x<y).pop(),b=D.find(x=>x>y),B=(x,t)=>`<bu
 async function kwPop(force,day){const r=dayRec(),old=()=>{shobuResPop();setTimeout(newGamePop,400)};if(!(force?kwBk():kwOn())||!S.lock||(!force&&VIEW!=="home"))return;if(!force&&r.kwP)return old();/* 瓦版のときに届いていなかった勝負の結果などは、あとから前の窓で出す */
   const O0=document.querySelector(".kwO");if(KW_B||(O0&&!day))return;KW_B=1;let d=null;try{d=await kwData(day)}finally{KW_B=0}
   if(force&&(!d||!d.top.length))return toast(d?"きのうの瓦版は ありません":"つながりませんでした");
-  if(!d||!d.top.length){if(d)r.kwP=1;old();return}/* つながらない・きのう稼いだ人がいないときは、前からの知らせだけ出す（つながらないときは、次にホームを開いたときにもう一度） */
+  if(!d||!d.top.length){if(d)r.kwP=1;nhDots();old();return}/* つながらない・きのう稼いだ人がいないときは、前からの知らせだけ出す（つながらないときは、次にホームを開いたときにもう一度） */
   const cur=$("#ipop");if(!force&&(r!==dayRec()||VIEW!=="home"))return;if(!force&&((cur&&!cur.classList.contains("out"))||HG||HGP||playing())){setTimeout(()=>kwPop(),400);return}
-  const past=!!day&&day!==shobuYday(),sb=past?null:shobuRes(),t=past?kwAdd(day,1):today(),nw=t>=TG_DAY&&t<="2027-01-05";if(!past)r.kwP=1;save();
+  const past=!!day&&day!==shobuYday(),sb=past?null:shobuRes(),t=past?kwAdd(day,1):today(),nw=t>=TG_DAY&&t<="2027-01-05";if(!past)r.kwP=1;save();nhDots();
   const L=(x,y,w,h,c,st,b)=>`<div class="z ${c}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${st||""}">${b}</div>`;
   let h="";d.top.forEach((x,i)=>{const big=i<3,w=big?89:316/7,rx=big?358-71-(i+1)*89:358-21-(i-2)*w,k=escH(x[1]);
     if(big){const [f,z]=kwFit(x[0],48,112,29,15);h+=L(rx+5,296,48,116,"v","font-size:"+f+"px;-webkit-text-stroke-width:.7px",kwNm(x[0],z))+L(rx+57,325,24,84,"v","font-size:"+kwFit(x[1],16,80,14)[0]+"px",`<span data-noruby>${k}</span>`)+L(rx+2,414,w-4,24,"c r","font-size:19px",`<span data-noruby>${x[2].toFixed(1)}石</span>`)}
