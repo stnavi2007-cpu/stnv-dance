@@ -411,7 +411,7 @@ body.inGame,body.inGame *{-webkit-user-select:none;user-select:none;-webkit-touc
 .kcArt.bust{background:#3a2c1c}.kcArt.bust:not(.silOk){background:#3a2c1c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120'%3E%3Cg fill='%23000' fill-opacity='.45'%3E%3Ccircle cx='50' cy='40' r='21'/%3E%3Cpath d='M8 120c0-28 19-47 42-47s42 19 42 47z'/%3E%3C/g%3E%3C/svg%3E") 50% 100%/auto 88% no-repeat}.kcArt .kcSil{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;opacity:.6;z-index:0;pointer-events:none}.kcArt.bust img:not(.kcSil){position:relative;z-index:1}.kcArt.bust img{transform:none;object-fit:cover;object-position:50% 30%;filter:none}
 .kc .kcN{font-weight:900;font-size:12px;text-align:center;line-height:1.25;padding:2px 2px 0}
 .kc .kcS{text-align:center;font-size:10px;color:#c9a227;letter-spacing:-1px;line-height:1}.kc .kcS span{color:#c8b890}
-.kc .kcSt{display:flex;justify-content:space-around;font-size:10px;font-weight:800}
+.kzSuG{font-weight:800}.kzSuG b{color:#ffe135;font-size:16px}.kc .kcSt .stU{color:#ffe135!important;text-shadow:0 0 3px #000,0 0 7px rgba(255,190,0,.75)}.kc .kcSt .stD{color:#ff9a8a!important}.kc .kcSt .stP{animation:stPop .7s ease-out}@keyframes stPop{0%{transform:scale(1)}35%{transform:scale(1.5)}100%{transform:scale(1)}}.kc .kcSt{display:flex;justify-content:space-around;font-size:10px;font-weight:800}
 .kc .kcSk{font-size:10px;text-align:center;background:rgba(0,0,0,.08);padding:1px 2px 2px;line-height:1.2}
 .kc.big .kcN{font-size:18px}.kc.big .kcR{font-size:15px}.kc.big .kcEl{width:26px;height:26px;font-size:15px}.kc.big .kcS{font-size:16px}.kc.big .kcSt{font-size:14px}.kc.big .kcSk{font-size:13px;padding:3px}
 .kc.mini .kcTop{padding:1px 2px}.kc.mini .kcR{font-size:8px}.kc.mini .kcEl{width:12px;height:12px;font-size:8px}.kc.mini .kcN{font-size:8px;line-height:1.1;padding:1px}
@@ -1290,7 +1290,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-693・1/1";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-694・1/1";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -6194,7 +6194,7 @@ const KZ_SK={
 // 補佐の効果（v＝補佐型の★1の値。N・R・SR・SSR・UR）。両用型は0.8倍、★1つで+25%
 const KZ_SU={
  hp:{n:"体力",t:"味方3枚の体力が{}%増える",v:[1.4, 2.1, 2.8, 3.8, 4.9]},atk:{n:"攻撃",t:"味方3枚の攻撃が{}%増える",v:[1.4, 2.2, 2.7, 3.6, 4.5]},
- spd:{n:"速さ",t:"味方3枚の速さが{}増える",int:1,v:[1, 1, 1, 2, 2]},crit:{n:"会心",t:"味方3枚の会心の出やすさが{}%増える",v:[3, 5, 6, 8, 10]},
+ spd:{n:"速さ",t:"味方4枚の速さが{}増える",int:1,v:[1, 1, 1, 2, 2]},crit:{n:"会心",t:"味方3枚の会心の出やすさが{}%増える",v:[3, 5, 6, 8, 10]},
  def:{n:"守り",t:"味方が受けるダメージが{}%減る",v:[1.4, 2.1, 2.8, 3.5, 4.2]},regen:{n:"回復",t:"場に出ている味方の体力が、毎ターン{}%回復する",v:[0.4, 0.5, 0.8, 1, 1.2]},
  kiup:{n:"気",t:"味方3枚の、戦いのはじめの気が{}増える",int:1,v:[1, 2, 2, 2, 3]},skp:{n:"技の威力",t:"味方の必殺技の威力が{}%増える",v:[6, 9, 12, 15, 18]},
  adv:{n:"有利",t:"相性が有利な相手に与えるダメージが、ふつうの1.3倍から{}倍に増える",base:1.3,v:[0.25, 0.38, 0.5, 0.62, 0.75]},
@@ -6253,7 +6253,7 @@ function kzSide(ids,x,starOf,goldOf,noen,fid,ab){const AB_=abBt(ab);const FD=fid
     if(FD){hp*=1+FD.hp/100;atk*=1+FD.atk/100;spd+=FD.spd;crit+=FD.crit/100;ki+=FD.ki}
     if(AB_){const e=AB_.el(c.el);hp*=AB_.hp*e;atk*=AB_.atk*e;spd+=AB_.spd;crit+=AB_.crit;ki+=AB_.ki}
     hp=Math.round(hp);S.f.push({id,c,star:st,max:hp,hp,atk,spd,ki:Math.min(5,ki),crit:Math.min(.5,crit),skp,en,buf:0,bufv:0,sh:0,shv:0,po:0,pov:0,stun:0,seal:0,dn:0,dnv:0,cnt:0})});
-  S.spd=S.f.reduce((a,f)=>a+f.spd,0)+(su?kzStats(x,starOf?starOf(x):1,goldOf?goldOf(x):false).spd:0);return S}/* 補佐の速さも札に出ている数字（★・金箔こみ）で数える 2026-11-22 */
+  S.xs=su?kzStats(x,starOf?starOf(x):1,goldOf?goldOf(x):false).spd+g("spd")+(FD?FD.spd:0)+(AB_?AB_.spd:0):0;S.spd=S.f.reduce((a,f)=>a+f.spd,0)+S.xs;/* 「全員の速さ＋」は補佐にも足す＝4人分（2027-01-01 運営「補佐にも+1しろや。４人でたたかってるんだろ？」） */return S}/* 補佐の速さも札に出ている数字（★・金箔こみ）で数える 2026-11-22 */
 function kzNewB(A,Bd,rnd){rnd=rnd||Math.random;const s0=kzSide(A.d,A.x,A.star,A.gold,A.noen,A.fd,A.ab),s1=kzSide(Bd.d,Bd.x,Bd.star,Bd.gold,Bd.noen,Bd.fd,Bd.ab);s0.fd=A.fd||"";s1.fd=Bd.fd||"";
   if(s1.kidown)s0.f.forEach(f=>f.ki=Math.max(0,f.ki-s1.kidown));if(s0.kidown)s1.f.forEach(f=>f.ki=Math.max(0,f.ki-s0.kidown));
   const first=s0.spd>s1.spd?0:s1.spd>s0.spd?1:(rnd()<.5?0:1),g=[s0,s1][1-first].f[0];if(KZ_GOTE){g.sh=KZ_GOTEN;g.shv=KZ_GOTE}if(KZ_GOTEKI)[s0,s1][1-first].f.forEach(f=>f.ki=Math.min(5,f.ki+KZ_GOTEKI));return {s:[s0,s1],turn:first,first,over:false,win:-1,pick:-1,rnd,ev:[],n:0}}
@@ -6318,13 +6318,20 @@ const KZ_TOU=[{id:"nukui",n:"温井景隆",r:"UR",tou:1,el:"武",cls:"能登畠�
 KZ_TOU.forEach(c=>{KZM[c.id]=c;KZ_ARTN[c.n]="kz_"+c.id});
 const kzTou=id=>!!(KZM[id]&&KZM[id].tou);
 function kzArt(c){const f=KZ_ARTN[c.n];return f?`hyakumangoku_img/kz/${f}.webp${IMGQ}`:`hyakumangoku_img/av_${c.sp}.webp${IMGQ}`}
+/* 補正（補佐・戦場・縁・能力）がかかって変わった数字は黄色（2027-01-01 運営「補正がかかったところは黄色になって数値が変わるとか」）。pv＝前に出ていた数字（変わった所をふくらませる） */
+function kzStT(id,star,gold,st,pv){const b=kzStats(id,star||1,gold);return [["hp","体"],["atk","攻"],["spd","速"]].map(([k,t])=>`<span${st[k]>b[k]?` class="stU${pv&&pv[k]!==st[k]?" stP":""}"`:st[k]<b[k]?' class="stD"':""}>${t}${st[k]}</span>`).join("")}
+/* いまの編成で、補正がかかった後の4枚の数字（戦いで使う数字と同じ kzSide から） */
+function kzMyBst(d,x){const z=kzSt(),gd=id=>!!(z.own[id]&&z.own[id].gold),T=kzSide(d,x,id=>kzStar(id),gd,false,fdMine(),abSnap()),M={};T.f.forEach(f=>M[f.id]={hp:f.max,atk:Math.round(f.atk),spd:f.spd});if(x)M[x]={...kzStats(x,kzStar(x),gd(x)),spd:T.xs};return M}
+/* 補佐を入れて、4枚の合計がどれだけふえたか（縁がつながった分も入る。補佐の札そのものの速さは入れない） */
+function kzSuGain(d,x){if(!x||!d.length)return "";const A=kzMyBst(d,x),B=kzMyBst(d,""),z=kzSt(),k0=kzStats(x,kzStar(x),!!(z.own[x]&&z.own[x].gold)).spd,o={hp:0,atk:0,spd:A[x].spd-k0};
+  const f=fdOf(fdMine()),ab=abBt(abSnap());o.spd-=(f?f.spd:0)+(ab?ab.spd:0);d.forEach(i=>["hp","atk","spd"].forEach(k=>o[k]+=A[i][k]-B[i][k]));const L=[["hp","体力"],["atk","攻撃"],["spd","速さ"]].filter(([k])=>o[k]>0).map(([k,t])=>`${t}<b>+${o[k]}</b>`);return L.length?`<div class="kzSuG">補佐でふえた分：${L.join("・")}</div>`:""}
 function kzCard(id,o={}){const c=KZM[id],own=kzSt().own[id],star=o.star!=null?o.star:kzStar(id),gold=o.gold!=null?o.gold:!!(own&&own.gold),st=o.st||kzStats(id,star||1,gold),sz=o.size||"mid";
   if(o.hide)return `<div class="kc ${sz} hide"><div class="kcQ">？</div><div class="kcR" style="color:${KZ_RAR[c.r].c}">${c.r}</div></div>`;
   return `<div class="kc ${sz} r${c.r}${c.tou?" rTOU":""}${gold?" gold":""}" style="--el:${KZ_EL[c.el]};--rc:${KZ_RAR[c.r].c};--nl:${[...c.n].length}" ${o.tap?`onclick="${o.tap}"`:""}>
    <div class="kcTop"><span class="kcR">${c.tou?"討伐":c.r}</span><span class="kcEl">${c.el}</span></div>
    <div class="kcArt${KZ_ARTN[c.n]?" bust":""}">${KZ_ARTN[c.n]?`<img class="kcSil" src="${kzArt(c).replace("/kz/","/kzs/")}" alt="" loading="lazy" onload="this.parentNode.classList.add('silOk')" onerror="this.remove()">`:""}<img src="${kzArt(c)}" alt="" loading="lazy">${typeof bgSet==="function"&&bgSet().has(id)?`<i class="kcBg" data-noruby>奉行</i>`:""}</div>
    <div class="kcN">${c.n}</div>
-   ${sz!=="mini"?`<div class="kcS">${"★".repeat(Math.min(5,star||1))}<span>${"★".repeat(Math.max(0,5-(star||1)))}</span></div><div class="kcSt" data-noruby><span>体${st.hp}</span><span>攻${st.atk}</span><span>速${st.spd}</span></div><div class="kcSk">${KZ_TY[c.ty||"戦"]}・${c.sk?c.sk+KZ_TIER[c.tr]:"技なし"}</div>`:""}
+   ${sz!=="mini"?`<div class="kcS">${"★".repeat(Math.min(5,star||1))}<span>${"★".repeat(Math.max(0,5-(star||1)))}</span></div><div class="kcSt" data-noruby>${kzStT(id,star,gold,st,o.pv)}</div><div class="kcSk">${KZ_TY[c.ty||"戦"]}・${c.sk?c.sk+KZ_TIER[c.tr]:"技なし"}</div>`:""}
    ${gold?`<i class="kcG">金箔</i>`:""}</div>`}
 /* ---------- 偉人札の入口 ---------- */
 // 試作用：全偉人を装填して、★と金箔をまとめて調整（公開版では出ない）
@@ -6449,44 +6456,46 @@ function kzQAns(id,qi,j){if(!kzQOpen)return;kzQOpen=0;const Q=QB[qi],ok=j===Q.a,
    （★が上がって順がかわると、札が増えていないのに組が変わった）。
    ①ものさし＝架空の相手200組×20段（札のレア度4とおり×★1〜5。能力も段に合わせる。全員共通・いつも同じ）。自分の強い札4枚と五分になる段を使う
    ②戦う札8枚の全部の並べ方×補佐8枚を、少ない回数から順にしぼり、残った組と今の組を1000回ずつ戦わせる（同じ相手・同じ運）
-   ③今の組は、はっきり差（1000戦で20勝より多く）がついた時だけ入れかえる */
+   ③今の組は、はっきり差（1000戦で20勝より多く）がついた時だけ入れかえる
+   ④戦場（持っている名所札）も一緒にえらぶ（2027-01-01 運営「とにかく総合的に一番最強に戦場もふくめてやれ」）。ほかの札に全部の効き目で負ける名所札は、はじめから外す。知らせは短い一言だけ（何戦・何勝は出さない） */
+function fdCand(){const K=Object.keys(FD_LAB),L=fdOwned().map(c=>({id:c.id,e:fdOf(c.id)})).filter(v=>v.e&&K.some(k=>v.e[k])),G=L.filter((a,i)=>!L.some((b,j)=>j!==i&&K.every(k=>b.e[k]>=a.e[k])&&(K.some(k=>b.e[k]>a.e[k])||j<i)));return G.length?G.map(v=>v.id):[""]}
 const KZ_YARDS={};
 function kzYard(p,st){const key=p+"_"+st;if(KZ_YARDS[key])return KZ_YARDS[key];const P=KZ.filter(c=>[["N","R"],["R","SR"],["SR","SSR"],["SSR","UR"]][p].includes(c.r)),R=rng(20261231+p*10+st),pk=ok=>{const L=P.filter(ok);return L[Math.floor(R()*L.length)].id},v=(st-1)*10,ab={chiryaku:v,sanyo:v,kyoyo:v,tosotsu:v},Y=[];
   for(let i=0;i<200;i++){const d=[];while(d.length<3)d.push(pk(c=>c.ty!=="補"&&!d.includes(c.id)));Y.push({d,x:pk(c=>c.ty!=="戦"&&!d.includes(c.id)),star:()=>st,gold:()=>false,fd:"",ab})}return KZ_YARDS[key]=Y}
 async function kzBestGo(){const z=kzSt(),BG=bgSet(),own=Object.keys(z.own).filter(id=>!BG.has(id)),gd=id=>!!(z.own[id]&&z.own[id].gold),by=(a,b)=>kzPow(b)-kzPow(a)||(a<b?-1:1);
   const F=own.filter(id=>KZM[id].ty!=="補").sort(by).slice(0,8),X0=own.filter(id=>KZM[id].ty!=="戦").sort(by);
   if(F.length<3||!X0.some(x=>F.filter(f=>f!==x).length>=3))return toast("札が足りません");
-  const btn=$("#kzBestB");if(btn){if(btn.disabled)return;btn.disabled=true}const fd=fdMine(),ab=abSnap(),deck0=z.deck.join()+"/"+z.x;
+  const btn=$("#kzBestB");if(btn){if(btn.disabled)return;btn.disabled=true}const fd=fdMine(),FS=fdCand(),ab=abSnap(),dk=()=>z.deck.join()+"/"+z.x+"/"+fdMine(),deck0=dk();
   let t0=performance.now(),pc=0;const yld=async p=>{pc=p;if(performance.now()-t0>40){if(btn)btn.textContent=`計算中… ${Math.min(99,Math.floor(p))}%`;await new Promise(r=>setTimeout(r,0));t0=performance.now()}};
-  const me=c=>({d:c.d,x:c.x,star:id=>kzStar(id),gold:gd,fd,ab,skq:.7}),win=(c,Y,n)=>{let w=0;for(let k=0;k<n;k++)if(kzSim(me(c),Y[k%200],rng(9000+k)).win===0)w++;return w};
+  const me=(c,k)=>({d:c.d,x:c.x,star:id=>kzStar(id),gold:gd,fd:c.fd!=null?c.fd:FS[k%FS.length]/* 戦場を決める前は、候補を順ぐりに当てる */,ab,skq:.7}),win=(c,Y,n)=>{let w=0;for(let k=0;k<n;k++)if(kzSim(me(c,k),Y[k%200],rng(9000+k)).win===0)w++;return w};
   const cut=async(L,Y,n,keep,p0,p1)=>{for(let i=0;i<L.length;i++){L[i].w=win(L[i],Y,n);await yld(p0+(p1-p0)*i/L.length)}return L.sort((p,q)=>q.w-p.w).slice(0,keep)};
   try{/* ① 五分になる段をえらぶ */const x1=X0.find(x=>F.filter(f=>f!==x).length>=3),ref={d:F.filter(f=>f!==x1).slice(0,3),x:x1};let Y=null,gap=1e9;
     for(let p=0;p<4;p++)for(let st=1;st<=5;st++){const y=kzYard(p,st),g=Math.abs(win(ref,y,60)-30);if(g<gap){gap=g;Y=y}await yld(p*2+st*.4)}
     /* 補佐は札の強さではなく働きで決まるので、全部の補佐を同じ3枚で試して上位8枚にする */
     const Sx=(await cut(X0.filter(x=>F.filter(f=>f!==x).length>=3).map(x=>({d:F.filter(f=>f!==x).slice(0,3),x})),Y,60,8,8,15)).map(c=>c.x);
     let C=[];for(const a of F)for(const b of F)for(const c of F){if(a===b||b===c||a===c)continue;for(const x of Sx)if(x!==a&&x!==b&&x!==c)C.push({d:[a,b,c],x})}
-    C=await cut(C,Y,16,200,15,65);C=await cut(C,Y,60,40,65,78);C=await cut(C,Y,200,8,78,84);
+    C=await cut(C,Y,16,200,15,55);C=C.flatMap(c=>FS.map(f=>({d:c.d,x:c.x,fd:f})));if(FS.length>1)C=await cut(C,Y,24,240,55,66);C=await cut(C,Y,60,40,66,78);C=await cut(C,Y,200,8,78,84);
     /* 残った8組は、並び順の6とおりを全部ためし直す（順番だけ惜しい組を取りこぼさない） */
-    {const M={};for(const c of C)for(const [i,j,k] of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]){const d=[c.d[i],c.d[j],c.d[k]];M[d.join()+"/"+c.x]={d,x:c.x}}C=Object.values(M)}
+    {const M={};for(const c of C)for(const [i,j,k] of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]){const d=[c.d[i],c.d[j],c.d[k]];M[d.join()+"/"+c.x+"/"+c.fd]={d,x:c.x,fd:c.fd}}C=Object.values(M)}
     C=await cut(C,Y,400,8,84,92);C=await cut(C,Y,1000,8,92,98);
-    const B=C[0],cur=z.deck.length===3&&z.x&&!BG.has(z.x)&&!z.deck.some(d=>BG.has(d))?win({d:z.deck,x:z.x},Y,1000):-1;
-    if(z.deck.join()+"/"+z.x!==deck0)return;/* 計算中に編成が変わったら、上書きしない */
-    if(cur>=0&&B.w-cur<=20)return toast(cur>=B.w?`今の組がほぼ最強です（1000戦で勝ち${cur}）`:`今の組のままでOK（1000戦で勝ち${cur}）`);
-    z.deck=[...B.d];z.x=B.x;save();if($("#kzBestB")){KZD={d:[...B.d],x:B.x,m:"d"};kzDeck()}toast(cur>=0?`もっと強い組に！（勝ち${cur}→${B.w}）`:`ほぼ最強の組にしました（1000戦で勝ち${B.w}）`)}
+    const B=C[0],cur=z.deck.length===3&&z.x&&!BG.has(z.x)&&!z.deck.some(d=>BG.has(d))?win({d:z.deck,x:z.x,fd},Y,1000):-1;
+    if(dk()!==deck0)return;/* 計算中に編成が変わったら、上書きしない */
+    if(cur>=0&&B.w-cur<=20)return toast("今の組がほぼ最強です");
+    z.deck=[...B.d];z.x=B.x;if(B.fd)z.field=B.fd;save();if($("#kzBestB")){KZD={d:[...B.d],x:B.x,m:"d"};kzDeck()}toast("ほぼ最強の組にしました")}
   finally{const b2=$("#kzBestB");if(b2){b2.disabled=false;b2.textContent="⚡ ほぼ最強の組み合わせ"}}}
 /* ---------- 編成 ---------- */
 let KZD=null;
 function kzDeckInfo(d,x){const all=[...d,...(x?[x]:[])];if(d.length<3)return "";const z=kzSt(),gd=id=>!!(z.own[id]&&z.own[id].gold),Sd=kzSide(d,x,id=>kzStar(id),gd,false,fdMine(),abSnap()),spd=Sd.spd,card=all.reduce((a,id)=>a+kzStats(id,kzStar(id),gd(id)).spd,0),plus=spd-card;/* 2026-11-22 運営「速さの合計48？」：札に出ている速さの合計＋補佐・戦場の上乗せで、戦いで先手を決める数字と同じにする */
   const ens=d.map(id=>({id,e:kzEnOf(id,all).slice(0,2)})).filter(v=>v.e.length);
-  return `<div class="kzDInfo"><div>速さの合計 <b>${spd}</b>${plus?`（札の速さ ${card}＋補佐・戦場 ${plus>0?"+":""}${plus}）`:""}${x?`・補佐：${kzSuT(KZM[x],kzStar(x))}`:""}</div>${ens.length?`<div class="kzDEn">${ens.map(v=>`<span><b>${KZM[v.id].n}</b>${Object.entries(v.e.reduce((o,e)=>{const k=e.t==="組"?"組「"+e.g+"」":e.t;o[k]=(o[k]||0)+1;return o},{})).map(([k,n])=>k+(n>1?"×"+n:"")+"："+KZ_ENB[k[0]==="組"?"組":k].t).join("、")}</span>`).join("")}</div>`:`<div class="mute">縁：なし（つながりのある人物を一緒に入れるとボーナス）</div>`}</div>`}
+  return `<div class="kzDInfo">${kzSuGain(d,x)}<div>速さの合計 <b>${spd}</b>${plus?`（札の速さ ${card}＋補佐・戦場 ${plus>0?"+":""}${plus}）`:""}${x?`・補佐：${kzSuT(KZM[x],kzStar(x))}`:""}</div>${ens.length?`<div class="kzDEn">${ens.map(v=>`<span><b>${KZM[v.id].n}</b>${Object.entries(v.e.reduce((o,e)=>{const k=e.t==="組"?"組「"+e.g+"」":e.t;o[k]=(o[k]||0)+1;return o},{})).map(([k,n])=>k+(n>1?"×"+n:"")+"："+KZ_ENB[k[0]==="組"?"組":k].t).join("、")}</span>`).join("")}</div>`:`<div class="mute">縁：なし（つながりのある人物を一緒に入れるとボーナス）</div>`}</div>`}
 const KZ_POS=["先鋒","中堅","大将"];
-function kzDeckSlots(D){const all=[...D.d,...(D.x?[D.x]:[])],eb=id=>kzEnOf(id,all).length?`<i class="kzEnB" data-noruby>縁</i>`:"";return `${[0,1,2].map(i=>D.d[i]?`<div class="kzSlot">${kzCard(D.d[i],{size:"mid",tap:`kzDTap('${D.d[i]}')`})}${eb(D.d[i])}<span>${KZ_POS[i]}</span></div>`:`<div class="kzSlot empty"><span>${KZ_POS[i]}</span></div>`).join("")}
-    ${D.x?`<div class="kzSlot sup">${kzCard(D.x,{size:"mid",tap:`kzDTap('${D.x}')`})}${eb(D.x)}<span>補佐</span></div>`:`<div class="kzSlot empty sup"><span>補佐</span></div>`}`}
+function kzDeckSlots(D){const all=[...D.d,...(D.x?[D.x]:[])],B=kzMyBst(D.d,D.x),P=D.pv||{},/* 補正後の数字 */eb=id=>kzEnOf(id,all).length?`<i class="kzEnB" data-noruby>縁</i>`:"";return `${[0,1,2].map(i=>D.d[i]?`<div class="kzSlot">${kzCard(D.d[i],{size:"mid",st:B[D.d[i]],pv:P[D.d[i]],tap:`kzDTap('${D.d[i]}')`})}${eb(D.d[i])}<span>${KZ_POS[i]}</span></div>`:`<div class="kzSlot empty"><span>${KZ_POS[i]}</span></div>`).join("")}
+    ${D.x?`<div class="kzSlot sup">${kzCard(D.x,{size:"mid",st:B[D.x],pv:P[D.x],tap:`kzDTap('${D.x}')`})}${eb(D.x)}<span>補佐</span></div>`:`<div class="kzSlot empty sup"><span>補佐</span></div>`}`}
 function kzDeckHint(D){return D.m==="d"?"タップした順に先鋒・中堅・大将。この順で戦いに出ます（入れかえは、タップで外して選びなおし）。":"補佐は戦いに出ませんが、補佐の効果がずっとかかります。"}
 function kzDeck(){abar.className="abar";setTimeout(kzNwSeen,0);const z=kzSt();KZD=KZD||{d:[...z.deck],x:z.x||"",m:"d"};const BG=bgSet(),own0=kzSoSort(Object.keys(z.own).sort((a,b)=>KZ_ORD.indexOf(KZM[a].r)-KZ_ORD.indexOf(KZM[b].r)||kzPow(b)-kzPow(a))),own=[...own0.filter(id=>!BG.has(id)),...own0.filter(id=>BG.has(id))];const D=KZD;  /* 奉行の札も一覧の最後に出す（選べない・印つき） 2026-11-21 */
   app.innerHTML=`<button class="backb" style="margin:0 0 8px" onclick="KZD=null;navBack()">${YA("l")} もどる</button><div class="card"><h2>${IC("jo")} 編成（戦う札3枚＋補佐1枚）</h2>
    <div class="kzMode" id="kzDM"><button class="${D.m==="d"?"on":""}" onclick="KZD.m='d';kzDUpd()">戦う札をえらぶ</button><button class="${D.m==="x"?"on":""}" onclick="KZD.m='x';kzDUpd()">補佐をえらぶ</button></div>
-   <div class="kzSlots four" id="kzDS">${kzDeckSlots(D)}</div>
+   <div class="kzSlots four" id="kzDS">${(h=>(D.pv=kzMyBst(D.d,D.x),h))(kzDeckSlots(D))}</div>
    <div id="kzFD">${fdSlot()}</div>
    <div id="kzDI">${kzDeckInfo(D.d,D.x)}</div>
    <button class="pri" id="kzDB" style="width:100%" ${D.d.length===3?"":"disabled"} onclick="kzSt().deck=[...KZD.d];kzSt().x=KZD.x;save();toast('編成を決めた');KZD=null;kzHomeGo()">この編成で決める</button>
@@ -6498,7 +6507,7 @@ function kzDeck(){abar.className="abar";setTimeout(kzNwSeen,0);const z=kzSt();KZ
 function kzSkT(c){return c.sk?`必殺技「${c.sk}」（${KZ_TIER[c.tr]}）：${kzSkD(c)}`:"必殺技なし"}
 function kzDUpd(){const D=KZD;if(!$("#kzDG"))return kzDeck();
   document.querySelectorAll("#kzDM button").forEach((b,k)=>b.classList.toggle("on",(k?"x":"d")===D.m));
-  const sl=$("#kzDS"),h=kzDeckSlots(D);if(sl._h!==h){sl.innerHTML=h;sl._h=h}
+  const sl=$("#kzDS"),h=kzDeckSlots(D);if(sl._h!==h){sl.innerHTML=h;sl._h=h}D.pv=kzMyBst(D.d,D.x);
   $("#kzDI").innerHTML=kzDeckInfo(D.d,D.x);$("#kzDB").disabled=D.d.length!==3;$("#kzDH").textContent=kzDeckHint(D);
   document.querySelectorAll("#kzDG .kzPickW").forEach(w=>{const id=w.dataset.id;w.classList.toggle("on",D.d.includes(id)||D.x===id);const sm=w.querySelector(".kzSuS");if(sm)sm.hidden=D.m!=="x";const sk=w.querySelector(".kzSkS");if(sk)sk.hidden=D.m!=="d";const eb=w.querySelector(".kzEnB");if(eb)eb.hidden=!kzEnHit(id,D)})}
 // その札が、いまえらんでいる札（自分以外）と縁でつながるか
@@ -6675,10 +6684,10 @@ const fdOwned=()=>{if(typeof MS==="undefined")return [];const m=typeof msSt==="f
   return [...ur,...MS.filter(c=>c.r!=="UR"&&(g[c.id]||(all&&MS_RULE.some(r=>r[2]===c.id))))]};
 const fdMine=()=>{const f=kzSt().field;return f&&fdOwned().some(c=>c.id===f)?f:""};
 function fdSlot(){const f=fdMine(),c=f&&MSM[f];/* 2026-12-06 運営「戦場を選ぶが目立たない」：見出しの帯＋空のときは光る大きなボタン */
-  return `<div class="fdBox${c?"":" empty"}"><div class="fdHd">🏯 戦場<small>名所札1枚で、戦う3枚みんなが強くなる</small></div>${c?`<button class="fdC" style="--rc:${MS_RC[c.r]}" onclick="fdPick()"><img src="${MS_IMG(c.id)}" alt=""><span><span class="msR">${c.r}</span> ${c.n}<br><small>${fdTxt(f)}</small></span><em class="fdChg">変える ▶</em></button>`:`<button class="fdC fdNew" onclick="fdPick()"><b>＋</b><span>戦場をえらぶ<small>まだ置いていません</small></span></button>`}</div>`}
+  return `<div class="fdBox${c?"":" empty"}"><div class="fdHd">🏯 戦場<small>名所札1枚で、みんなが強くなる</small></div>${c?`<button class="fdC" style="--rc:${MS_RC[c.r]}" onclick="fdPick()"><img src="${MS_IMG(c.id)}" alt=""><span><span class="msR">${c.r}</span> ${c.n}<br><small>${fdTxt(f)}</small></span><em class="fdChg">変える ▶</em></button>`:`<button class="fdC fdNew" onclick="fdPick()"><b>＋</b><span>戦場をえらぶ<small>まだ置いていません</small></span></button>`}</div>`}
 function fdPick(){const L=fdOwned(),cur=fdMine();if(!L.length)return toast("名所札をまだ持っていません");
   infoPop({title:"戦場をえらぶ",body:`<div class="fdL">${cur?`<button class="fdI" onclick="fdSet('')"><span>はずす</span></button>`:""}${L.map(c=>`<button class="fdI ${c.id===cur?"on":""}" style="--rc:${MS_RC[c.r]}" onclick="fdSet('${c.id}')"><img src="${MS_IMG(c.id)}" alt=""><span><span class="msR">${c.r}</span> ${c.n}<br><small>${fdTxt(c.id)}</small></span></button>`).join("")}</div>`})}
-function fdSet(id){kzSt().field=id;save();$("#ipop")?.remove();const el=$("#kzFD");if(el)el.innerHTML=fdSlot()}
+function fdSet(id){kzSt().field=id;save();$("#ipop")?.remove();const el=$("#kzFD");if(el)el.innerHTML=fdSlot();if(KZD&&$("#kzDG"))kzDUpd()/* 戦場を替えたら、札の数字と速さの合計もすぐ変える */}
 
 /* 札の「体・攻・速」の数字が札の幅からはみ出さないように、はみ出すときだけ文字を小さくする（iPhoneは文字の幅が広く、数字が切れていた 2026-11-22） */
 // 文字が枠に入りきらないときだけ、字を小さくして枠に収める（札の能力の行・名所札の名前など）
