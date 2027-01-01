@@ -800,6 +800,8 @@ body.furi .tkC.sp .tkF b{height:auto;min-height:20px;line-height:1;padding:2px 0
 /* 編成に入れた札：灰色にせず、金の縁と「編成中」の札で示す（2026-11-29 運営「グレーアウトなんや」） */
 .kzPickW{position:relative}
 .kzPickW.on{opacity:1!important}
+.kzPickW .kzEnB{white-space:nowrap;font-size:11px}.kzPickW.en>.kc{animation:enGl 1.3s ease-in-out infinite alternate}.kzPickW.en .kzEnB{font-size:12.5px;padding:2px 8px;top:-10px;background:#9a3df0;box-shadow:0 0 0 1.5px #f0dcff,0 0 10px #b45cff}.kzEnB.lo{background:#2c2038;color:#cdb0e8;box-shadow:0 0 0 1px #7a5a9a}@keyframes enGl{from{box-shadow:0 0 0 3px #a44dff,0 0 6px #a44dff}to{box-shadow:0 0 0 3px #dcb0ff,0 0 20px 4px #b45cff}}
+.kzEnL{display:flex;align-items:center;gap:5px;font-size:12px;color:#cfc3ae;margin:6px 0 12px;white-space:nowrap}.kzEnL .kzEnB{position:static;transform:none;font-size:11px}.kzEnL .kzEnB:not(:first-child){margin-left:8px}
 .kzPickW.on>.kc{box-shadow:0 0 0 3px #ffd76a,0 0 12px rgba(255,215,106,.8)!important}
 .kzPickW.on::after{content:"編成中";position:absolute;left:50%;top:30%;transform:translateX(-50%);z-index:5;background:#b3261e;color:#fff;font-weight:900;font-size:12px;padding:2px 8px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}
 /* 偉人札の裏面：MUSEの絵（丹頂鶴） */
@@ -1290,7 +1292,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-694・1/1";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-695・1/1";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -6420,8 +6422,8 @@ let KZF="all",KZSO="std";
 // 並べ替え：標準／体力／攻撃／速（★・金を含めた今の強さで、多い順）
 const KZSO_L=[["std","標準"],["hp","体力"],["atk","攻撃"],["spd","速"]];
 function kzSoV(id,k){const z=kzSt(),o=z.own[id];return kzStats(id,o?kzStar(id):1,o&&o.gold)[k]}
-function kzSoSort(ids){return KZSO==="std"?ids:[...ids].sort((a,b)=>kzSoV(b,KZSO)-kzSoV(a,KZSO))}
-function kzSoBar(re){return `<div class="kzFil kzSo"><span class="mute">並べ替え</span>${KZSO_L.map(([k,n])=>`<button class="${KZSO===k?"on":""}" onclick="KZSO='${k}';${re}">${n}</button>`).join("")}</div>`}
+function kzSoSort(ids){return KZSO==="std"||KZSO==="en"?ids:[...ids].sort((a,b)=>kzSoV(b,KZSO)-kzSoV(a,KZSO))}
+function kzSoBar(re,ex){return `<div class="kzFil kzSo"><span class="mute">並べ替え</span>${KZSO_L.map(([k,n])=>`<button class="${KZSO===k?"on":""}" onclick="KZSO='${k}';${re}">${n}</button>`).join("")}${ex||""}</div>`}
 /* 図鑑は位の高い順（UR→SSR→SR→R→N）、同じ位はもとの順（2026-11-29 運営「並びおかしい」：データの途中にNとRが混じっていた） */
 const KZ_RORD={UR:0,SSR:1,SR:2,R:3,N:4};
 var KZV="mine";function kzZukan(){abar.className="abar";setTimeout(kzNwSeen,0);if(typeof tkArSt==="function")tkArSt();const z=kzSt(),n=Object.keys(z.own).filter(id=>!kzTou(id)).length;const fil=c=>KZF==="all"||c.el===KZF||c.r===KZF,list=KZ.map((c,i)=>[c,i]).filter(([c])=>fil(c)).sort((a,b)=>(KZ_RORD[a[0].r]-KZ_RORD[b[0].r])||(a[1]-b[1])).map(x=>x[0]),mine=kzSoSort(list.filter(c=>z.own[c.id]).map(c=>c.id)).map(id=>KZM[id]);
@@ -6492,7 +6494,7 @@ const KZ_POS=["先鋒","中堅","大将"];
 function kzDeckSlots(D){const all=[...D.d,...(D.x?[D.x]:[])],B=kzMyBst(D.d,D.x),P=D.pv||{},/* 補正後の数字 */eb=id=>kzEnOf(id,all).length?`<i class="kzEnB" data-noruby>縁</i>`:"";return `${[0,1,2].map(i=>D.d[i]?`<div class="kzSlot">${kzCard(D.d[i],{size:"mid",st:B[D.d[i]],pv:P[D.d[i]],tap:`kzDTap('${D.d[i]}')`})}${eb(D.d[i])}<span>${KZ_POS[i]}</span></div>`:`<div class="kzSlot empty"><span>${KZ_POS[i]}</span></div>`).join("")}
     ${D.x?`<div class="kzSlot sup">${kzCard(D.x,{size:"mid",st:B[D.x],pv:P[D.x],tap:`kzDTap('${D.x}')`})}${eb(D.x)}<span>補佐</span></div>`:`<div class="kzSlot empty sup"><span>補佐</span></div>`}`}
 function kzDeckHint(D){return D.m==="d"?"タップした順に先鋒・中堅・大将。この順で戦いに出ます（入れかえは、タップで外して選びなおし）。":"補佐は戦いに出ませんが、補佐の効果がずっとかかります。"}
-function kzDeck(){abar.className="abar";setTimeout(kzNwSeen,0);const z=kzSt();KZD=KZD||{d:[...z.deck],x:z.x||"",m:"d"};const BG=bgSet(),own0=kzSoSort(Object.keys(z.own).sort((a,b)=>KZ_ORD.indexOf(KZM[a].r)-KZ_ORD.indexOf(KZM[b].r)||kzPow(b)-kzPow(a))),own=[...own0.filter(id=>!BG.has(id)),...own0.filter(id=>BG.has(id))];const D=KZD;  /* 奉行の札も一覧の最後に出す（選べない・印つき） 2026-11-21 */
+function kzDeck(){abar.className="abar";setTimeout(kzNwSeen,0);const z=kzSt();KZD=KZD||{d:[...z.deck],x:z.x||"",m:"d"};const BG=bgSet(),own0=kzSoSort(Object.keys(z.own).sort((a,b)=>KZ_ORD.indexOf(KZM[a].r)-KZ_ORD.indexOf(KZM[b].r)||kzPow(b)-kzPow(a))),own=[...own0.filter(id=>!BG.has(id)),...own0.filter(id=>BG.has(id))];const D=KZD;if(KZSO==="en"){const ow=kzEnFree(),v=new Map(own.map(i=>[i,BG.has(i)?-1:D.d.includes(i)||D.x===i?3:kzEnNm(i,D)?2:kzEnHas(i,ow)?1:0]));own.sort((a,b)=>v.get(b)-v.get(a))}/* 並べ替え「縁」：選んだ札→縁のある札→持ち札に相手がいる札 */  /* 奉行の札も一覧の最後に出す（選べない・印つき） 2026-11-21 */
   app.innerHTML=`<button class="backb" style="margin:0 0 8px" onclick="KZD=null;navBack()">${YA("l")} もどる</button><div class="card"><h2>${IC("jo")} 編成（戦う札3枚＋補佐1枚）</h2>
    <div class="kzMode" id="kzDM"><button class="${D.m==="d"?"on":""}" onclick="KZD.m='d';kzDUpd()">戦う札をえらぶ</button><button class="${D.m==="x"?"on":""}" onclick="KZD.m='x';kzDUpd()">補佐をえらぶ</button></div>
    <div class="kzSlots four" id="kzDS">${(h=>(D.pv=kzMyBst(D.d,D.x),h))(kzDeckSlots(D))}</div>
@@ -6501,17 +6503,26 @@ function kzDeck(){abar.className="abar";setTimeout(kzNwSeen,0);const z=kzSt();KZ
    <button class="pri" id="kzDB" style="width:100%" ${D.d.length===3?"":"disabled"} onclick="kzSt().deck=[...KZD.d];kzSt().x=KZD.x;save();toast('編成を決めた');KZD=null;kzHomeGo()">この編成で決める</button>
    <button id="kzBestB" style="width:100%;margin-top:6px" onclick="kzBestGo()">⚡ ほぼ最強の組み合わせ</button>
    <div class="mute" id="kzDH" style="font-size:12px;margin-top:6px">${kzDeckHint(D)}</div>
-   ${kzSoBar("kzDeck()")}<div class="kzGrid" id="kzDG" style="margin-top:8px">${own.map(id=>`<div class="kzPickW${D.d.includes(id)||D.x===id?" on":""}${BG.has(id)?" bg":""}" data-id="${id}">${kzCard(id,{tap:`kzDTap('${id}')`})}<small class="kzSuS"${D.m==="x"?"":" hidden"}>${kzSuT(KZM[id],kzStar(id))}</small><small class="kzSkS"${D.m==="d"?"":" hidden"}>${kzSkT(KZM[id])}</small><i class="kzEnB" data-noruby${kzEnHit(id,D)?"":" hidden"}>縁</i></div>`).join("")}</div></div>
-   <button class="backb" onclick="KZD=null;navBack()">${YA("l")} もどる</button>`}
+   ${kzSoBar("kzDeck()",`<button class="${KZSO==="en"?"on":""}" onclick="KZSO='en';kzDeck()">縁</button>`)}<div class="kzEnL"><i class="kzEnB">縁 家族</i>選んだ札と縁<i class="kzEnB lo">縁</i>持ち札に相手がいる</div><div class="kzGrid" id="kzDG" style="margin-top:8px">${own.map(id=>`<div class="kzPickW${D.d.includes(id)||D.x===id?" on":""}${BG.has(id)?" bg":""}" data-id="${id}">${kzCard(id,{tap:`kzDTap('${id}')`})}<small class="kzSuS"${D.m==="x"?"":" hidden"}>${kzSuT(KZM[id],kzStar(id))}</small><small class="kzSkS"${D.m==="d"?"":" hidden"}>${kzSkT(KZM[id])}</small><i class="kzEnB" data-noruby hidden>縁</i></div>`).join("")}</div></div>
+   <button class="backb" onclick="KZD=null;navBack()">${YA("l")} もどる</button>`;kzEnMkAll()}
 // 画面を作り直さずに、変わった所だけ書きかえる（絵がちらつかないように）
 function kzSkT(c){return c.sk?`必殺技「${c.sk}」（${KZ_TIER[c.tr]}）：${kzSkD(c)}`:"必殺技なし"}
 function kzDUpd(){const D=KZD;if(!$("#kzDG"))return kzDeck();
   document.querySelectorAll("#kzDM button").forEach((b,k)=>b.classList.toggle("on",(k?"x":"d")===D.m));
   const sl=$("#kzDS"),h=kzDeckSlots(D);if(sl._h!==h){sl.innerHTML=h;sl._h=h}D.pv=kzMyBst(D.d,D.x);
   $("#kzDI").innerHTML=kzDeckInfo(D.d,D.x);$("#kzDB").disabled=D.d.length!==3;$("#kzDH").textContent=kzDeckHint(D);
-  document.querySelectorAll("#kzDG .kzPickW").forEach(w=>{const id=w.dataset.id;w.classList.toggle("on",D.d.includes(id)||D.x===id);const sm=w.querySelector(".kzSuS");if(sm)sm.hidden=D.m!=="x";const sk=w.querySelector(".kzSkS");if(sk)sk.hidden=D.m!=="d";const eb=w.querySelector(".kzEnB");if(eb)eb.hidden=!kzEnHit(id,D)})}
+  document.querySelectorAll("#kzDG .kzPickW").forEach(w=>{const id=w.dataset.id;w.classList.toggle("on",D.d.includes(id)||D.x===id);const sm=w.querySelector(".kzSuS");if(sm)sm.hidden=D.m!=="x";const sk=w.querySelector(".kzSkS");if(sk)sk.hidden=D.m!=="d";});kzEnMkAll()}
 // その札が、いまえらんでいる札（自分以外）と縁でつながるか
-function kzEnHit(id,D){const sel=[...D.d,...(D.x?[D.x]:[])].filter(x=>x!==id);return sel.length>0&&kzEnOf(id,[...sel,id]).length>0}
+function kzEnHit(id,D){return kzEnNm(id,D)!==""}
+/* 選んだ札とつながる縁の名（なければ ""）。「組」は全員そろって効くので、全員持っていて、選んだ札と合わせて4枚に入る時に出す */
+function kzEnNm(id,D){const all=[...D.d,...(D.x?[D.x]:[])],sel=all.filter(x=>x!==id);if(!sel.length)return "";const e=kzEnOf(id,[...sel,id])[0];if(e)return e.t;
+  const ow=kzEnFree();return KZ_GR.some(([g,m])=>m.includes(id)&&m.some(x=>sel.includes(x))&&m.every(x=>ow.has(x))&&new Set([...all,...m]).size<=4)?"組":""}
+/* 持ち札（奉行に出している札はのぞく）の中に、縁の相手がいるか */
+const kzEnFree=()=>{const b=bgSet();return new Set(Object.keys(kzSt().own).filter(i=>KZM[i]&&!b.has(i)))};
+function kzEnHas(id,ow){return ow.has(id)&&kzEnAll(id).some(e=>e.with.every(x=>ow.has(x)))}
+/* 一覧の札の縁の印：光る＋「縁 家族」＝選んだ札と縁／うすい「縁」＝持ち札の中に縁の相手がいる（2027-01-01 運営「カードを選択したら縁のあるカードが光るとか縁マークがでるとか」） */
+function kzEnMk(w,D,ow){const id=w.dataset.id,eb=w.querySelector(".kzEnB");if(!eb)return;const sel=D.d.includes(id)||D.x===id,t=w.classList.contains("bg")?"":kzEnNm(id,D),h=t?"":kzEnHas(id,ow)?"1":"";w.classList.toggle("en",!!t&&!sel);eb.classList.toggle("lo",!t);eb.hidden=!t&&!h;eb.textContent=t?"縁 "+t:"縁"}
+function kzEnMkAll(){const ow=kzEnFree();document.querySelectorAll("#kzDG .kzPickW").forEach(w=>kzEnMk(w,KZD,ow))}
 function kzDTap(id){if(bgSet().has(id))return toast("この札は城下町の奉行についています");const D=KZD,i=D.d.indexOf(id);if(i>=0)D.d.splice(i,1);else if(D.x===id)D.x="";else if(D.m==="x")D.x=id;else if(D.d.length<3)D.d.push(id);kzDUpd()}
 function kzHomeGo(){secOpen("kz")}
 /* ---------- 道場（CPU対戦） ---------- */
