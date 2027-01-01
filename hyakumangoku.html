@@ -1301,7 +1301,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-697・1/1";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-698・1/1";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -6468,40 +6468,53 @@ function kzQAns(id,qi,j){if(!kzQOpen)return;kzQOpen=0;const Q=QB[qi],ok=j===Q.a,
 /* ---------- 最強の組み合わせ（2026-12-29 運営「持ち札の中で一番勝率の高い組み合わせを計算して」「最強ボタン作れ」） ----------
    2026-12-31 作り直し：前のものさし（★1・能力0の200組）は、育った札だとほぼ全部の組が200勝になり、差が出ないまま「札の強い順」で決まっていた
    （★が上がって順がかわると、札が増えていないのに組が変わった）。
-   ①ものさし＝架空の相手200組×20段（札のレア度4とおり×★1〜5。能力も段に合わせる。全員共通・いつも同じ）。自分の強い札4枚と五分になる段を使う
+   ①ものさし＝架空の相手1000組×20段（札のレア度4とおり×★1〜5。能力も段に合わせる。全員共通・いつも同じ）。自分の強い札4枚と五分になる段を使う
    ②戦う札8枚の全部の並べ方×補佐8枚を、少ない回数から順にしぼり、残った組と今の組を1000回ずつ戦わせる（同じ相手・同じ運）
    ③答えはいつも1つ：今の組がどれでも、3000戦でいちばん勝った組にする（2027-01-01 運営「どちらとも最強になるのだが、これはなぜ？」：20勝までの差なら今の組を残していたのと、相手が弱すぎて差が出ていなかったのが原因）。相手の段は、しぼり込みの途中で、いちばん強い組と五分になる段に選び直す
    ④戦場（持っている名所札）も一緒にえらぶ（2027-01-01 運営「とにかく総合的に一番最強に戦場もふくめてやれ」）。ほかの札に全部の効き目で負ける名所札は、はじめから外す。知らせは短い一言だけ（何戦・何勝は出さない） */
 function fdCand(){const K=Object.keys(FD_LAB),L=fdOwned().map(c=>({id:c.id,e:fdOf(c.id)})).filter(v=>v.e&&K.some(k=>v.e[k])),G=L.filter((a,i)=>!L.some((b,j)=>j!==i&&K.every(k=>b.e[k]>=a.e[k])&&(K.some(k=>b.e[k]>a.e[k])||j<i)));return G.length?G.map(v=>v.id):[""]}
-const KZ_YARDS={};
+let KZ_BM=null;const KZ_YARDS={},KZ_O6=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
 function kzYard(p,st){const key=p+"_"+st;if(KZ_YARDS[key])return KZ_YARDS[key];const P=KZ.filter(c=>[["N","R"],["R","SR"],["SR","SSR"],["SSR","UR"]][p].includes(c.r)),R=rng(20261231+p*10+st),pk=ok=>{const L=P.filter(ok);return L[Math.floor(R()*L.length)].id},v=(st-1)*10,ab={chiryaku:v,sanyo:v,kyoyo:v,tosotsu:v},Y=[];
-  for(let i=0;i<200;i++){const d=[];while(d.length<3)d.push(pk(c=>c.ty!=="補"&&!d.includes(c.id)));Y.push({d,x:pk(c=>c.ty!=="戦"&&!d.includes(c.id)),star:()=>st,gold:()=>false,fd:"",ab})}return KZ_YARDS[key]=Y}
+  for(let i=0;i<1000;i++){const d=[];while(d.length<3)d.push(pk(c=>c.ty!=="補"&&!d.includes(c.id)));Y.push({d,x:pk(c=>c.ty!=="戦"&&!d.includes(c.id)),star:()=>st,gold:()=>false,fd:"",ab})}return KZ_YARDS[key]=Y}
 async function kzBestGo(){const z=kzSt(),BG=bgSet(),own=Object.keys(z.own).filter(id=>!BG.has(id)),gd=id=>!!(z.own[id]&&z.own[id].gold),by=(a,b)=>kzPow(b)-kzPow(a)||(a<b?-1:1);
-  const Fa=[...own].sort(by),F=Fa.slice(0,8),F2=Fa.slice(0,14),X0=Fa;/* 補佐型も戦えるし、戦型も補佐に置ける。型で外さず、全部の札から選ぶ（2027-01-01：補佐型を戦う札から外していたため、中野重治が先鋒の組をさがせていなかった） */
+  const Fa=[...own].sort(by),F=Fa.slice(0,9),F2=Fa.slice(0,14),X0=Fa;/* 補佐型も戦えるし、戦型も補佐に置ける。型で外さず、全部の札から選ぶ（2027-01-01：補佐型を戦う札から外していたため、中野重治が先鋒の組をさがせていなかった） */
   if(F.length<3||!X0.some(x=>F.filter(f=>f!==x).length>=3))return toast("札が足りません");
   const btn=$("#kzBestB");if(btn){if(btn.disabled)return;btn.disabled=true}const fd=fdMine(),FS=fdCand(),ab=abSnap(),dk=()=>z.deck.join()+"/"+z.x+"/"+fdMine(),deck0=dk(),scr=()=>KZD?KZD.s.join():"",scr0=scr();
   let t0=performance.now(),pc=0;const yld=async p=>{pc=p;if(performance.now()-t0>40){if(btn)btn.textContent=`計算中… ${Math.min(99,Math.floor(p))}%`;await new Promise(r=>setTimeout(r,0));t0=performance.now()}};
-  const me=(c,k)=>({d:c.d,x:c.x,star:id=>kzStar(id),gold:gd,fd:c.fd!=null?c.fd:FS[k%FS.length]/* 戦場を決める前は、候補を順ぐりに当てる */,ab,skq:.7}),win=(c,Y,n)=>{let w=0;for(let k=0;k<n;k++)if(kzSim(me(c,k),Y[k%200],rng(9000+k)).win===0)w++;return w};
+  const me=(c,k)=>({d:c.d,x:c.x,star:id=>kzStar(id),gold:gd,fd:c.fd!=null?c.fd:FS[k%FS.length]/* 戦場を決める前は、候補を順ぐりに当てる */,ab,skq:.7}),win=(c,Y,n)=>{let w=0;for(let k=0;k<n;k++)if(kzSim(me(c,k),Y[k%Y.length],rng(9000+k)).win===0)w++;return w};
   const cut=async(L,Y,n,keep,p0,p1)=>{for(let i=0;i<L.length;i++){L[i].w=win(L[i],Y,n);await yld(p0+(p1-p0)*i/L.length)}return L.sort((p,q)=>q.w-p.w).slice(0,keep)};
-  try{/* ① 五分になる段をえらぶ */const x1=X0.find(x=>F.filter(f=>f!==x).length>=3),ref={d:F.filter(f=>f!==x1).slice(0,3),x:x1};let Y=null;
-    const pick=async(c,n,q)=>{let gap=1e9,Z=null;for(let p=0;p<4;p++)for(let st=1;st<=5;st++){const y=kzYard(p,st),g=Math.abs(win(c,y,n)-n/2);if(g<gap){gap=g;Z=y}await yld(q)}return Z};
+  const ky=JSON.stringify([HQ_VER,own.map(i=>[i,kzStar(i),gd(i)?1:0]).sort(),FS,ab]),now=[...z.deck,z.x,fd].join(),use=(B,ms)=>{const keep=now===[...B.d,B.x,B.fd||""].join();if(!keep){z.deck=[...B.d];z.x=B.x;if(B.fd)z.field=B.fd;save()}
+      /* 画面の枠が空・別の組のときも、必ず選んだ4枚を入れて見せる（2027-01-01 運営「誰もいないのに、こうなった」） */
+      const N=kzDNew(z.deck,z.x),same=keep&&(!KZD||KZD.s.join()===N.s.join());if($("#kzBestB")&&!same){KZD=N;kzDeck();scrollTo(0,0)}toast(same?"今の組がほぼ最強です":"ほぼ最強の組にしました")};
+  try{/* 札・★・金箔・能力・名所札が同じなら答えも同じなので、前の答えをすぐ出す */if(KZ_BM&&KZ_BM.k===ky)return use(KZ_BM.B);/* ① 五分になる段をえらぶ */const x1=X0.find(x=>F.filter(f=>f!==x).length>=3),ref={d:F.filter(f=>f!==x1).slice(0,3),x:x1};let Y=null;
+    /* 相手は、五分に近い3段をまぜた3000組（1段200組だけだと、たまたまその相手に合う組が選ばれていた） */
+    const pick=async(c,n,q)=>{const L=[];for(let p=0;p<4;p++)for(let st=1;st<=5;st++){const y=kzYard(p,st);L.push([Math.abs(win(c,y,n)-n/2),y]);await yld(q)}const T=L.sort((a,b)=>a[0]-b[0]).slice(0,3).map(v=>v[1]);return Array.from({length:3000},(_,i)=>T[i%3][(i/3)|0])};
     Y=await pick(ref,60,4);
     /* 補佐は札の強さではなく働きで決まるので、全部の補佐を同じ3枚で試して上位8枚にする */
     const Sx=(await cut(X0.filter(x=>F.filter(f=>f!==x).length>=3).map(x=>({d:F.filter(f=>f!==x).slice(0,3),x})),Y,60,8,8,15)).map(c=>c.x);{const x2=Sx[0];Y=await pick({d:F.filter(f=>f!==x2).slice(0,3),x:x2},60,15)}
     let C=[];for(const a of F)for(const b of F)for(const c of F){if(a===b||b===c||a===c)continue;for(const x of Sx)if(x!==a&&x!==b&&x!==c)C.push({d:[a,b,c],x})}
-    C=await cut(C,Y,16,200,15,55);C=C.flatMap(c=>FS.map(f=>({d:c.d,x:c.x,fd:f})));if(FS.length>1)C=await cut(C,Y,24,240,55,66);C=await cut(C,Y,60,70,66,74);Y=await pick(C[0],100,75);C=await cut(C,Y,120,30,75,79);C=await cut(C,Y,400,10,79,83);
+    C=await cut(C,Y,12,160,15,40);C=C.flatMap(c=>FS.map(f=>({d:c.d,x:c.x,fd:f})));if(FS.length>1)C=await cut(C,Y,16,160,40,47);C=await cut(C,Y,60,50,47,54);Y=await pick(C[0],80,54);C=await cut(C,Y,120,24,54,58);C=await cut(C,Y,400,8,58,62);
     /* 残った8組は、並び順の6とおりを全部ためし直す（順番だけ惜しい組を取りこぼさない） */
     {const M={};for(const c of C)for(const [i,j,k] of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]){const d=[c.d[i],c.d[j],c.d[k]];M[d.join()+"/"+c.x+"/"+c.fd]={d,x:c.x,fd:c.fd}}C=Object.values(M)}
-    C=await cut(C,Y,400,10,83,87);C=await cut(C,Y,1200,4,87,89);C=await cut(C,Y,3000,4,89,91);
-    /* 仕上げ：いちばんの組から1枚・並び・戦場だけ替えた組を全部ためし、もっと強い組があれば乗りかえる（取りこぼすと、押す前の組で答えが変わってしまう） */
-    for(let q=0;q<3;q++){const b=C[0],k0=b.d.join()+"/"+b.x+"/"+b.fd,M={},add=(d,x,f)=>{if(new Set([...d,x]).size===4)M[d.join()+"/"+x+"/"+f]={d,x,fd:f}};
-      for(const [i,j,k] of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]])add([b.d[i],b.d[j],b.d[k]],b.x,b.fd);for(const f of q?F:F2)for(let i=0;i<3;i++){const d=[...b.d];d[i]=f;add(d,b.x,b.fd)}for(const x of Sx)add(b.d,x,b.fd);for(const f of FS)add(b.d,b.x,f);
-      let N=await cut(Object.values(M),Y,500,6,91+q*2,92+q*2);N=await cut(N,Y,3000,4,92+q*2,93+q*2);if(N[0].w<=b.w||N[0].d.join()+"/"+N[0].x+"/"+N[0].fd===k0)break;C=N}
-    const B=C[0],cur=z.deck.length===3&&z.x&&!BG.has(z.x)&&!z.deck.some(d=>BG.has(d))?win({d:z.deck,x:z.x,fd},Y,3000):-1;
-    if(dk()!==deck0||scr()!==scr0)return;/* 計算中に編成が変わったら、上書きしない */
-    const keep=cur>=0&&(cur>B.w||(z.deck.join()===B.d.join()&&z.x===B.x&&fd===B.fd));/* 今の組のほうが強い時だけ残す */if(!keep){z.deck=[...B.d];z.x=B.x;if(B.fd)z.field=B.fd;save()}
-    /* 画面の枠が空・別の組のときも、必ず選んだ4枚を入れて見せる（2027-01-01 運営「誰もいないのに、こうなった」：保存してある組とだけくらべて、空の枠のまま「今の組が最強」と出ていた） */
-    const N=kzDNew(z.deck,z.x),same=keep&&(!KZD||KZD.s.join()===N.s.join());if($("#kzBestB")&&!same){KZD=N;kzDeck();scrollTo(0,0)}toast(same?"今の組がほぼ最強です":"ほぼ最強の組にしました")}
+    C=await cut(C,Y,250,8,62,66);C=await cut(C,Y,1000,3,66,69);C=await cut(C,Y,3000,3,69,72);
+    const PL={};C.forEach(c=>PL[c.d.join()+"/"+c.x+"/"+c.fd]=c);/* 仕上げ：いちばんの組から1枚・並び・戦場だけ替えた組を全部ためし、もっと強い組があれば乗りかえる（取りこぼすと、押す前の組で答えが変わってしまう） */
+    for(let q=0;q<2;q++){const b=C[0],k0=b.d.join()+"/"+b.x+"/"+b.fd,M={},add=(d,x,f)=>{if(new Set([...d,x]).size===4)M[d.join()+"/"+x+"/"+f]={d,x,fd:f}};
+      for(const [i,j,k] of [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]])add([b.d[i],b.d[j],b.d[k]],b.x,b.fd);for(const f of q?F:F2)for(let i=0;i<3;i++){const d=[...b.d];d[i]=f;add(d,b.x,b.fd)}for(const x of Sx)for(const f of FS)add(b.d,x,f);
+      let N=await cut(Object.values(M),Y,200,12,72+q*6,74+q*6);N=await cut(N,Y,800,5,74+q*6,76+q*6);N=await cut(N,Y,3000,5,76+q*6,78+q*6);N.forEach(c=>PL[c.d.join()+"/"+c.x+"/"+c.fd]=c);if(N[0].w<=b.w||N[0].d.join()+"/"+N[0].x+"/"+N[0].fd===k0)break;C=N}
+    const ck=c=>c.d.join()+"/"+c.x+"/"+c.fd,bw=(a,b)=>b.w-a.w||(ck(a)<ck(b)?-1:1);
+    /* 決勝：いろいろな相手への勝ち数がほとんど同じ（3000戦で90勝以内）組どうしは、じかに戦わせて、勝ち越した相手が一番多い組にする（2027-01-01 運営「この2枚1000回戦わせて」「なんどもやっても負ける方の組み合わせが最強になる」）。
+       上位3つの顔ぶれは、並び6とおり×戦場の全部を出場させる（出場していない並びに負ける組を選ばないように） */
+    {const S0=new Set(),T=[];for(const c of Object.values(PL).sort(bw)){const k=[...c.d].sort().join()+"/"+c.x;if(!S0.has(k)){S0.add(k);T.push(c);if(T.length>=3)break}}
+      const M={};for(const c of T)for(const o of KZ_O6)for(const f of FS){const e={d:o.map(i=>c.d[i]),x:c.x,fd:f};if(!PL[ck(e)])M[ck(e)]=e}
+      let N=await cut(Object.values(M),Y,250,14,84,88);N=await cut(N,Y,1000,8,88,91);N=await cut(N,Y,3000,8,91,95);N.forEach(c=>PL[ck(c)]=c)}
+    const duel=(a,b,n)=>{let w=0;for(let k=0;k<n;k++){const t=k%2,A1=me(a),B1=me(b),O=t?A1:B1;delete A1.skq;delete B1.skq;O.d=KZ_O6[((k/2)|0)%6].map(i=>O.d[i]);/* 本番と同じく、相手は出す順がわからない */if(kzSim(t?B1:A1,O,rng(40000+k)).win===t)w++}return w};
+    let G=Object.values(PL).sort(bw);G=G.filter(c=>G[0].w-c.w<=90).slice(0,10);G.forEach(c=>c.v=c.p=0);
+    for(let a=0;a<G.length;a++)for(let b=a+1;b<G.length;b++){const w=duel(G[a],G[b],480);G[a].v+=w;G[b].v+=480-w;w>240?G[a].p++:w<240&&G[b].p++;await yld(95+a/G.length*4)}
+    G.sort((a,b)=>b.p-a.p||b.v-a.v||bw(a,b));let B=G[0];
+    /* 念押し：同じ4枚の並びちがい・戦場ちがいの全部と、じかに戦わせる。負け越す組があれば（いろいろな相手にもほぼ同じ強さの時だけ）そちらに替える */
+    {const top=Math.max(...G.map(c=>c.w)),seen=new Set([ck(B)]);for(let q=0;q<4;q++){let b=null,bv=0;for(const o of KZ_O6)for(const f of FS){const c={d:o.map(i=>B.d[i]),x:B.x,fd:f},k=ck(c);if(seen.has(k)||duel(c,B,400)<=184)continue;const v=duel(c,B,2000);await yld(99);if(v<=1010||v<=bv)continue;c.w=PL[k]?PL[k].w:win(c,Y,3000);if(top-c.w>90)continue;b=c;bv=v}if(!b)break;B=b;seen.add(ck(b))}}
+    KZ_BM={k:ky,B:{d:B.d,x:B.x,fd:B.fd}};
+    if(dk()!==deck0||scr()!==scr0)return;use(KZ_BM.B)}
   finally{const b2=$("#kzBestB");if(b2){b2.disabled=false;b2.textContent="⚡ ほぼ最強の組み合わせ"}}}
 /* ---------- 編成（2027-01-01 作り直し。運営「縁があるのかないのかもわからん。いちいち他のカード探さなきゃいけない。どのカードをいま入れ替えてるのかもわかりづらい。刷新しろ」） ----------
    ・4つの枠は、一覧を下まで見ても画面の上にずっと残る。枠を押す＝そこを入れ替える（金色に光る）。札を押すとその枠に入り、空きがあれば次の空きへ進む
