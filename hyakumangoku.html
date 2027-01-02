@@ -1304,7 +1304,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-706・1/2";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-707・1/2";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -4020,7 +4020,7 @@ document.addEventListener("click",e=>{if(HUB.has(VIEW)&&!(VIEW==="home"&&HUB_SEC
 /* 2026-12-16 運営「開いたらホームへが見えない・いちいちスワイプして戻す」→ 上に戻るボタンがある画面で、一番下にも同じボタンを置く。
    2026-12-30 運営「下の戻るボタンが消えてる」：前は中身が画面より長いときだけだったので、ちょうど収まる画面（今日の十問の結果など）では出なかった → 収まる長さでも必ず出す（中身がほとんど無い画面だけは出さない） */
 function backDup(){const run=()=>{const at=app.getBoundingClientRect().top,top=[...app.children].slice(0,3).find(e=>e.classList.contains("backb")&&!e.classList.contains("backbBot")&&e.getBoundingClientRect().top-at<140),old=app.querySelector(":scope>.backbBot");if(!top){if(old)old.remove();return}
-  const oh=old?old.offsetHeight+16:0,ab=app.getBoundingClientRect().bottom,need=ab-oh-top.getBoundingClientRect().bottom>110&&![...app.querySelectorAll(".backb:not(.backbBot)")].some(e=>e!==top&&e.getBoundingClientRect().bottom>ab-oh-170);
+  /* 2027-01-02 運営「めぐり合わせを押したら下のホームボタンが点滅する」：足したボタンの分を引く計算が数pxずれ、中身が短い画面（高さがちょうど境目）で、足す→消すを4回くりかえしていた → 足したボタンを除いた「中身の一番下」で決め、ボタンの有る無しで答えが変わらないように */const cs=[...app.children].filter(e=>e!==old&&e.offsetHeight>0&&!/fixed|absolute/.test(getComputedStyle(e).position)).pop()||top,ab=cs.getBoundingClientRect().bottom+(parseFloat(getComputedStyle(cs).marginBottom)||0)+(parseFloat(getComputedStyle(app).paddingBottom)||0),oh=0,need=ab-oh-top.getBoundingClientRect().bottom>110&&![...app.querySelectorAll(".backb:not(.backbBot)")].some(e=>e!==top&&e.getBoundingClientRect().bottom>ab-oh-170);
   if(need&&!old){const b=top.cloneNode(true);b.classList.add("backbBot");b.removeAttribute("onclick");b.removeAttribute("id");b.style.margin="14px 0 6px";b.onclick=()=>top.click();app.append(b)}else if(!need&&old)old.remove()};
   clearTimeout(backDup.t1);clearTimeout(backDup.t2);run();requestAnimationFrame(run);backDup.t1=setTimeout(run,350);backDup.t2=setTimeout(run,1000)}
 function screen(name,fn){return fn}
