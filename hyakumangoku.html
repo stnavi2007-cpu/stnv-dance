@@ -1128,7 +1128,7 @@ html,body{touch-action:manipulation}/* 2回タップで画面が拡大されて�
 .nhAv img{width:150%;margin:-6px 0 0 -25%}
 .nhWho b{font-size:18px}.nhRmT{display:none;float:right;font-size:11px;color:#ffd76a;border:1px solid #8a6a32;border-radius:10px;padding:2px 8px;margin-top:2px}
 .nhWho small{display:block;margin:2px 0 0;clear:both;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}/* 2026-12-16 運営「位置おかしい」（位の名前が長いと「次の「…」まで」が途中で折り返した）→ 位の名前の下に1行で置く */
-/* 2027-01-02 運営「一番上は位をどーんと出しているけど、本来はプレイヤー名じゃないか」→ 名前を大きく、位は横に小さく */.atH{display:flex;align-items:center;justify-content:space-between;margin:12px 2px 8px;font-size:16px}.atH b{color:var(--gold2)}.atH small{font-size:13px}.atH .atS{background:#a32a22;color:#fff;border-radius:6px;padding:2px 10px}.atDf{font-size:15px;margin:2px 0 4px}.htR button.atRed{background:linear-gradient(#b3312a,#7c1712);color:#fff;border:1.5px solid #e9c260}.htR button.atR{background:transparent;border:1px solid rgba(233,194,96,.35)}.htR button.atR.w{color:#ffd76a}.htR button.atR.l{color:#b9b0a0}
+/* 2027-01-02 運営「一番上は位をどーんと出しているけど、本来はプレイヤー名じゃないか」→ 名前を大きく、位は横に小さく */.atH{display:flex;align-items:center;justify-content:space-between;margin:12px 2px 8px;font-size:16px}.atH b{color:var(--gold2)}.atH small{font-size:13px}.atT{text-align:center;margin:20px 0 4px;padding-top:14px;border-top:1px solid rgba(233,194,96,.35)}.atT b{display:block;font-size:20px;color:var(--gold2)}.atT small{font-size:13px}.atH .atS{background:#a32a22;color:#fff;border-radius:6px;padding:2px 10px}.atDf{font-size:15px;margin:2px 0 4px}.htR button.atRed{background:linear-gradient(#b3312a,#7c1712);color:#fff;border:1.5px solid #e9c260}.htR button.atR{background:transparent;border:1px solid rgba(233,194,96,.35)}.htR button.atR.w{color:#ffd76a}.htR button.atR.l{color:#b9b0a0}
 .nhNmL{white-space:nowrap;line-height:1.3}.nhWho .nhNm{font-size:min(20px,calc((100vw - 218px - var(--m)) / var(--n)))}.nhRk{display:inline-block;margin-right:6px;font-size:11px;line-height:1.35;font-weight:800;color:#ffe2a8;border:1px solid #8a6a32;border-radius:7px;padding:0 5px}
 .nhWho .nhAbN{color:#ffe2a8;white-space:normal;letter-spacing:-.03em}@media(max-width:400px){.nhWho .nhAbN{font-size:10px;letter-spacing:-.07em}}@media(max-width:360px){.nhWho small{letter-spacing:-.06em}.nhWho .nhRk{margin-right:3px;padding:0 3px;font-size:10px}}@media(max-width:360px){.nhWho small{white-space:normal;font-size:10px}}.rkRdN{color:#ffd76a;font-weight:800;font-size:14px;line-height:1.6}
 .nhIn{padding-top:90px}.nhTop{top:84px}
@@ -1304,7 +1304,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-704・1/2";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-705・1/2";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -7680,8 +7680,8 @@ function atView(){atMake();const H=htList(),L=S.at.L,RS={1:["勝ち","w"],"-1":[
   ${ht.map(x=>row(x,`<span>${x.k==="fb"?"札バトル":"10問クイズ"}</span><span class="mute" data-noruby>・${htAgo(x.at)}</span>`,x.z,`<button class="${x.z?"":"atRed"}" onclick="htGo('${x.k}','${x.c}')">${x.z?"挑戦ずみ":"挑戦"}</button>`)).join("")||`<p class="center mute" style="margin:10px 0">いまは ありません</p>`}
   ${mine.map(x=>row(x,x.k==="fb"?"札バトル":"10問クイズ",1,'<small class="mute">自分</small>')).join("")}
   <button style="width:100%;margin:2px 0 14px" onclick="htMake()">自分の果たし状を出す</button>
-  <div class="atH"><b>きょうの相手　札バトル</b><small>1石</small></div>${auto("fb")}
-  <div class="atH"><b>きょうの相手　10問クイズ</b><small>1石</small></div>${auto("hs")}
+  <div class="atT"><b>きょうの相手</b><small>毎日 自動で選ばれます</small></div><div class="atH"><b>札バトル</b><small>1石</small></div>${auto("fb")}
+  <div class="atH"><b>10問クイズ</b><small>1石</small></div>${auto("hs")}
   <div class="mute center" style="font-size:12px">挑んだ人の名前は、相手に出ません</div>${HQ_PREV?`<button style="width:100%;margin-top:10px" onclick="htReset()">（テスト版）見本をもう一度ためす</button>`:""}</div><button class="backb" onclick="NH_TAB=2;home()">${YA("l")} もどる</button>`}
 function htGo(k,c){HT_FROM=1;VIEW="hsx";k==="fb"?fbIntro(c):hsIntro(c);window.scrollTo(0,0)}
 function htReset(){for(const st of [fbSt(),hsSt()]){Object.keys(st.vs).filter(u=>/^zz(aa|bb|cc|dd|t\d)/.test(u)).forEach(u=>delete st.vs[u]);Object.keys(st.done).filter(i=>/^f?zz(aa|bb|cc|dd|t\d)/.test(i)).forEach(i=>delete st.done[i])}if(S.hsRun&&/^zz(aa|bb|cc|dd|t\d)/.test(S.hsRun.id))delete S.hsRun;for(const i of Object.keys(S.hsPk||{}))if(/^zzt/.test(i))delete S.hsPk[i];delete S.at;save();htView();toast("もう一度 挑戦できます")}
