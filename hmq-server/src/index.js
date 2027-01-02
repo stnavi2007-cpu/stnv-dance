@@ -54,8 +54,9 @@ const KOKU_DAY = 1250;  // 1日にふやせる石の上限（石を半分にし�
    ゲームの計算式で出した「1日の遊びを全部満点・すごろくの関所3回とも最大の目」の石：始めたばかり 約113石、建物・能力・図鑑が全部最大 約465石。
    物語の日の倍率と内政の分のゆとりを足して、始め160 → 育ちきって600。
    2027-01-01：果たし状の上限が15石→30石（クイズ15・札15）になったので、どこも15石ふやして 175 → 615。
-   2027-01-02：建物の石をふやした（全部極で1日およそ+250石）ので 175 → 875 */
-const LIM = (K) => 175 + 700 * Math.sqrt(Math.min(1, Math.max(0, K) / 17500));
+   2027-01-02：建物の石をふやした（全部極で1日およそ+250石）ので 175 → 875
+   2027-01-02：果たし状の上限が30石→60石、きょうの相手が1日7石。どこも37石ふやして 212 → 912 */
+const LIM = (K) => 212 + 700 * Math.sqrt(Math.min(1, Math.max(0, K) / 17500));
 const S1_DAY0 = "2026-12-27", GOAL_K = 400;  // すごろくのゴールは最大375石。443マスを1日3回×6マスで進むので、始めて24日より前には着かない
 const dnum = (d) => Math.round(Date.parse(d) / 864e5), jd = (ms) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
 
@@ -119,6 +120,9 @@ export class HmqDB extends DurableObject {
     } catch (e) { console.log("kwfill", String(e)); }
     this.sql.exec("CREATE TABLE IF NOT EXISTS toi(id INTEGER PRIMARY KEY AUTOINCREMENT, at INT, day TEXT, ih TEXT, name TEXT, kouka TEXT, kurai TEXT, w TEXT, t TEXT, m TEXT, ua TEXT, ver TEXT, seen INT)");  // お便り
     this.sql.exec("CREATE TABLE IF NOT EXISTS hata(uid TEXT, kind TEXT, day TEXT, c TEXT, at INT, PRIMARY KEY(uid,kind))");  // いま出ている果たし状（24時間）
+    this.sql.exec("CREATE TABLE IF NOT EXISTS aite(uid TEXT PRIMARY KEY, fb TEXT, hs TEXT, hd TEXT, r INT, at INT)");  // きょうの相手：編成・最後の十問・位
+    this.sql.exec("CREATE TABLE IF NOT EXISTS adef(uid TEXT, day TEXT, n INT, w INT, PRIMARY KEY(uid,day))");  // 自動で挑まれた数と勝ち
+    this.sql.exec("CREATE TABLE IF NOT EXISTS asent(fr TEXT, too TEXT, kind TEXT, day TEXT, PRIMARY KEY(fr,too,kind,day))");  // 同じ人からは1日1回だけ数える（だれが挑んだかは外へ出さない）
     this.sql.exec("CREATE INDEX IF NOT EXISTS users_nk ON users(nk)");
     for (const r of this.sql.exec("SELECT uid,name FROM users WHERE nk IS NULL").toArray()) this.sql.exec("UPDATE users SET nk=? WHERE uid=?", NK(r.name), r.uid);
   }
@@ -159,6 +163,7 @@ export class HmqDB extends DurableObject {
         case "wx": { const v = await this.wx(); return { ok: v ? 1 : 0, wx: v, h: this.ykHeavy(jday()) ? 1 : 0 }; }  // 金沢の天気（確認用）
         case "yk": return await this.yk(b);
         case "hata": return await this.hata(b);
+        case "aite": return await this.aite(b);
         case "watch": { const u = await this.auth(b); if (!this.isAdm(u)) return { ok: 0, err: "auth", status: 401 }; return this.watch(); }
         case "watchset": return await this.watchset(b);
         case "watchrep": {  // Claude の定時の報告用（2026-12-29 たけさん「お前が俺に報告して俺が最終判断をする」）：読むだけ。番号（uid）は出さない
@@ -501,6 +506,7 @@ export class HmqDB extends DurableObject {
     const out = { ok: 1, now: Date.now() };
     const u = await this.auth(b);
     if (b.sync && u) out.sync = await this.sync({ ...b.sync, uid: b.uid, key: b.key });
+    if (b.at && u) { this.aitePut(u, b.at); out.at = 1; }  // きょうの相手に出す編成・十問
     if (b.rank) out.rank = this.rank({ ...b.rank, uid: S(b.uid, 40) });
     if (u) out.inbox = await this.inbox({ uid: b.uid, key: b.key, ack: b.ack });
     out.reg = !!u;
@@ -524,6 +530,36 @@ export class HmqDB extends DurableObject {
       return { ok: 1 };
     }
     return { ok: 1, list: this.all("SELECT h.uid,h.kind,h.c,h.at,u.name,u.kouka FROM hata h JOIN users u ON u.uid=h.uid WHERE h.at>? AND IFNULL(u.hold,0)=0 ORDER BY h.at DESC LIMIT 100", now - H).map((x) => ({ u: x.uid.slice(0, 10), n: x.name, o: x.kouka, k: x.kind, c: x.c, at: x.at })) };
+  }
+
+  // きょうの相手（2027-01-02 たけさん「一覧があってその日のバトルが自動でアップされてて、自分から選べる」）
+  // 預かる：fb＝編成・hs＝最後の十問（どちらも果たし状のリンクと同じ中身）・r＝位。送られてきた分だけ書きかえる
+  aitePut(u, a) {
+    a = a || {}; const fb = S(a.fb, 300), hs = S(a.hs, 300), hd = S(a.hd, 10), r = Math.round(N(a.r, 0, 9) ?? 0);
+    const f = /^[FG][\w~.\-]{20,250}$/.test(fb) ? fb : null, h = /^H[\w~.\-]{20,250}$/.test(hs) && DAY.test(hd) ? hs : null;
+    this.sql.exec("INSERT INTO aite(uid,fb,hs,hd,r,at) VALUES(?,?,?,?,?,?) ON CONFLICT(uid) DO UPDATE SET fb=IFNULL(excluded.fb,fb),hs=IFNULL(excluded.hs,hs),hd=IFNULL(excluded.hd,hd),r=excluded.r,at=excluded.at", u.uid, f, h, h ? hd : null, r, Date.now());
+  }
+  // list＝3日以内に遊んだ人から、毎回ちがう順に最大60人（えらぶのは画面の側）。いま同じ種類の果たし状を出している人は、そちらで挑めるので入れない／res＝結果。挑んだ人の名前は持ち主にも返さず、数だけ
+  async aite(b) {
+    const u = await this.auth(b); if (!u) return { ok: 0, err: "auth", status: 401 };
+    const d = jday(), now = Date.now();
+    if (b.do === "res") {
+      this.sql.exec("DELETE FROM asent WHERE day<?", jday(-2));
+      for (const x of (Array.isArray(b.L) ? b.L : []).slice(0, 30)) {
+        const to = this.who(x && x.to), k = S(x && x.k, 4);
+        if (!to || to === u.uid || !["hs", "fb"].includes(k)) continue;
+        if (this.one("SELECT COUNT(*) AS n FROM asent WHERE fr=? AND kind=? AND day=?", u.uid, k, d).n >= (k === "fb" ? 5 : 2)) continue;  // 1日に 札5人・クイズ2人まで
+        if (this.one("SELECT fr FROM asent WHERE fr=? AND too=? AND kind=? AND day=?", u.uid, to, k, d)) continue;
+        this.sql.exec("INSERT INTO asent VALUES(?,?,?,?)", u.uid, to, k, d);
+        this.sql.exec("INSERT INTO adef(uid,day,n,w) VALUES(?,?,1,?) ON CONFLICT(uid,day) DO UPDATE SET n=n+1,w=w+excluded.w", to, d, x.w ? 1 : 0);
+      }
+      return { ok: 1 };
+    }
+    const y3 = jday(-2), H = new Set(this.all("SELECT uid||kind AS k FROM hata WHERE at>?", now - 864e5).map((r) => r.k));
+    const L = this.all("SELECT a.uid,a.fb,a.hs,a.hd,a.r,u.name,u.kouka FROM aite a JOIN users u ON u.uid=a.uid WHERE a.uid<>? AND IFNULL(u.hold,0)=0 AND (a.at>? OR EXISTS(SELECT 1 FROM days WHERE uid=a.uid AND day>=?)) ORDER BY RANDOM() LIMIT 60", u.uid, now - 3 * 864e5, y3)
+      .map((x) => ({ u: x.uid.slice(0, 10), n: x.name, o: x.kouka, r: x.r, fb: H.has(x.uid + "fb") ? null : x.fb, hs: H.has(x.uid + "hs") || !x.hd || x.hd < y3 ? null : x.hs })).filter((x) => x.fb || x.hs);
+    const df = this.one("SELECT n,w FROM adef WHERE uid=? AND day=?", u.uid, jday(-1));
+    return { ok: 1, L, df: df ? [df.n, df.w] : null };
   }
 
   // 果たし状・札バトルの結果を、出した本人へ届ける（届け先 uid は果たし状のリンクに入っている）
