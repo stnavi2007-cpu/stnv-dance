@@ -1128,6 +1128,7 @@ html,body{touch-action:manipulation}/* 2回タップで画面が拡大されて�
 .nhAv img{width:150%;margin:-6px 0 0 -25%}
 .nhWho b{font-size:18px}.nhRmT{display:none;float:right;font-size:11px;color:#ffd76a;border:1px solid #8a6a32;border-radius:10px;padding:2px 8px;margin-top:2px}
 .nhWho small{display:block;margin:2px 0 0;clear:both;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}/* 2026-12-16 運営「位置おかしい」（位の名前が長いと「次の「…」まで」が途中で折り返した）→ 位の名前の下に1行で置く */
+.nhWho .nhAbN{color:#ffe2a8;white-space:normal}@media(max-width:360px){.nhWho small{white-space:normal;font-size:10px}}.rkRdN{color:#ffd76a;font-weight:800;font-size:14px;line-height:1.6}
 .nhIn{padding-top:90px}.nhTop{top:84px}
 .nhN{width:96px;height:auto;padding:5px 5px 0;border-radius:14px;display:flex;flex-direction:column;align-items:stretch}
 .nhN>span{position:relative;inset:auto;display:block;width:100%;aspect-ratio:1/1;border-radius:10px}
@@ -1301,7 +1302,7 @@ button.ipx{min-width:40px}button.sgHome::after{top:0;transform:none}/* すぐ上
 */
 /* 2026-12-28 運営「こんご俺がテストする用の別のシステム作れよ」：テスト版の入口ページ（hyakumangoku_test_*.html）が window.HQ_TEST を立ててこのページを読みこむ。
    テスト版は保存が別（hmg_prev_s1）・サーバーにつながない・門を通らない・テスト用パネルあり。本番の人には何も変わらない */
-const HQ_VER="01-700・1/2";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
+const HQ_VER="01-701・1/2";/* 版の番号：上げる前に tools/hq_ver.py が書きかえる */ var HQ_PREV=!!window.HQ_TEST;function AUXK(k){return HQ_PREV?k+"_prev":k}/* テスト版は補助の記録も本番と分ける（2026-12-29 巡回第223回A5） */
 if(HQ_PREV){var hqTs=document.createElement("style");hqTs.textContent='body::after{content:"テスト版";position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 2px);transform:translateX(-50%);padding:0 10px;border-radius:0 0 8px 8px;background:#c0392b;color:#fff;font-size:11px;font-weight:900;line-height:17px;z-index:2147483000;pointer-events:none;letter-spacing:.1em}';document.head.appendChild(hqTs)}
 function hqBoot(){var g=document.getElementById("hqGate");if(g)g.remove();document.querySelectorAll('script[type="text/hq"]').forEach(function(o){var n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)})}
 </script>
@@ -3316,7 +3317,7 @@ function homeNew(){
   ${typeof ADMIN_ON!=="undefined"&&ADMIN_ON?`<div class="nhH"><span>テストプレイ用</span></div><div class="nhAdm">${adminPanel()}</div>`:""}
  </div></section>
  </div>
- <div class="nhProf" onclick="nhRoom()"><div class="nhAv">${avatar(S.g,S.a,RA(),undefined,S.invites>=INV_NISHIKI)}</div><div class="nhSide"><div class="koku nhKura"><span id="nhKN">${S.kura>=1000?fmt(S.kura):f1(S.kura)}石</span><small>蔵の石</small></div><div class="nhTg"><button class="${FURI?"on":""}" onclick="event.stopPropagation();furiToggle();this.classList.toggle('on',FURI)" data-noruby>ふりがな</button><button class="${SND?"on":""}" onclick="event.stopPropagation();sndToggle();this.classList.toggle('on',SND);this.textContent=SND?'音 ON':'音 OFF'" data-noruby>${SND?"音 ON":"音 OFF"}</button></div></div><div class="nhWho"><img class="nhMon" src="${NHI("mark_t")}" alt="百万石クエストの家紋"><b>${TITLES[lv][1]}</b>${nx?`<small>${rkNext(lv,nx,t)}</small><div class="nhBar s"><i style="width:${Math.min(100,(t-TITLES[lv][0])/(nx[0]-TITLES[lv][0])*100)}%"></i></div>`:"<small>最高位</small>"}</div></div>
+ <div class="nhProf" onclick="nhRoom()"><div class="nhAv">${avatar(S.g,S.a,RA(),undefined,S.invites>=INV_NISHIKI)}</div><div class="nhSide"><div class="koku nhKura"><span id="nhKN">${S.kura>=1000?fmt(S.kura):f1(S.kura)}石</span><small>蔵の石</small></div><div class="nhTg"><button class="${FURI?"on":""}" onclick="event.stopPropagation();furiToggle();this.classList.toggle('on',FURI)" data-noruby>ふりがな</button><button class="${SND?"on":""}" onclick="event.stopPropagation();sndToggle();this.classList.toggle('on',SND);this.textContent=SND?'音 ON':'音 OFF'" data-noruby>${SND?"音 ON":"音 OFF"}</button></div></div><div class="nhWho" onclick="event.stopPropagation();rkRoad()"><img class="nhMon" src="${NHI("mark_t")}" alt="百万石クエストの家紋"><b>${TITLES[lv][1]}</b>${nx?`<small>${rkNext(lv,nx,t)}</small><div class="nhBar s"><i style="width:${Math.min(100,(t-TITLES[lv][0])/(nx[0]-TITLES[lv][0])*100)}%"></i></div><small class="nhAbN">${rkAb(lv+1)||"昇進の道のり"} ▶</small>`:"<small>最高位</small>"}</div></div>
  <nav class="nhTabs" id="nhTabs">${[["札","kzfuda"],["町","jokamachi"],["出陣","katana"],["校下","kouka"],["学び","makimono"]].map((x,i)=>`<button data-i="${i}"><img src="${NHI("ic_"+x[1])}" alt="">${x[0]}${TD[i]?'<i class="nhDot"></i>':""}</button>`).join("")}</nav></div>`;
  VIEW="home";const pg=$("#nhPager");const mark=i=>{if(!$("#nhTabs"))return;NH_TAB=i;nhBg(i);[...$("#nhTabs").children].forEach((b,k)=>b.classList.toggle("on",k===i))};
  $("#nhTabs").onclick=e=>{const b=e.target.closest("button");if(b){nhMove(pg,+b.dataset.i,1);mark(+b.dataset.i)}};
@@ -3339,7 +3340,7 @@ function nhKoma(p,end){const g=S.g==="f"?"f":"m",grp=typeof ageG==="function"&&S
   return `<img class="nhKoma${end?" end":""}" src="${src}" alt="" style="left:${p[0]-(p[0]>innerWidth*.6?62:-62)}px;top:${p[1]}px" onerror="this.remove()">`}
 function nhRoom(){const i=hrTier(),R=HOME_ROOMS[i],lv=RL(),nx=TITLES[lv+1],t=S.total||0;document.getElementById("nhRoomOv")?.remove();const ov=document.createElement("div");ov.id="nhRoomOv";ov.className="nhRoomOv";
  ov.innerHTML=`<div class="nhRoomBox"><div class="nhRoomPic${R.img==="room_09"?" wide":""}" style="--rbg:url(${hrU(R.img)})"><img src="${hrU(R.img)}" alt=""><i></i><img class="nhRoomMon" src="${NHI("mark_t")}" alt="百万石クエストの家紋"><div class="nhRoomAv">${avatar(S.g,S.a,RA(),undefined,S.invites>=INV_NISHIKI)}</div><div class="nhRoomPl"><small>いまの間</small><b>${R.n}</b></div></div>
-  <div class="nhRoomTx"><div class="nhRow"><b class="gd" data-noruby>${escH(S.name||"")}</b><span class="tag rkTag">${TITLES[lv][1]}</span></div><small>${R.d}</small>${nx?`<small>${rkNext(lv,nx,t)}</small><div class="nhBar"><i style="width:${Math.min(100,(t-TITLES[lv][0])/(nx[0]-TITLES[lv][0])*100)}%"></i></div>`:""}</div>
+  <div class="nhRoomTx"><div class="nhRow"><b class="gd" data-noruby>${escH(S.name||"")}</b><span class="tag rkTag">${TITLES[lv][1]}</span></div><small>${R.d}</small>${nx?`<small>${rkNext(lv,nx,t)}</small><div class="nhBar"><i style="width:${Math.min(100,(t-TITLES[lv][0])/(nx[0]-TITLES[lv][0])*100)}%"></i></div>${rkAb(lv+1)?`<small>${rkAb(lv+1)}</small>`:""}`:""}</div>
   <div class="nhRoomBt"><button onclick="NH_RET='room';nhRoomX();nhGo(&quot;secOpen('ab')&quot;)">能力</button><button onclick="hrGallery()">部屋の一覧</button><button onclick="NH_RET='room';nhRoomX();nhGo(&quot;secOpen('ledger')&quot;)">石の出入り</button></div>
   <button class="nhRoomX" onclick="nhRoomX()">とじる</button></div>`;ov.onclick=e=>{if(e.target===ov)nhRoomX()};document.body.appendChild(ov)}
 function nhRoomX(){document.getElementById("nhRoomOv")?.remove();if(HR_PREV!=null){HR_PREV=null;home()}}/* 2026-12-16 運営：テスト用パネルで部屋を試し見したあと、上の帯の部屋が身分と合わないまま残った → 閉じたら元にもどす */
@@ -3462,7 +3463,7 @@ function rankBox(){const lv=RL(),t=S.total||0,nx=TITLES[lv+1],rq=RANKREQ[lv+1],t
 function rkRoad(){const lv=RL(),t=S.total||0;
   infoPop({title:"百万石までの道のり",body:TITLES.map((x,i)=>{const rq=RANKREQ[i],nw=rkNew(i),st=i<lv?"done":i===lv?"now":"";
     return `<div class="rkRd ${st}"><div class="rkRdH"><b>${i<=lv?"✓ ":""}${x[1]}</b>${i===lv?'<span class="tag">いま</span>':""}<span class="rkRdK">${fmt(x[0])}石</span></div>
-    <div class="mute">${rq?"条件："+rq.t+"<br>":""}空き地 ${LOTS_RK[i]}か所・毎朝の俸禄 ${ECN(PERK[i].st)}石${nw.length?"<br>建てられる："+nw.join("・"):""}${RKFX[i]?"<br>開く："+RKFX[i]:""}</div></div>`}).join("")})}
+    ${i===lv+1?`<div class="rkRdN">${t>=x[0]?"✓ 石は足りています":`あと ${fmt(Math.ceil(x[0]-t))}石`}${rkAb(i)?"<br>"+rkAb(i):""}</div>`:""}<div class="mute">${rq&&i!==lv+1?"条件："+rq.t+"<br>":""}空き地 ${LOTS_RK[i]}か所・毎朝の俸禄 ${ECN(PERK[i].st)}石${nw.length?"<br>建てられる："+nw.join("・"):""}${RKFX[i]?"<br>開く："+RKFX[i]:""}</div></div>`}).join("")});requestAnimationFrame(()=>{const e=document.querySelector("#ipop .rkRd.now");if(e)e.scrollIntoView({block:"start"})})/* 開いたら今の位から見える */}
 // 番付の上がり下がり：その日の順位を残し、前の日（最後に見た日）と比べる
 function finMeter(a,b){if(!(a>0&&a<=FIN_LAST))return;b=Math.max(0,b);let el=document.getElementById("finM");if(!el){el=document.createElement("div");el.id="finM";document.body.appendChild(el)}
   el.innerHTML=`<div class="mute" style="font-size:11px">百万石まで のこり</div><b>${fmt(Math.ceil(a))}</b>石<div class="prog" style="height:6px;margin-top:4px"><i style="width:${(1-a/FIN_LAST)*100}%"></i></div>`;el.className="on";
@@ -4138,7 +4139,11 @@ function abTxt(r){if(!r)return "";return `<div class="abup">${IC(r.a.ic)} ${r.a.
 // 昇進の条件（手柄に加えて能力も要る）
 const RANKREQ=[null,null,null,{t:"どれか1つの能力が20以上",ok:()=>ABL.some(a=>AB(a.id)>=20)},null,{t:"2つの能力が35以上",ok:()=>ABL.filter(a=>AB(a.id)>=35).length>=2},{t:"4つの能力の合計が190以上",ok:()=>ABL.reduce((s,a)=>s+AB(a.id),0)>=190},{t:"3つの能力が60以上",ok:()=>ABL.filter(a=>AB(a.id)>=60).length>=3},{t:"4つの能力の合計が290以上",ok:()=>ABL.reduce((s,a)=>s+AB(a.id),0)>=290},{t:"4つの能力がすべて75以上",ok:()=>ABL.every(a=>AB(a.id)>=75)}];
 /* 2026-12-16 運営「なんかこれ変」（「次の年寄まで 0石」なのに上がらない）→ 石が足りて能力の条件が足りない時は、足りない条件を出す */
-function rkNext(lv,nx,t){const q=RANKREQ[lv+1];if(Math.floor(t)>=nx[0]&&q&&!q.ok())return `「${nx[1]}」には 能力が足りない`;/* 2026-12-16 運営「文字長すぎてダメ」「そんな説明いらん」→ 1行の短い一言だけ */return `次の「${nx[1]}」まで ${fmt(Math.max(0,nx[0]-Math.floor(t)))}石`}
+/* 次の位に要る能力と、いまの自分（2027-01-02 運営「位を上げるのに何がどれだけ必要かをどこかに」）。上の帯・自分の部屋・昇進の道のりに出す。条件の無い位は空 */
+function rkAb(l){const q=RANKREQ[l];if(!q)return "";const v=ABL.map(a=>AB(a.id)),sum=v.reduce((a,b)=>a+b,0),c=n=>v.filter(x=>x>=n).length;
+ const m=q.t.match(/^どれか1つの能力が(\d+)/),k=q.t.match(/^(\d)つの能力が(\d+)/),g=q.t.match(/^4つの能力の合計が(\d+)/),al=q.t.match(/すべて(\d+)/);
+ return (q.ok()?"✓ ":"")+(m?`能力ひとつ ${m[1]}以上（いま${Math.max(...v)}）`:k?`能力${k[1]}つ ${k[2]}以上（いま${c(+k[2])}つ）`:g?`能力の合計 ${g[1]}以上（いま${sum}）`:al?`能力4つ ${al[1]}以上（いま${c(+al[1])}つ）`:q.t)}
+function rkNext(lv,nx,t){const q=RANKREQ[lv+1];if(Math.floor(t)>=nx[0]&&q&&!q.ok())return `「${nx[1]}」には 能力が足りない`;/* 2026-12-16 運営「文字長すぎてダメ」「そんな説明いらん」→ 1行の短い一言だけ */return `次の「${nx[1].split("（")[0]}」まで ${fmt(Math.max(0,nx[0]-Math.floor(t)))}石`}
 function gatedRank(){const lv=rankLv(S.total||0);let r=0;for(let l=1;l<=lv;l++){if(RANKREQ[l]&&!RANKREQ[l].ok())break;r=l}return r}
 function abCard(){const nb=nextBosai();
   /* 2026-12-16 運営「この説明もう合ってないやろ」→ 今の決まり（能力は脳トレだけ）に書きかえ */const head=`<p>能力がのびるのは<b>脳トレだけ</b>です。1日4本、1本1回きり。</p><ul><li>計算 → <b>算用</b>／判断 → <b>統率</b>／記憶 → <b>知略</b>／観察 → <b>教養</b></li><li>点が高いほど大きくのびる：<b>+0.1</b>〜<b>+0.7</b></li><li>種目ごとの目安点で <b>+0.5</b>（目安点は全員同じ）</li></ul><p><b>役に立つこと</b></p><ol><li>その分野の得が増える（知略・教養は能力1につき1%、算用・統率は0.5%）</li><li>30・45・60・100で<b>技</b>を覚える</li><li><b>札バトル</b>（道場・果たし状・荒山合戦）が強くなる</li><li><b>昇進の条件</b>になる</li></ol>`;
